@@ -77,3 +77,33 @@
 - 未知路径显示 Page not found。
 - 深色页空背景是纯色，没有整页装饰竖线。剩下的竖线是预览卡边框和文档侧栏分隔线。
 - `bun tooling/cli/src/index.ts list` 与 `add button` 只打印计划，不复制文件。
+
+## 2026-12-21：文档站代码块语法高亮
+
+分支：`tszones/kotlin-ui-docs-highlight`（基于 `main` @ `57eac57`）。仅修改 `apps/docs`（`code-block.tsx`、`styles.css`、`package.json`、`bun.lock`）与本验证记录；未修改 Kotlin 组件、`core/ui`、`registry`、根 `package.json`、验证脚本或部署配置；未 push、部署或合并 `main`。
+
+### 方案
+
+- 选用 `highlight.js@11.11.1` core 加按需语言注册（`bash`、`kotlin`、`typescript`、`javascript`、`json`、`xml`、`css`），在 `apps/docs` 内用 Bun 安装并更新 `bun.lock`。理由：同步 API、SSR/构建兼容、随包打包运行时不发网络请求，体积比完整语言包小。
+- `CodeBlock` 在渲染前高亮并把 HTML token 重新切分为逐行片段；跨行 token 通过 span 栈在换行处闭合并在下一行重新打开，保持行号与每行 grid 布局。`text`/未知语言或高亮失败时退回纯文本。
+- Bash 在官方语法基础上补充 `bun` 为 built_in，使站点里的 Bun CLI 命令有可见着色。
+- 在 `styles.css` 增加 Light/Dark 两套 `--code-*` 语义变量，在 `.kui-code` 下为 keyword、string、comment、number、function/title、type/property、meta 等 token 定义克制配色，comment 使用斜体。
+
+### 已运行
+
+- `cd apps/docs && bun run typecheck`：通过。
+- `cd apps/docs && bun run build`：通过（Vite 7.3.6 / TanStack Start 1.168.33）。
+- `cd apps/docs && bun run deploy:dry-run`：通过，wrangler 4.152.0 `--dry-run --strict`，读取 client assets，未上传。
+- 本地 `bun run preview` + Playwright 1.57.0 无头 Google Chrome，遍历 `/`、`/docs`、`/docs/installation`、`/docs/theming`、`/docs/components/button`、`/docs/architecture`，覆盖 1296×900 与 390×844、Light 与 Dark 共 24 组：
+  - 无控制台错误 / page error，无页面横向溢出。
+  - 所有代码块行文本都在 `pre` 内，`scrollWidth <= clientWidth`，390 下长行正常换行，行号与行内容对齐。
+  - `bash` 与 `kotlin` 代码块均产生高亮 token，每块至少 2 种可见颜色（含默认前景色），token 颜色与代码块背景对比度均 ≥ 4.0；`text` 代码块保持纯文本回退。
+  - 左上角语言标签与 Copy 按钮保留；每个页面首个代码块点击后文字变为 Copied，剪贴板内容为原始源码（首页为两条完整 Bun 命令，Button 页为 `bun tooling/cli/src/index.ts add button`）。
+  - 截图（本地证据，按 `.gitignore` 未提交）：`docs/artifacts/highlight-<route>-<1296|390>-<light|dark>.png`，共 24 张。
+
+### 未验证 / 说明
+
+- 站点现有样例没有跨行注释/字符串；逐行重开 span 的逻辑已实现，但未用真实多行 token 样例做浏览器断言。
+- `typescript` / `javascript` / `json` / `xml` / `css` 仅注册，站点当前没有这些语言的代码块，未做渲染断言。
+- 仅验证 Chrome 无头渲染，未验证 Firefox / Safari 或真实 CLI 复制以外的系统剪贴板差异。
+- 未执行 `bun run deploy`（按边界不部署）。

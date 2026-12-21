@@ -25,6 +25,13 @@
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --code-keyword: oklch(0.46 0.16 285);
+  --code-string: oklch(0.47 0.12 150);
+  --code-comment: oklch(0.5 0 0);
+  --code-number: oklch(0.53 0.15 45);
+  --code-function: oklch(0.47 0.14 250);
+  --code-type: oklch(0.46 0.11 210);
+  --code-meta: oklch(0.5 0.12 320);
 }
 
 .dark {
@@ -47,6 +54,13 @@
   --input: oklch(0.32 0 0);
   --ring: oklch(0.556 0 0);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --code-keyword: oklch(0.8 0.1 290);
+  --code-string: oklch(0.79 0.1 150);
+  --code-comment: oklch(0.68 0 0);
+  --code-number: oklch(0.82 0.1 65);
+  --code-function: oklch(0.79 0.09 245);
+  --code-type: oklch(0.81 0.08 210);
+  --code-meta: oklch(0.79 0.09 320);
 }
 
 @theme inline {
@@ -120,6 +134,62 @@
   .kui-code::-webkit-scrollbar-thumb {
     background: var(--muted-foreground);
     border-radius: 999px;
+  }
+
+  .kui-code .hljs-keyword,
+  .kui-code .hljs-literal,
+  .kui-code .hljs-selector-tag,
+  .kui-code .hljs-doctag {
+    color: var(--code-keyword);
+  }
+
+  .kui-code .hljs-string,
+  .kui-code .hljs-regexp,
+  .kui-code .hljs-addition,
+  .kui-code .hljs-template-tag,
+  .kui-code .hljs-template-variable {
+    color: var(--code-string);
+  }
+
+  .kui-code .hljs-comment,
+  .kui-code .hljs-quote {
+    color: var(--code-comment);
+    font-style: italic;
+  }
+
+  .kui-code .hljs-number,
+  .kui-code .hljs-symbol,
+  .kui-code .hljs-bullet,
+  .kui-code .hljs-link {
+    color: var(--code-number);
+  }
+
+  .kui-code .hljs-title,
+  .kui-code .hljs-section,
+  .kui-code .hljs-name {
+    color: var(--code-function);
+  }
+
+  .kui-code .hljs-type,
+  .kui-code .hljs-built_in,
+  .kui-code .hljs-class .hljs-title,
+  .kui-code .hljs-title.class_,
+  .kui-code .hljs-attr,
+  .kui-code .hljs-attribute,
+  .kui-code .hljs-property {
+    color: var(--code-type);
+  }
+
+  .kui-code .hljs-meta,
+  .kui-code .hljs-meta .hljs-keyword,
+  .kui-code .hljs-tag,
+  .kui-code .hljs-selector-id,
+  .kui-code .hljs-selector-class {
+    color: var(--code-meta);
+  }
+
+  .kui-code .hljs-deletion {
+    color: var(--destructive);
   }
 
   :focus-visible {
