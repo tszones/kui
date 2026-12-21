@@ -51,7 +51,7 @@ function HomePage() {
             A source-first component system for Compose Multiplatform. v0.1 is the scaffold: Neutral tokens, a Button preview, and the registry shape.
           </p>
         </div>
-        <div className="mx-auto mt-8 max-w-2xl">
+        <div className="mx-auto mt-8 min-w-0 max-w-2xl">
           <CodeBlock code={install} language="bash" />
           <p className="mt-3 text-center text-sm text-muted-foreground">
             Prints the registry plan. Does not copy files, and the packages are not published.

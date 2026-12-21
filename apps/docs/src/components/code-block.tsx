@@ -23,7 +23,7 @@ export function CodeBlock({
   }
 
   return (
-    <div className={cn("max-w-full overflow-hidden rounded-lg border bg-muted", className)}>
+    <div className={cn("min-w-0 max-w-full overflow-hidden rounded-lg border bg-muted", className)}>
       <div className="flex items-center justify-between border-b px-4 py-2">
         <span className="font-mono text-xs text-muted-foreground">{language}</span>
         <button
@@ -34,14 +34,12 @@ export function CodeBlock({
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="max-w-full overflow-x-auto px-4 py-4 text-sm leading-6 text-foreground">
-        <code className="block font-mono">
+      <pre className="kui-code min-w-0 max-w-full overflow-x-auto px-4 py-4 text-sm leading-6 text-foreground">
+        <code className="block min-w-0 font-mono">
           {lines.map((line, index) => (
-            <span key={index} className="block whitespace-pre">
-              <span className="mr-4 inline-block w-5 text-right text-muted-foreground select-none">
-                {index + 1}
-              </span>
-              {line.length > 0 ? line : " "}
+            <span key={index} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4">
+              <span className="text-right text-muted-foreground select-none">{index + 1}</span>
+              <span className="min-w-0 whitespace-pre-wrap break-words">{line.length > 0 ? line : " "}</span>
             </span>
           ))}
         </code>

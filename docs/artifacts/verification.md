@@ -11,8 +11,10 @@
 - `bun run preview` 在 `http://127.0.0.1:4317`。`compatibility_date` 用 `2026-10-26`，因为这版 workerd 不接受 `2026-12-21`。
 - Chrome headless（Playwright 1.57.0，系统 Google Chrome）检查了 `/`、`/docs`、`/docs/installation`、`/docs/theming`、`/docs/components/button`、`/docs/architecture`。
 - 视口 1296 与 390，Light 与 Dark。无控制台错误，无页面横向溢出。
-- 首页第一屏是标题、bash 代码块（`init` 与 `add button`，带行号和 Copy）和 Button 预览。1296 下两条命令完整可见。390 下长命令在代码块内横向滚动，页面本身不溢出。
-- Button 文档的 Installation 代码块在 1296 视口内显示 `bun tooling/cli/src/index.ts add button`，浅色和深色都能读到。
+- 首页第一屏是标题、bash 代码块（`init` 与 `add button`，带行号和 Copy）和 Button 预览。1296 下两条命令各占一行。390 下按空格换行，`button` 单独落到下一行，没有被裁切。
+- 首页、Installation、Theming、Button 的代码块在 390 和 1296、浅色和深色下，每一行的文字都落在代码块边框内，页面没有横向溢出。
+- 点击首页 Copy，剪贴板是 `bun tooling/cli/src/index.ts init` 加换行再加 `bun tooling/cli/src/index.ts add button`。点击 Button 页第一个 Copy，剪贴板是 `bun tooling/cli/src/index.ts add button`。按钮文字变为 Copied。
+- Button 文档的 Installation 代码块在 1296 视口内显示完整命令，浅色和深色都能读到。
 - 桌面点击 Default 按钮，状态文字变为 “Default clicked.”。Installation 链接进入 `/docs/installation`。
 - 390 宽度打开菜单，Design tokens 进入 `/docs/theming`。
 - 未知路径显示 Page not found。
