@@ -33,6 +33,7 @@ const colors = [
   ["accent", "bg-accent", "Hover"],
   ["destructive", "bg-destructive", "Danger"],
   ["border", "bg-border", "Hairline"],
+  ["input", "bg-input", "Field border"],
   ["ring", "bg-ring", "Focus"],
 ] as const;
 
@@ -45,7 +46,7 @@ function ThemingPage() {
     >
       <DocSection id="colors" title="Colors">
         <p>
-          Same names as the Kotlin <code className="font-mono">KuiColors</code> scaffold: background, foreground, card, primary, secondary, muted, accent, destructive, border, input, and ring, each with a foreground where the pair is meaningful.
+          Same fields as the Kotlin <code className="font-mono">KuiColors</code> data class: background/foreground, card/cardForeground, primary/primaryForeground, secondary/secondaryForeground, muted/mutedForeground, accent/accentForeground, destructive/destructiveForeground, border, input, and ring. Light and Dark provide separate Neutral values for the same semantic names.
         </p>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {colors.map(([name, swatch, role]) => (
@@ -60,7 +61,7 @@ function ThemingPage() {
         </ul>
       </DocSection>
       <DocSection id="type" title="Typography">
-        <p>The docs site uses Geist, installed as a font file with Bun, not fetched at build time from a CDN. Compose will not embed that font. The scale below is the documentation scale.</p>
+        <p>The docs site uses Geist, installed as a font file with Bun, not fetched at build time from a CDN. Compose components use the platform default font. The scale below is the documentation scale.</p>
         <div className="space-y-4 rounded-xl border p-5">
           <p className="text-3xl font-bold tracking-tight">Page title</p>
           <p className="text-2xl font-semibold tracking-tight">Section</p>
@@ -70,7 +71,7 @@ function ThemingPage() {
         </div>
       </DocSection>
       <DocSection id="radius" title="Radius">
-        <p>Base radius is 10px. Buttons use 8px. The homepage calls to action are fully rounded, matching the docs chrome, not the component radius.</p>
+        <p><code className="font-mono">KuiRadius</code> provides sm 6px, md 8px, and lg 10px. Buttons use md (8px). The homepage calls to action are fully rounded, matching the docs chrome, not the component radius.</p>
         <div className="flex flex-wrap gap-4">
           <div className="grid size-16 place-items-center rounded-sm border bg-muted text-xs">6</div>
           <div className="grid size-16 place-items-center rounded-md border bg-muted text-xs">8</div>
@@ -78,7 +79,7 @@ function ThemingPage() {
         </div>
       </DocSection>
       <DocSection id="spacing" title="Spacing">
-        <p>4, 8, 12, 16, 24, 32. The bars are the token, not decoration.</p>
+        <p><code className="font-mono">KuiSpacing</code> provides xs 4, sm 8, md 12, lg 16, xl 24, and xxl 32. The bars are the token, not decoration.</p>
         <div className="space-y-2">
           {[4, 8, 12, 16, 24, 32].map((px) => (
             <div key={px} className="flex items-center gap-3">
@@ -102,11 +103,11 @@ function ThemingPage() {
         </div>
       </DocSection>
       <DocSection id="motion" title="Motion">
-        <p>120ms for color and small state changes. 180ms for larger transitions. Easing is a standard ease-out. Reduced motion turns transitions off.</p>
+        <p><code className="font-mono">KuiMotion</code> provides fast 120ms for color and small state changes and base 180ms for larger transitions. Button color changes animate with the fast duration. The docs site turns CSS transitions off under reduced motion.</p>
       </DocSection>
       <DocSection id="appearance" title="Light and dark">
         <p>
-          The header toggle writes <code className="font-mono">kui-theme</code> to localStorage. With no saved value, the first visit follows the system preference. In Compose, the same switch is <code className="font-mono">KuiAppearance.System</code>, <code className="font-mono">Light</code>, or <code className="font-mono">Dark</code>. The composable does not apply the colors yet.
+          The header toggle writes <code className="font-mono">kui-theme</code> to localStorage. With no saved value, the first visit follows the system preference. In Compose, <code className="font-mono">KuiAppearance.System</code> follows the platform dark-mode setting, while <code className="font-mono">Light</code> and <code className="font-mono">Dark</code> select the Neutral palette. <code className="font-mono">KuiTheme</code> provides colors, radius, spacing, and motion through CompositionLocals; passing an explicit <code className="font-mono">colors</code> argument overrides appearance.
         </p>
         <CodeBlock code={themeExample} language="kotlin" />
       </DocSection>

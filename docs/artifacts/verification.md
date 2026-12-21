@@ -107,3 +107,35 @@
 - `typescript` / `javascript` / `json` / `xml` / `css` 仅注册，站点当前没有这些语言的代码块，未做渲染断言。
 - 仅验证 Chrome 无头渲染，未验证 Firefox / Safari 或真实 CLI 复制以外的系统剪贴板差异。
 - 未执行 `bun run deploy`（按边界不部署）。
+
+## 2026-12-21：CLI 真实安装与文档站现状修正
+
+分支：`tszones/kotlin-ui-cli-docs-sync`（基于 `tszones/kotlin-ui-docs-highlight` @ `04d9e0d`）。修改 `tooling/cli`、CLI 测试、`apps/docs` 文案/样例、根 `package.json` 检查脚本及相关 README/AGENTS/架构文档；未修改 `core/ui` 与 `registry` 的 Kotlin 源码，未部署、未发布 Maven/npm、未 push、未合并 `main`。
+
+### 已运行
+
+- `bun run check`：通过。依次执行：
+  - `bun run check:registry` → `Registry matches core/ui.`
+  - `bun run check:kotlin` → `./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`，`BUILD SUCCESSFUL`（jvmTest 与 compileKotlin 通过/缓存命中）。
+  - `bun run check:cli` → `bun test tooling/cli`，11 pass / 0 fail（临时目录测试 `init`、不覆盖已有配置、缺少配置与未知组件报错、theme→button 顺序、自定义目录、幂等、冲突不覆盖并非零退出、`--dry-run` 无写入、`list`）。测试只写系统临时目录并清理，不污染仓库。
+- 临时目录实际运行 CLI：
+  - `bun <repo>/tooling/cli/src/index.ts init` 生成 `kui.json`（Neutral / multiplatform / `composeApp/src/commonMain/kotlin`、`ui/components`、`ui/theme`）。
+  - `add button` 先写 5 个 theme 文件、再写 3 个 button 文件到 `composeApp/src/commonMain/kotlin/ui/theme/` 与 `ui/components/button/`。
+  - 修改本地 `KuiButton.kt` 后再次 `add button`：7 个相同文件跳过，`KuiButton.kt` 列为 conflict 且保持本地修改，退出码 1。
+  - 再次 `init`：提示 `kui.json already exists`，不覆盖，退出码 1。
+- `cd apps/docs && bun run typecheck`：通过（tsc 5.9.3，无输出）。
+- `cd apps/docs && bun run build`：通过（Vite 7.3.6 / TanStack Start 1.168.33）。
+- `cd apps/docs && CI=1 bun run deploy:dry-run`：通过（wrangler 4.152.0，读取 client assets，无上传、无部署）。
+- 本地 `bun run preview` + Playwright 1.62.1 系统 Google Chrome 无头，遍历 `/`（Home）、`/docs`（Introduction）、`/docs/installation`、`/docs/theming`、`/docs/components/button`、`/docs/architecture`，覆盖 1296×900 与 390×844、Light 与 Dark 共 24 组：
+  - 无控制台错误与 page error；无页面横向溢出；代码块行与 `pre` 均不横向溢出。
+  - `bash` / `kotlin` 代码块均有 highlight.js token，`architecture` 的 `text` 树保持纯文本；Introduction 当前没有代码块（无 Copy/高亮断言对象），其余 5 个有代码块的页面首个 Copy 点击后显示 Copied，剪贴板内容与对应样例一致。
+  - Home 与 Button 页的 React 预览点击 Default 显示 “Default clicked.”，Button 页点击 Link 显示 “Link clicked.”，Loading 按钮 disabled 且含旋转 spinner。
+  - Light/Dark 由 emulated color-scheme 驱动页面 `dark` class；另验证 header 主题按钮切换后 `localStorage["kui-theme"] = "dark"`。
+  - 截图（本地证据，按 `.gitignore` 未提交）：`docs/artifacts/cli-docs-<home|introduction|installation|theming|button|architecture>-<1296|390>-<light|dark>.png`，共 24 张。
+- `git status`：提交前仅包含本任务文件；提交后干净。
+
+### 未验证 / 说明
+
+- Android / iOS 仍只做了编译验证，没有设备或模拟器运行；本任务没有重跑 `./gradlew :apps:showcase:run` 的 GUI。
+- 未验证 Firefox / Safari 或真实移动设备；浏览器检查为 Chrome 无头。
+- 未执行 `wrangler deploy` / `bun run docs:deploy`，未发布 npm/Maven 包，未 push。

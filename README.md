@@ -1,6 +1,6 @@
 # Kotlin UI
 
-面向 Compose Multiplatform 的 source-first 组件系统。组件源码复制进业务项目，而不是作为运行时黑盒依赖。当前是 v0.1：Gradle 工程、`KuiTheme`、`KuiButton` 与 Desktop Showcase 已可编译运行。
+面向 Compose Multiplatform 的 source-first 组件系统。组件源码复制进业务项目，而不是作为运行时黑盒依赖。当前是 v0.1：Gradle 工程、`KuiTheme`、`KuiButton`、Desktop Showcase 与可真实复制源码的 Bun CLI。
 
 ## 当前状态
 
@@ -10,8 +10,8 @@
 - `apps/showcase` 是 Compose Desktop 宿主，`./gradlew :apps:showcase:run` 可启动，展示全部 variant / size / disabled / loading 并切换 Light/Dark。
 - `core/ui` JVM 编译与 `jvmTest` 通过；Android Kotlin 编译与 iOS Arm64 klib 编译也已通过（未跑 Android/iOS 实机）。
 - `registry/` 与 `core/ui` 对应源码通过 `bun run registry:sync` 同步，`bun run registry:check` 校验一致。
-- 文档站已部署到 `kui.tszones.com`（由前序任务完成）。本任务没有修改 `apps/docs`，也没有执行 `wrangler deploy`。
-- CLI 用 Bun 编写，`init` / `add` / `list` 仍只打印计划，不复制文件。没有发布到 Maven 或 npm。
+- 文档站已部署到 `kui.tszones.com`（由前序任务完成）；本任务更新了站内文案与样例，没有执行 `wrangler deploy`。
+- CLI 用 Bun 编写：`init` 在当前项目写 `kui.json`（不覆盖已有文件），`add <item>` 读取 `kui.json`、按 `registryDependencies` 依赖顺序复制源码、跳过相同文件、对内容不同的已有文件报告冲突并以非零退出，支持 `--dry-run`；`list` / `help` 可用。测试在 `tooling/cli/test`，不污染仓库。没有发布到 Maven 或 npm。
 
 ## 目录
 
@@ -24,7 +24,8 @@
 | `mise.toml` | 固定 Bun 1.4.3（JDK 17 由系统提供） |
 | `.githooks/pre-commit` | 提交前校验 `registry/` 与 `core/ui` 一致 |
 | `AGENTS.md` | 仓库协作规范、边界与提交要求 |
-| `tooling/cli` | Bun CLI（只打印计划） |
+| `tooling/cli` | Bun CLI（`init` / `add` / `list`，真实复制源码并保护已有文件） |
+| `tooling/cli/README.md` | CLI 用法、`kui.json` 字段与目标路径映射、冲突保护与测试说明 |
 | `tooling/sync-registry.ts` | 把 `core/ui` 源码同步/校验到 `registry` |
 | `docs/architecture.md` | 架构、source-first 边界、token、阶段 |
 | `docs/artifacts/verification.md` | 验证记录与未验证项 |
@@ -39,11 +40,12 @@
 bun run check
 ```
 
-它先执行 `bun run check:registry`（`bun tooling/sync-registry.ts --check`，校验 `registry/` 与 `core/ui` 一致），再执行 `bun run check:kotlin`（`./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`）。两项也可单独运行：
+它依次执行 `bun run check:registry`（`bun tooling/sync-registry.ts --check`，校验 `registry/` 与 `core/ui` 一致）、`bun run check:kotlin`（`./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`）和 `bun run check:cli`（`bun test tooling/cli`，用临时目录测试 CLI，不污染仓库）。三项也可单独运行：
 
 ```bash
 bun run check:registry
 bun run check:kotlin
+bun run check:cli
 ```
 
 ### Pre-commit 钩子
@@ -107,12 +109,16 @@ bun run registry:check
 
 ## CLI
 
+在目标 Compose 项目目录中运行仓库里的脚本（或 `cd` 到目标目录后用脚本绝对路径调用）：
+
 ```bash
-bun run cli help
-bun run cli list
-bun run cli init
-bun run cli add button
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts init
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button --dry-run
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts list
 ```
+
+在仓库根目录调试时也可用 `bun run cli <command>`；它会以当前 cwd 作为目标项目。默认 `kui.json` 把文件写到 `composeApp/src/commonMain/kotlin/ui/theme/` 和 `composeApp/src/commonMain/kotlin/ui/components/button/`。已有且内容不同的文件不会被覆盖，命令会列出冲突并非零退出。完整字段与路径映射见 `tooling/cli/README.md`。
 
 ## 未验证 / 遗留
 

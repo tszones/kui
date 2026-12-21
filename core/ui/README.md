@@ -2,7 +2,7 @@
 
 Kotlin Multiplatform module for developing and testing Kotlin UI components. Package: `dev.kui`.
 
-This module is not the runtime users should depend on. `kui add` is meant to copy sources from `registry/` into the user's project. `core/ui` exists so the same components can be built and previewed inside this repository.
+This module is not the runtime users should depend on. `kui add` copies sources from `registry/` into the user's project. `core/ui` exists so the same components can be built and previewed inside this repository.
 
 What is here now:
 

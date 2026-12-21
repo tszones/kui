@@ -15,6 +15,7 @@
     "registry:check": "bun tooling/sync-registry.ts --check",
     "check:registry": "bun tooling/sync-registry.ts --check",
     "check:kotlin": "./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin",
-    "check": "bun run check:registry && bun run check:kotlin"
+    "check:cli": "bun test tooling/cli",
+    "check": "bun run check:registry && bun run check:kotlin && bun run check:cli"
   }
 }

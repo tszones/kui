@@ -2,7 +2,7 @@
 
 This directory is the source distribution index. It is not a Gradle module and not a published package.
 
-`registry.json` is the index the CLI reads. Paths inside it are relative to this directory. `target` is where a future `kui add` would place the file inside a user's Compose source set, under `ui/`.
+`registry.json` is the index the CLI reads. Paths inside it are relative to this directory. `target` is the logical path under `ui/`; `kui add` maps `ui/theme/` and `ui/components/` to the `sourceDir`, `themeDir`, and `componentsDir` configured in `kui.json`.
 
 Two dependency fields:
 
@@ -18,4 +18,4 @@ bun run registry:check
 
 The script maps each `registry.json` `files[].target` (`ui/...`) back to `core/ui/src/commonMain/kotlin/dev/kui/...`. When adding a public source file or dependency, update `registry.json` first, then run the sync script.
 
-The CLI does not copy files. See `tooling/cli`.
+`kui add` copies these files in dependency order, skips identical existing files, and reports differing files as conflicts without overwriting them. See `tooling/cli/README.md`.

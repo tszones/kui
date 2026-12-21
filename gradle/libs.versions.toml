@@ -1,5 +1,4 @@
-# Planned baseline from the Kotlin UI v0.1 design note.
-# Not verified by a Gradle sync in this scaffold.
+# Verified toolchain baseline: synced, compiled, and tested in this repository.
 # Kotlin 2.5.0 / Compose Multiplatform 1.13.0 / Gradle 9.8.1 / AGP 9.4.1.
 
 [versions]

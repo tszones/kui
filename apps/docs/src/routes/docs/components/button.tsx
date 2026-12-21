@@ -8,7 +8,7 @@ export const Route = createFileRoute("/docs/components/button")({
   head: () => ({
     meta: [
       { title: "Button · Kotlin UI" },
-      { name: "description", content: "Neutral button variants, sizes, disabled, and loading. Kotlin source is still a scaffold." },
+      { name: "description", content: "Neutral button variants, sizes, disabled, loading, and focus. Distributed as Kotlin source." },
     ],
   }),
   component: ButtonPage,
@@ -26,27 +26,29 @@ const rows = [
   ["onClick", "() -> Unit", "—", "Invoked when the control is activated."],
   ["modifier", "Modifier", "Modifier", "Compose modifier."],
   ["variant", "KuiButtonVariant", "Default", "Default, Secondary, Outline, Ghost, Destructive, Link."],
-  ["size", "KuiButtonSize", "Medium", "Small, Medium, Large. Icon is reserved and not shown here."],
+  ["size", "KuiButtonSize", "Medium", "Small, Medium, Large, Icon."],
   ["enabled", "Boolean", "true", "When false, input is ignored."],
-  ["loading", "Boolean", "false", "Busy state. The scaffold does not draw a spinner."],
-  ["content", "@Composable () -> Unit", "—", "Label or custom content."],
+  ["loading", "Boolean", "false", "Busy state. Ignores clicks, draws a spinner, and sets stateDescription to Loading."],
+  ["content", "@Composable () -> Unit", "—", "Label or custom content. KuiButtonText draws a label using the button's content color and text style."],
 ];
 
 function ButtonPage() {
   return (
     <DocPage
       title="Button"
-      description="Displays a button that triggers an action. The preview is React, using the Neutral tokens. The Kotlin function is the API scaffold in registry/components/button."
+      description="Displays a button that triggers an action. The preview is React, using the Neutral tokens. The Kotlin KuiButton in registry/components/button is implemented with Compose Foundation and covered by JVM tests."
       toc={toc}
     >
       <DocSection id="preview" title="Preview">
         <ButtonPreview showLink />
       </DocSection>
       <DocSection id="installation" title="Installation">
-        <p>Not an install. This prints the registry plan and exits without copying files.</p>
-        <CodeBlock code={"bun tooling/cli/src/index.ts add button\n"} language="bash" />
         <p>
-          <code className="font-mono">button</code> declares a registry dependency on <code className="font-mono">theme</code>. A finished CLI would install those theme files first.
+          Run <code className="font-mono">kui init</code> in your project first, then add the button from your project directory:
+        </p>
+        <CodeBlock code={"bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button\n"} language="bash" />
+        <p>
+          <code className="font-mono">button</code> declares a registry dependency on <code className="font-mono">theme</code>. The CLI installs the theme files first and then the button files. Existing files with different content are left untouched and reported as conflicts with a non-zero exit; <code className="font-mono">--dry-run</code> previews the copy.
         </p>
       </DocSection>
       <DocSection id="usage" title="Usage">
@@ -80,7 +82,7 @@ function ButtonPage() {
       </DocSection>
       <DocSection id="source" title="Source">
         <p>
-          Distribution file <code className="font-mono">registry/components/button/files/KuiButton.kt</code>. The body calls <code className="font-mono">content()</code> and nothing else.
+          Distribution file <code className="font-mono">registry/components/button/files/KuiButton.kt</code>, alongside <code className="font-mono">KuiButtonVariant.kt</code> and <code className="font-mono">KuiButtonSize.kt</code>. The excerpt below shows the signature, theme lookups, click handling, loading state, and <code className="font-mono">KuiButtonText</code>.
         </p>
         <CodeBlock code={buttonSource} language="kotlin" />
       </DocSection>

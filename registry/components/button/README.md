@@ -4,4 +4,4 @@
 
 `KuiButton` draws its own background, border, radius, hover/pressed colors, focus ring, disabled opacity, and loading spinner using Compose Foundation only. Content supplied to the `content` slot can use `KuiButtonText` or read `LocalKuiButtonContentColor` / `LocalKuiButtonTextStyle`.
 
-Installing it later also requires the `theme` registry item (`registryDependencies`). Keep this directory in sync with `bun run registry:sync`.
+Installing it with `kui add button` also installs the `theme` registry item (`registryDependencies`) first. Keep this directory in sync with `bun run registry:sync`.

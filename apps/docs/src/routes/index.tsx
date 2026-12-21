@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ButtonPreview } from "@/components/button-preview";
 import { CodeBlock } from "@/components/code-block";
-import { buttonUsage } from "@/content/samples";
+import { buttonUsage, installCommands } from "@/content/samples";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -16,18 +16,14 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const install = `bun tooling/cli/src/index.ts init
-bun tooling/cli/src/index.ts add button
-`;
-
 const features = [
   {
     title: "Source-owned",
-    body: "kui add is meant to copy Kotlin source into your repository. You edit it. Applications should not take a runtime dependency on core/ui.",
+    body: "kui add copies Kotlin source from the registry into your repository. You edit it. Applications do not take a runtime dependency on core/ui.",
   },
   {
     title: "Compose Multiplatform",
-    body: "Components are planned for commonMain first, with Android, iOS, and desktop source sets only where the platform actually differs. Those targets have not been compiled.",
+    body: "Components live in commonMain, with platform source sets only where the platform differs. JVM tests pass, Android and iOS targets compile, and the Desktop Showcase runs locally. Android and iOS have not been run on a device or simulator.",
   },
   {
     title: "Design tokens",
@@ -35,7 +31,7 @@ const features = [
   },
   {
     title: "AI-ready registry",
-    body: "Each item has machine-readable files, Gradle dependencies, and registry dependencies. The index exists. The installer does not.",
+    body: "Each item declares machine-readable files, Gradle dependencies, and registry dependencies. kui add resolves that graph and copies the files.",
   },
 ];
 
@@ -48,13 +44,13 @@ function HomePage() {
             Build beautiful Kotlin applications with source-owned components.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-            A source-first component system for Compose Multiplatform. v0.1 is the scaffold: Neutral tokens, a Button preview, and the registry shape.
+            A source-first component system for Compose Multiplatform. v0.1 includes Neutral tokens, a working KuiButton with a Desktop Showcase, and a Bun CLI that copies the source into your project.
           </p>
         </div>
         <div className="mx-auto mt-8 min-w-0 max-w-2xl">
-          <CodeBlock code={install} language="bash" />
+          <CodeBlock code={installCommands} language="bash" />
           <p className="mt-3 text-center text-sm text-muted-foreground">
-            Prints the registry plan. Does not copy files, and the packages are not published.
+            Run in your project directory. Copies the Kotlin source; nothing is published to Maven or npm.
           </p>
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -79,7 +75,7 @@ function HomePage() {
         </h2>
         <ButtonPreview />
         <p className="mt-3 text-center text-sm text-muted-foreground">
-          React preview of the Neutral button. The Kotlin source is a scaffold and has not been compiled.
+          React preview of the Neutral button. The Kotlin KuiButton is implemented, covered by JVM tests, and run in the Desktop Showcase.
         </p>
       </section>
 
@@ -88,7 +84,7 @@ function HomePage() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight">The component lives in your project</h2>
             <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
-              The call below is the intended Kotlin API. <code className="font-mono text-foreground">KuiButton</code> does not paint yet. Copying it into an app is what <code className="font-mono text-foreground">kui add button</code> will do later, together with the theme files it depends on.
+              The call below is the Kotlin API. <code className="font-mono text-foreground">KuiButton</code> is implemented and tested. <code className="font-mono text-foreground">kui add button</code> copies it into your project together with the theme files it depends on.
             </p>
           </div>
           <CodeBlock code={buttonUsage} language="kotlin" />

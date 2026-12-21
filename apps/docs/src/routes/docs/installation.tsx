@@ -9,7 +9,7 @@ export const Route = createFileRoute("/docs/installation")({
       { title: "Installation · Kotlin UI" },
       {
         name: "description",
-        content: "v0.1 CLI commands and the Gradle dependencies components will need. Nothing is published yet.",
+        content: "Install Kotlin UI source with the Bun CLI, plus the Gradle dependencies the components use.",
       },
     ],
   }),
@@ -27,35 +27,38 @@ function InstallationPage() {
   return (
     <DocPage
       title="Installation"
-      description="Kotlin UI v0.1 is an engineering scaffold. These commands describe the interface. They do not install a published package."
+      description="Kotlin UI v0.1 is not a published package. The Bun CLI copies Kotlin source from this repository's registry into your project."
       toc={toc}
     >
       <DocSection id="status" title="Status">
         <p>
-          There is no Maven coordinate for Kotlin UI and no npm package for the CLI. Running the commands below from this repository prints a plan. It does not modify another project.
+          There is no Maven coordinate for Kotlin UI and no npm package for the CLI. The CLI runs from this repository with Bun 1.4.3 and edits only the target project directory.
         </p>
       </DocSection>
       <DocSection id="cli" title="CLI">
         <p>
-          The CLI is Bun, in <code className="font-mono">tooling/cli</code>. From the repository root:
+          The CLI is Bun, in <code className="font-mono">tooling/cli</code>. Run it from your Compose project directory, pointing at this repository's script, so <code className="font-mono">kui.json</code> and the copied files land in that project:
         </p>
         <CodeBlock code={installCommands} language="bash" />
         <p>
-          <code className="font-mono">init</code> describes a future <code className="font-mono">kui.json</code> (Neutral, multiplatform, source directories). <code className="font-mono">add button</code> reads <code className="font-mono">registry/registry.json</code> and lists the theme dependency and the files it would copy. <code className="font-mono">list</code> prints <code className="font-mono">theme</code> and <code className="font-mono">button</code>.
+          <code className="font-mono">init</code> writes <code className="font-mono">kui.json</code> with the Neutral theme, multiplatform platform, and the configured <code className="font-mono">sourceDir</code>, <code className="font-mono">componentsDir</code>, and <code className="font-mono">themeDir</code>. It never overwrites an existing file. <code className="font-mono">add button</code> reads <code className="font-mono">kui.json</code> and <code className="font-mono">registry/registry.json</code>, resolves the <code className="font-mono">button</code> to <code className="font-mono">theme</code> registry dependency, creates parent directories, and copies theme files first and then button files. Files are placed under <code className="font-mono">sourceDir</code> using <code className="font-mono">themeDir</code> or <code className="font-mono">componentsDir</code>. <code className="font-mono">list</code> prints <code className="font-mono">theme</code> and <code className="font-mono">button</code>.
+        </p>
+        <p>
+          Existing files are protected. An identical file is skipped. A file with different content is left untouched, listed as a conflict, and the command exits non-zero. <code className="font-mono">add button --dry-run</code> prints what would be written, skipped, or treated as a conflict without touching disk.
         </p>
       </DocSection>
       <DocSection id="gradle" title="Gradle">
         <p>
-          Copied components are expected to compile against Compose itself, not against <code className="font-mono">:core:ui</code>. The modules a user project will need:
+          Copied components compile against Compose itself, not against <code className="font-mono">:core:ui</code>. The modules a user project needs:
         </p>
         <CodeBlock code={gradleDeps} language="kotlin" />
-        <p>This repository has not run a Gradle sync, so these coordinates are the planned baseline, not a verified resolution.</p>
+        <p>These coordinates are synced and compiled in this repository: JVM tests pass and the Showcase compiles; Android and iOS targets compile but have not been run on a device or simulator.</p>
       </DocSection>
       <DocSection id="versions" title="Versions">
         <ul>
           <li>Kotlin 2.5.0</li>
           <li>Compose Multiplatform 1.13.0</li>
-          <li>Gradle 9.8.1 (wrapper not generated)</li>
+          <li>Gradle 9.8.1 (wrapper committed)</li>
           <li>Android Gradle Plugin 9.4.1</li>
           <li>JDK 17</li>
         </ul>

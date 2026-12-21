@@ -17,27 +17,29 @@ export function IntroductionDoc() {
     >
       <DocSection id="what-it-is" title="What it is">
         <p>
-          The first theme is Neutral. Components are planned to sit on Compose Runtime, Foundation, and UI, not on Material 3. Android, iOS, and desktop share <code className="font-mono">commonMain</code> unless a platform API forces a split.
+          The first theme is Neutral. Components sit on Compose Runtime, Foundation, UI, and Animation, not on Material 3. Android, iOS, and desktop share <code className="font-mono">commonMain</code> unless a platform API forces a split.
         </p>
         <p>
-          This website is the v0.1 documentation shell. It shows the design language and a Button preview. It does not claim a finished component library.
+          This website documents the current v0.1: Neutral tokens, <code className="font-mono">KuiTheme</code>, <code className="font-mono">KuiButton</code>, the Desktop Showcase, and the Bun CLI. The Button preview is a React rendering of the same tokens, not Kotlin output.
         </p>
       </DocSection>
       <DocSection id="source-first" title="Source-first">
         <p>
-          A traditional library is a Gradle dependency. Kotlin UI is meant to copy the component into your source tree with <code className="font-mono">kui add button</code>. After that, the file is yours.
+          A traditional library is a Gradle dependency. Kotlin UI copies the component into your source tree with <code className="font-mono">kui add button</code>. After that, the file is yours.
         </p>
         <p>
-          <code className="font-mono">core/ui</code> is where this repository develops components. <code className="font-mono">registry/</code> is the copy a user would receive. They are separate on purpose, and nothing rewrites one from the other yet.
+          <code className="font-mono">core/ui</code> is where this repository develops components. <code className="font-mono">registry/</code> is the copy the CLI installs. <code className="font-mono">bun run registry:sync</code> updates the registry from <code className="font-mono">core/ui</code>, and <code className="font-mono">bun run registry:check</code> verifies they match.
         </p>
       </DocSection>
       <DocSection id="v0-1" title="What v0.1 contains">
         <ul>
           <li>This docs site, including Light and Dark.</li>
-          <li>A Neutral token model and a Button API scaffold in Kotlin.</li>
-          <li>A registry index for <code className="font-mono">theme</code> and <code className="font-mono">button</code>.</li>
-          <li>A Bun CLI that prints <code className="font-mono">init</code>, <code className="font-mono">add</code>, and <code className="font-mono">list</code>.</li>
-          <li>A Gradle version catalog for the planned toolchain. It has not been synced.</li>
+          <li>A Neutral token model and <code className="font-mono">KuiTheme</code> providing colors, radius, spacing, and motion through CompositionLocals, with Light, Dark, and System appearance.</li>
+          <li><code className="font-mono">KuiButton</code> with six variants, four sizes, disabled and loading states, a loading spinner, focus ring, and <code className="font-mono">KuiButtonText</code>.</li>
+          <li>A Compose Desktop Showcase, run with <code className="font-mono">./gradlew :apps:showcase:run</code>.</li>
+          <li>A registry index for <code className="font-mono">theme</code> and <code className="font-mono">button</code>, synced from <code className="font-mono">core/ui</code> by <code className="font-mono">tooling/sync-registry.ts</code>.</li>
+          <li>A Bun CLI with real <code className="font-mono">init</code>, <code className="font-mono">add</code> (recursive registry dependencies, <code className="font-mono">--dry-run</code>, conflict protection), and <code className="font-mono">list</code>.</li>
+          <li>A Gradle wrapper and version catalog that sync and compile in this repository. The JVM tests pass; Android and iOS targets compile but have not been run on a device or simulator.</li>
         </ul>
         <p>
           Continue with <Link to="/docs/installation">Installation</Link>, <Link to="/docs/theming">Design tokens</Link>, or <Link to="/docs/components/button">Button</Link>.
@@ -46,9 +48,9 @@ export function IntroductionDoc() {
       <DocSection id="not-yet" title="What it does not">
         <ul>
           <li>No published Maven artifact and no published npm package.</li>
-          <li>No working file copy in the CLI.</li>
-          <li>No compiled Android, iOS, or desktop sample.</li>
-          <li>No claim that a larger component set already exists. Button is the only component sketched here.</li>
+          <li>No Android or iOS device or simulator run; those targets are compile-verified only.</li>
+          <li>No claim that a larger component set already exists. Button is the only component in v0.1.</li>
+          <li>No live Kotlin rendering in this site; the preview is React.</li>
         </ul>
       </DocSection>
     </DocPage>

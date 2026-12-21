@@ -2,7 +2,7 @@
   "name": "kotlin-ui",
   "version": "0.1.0",
   "style": "neutral",
-  "description": "Source-first Compose Multiplatform components. v0.1 index; the CLI does not copy these files yet.",
+  "description": "Source-first Compose Multiplatform components. v0.1 index; the CLI copies these files into a project.",
   "items": [
     {
       "name": "theme",

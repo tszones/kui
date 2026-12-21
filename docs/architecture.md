@@ -6,9 +6,9 @@ Kotlin UI v0.1 是 source-first 的 Compose Multiplatform 组件工程，不是�
 
 - `core/ui`：在本仓库里开发和测试组件的 Kotlin Multiplatform 模块，包名 `dev.kui`。业务工程不应该依赖它。
 - `registry/`：准备复制给用户的源码模板和 `registry.json`。`dependencies` 是 Gradle 模块（Compose Runtime / Foundation / UI / Animation）。`registryDependencies` 是其他 registry 项。`button` 依赖 `theme`。
-- `tooling/cli`：Bun / TypeScript CLI。`init`、`add`、`list` 只打印计划，不复制文件。不保留 Kotlin/JVM CLI。
+- `tooling/cli`：Bun / TypeScript CLI。`init` 写 `kui.json`（不覆盖已有文件），`add` 按 `registryDependencies` 依赖顺序复制源码到 `kui.json` 配置的路径，跳过相同文件，对内容不同的已有文件报告冲突并非零退出，支持 `--dry-run`；`list` / `help` 可用。不保留 Kotlin/JVM CLI。
 - `tooling/sync-registry.ts`：把 `core/ui/src/commonMain/kotlin/dev/kui/` 的源码覆盖到 `registry/` 对应文件，并支持 `--check` 校验。
-- `apps/docs`：TanStack Start 文档站，独立 `package.json` 与 `bun.lock`，已部署到 `kui.tszones.com`。本任务不修改它。
+- `apps/docs`：TanStack Start 文档站，独立 `package.json` 与 `bun.lock`，已部署到 `kui.tszones.com`。文案与样例随实现同步更新。
 - `apps/showcase`：Compose Desktop 宿主，通过 `./gradlew :apps:showcase:run` 运行，展示 `KuiTheme` 与 `KuiButton`。
 
 两份 Kotlin 源码（`core/ui` 与 `registry`）由 `bun run registry:sync` 保持同步，`bun run registry:check` 检查差异。
@@ -49,5 +49,5 @@ AGP 9.4.1 的 `com.android.kotlin.multiplatform.library` 插件使用 `kotlin { 
 1. Monorepo、registry 索引、文档站。已完成，文档站已上线。
 2. 真正生效的 `KuiTheme`。已完成并测试。
 3. 三端可编译的 Button 与 Desktop Showcase。已完成；Android/iOS 只验证编译，未跑实机。
-4. CLI 复制 button 及其 theme 依赖，且不覆盖用户改过的文件。未开始；当前 CLI 仍只打印计划。
+4. CLI 复制 button 及其 theme 依赖，且不覆盖用户改过的文件。已完成：`init` / `add` 真实写入文件，递归解析依赖，支持 `--dry-run` 与冲突报告；`bun test tooling/cli` 覆盖临时目录测试。
 5. 其余基础组件。未开始。文档不把它们写成已有组件。

@@ -9,7 +9,7 @@ Kotlin UI 是 source-first 的 Compose Multiplatform 组件系统：组件源码
 | `core/ui` | 组件开发模块（包名 `dev.kui`），业务项目不应依赖它 |
 | `registry/` | 分发给用户的源码模板与 `registry.json` |
 | `tooling/sync-registry.ts` | 把 `core/ui` 源码同步/校验到 `registry/` |
-| `tooling/cli` | Bun CLI（当前只打印计划，不复制文件） |
+| `tooling/cli` | Bun CLI（`init` 写配置，`add` 复制源码并保护已有文件，`list`/`help`） |
 | `apps/showcase` | Compose Desktop Showcase |
 | `apps/docs` | TanStack Start 文档站，独立 `package.json` 与 `bun.lock` |
 | `docs/` | 架构、验证记录 |
@@ -20,9 +20,10 @@ Kotlin UI 是 source-first 的 Compose Multiplatform 组件系统：组件源码
 提交前运行统一入口：
 
 ```bash
-bun run check            # registry 一致性检查 + :core:ui:jvmTest + :apps:showcase:compileKotlin
+bun run check            # registry 一致性检查 + :core:ui:jvmTest + :apps:showcase:compileKotlin + CLI 测试
 bun run check:registry   # 仅 registry 一致性
 bun run check:kotlin     # 仅 Kotlin 测试与 Showcase 编译
+bun run check:cli        # 仅 CLI 测试（bun test tooling/cli）
 ```
 
 其它常用命令：
