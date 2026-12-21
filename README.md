@@ -21,10 +21,40 @@
 | `apps/showcase` | Compose Desktop Showcase |
 | `core/ui` | 组件开发模块，包名 `dev.kui`，不是用户依赖 |
 | `registry` | 源码模板与 `registry.json` |
+| `mise.toml` | 固定 Bun 1.4.3（JDK 17 由系统提供） |
+| `.githooks/pre-commit` | 提交前校验 `registry/` 与 `core/ui` 一致 |
+| `AGENTS.md` | 仓库协作规范、边界与提交要求 |
 | `tooling/cli` | Bun CLI（只打印计划） |
 | `tooling/sync-registry.ts` | 把 `core/ui` 源码同步/校验到 `registry` |
 | `docs/architecture.md` | 架构、source-first 边界、token、阶段 |
 | `docs/artifacts/verification.md` | 验证记录与未验证项 |
+
+## 工具链与统一验证
+
+本机需要 Bun 1.4.3（`mise.toml` 固定）和 JDK 17（由系统提供，例如 `/usr/lib/jvm/java-17-openjdk-amd64`；`mise.toml` 不固定 Java，因为本机 mise 只装了 Java 25，固定 17 会触发下载）。可用 `mise exec -- bun --version` 验证 Bun。Gradle wrapper 已提交，无需安装 Gradle。
+
+提交前运行统一入口：
+
+```bash
+bun run check
+```
+
+它先执行 `bun run check:registry`（`bun tooling/sync-registry.ts --check`，校验 `registry/` 与 `core/ui` 一致），再执行 `bun run check:kotlin`（`./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`）。两项也可单独运行：
+
+```bash
+bun run check:registry
+bun run check:kotlin
+```
+
+### Pre-commit 钩子
+
+`.githooks/pre-commit` 是轻量门禁：只运行 `bun tooling/sync-registry.ts --check`，不联网、不安装依赖；PATH 中找不到 Bun 时会提示并失败。每个 clone/worktree 启用一次：
+
+```bash
+git config core.hooksPath .githooks
+```
+
+根 `AGENTS.md` 记录了仓库结构、边界、提交规范与文档同步要求。
 
 ## 运行文档站
 

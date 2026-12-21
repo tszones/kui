@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+# Lightweight pre-commit gate: keep registry/ in sync with core/ui.
+# Enable once per clone/worktree with: git config core.hooksPath .githooks
+set -eu
+
+if ! command -v bun >/dev/null 2>&1; then
+  echo "pre-commit: bun not found in PATH." >&2
+  echo "pre-commit: install Bun 1.4.3 (see README / mise.toml), then retry." >&2
+  exit 1
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+echo "pre-commit: checking registry matches core/ui..."
+bun tooling/sync-registry.ts --check

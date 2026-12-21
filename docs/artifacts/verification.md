@@ -1,5 +1,29 @@
 # 验证记录
 
+## 2026-12-21：工程流程加固（统一验证入口、mise、pre-commit、AGENTS.md）
+
+分支：`tszones/kotlin-ui-workflow-hardening`（基于 `main` @ `381e18e`）。未修改 `apps/docs` 源码、Kotlin 组件实现、`KuiTheme`、`KuiButton`；未新增 CI / workflow / `orca.yaml`；未 push、部署或发布。
+
+### 已运行
+
+- `mise --version`：2026.11.8 linux-x64。
+- `mise exec -- bun --version`：输出 `1.4.3`，由根 `mise.toml` 固定并实际生效。
+- `mise exec -- java -version`：输出 `openjdk version "17.0.21.1"`，来自系统 JDK 17（`/usr/lib/jvm/java-17-openjdk-amd64`）。`mise ls java` 仅安装 Java 25，因此 `mise.toml` 不固定 Java，只在注释与 README 说明需要 JDK 17，避免触发未验证的 JDK 下载。
+- `bun run check`：通过。先执行 `bun run check:registry`（`bun tooling/sync-registry.ts --check`，输出 `Registry matches core/ui.`），再执行 `bun run check:kotlin`（`./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`，`BUILD SUCCESSFUL`，`jvmTest` 与 `compileKotlin` 通过）。
+- `.githooks/pre-commit`：`chmod +x`，可执行。正常状态运行输出 `Registry matches core/ui.` 并返回 0。
+- 临时向 `registry/theme/files/KuiRadius.kt` 追加注释制造不一致：运行 `.githooks/pre-commit` 报 `Out of sync: theme/files/KuiRadius.kt differs from ...` 与 `Registry check failed: 1 mismatch(es).`，退出码 1；随后恢复文件，再次运行通过，`git status` 无残留改动。
+- 用 `PATH=/usr/bin:/bin .githooks/pre-commit` 模拟缺少 Bun：提示 `bun not found in PATH` 并退出码 1。
+- 在 `/home/shizheng/workspace/github/kotlin-ui` 执行 `git config core.hooksPath .githooks`，`git config --get core.hooksPath` 输出 `.githooks`（该设置与 worktree 共享）。主 checkout 当前仍在 `main`（尚无 `.githooks` 文件），钩子文件随本分支合并后在主 checkout 生效；本 worktree 已实际验证钩子通过/失败行为。
+- `git status`：改动提交前仅包含本任务文件；提交后干净。
+
+### 未验证 / 说明
+
+- 未在 Windows / shell 差异环境测试 `.githooks/pre-commit`。
+- 未由 mise 管理或下载 JDK 17；仅验证系统 JDK 17 可被 `mise exec --` 透传调用。
+- 未运行 `./gradlew :apps:showcase:run` 的 GUI 交互验证（本任务未改组件行为），也未运行 Android/iOS 实机或 `apps/docs` 构建/部署。
+- 未 push（仓库无 remote），未合并 `main`。
+
+
 ## 2026-12-21：Kotlin UI v0.1 Gradle / Theme / Button / Showcase
 
 分支：`tszones/kotlin-ui-v01-gradle-theme-button`。仓库无 git remote，未推送；本任务未修改/部署文档站，未发布任何包。

@@ -12,6 +12,9 @@
     "docs:deploy:dry-run": "bun --cwd apps/docs run deploy:dry-run",
     "cli": "bun tooling/cli/src/index.ts",
     "registry:sync": "bun tooling/sync-registry.ts",
-    "registry:check": "bun tooling/sync-registry.ts --check"
+    "registry:check": "bun tooling/sync-registry.ts --check",
+    "check:registry": "bun tooling/sync-registry.ts --check",
+    "check:kotlin": "./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin",
+    "check": "bun run check:registry && bun run check:kotlin"
   }
 }
