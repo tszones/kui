@@ -1,0 +1,56 @@
+import { Link } from "@tanstack/react-router";
+import { DocPage, DocSection } from "@/components/doc-page";
+
+const toc = [
+  { id: "what-it-is", label: "What it is" },
+  { id: "source-first", label: "Source-first" },
+  { id: "v0-1", label: "What v0.1 contains" },
+  { id: "not-yet", label: "What it does not" },
+];
+
+export function IntroductionDoc() {
+  return (
+    <DocPage
+      title="Introduction"
+      description="Kotlin UI is a source-first component system for Compose Multiplatform, in the spirit of shadcn/ui: you own the component source."
+      toc={toc}
+    >
+      <DocSection id="what-it-is" title="What it is">
+        <p>
+          The first theme is Neutral. Components are planned to sit on Compose Runtime, Foundation, and UI, not on Material 3. Android, iOS, and desktop share <code className="font-mono">commonMain</code> unless a platform API forces a split.
+        </p>
+        <p>
+          This website is the v0.1 documentation shell. It shows the design language and a Button preview. It does not claim a finished component library.
+        </p>
+      </DocSection>
+      <DocSection id="source-first" title="Source-first">
+        <p>
+          A traditional library is a Gradle dependency. Kotlin UI is meant to copy the component into your source tree with <code className="font-mono">kui add button</code>. After that, the file is yours.
+        </p>
+        <p>
+          <code className="font-mono">core/ui</code> is where this repository develops components. <code className="font-mono">registry/</code> is the copy a user would receive. They are separate on purpose, and nothing rewrites one from the other yet.
+        </p>
+      </DocSection>
+      <DocSection id="v0-1" title="What v0.1 contains">
+        <ul>
+          <li>This docs site, including Light and Dark.</li>
+          <li>A Neutral token model and a Button API scaffold in Kotlin.</li>
+          <li>A registry index for <code className="font-mono">theme</code> and <code className="font-mono">button</code>.</li>
+          <li>A Bun CLI that prints <code className="font-mono">init</code>, <code className="font-mono">add</code>, and <code className="font-mono">list</code>.</li>
+          <li>A Gradle version catalog for the planned toolchain. It has not been synced.</li>
+        </ul>
+        <p>
+          Continue with <Link to="/docs/installation">Installation</Link>, <Link to="/docs/theming">Design tokens</Link>, or <Link to="/docs/components/button">Button</Link>.
+        </p>
+      </DocSection>
+      <DocSection id="not-yet" title="What it does not">
+        <ul>
+          <li>No published Maven artifact and no published npm package.</li>
+          <li>No working file copy in the CLI.</li>
+          <li>No compiled Android, iOS, or desktop sample.</li>
+          <li>No claim that a larger component set already exists. Button is the only component sketched here.</li>
+        </ul>
+      </DocSection>
+    </DocPage>
+  );
+}
