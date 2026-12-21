@@ -1,0 +1,13 @@
+{
+  "name": "kotlin-ui",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "scripts": {
+    "docs:install": "bun install --cwd apps/docs",
+    "docs:dev": "bun --cwd apps/docs dev",
+    "docs:build": "bun --cwd apps/docs build",
+    "docs:preview": "bun --cwd apps/docs preview",
+    "cli": "bun tooling/cli/src/index.ts"
+  }
+}

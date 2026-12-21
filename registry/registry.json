@@ -1,0 +1,79 @@
+{
+  "name": "kotlin-ui",
+  "version": "0.1.0",
+  "style": "neutral",
+  "description": "Source-first Compose Multiplatform components. v0.1 index only; the CLI does not copy these files yet.",
+  "items": [
+    {
+      "name": "theme",
+      "title": "Theme",
+      "description": "Neutral semantic colors, radius, spacing, motion, and the KuiTheme entry point.",
+      "type": "registry:theme",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "theme/files/KuiColors.kt",
+          "target": "ui/theme/KuiColors.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiRadius.kt",
+          "target": "ui/theme/KuiRadius.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiSpacing.kt",
+          "target": "ui/theme/KuiSpacing.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiMotion.kt",
+          "target": "ui/theme/KuiMotion.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiTheme.kt",
+          "target": "ui/theme/KuiTheme.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "description": "A button that triggers an action. Variants, sizes, disabled, and loading are specified. The Kotlin body is a v0.1 scaffold.",
+      "type": "registry:ui",
+      "category": "action",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": ["theme"],
+      "variants": ["default", "secondary", "outline", "ghost", "destructive", "link"],
+      "sizes": ["small", "medium", "large", "icon"],
+      "platforms": ["android", "ios", "desktop"],
+      "files": [
+        {
+          "path": "components/button/files/KuiButton.kt",
+          "target": "ui/components/button/KuiButton.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/button/files/KuiButtonVariant.kt",
+          "target": "ui/components/button/KuiButtonVariant.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/button/files/KuiButtonSize.kt",
+          "target": "ui/components/button/KuiButtonSize.kt",
+          "type": "registry:file"
+        }
+      ]
+    }
+  ]
+}

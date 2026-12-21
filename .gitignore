@@ -1,0 +1,28 @@
+# Gradle / Kotlin
+.gradle/
+build/
+**/build/
+.kotlin/
+
+# Bun / Vite
+node_modules/
+dist/
+.output/
+*.iml
+.idea/
+local.properties
+captures/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docs verification screenshots are local evidence, not source.
+docs/artifacts/*
+!docs/artifacts/.gitkeep
+!docs/artifacts/verification.md
+
+# Env
+.env
+.env.*
+!.env.example
