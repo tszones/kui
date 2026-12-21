@@ -1,9 +1,5 @@
 // Development module for Kotlin UI components.
 // Not a library users should depend on. Distribution copies live under /registry.
-// This script has not been synced or compiled.
-// The `android { }` block matches the v0.1 design note for AGP 9.4.1 and may
-// need to become `androidLibrary { }` after the first real sync.
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.compose)
@@ -34,6 +30,12 @@ kotlin {
 
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.compose.ui.test)
+        }
+
+        jvmTest.dependencies {
+            implementation(libs.compose.ui)
+            implementation(libs.compose.foundation)
         }
     }
 }

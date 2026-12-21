@@ -5,7 +5,9 @@ import androidx.compose.ui.graphics.Color
 
 /**
  * Semantic colors for the Neutral theme.
- * v0.1 scaffold: the model is real, and it has not been compiled.
+ *
+ * The palette is intentionally semantic rather than a raw color scale so components can
+ * work in both Light and Dark without branching on appearance.
  */
 @Immutable
 data class KuiColors(

@@ -1,0 +1,102 @@
+package dev.kui.theme
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+
+@OptIn(ExperimentalTestApi::class)
+class KuiThemeTest {
+
+    @Test
+    fun lightAppearanceProvidesNeutralLightColors() = runComposeUiTest {
+        var captured: KuiColors? = null
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                captured = LocalKuiColors.current
+            }
+        }
+        runOnIdle {
+            assertEquals(neutralLightColors(), captured)
+            assertEquals(neutralLightColors().background, captured?.background)
+            assertEquals(neutralLightColors().foreground, captured?.foreground)
+        }
+    }
+
+    @Test
+    fun darkAppearanceProvidesNeutralDarkColors() = runComposeUiTest {
+        var captured: KuiColors? = null
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Dark) {
+                captured = LocalKuiColors.current
+            }
+        }
+        runOnIdle {
+            assertEquals(neutralDarkColors(), captured)
+            assertEquals(neutralDarkColors().background, captured?.background)
+            assertEquals(neutralDarkColors().foreground, captured?.foreground)
+            assertEquals(neutralDarkColors().primary, captured?.primary)
+            assertNotEquals(neutralLightColors().background, captured?.background)
+        }
+    }
+
+    @Test
+    fun explicitColorsOverrideAppearance() = runComposeUiTest {
+        val custom = neutralLightColors().copy(primary = neutralDarkColors().primary)
+        var captured: KuiColors? = null
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Dark, colors = custom) {
+                captured = LocalKuiColors.current
+            }
+        }
+        runOnIdle {
+            assertEquals(custom, captured)
+        }
+    }
+
+    @Test
+    fun appearanceChangeUpdatesProvidedColors() = runComposeUiTest {
+        var appearance by mutableStateOf(KuiAppearance.Light)
+        var captured: KuiColors? = null
+        setContent {
+            KuiTheme(appearance = appearance) {
+                captured = LocalKuiColors.current
+            }
+        }
+        runOnIdle {
+            assertEquals(neutralLightColors(), captured)
+            appearance = KuiAppearance.Dark
+        }
+        waitForIdle()
+        runOnIdle {
+            assertEquals(neutralDarkColors(), captured)
+        }
+    }
+
+    @Test
+    fun themeProvidesRadiusSpacingAndMotionTokens() = runComposeUiTest {
+        val radius = KuiRadius(sm = Dp(2f), md = Dp(4f), lg = Dp(6f))
+        val spacing = KuiSpacing(xs = Dp(1f), sm = Dp(2f), md = Dp(3f), lg = Dp(4f), xl = Dp(5f), xxl = Dp(6f))
+        val motion = KuiMotion(fastMillis = 50, baseMillis = 90)
+        var capturedRadius: KuiRadius? = null
+        var capturedSpacing: KuiSpacing? = null
+        var capturedMotion: KuiMotion? = null
+        setContent {
+            KuiTheme(radius = radius, spacing = spacing, motion = motion) {
+                capturedRadius = LocalKuiRadius.current
+                capturedSpacing = LocalKuiSpacing.current
+                capturedMotion = LocalKuiMotion.current
+            }
+        }
+        runOnIdle {
+            assertEquals(radius, capturedRadius)
+            assertEquals(spacing, capturedSpacing)
+            assertEquals(motion, capturedMotion)
+        }
+    }
+}

@@ -1,5 +1,7 @@
 # Button template
 
-`KuiButton`, `KuiButtonVariant`, and `KuiButtonSize`. The function signature is the v0.1 API. The body does not draw or handle clicks.
+`KuiButton`, `KuiButtonText`, `KuiButtonVariant`, and `KuiButtonSize`. These files are the distribution copy of `core/ui/src/commonMain/kotlin/dev/kui/components/button/`.
 
-Installing it later also requires the `theme` registry item (`registryDependencies`). The docs site shows the intended Neutral appearance with a React preview; that preview is not this Kotlin file.
+`KuiButton` draws its own background, border, radius, hover/pressed colors, focus ring, disabled opacity, and loading spinner using Compose Foundation only. Content supplied to the `content` slot can use `KuiButtonText` or read `LocalKuiButtonContentColor` / `LocalKuiButtonTextStyle`.
+
+Installing it later also requires the `theme` registry item (`registryDependencies`). Keep this directory in sync with `bun run registry:sync`.

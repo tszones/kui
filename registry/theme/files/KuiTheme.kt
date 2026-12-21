@@ -1,27 +1,57 @@
 package dev.kui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 enum class KuiAppearance {
+    /** Follow the platform's dark-mode setting. */
     System,
     Light,
     Dark,
 }
 
+val LocalKuiColors = staticCompositionLocalOf { neutralLightColors() }
+val LocalKuiRadius = staticCompositionLocalOf { KuiRadius.Default }
+val LocalKuiSpacing = staticCompositionLocalOf { KuiSpacing.Default }
+val LocalKuiMotion = staticCompositionLocalOf { KuiMotion.Default }
+
 /**
- * Theme entry point.
- * v0.1 scaffold: the signature is the intended API. Composition locals are not wired,
- * and this file has not been compiled.
+ * Theme entry point for Kotlin UI.
+ *
+ * Color resolution:
+ * - When [colors] is provided, it is used as-is regardless of [appearance].
+ * - When [colors] is `null` (the default), [KuiAppearance.Light] uses
+ *   [neutralLightColors], [KuiAppearance.Dark] uses [neutralDarkColors], and
+ *   [KuiAppearance.System] follows [isSystemInDarkTheme].
+ *
+ * Radius, spacing, and motion default to the Neutral tokens and can be overridden
+ * per subtree through their CompositionLocals.
  */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun KuiTheme(
     appearance: KuiAppearance = KuiAppearance.System,
-    colors: KuiColors = neutralLightColors(),
+    colors: KuiColors? = null,
+    radius: KuiRadius = KuiRadius.Default,
+    spacing: KuiSpacing = KuiSpacing.Default,
+    motion: KuiMotion = KuiMotion.Default,
     content: @Composable () -> Unit,
 ) {
-    content()
+    val resolvedColors = colors ?: when (appearance) {
+        KuiAppearance.Light -> neutralLightColors()
+        KuiAppearance.Dark -> neutralDarkColors()
+        KuiAppearance.System -> if (isSystemInDarkTheme()) neutralDarkColors() else neutralLightColors()
+    }
+
+    CompositionLocalProvider(
+        LocalKuiColors provides resolvedColors,
+        LocalKuiRadius provides radius,
+        LocalKuiSpacing provides spacing,
+        LocalKuiMotion provides motion,
+        content = content,
+    )
 }
 
 fun neutralLightColors(): KuiColors = KuiColors(

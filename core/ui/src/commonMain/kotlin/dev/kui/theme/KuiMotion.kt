@@ -1,7 +1,14 @@
 package dev.kui.theme
 
-/** Duration tokens. Easing is documented on the website; there is no animation runtime yet. */
-object KuiMotion {
-    const val fastMillis: Int = 120
-    const val baseMillis: Int = 180
+import androidx.compose.runtime.Immutable
+
+/** Duration tokens in milliseconds. Provided through [LocalKuiMotion]. */
+@Immutable
+data class KuiMotion(
+    val fastMillis: Int = 120,
+    val baseMillis: Int = 180,
+) {
+    companion object {
+        val Default: KuiMotion = KuiMotion()
+    }
 }

@@ -6,13 +6,13 @@ This module is not the runtime users should depend on. `kui add` is meant to cop
 
 What is here now:
 
-- `theme/`: color, radius, spacing, motion, and `KuiTheme` scaffolds
-- `components/button/`: `KuiButton` signature and variant/size enums
+- `theme/`: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTheme`, and the four CompositionLocals (`LocalKuiColors`, `LocalKuiRadius`, `LocalKuiSpacing`, `LocalKuiMotion`). Light uses `neutralLightColors()`, Dark uses `neutralDarkColors()`, System follows `isSystemInDarkTheme()`. Passing an explicit `colors` overrides appearance.
+- `components/button/`: `KuiButton`, `KuiButtonText`, `KuiButtonVariant`, and `KuiButtonSize`. Supports Default / Secondary / Outline / Ghost / Destructive / Link, Small / Medium / Large / Icon, disabled, loading (spinner + busy semantics), hover/pressed colors, and focus ring.
 
-What is not here:
+Targets and verification:
 
-- A compiled Android, iOS, or desktop target. `build.gradle.kts` follows the planned baseline (Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.4.1) and has not been synced.
-- Material 3. Components are intended to use Compose Runtime, Foundation, and UI only.
-- Tests.
+- `jvm()`: `./gradlew :core:ui:compileKotlinJvm` and `./gradlew :core:ui:jvmTest` pass. Tests cover Light/Dark/System token resolution, explicit color overrides, token locals, all variants/sizes, click handling, and disabled/loading behavior.
+- `android`: `./gradlew :core:ui:compileAndroidMain` passes with AGP 9.4.1. Uses `kotlin { android { ... } }`; no Android runtime test was run.
+- `iosArm64` / `iosSimulatorArm64`: `./gradlew :core:ui:compileKotlinIosArm64` compiles a klib on Linux. No iOS simulator or framework link was run.
 
-Do not treat the composable bodies as finished components.
+No Material 3 or Material dependency. Components use Compose Runtime, Foundation, UI, and Animation only.

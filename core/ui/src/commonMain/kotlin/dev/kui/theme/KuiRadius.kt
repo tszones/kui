@@ -1,10 +1,17 @@
 package dev.kui.theme
 
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Corner radii for Neutral components. Not compiled in this scaffold. */
-object KuiRadius {
-    val sm = 6.dp
-    val md = 8.dp
-    val lg = 10.dp
+/** Corner radii for Neutral components. Provided through [LocalKuiRadius]. */
+@Immutable
+data class KuiRadius(
+    val sm: Dp = 6.dp,
+    val md: Dp = 8.dp,
+    val lg: Dp = 10.dp,
+) {
+    companion object {
+        val Default: KuiRadius = KuiRadius()
+    }
 }

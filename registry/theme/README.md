@@ -1,5 +1,7 @@
 # Theme template
 
-Neutral semantic tokens and `KuiTheme`. These files are the distribution copy of the theme scaffold.
+Neutral semantic tokens and `KuiTheme`. These files are the distribution copy of `core/ui/src/commonMain/kotlin/dev/kui/theme/`.
 
-`KuiTheme` currently calls `content()` and does not provide composition locals. Light and dark color values are filled in so the token names are concrete. The files have not been compiled.
+`KuiTheme` provides `KuiColors`, `KuiRadius`, `KuiSpacing`, and `KuiMotion` through CompositionLocals. `Light` selects `neutralLightColors()`, `Dark` selects `neutralDarkColors()`, `System` follows platform dark mode, and an explicit `colors` argument overrides appearance. Radius/spacing/motion are immutable data classes with `Default` tokens.
+
+Keep this directory in sync with `bun run registry:sync`; `bun run registry:check` verifies equality.

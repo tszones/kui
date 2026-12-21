@@ -1,41 +1,53 @@
 # 架构
 
-Kotlin UI v0.1 是一个 monorepo 骨架，不是已发布的组件库。
+Kotlin UI v0.1 是 source-first 的 Compose Multiplatform 组件工程，不是已发布的运行时组件库。
 
 ## 边界
 
 - `core/ui`：在本仓库里开发和测试组件的 Kotlin Multiplatform 模块，包名 `dev.kui`。业务工程不应该依赖它。
-- `registry/`：准备复制给用户的源码模板和 `registry.json`。`dependencies` 是 Gradle 模块（Compose Runtime / Foundation / UI）。`registryDependencies` 是其他 registry 项。`button` 依赖 `theme`。
+- `registry/`：准备复制给用户的源码模板和 `registry.json`。`dependencies` 是 Gradle 模块（Compose Runtime / Foundation / UI / Animation）。`registryDependencies` 是其他 registry 项。`button` 依赖 `theme`。
 - `tooling/cli`：Bun / TypeScript CLI。`init`、`add`、`list` 只打印计划，不复制文件。不保留 Kotlin/JVM CLI。
-- `apps/docs`：TanStack Start 文档站，独立 `package.json` 与 `bun.lock`。
-- `apps/showcase`：已列入 Gradle settings，但构建脚本是空的，没有 Compose 宿主。
+- `tooling/sync-registry.ts`：把 `core/ui/src/commonMain/kotlin/dev/kui/` 的源码覆盖到 `registry/` 对应文件，并支持 `--check` 校验。
+- `apps/docs`：TanStack Start 文档站，独立 `package.json` 与 `bun.lock`，已部署到 `kui.tszones.com`。本任务不修改它。
+- `apps/showcase`：Compose Desktop 宿主，通过 `./gradlew :apps:showcase:run` 运行，展示 `KuiTheme` 与 `KuiButton`。
 
-两份 Kotlin 源码（`core/ui` 与 `registry`）目前手工保持一致。没有同步工具。
+两份 Kotlin 源码（`core/ui` 与 `registry`）由 `bun run registry:sync` 保持同步，`bun run registry:check` 检查差异。
 
 ## 设计 token
 
-Neutral。语义色而不是色阶：background、foreground、card、primary、secondary、muted、accent、destructive、border、input、ring。圆角 6 / 8 / 10。间距 4、8、12、16、24、32。动效 120ms 与 180ms。Light / Dark 使用同一套组件 API。`KuiTheme` 目前只调用 `content()`，还没有 CompositionLocal。
+Neutral。语义色而不是色阶：background、foreground、card、primary、secondary、muted、accent、destructive、border、input、ring。圆角 6 / 8 / 10。间距 4、8、12、16、24、32。动效 120ms 与 180ms。Light / Dark 使用同一套组件 API。
+
+`KuiTheme(appearance, colors, radius, spacing, motion, content)`：
+
+- 通过四个 CompositionLocal 提供 `KuiColors`、`KuiRadius`、`KuiSpacing`、`KuiMotion`。
+- `colors == null` 时，`Light` 用 `neutralLightColors()`，`Dark` 用 `neutralDarkColors()`，`System` 跟随 `isSystemInDarkTheme()`。
+- 传入 `colors` 时直接使用该调色板，不再按 `appearance` 替换。
+- 保留原有 Neutral 浅色/深色语义色值。
+
+`KuiButton` 只使用 Compose Runtime / Foundation / UI / Animation，不引入 Material 或 Material 3。它通过 Foundation `clickable`、`BasicText`、`Canvas` 与 `drawArc` 自绘背景、边框、圆角、Focus 环、disabled 透明度和 loading 旋转指示器。
 
 文档站用 CSS 变量实现同一套语义色，并提供 Button 的 React 预览。预览不是 Kotlin 运行结果。
 
-## 版本基线
+## 版本基线（已验证）
 
-来自设计说明，本仓库没有跑过 Gradle sync，不能当成已验证组合：
+以下组合已由本仓库 Gradle sync 与实际编译任务验证：
 
 | 工具 | 版本 |
 | --- | --- |
 | JDK | 17 |
 | Kotlin | 2.5.0 |
 | Compose Multiplatform | 1.13.0 |
-| Gradle | 9.8.1（未生成 wrapper） |
+| Gradle | 9.8.1（wrapper 已提交） |
 | Android Gradle Plugin | 9.4.1 |
+
+AGP 9.4.1 的 `com.android.kotlin.multiplatform.library` 插件使用 `kotlin { android { ... } }` 块（`androidLibrary { ... }` 已废弃）。
 
 不使用 Material 3。JavaScript 部分只用 Bun，不用 npm、pnpm 或 yarn。根 `package.json` 没有 `workspaces`，避免把 Gradle 模块卷进 Bun workspace。
 
 ## 阶段
 
-1. Monorepo、registry 索引、文档站。当前。
-2. 真正生效的 `KuiTheme`。未编译。
-3. 三端可运行的 Button。未开始，只有函数签名。
-4. CLI 复制 button 及其 theme 依赖，且不覆盖用户改过的文件。未开始。
+1. Monorepo、registry 索引、文档站。已完成，文档站已上线。
+2. 真正生效的 `KuiTheme`。已完成并测试。
+3. 三端可编译的 Button 与 Desktop Showcase。已完成；Android/iOS 只验证编译，未跑实机。
+4. CLI 复制 button 及其 theme 依赖，且不覆盖用户改过的文件。未开始；当前 CLI 仍只打印计划。
 5. 其余基础组件。未开始。文档不把它们写成已有组件。

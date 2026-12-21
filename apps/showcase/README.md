@@ -1,7 +1,19 @@
 # Showcase
 
-Placeholder for the Compose Multiplatform sample app (Android, iOS, desktop).
+Compose Multiplatform Desktop 示例应用，用来预览 Kotlin UI v0.1 的 `KuiTheme` 与 `KuiButton`。
 
-`settings.gradle.kts` includes `:apps:showcase`, and `build.gradle.kts` is empty on purpose. There is no `run` task and no Compose host yet. The visual reference for v0.1 is the docs site in `apps/docs`, which previews Button in React.
+```bash
+./gradlew :apps:showcase:run
+```
 
-Not compiled.
+展示内容：
+
+- `KuiButton` 的 6 种 variant：Default / Secondary / Outline / Ghost / Destructive / Link
+- 4 种 size：Small / Medium / Large / Icon
+- Disabled 与 Loading 状态
+- Light / Dark 切换（通过 `KuiTheme`）
+- 点击按钮后的状态文字
+
+依赖只有 Compose Runtime / Foundation / UI / Animation，不引入 Material 或 Material 3。
+
+在无 GL 的 Xvfb 环境里，Skiko 会打印 GL context 回退警告并使用软件渲染，窗口仍可正常显示与点击。本模块只配置 Desktop JVM 宿主，没有 Android/iOS 宿主。
