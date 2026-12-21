@@ -1,6 +1,7 @@
 node_modules
 dist
 .output
+.wrangler
 .tanstack
 *.tsbuildinfo
 .DS_Store

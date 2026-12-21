@@ -12,11 +12,11 @@ export function DocPage({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-6xl gap-10 px-4 py-10 md:px-8">
+    <div className="mx-auto flex w-full max-w-6xl gap-10 px-4 py-8 md:px-8">
       <article className="min-w-0 max-w-3xl flex-1">
         <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
         <p className="mt-3 text-base leading-7 text-muted-foreground md:text-lg">{description}</p>
-        <div className="mt-10 space-y-12">{children}</div>
+        <div className="mt-8 space-y-10">{children}</div>
       </article>
       <aside className="hidden w-40 shrink-0 xl:block">
         <nav aria-label="On this page" className="sticky top-20 text-sm">

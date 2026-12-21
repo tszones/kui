@@ -7,7 +7,7 @@
 - 文档站可以在本地构建。Button 预览是 React，用来对齐 Neutral 视觉。
 - Kotlin 侧只有 theme 与 button 的目录和签名，没有编译。
 - CLI 用 Bun 编写，`init` / `add` / `list` 只打印计划。
-- 没有发布到 Maven 或 npm。没有生成 Gradle wrapper。没有部署。
+- 没有发布到 Maven 或 npm。没有生成 Gradle wrapper。文档站配了 Cloudflare Worker，目标域名 `kui.tszones.com`，还没有部署。
 
 ## 目录
 
@@ -38,6 +38,14 @@ bun run docs:preview
 ```
 
 开发与预览地址是 `http://127.0.0.1:4317`。
+
+部署配置在 `apps/docs/wrangler.jsonc`。`bun run docs:build` 之后可以用 dry-run 检查产物，不会上传：
+
+```bash
+bun run docs:deploy:dry-run
+```
+
+`bun run docs:deploy` 才会执行 `wrangler deploy`。这次没有运行它。
 
 ## CLI
 

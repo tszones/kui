@@ -1,4 +1,5 @@
 import { fileURLToPath, URL } from "node:url";
+import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -19,6 +20,10 @@ export default defineConfig({
       server: { entry: "./server.ts" },
     }),
     viteReact(),
+    cloudflare({
+      inspectorPort: false,
+      viteEnvironment: { name: "ssr" },
+    }),
   ],
   server: {
     port: 4317,

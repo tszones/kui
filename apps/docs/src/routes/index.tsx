@@ -16,6 +16,10 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+const install = `bun tooling/cli/src/index.ts init
+bun tooling/cli/src/index.ts add button
+`;
+
 const features = [
   {
     title: "Source-owned",
@@ -38,14 +42,22 @@ const features = [
 function HomePage() {
   return (
     <div>
-      <section className="px-4 pt-16 pb-8 text-center md:pt-24">
-        <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
-          Build beautiful Kotlin applications with source-owned components.
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
-          A source-first component system for Compose Multiplatform. v0.1 is the scaffold: Neutral tokens, a Button preview, and the registry shape. The CLI and packages are not published.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <section className="px-4 pt-12 pb-8 md:pt-16">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl sm:leading-[1.1]">
+            Build beautiful Kotlin applications with source-owned components.
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+            A source-first component system for Compose Multiplatform. v0.1 is the scaffold: Neutral tokens, a Button preview, and the registry shape.
+          </p>
+        </div>
+        <div className="mx-auto mt-8 max-w-2xl">
+          <CodeBlock code={install} language="bash" />
+          <p className="mt-3 text-center text-sm text-muted-foreground">
+            Prints the registry plan. Does not copy files, and the packages are not published.
+          </p>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/docs/installation"
             className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
@@ -59,11 +71,6 @@ function HomePage() {
             View Button
           </Link>
         </div>
-        <p className="mt-6 font-mono text-sm text-muted-foreground">
-          kui init
-          <span className="px-2 text-border">/</span>
-          kui add button
-        </p>
       </section>
 
       <section className="mx-auto max-w-5xl px-4 pb-16" aria-labelledby="preview-heading">

@@ -8,6 +8,8 @@
     "docs:dev": "bun --cwd apps/docs dev",
     "docs:build": "bun --cwd apps/docs build",
     "docs:preview": "bun --cwd apps/docs preview",
+    "docs:deploy": "bun --cwd apps/docs run deploy",
+    "docs:deploy:dry-run": "bun --cwd apps/docs run deploy:dry-run",
     "cli": "bun tooling/cli/src/index.ts"
   }
 }

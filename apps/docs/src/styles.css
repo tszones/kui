@@ -43,8 +43,8 @@
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(0.3 0 0);
+  --input: oklch(0.32 0 0);
   --ring: oklch(0.556 0 0);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
 }
@@ -82,14 +82,18 @@
 
   html {
     scroll-behavior: smooth;
+    background-color: var(--background);
+    background-image: none;
   }
 
   body {
     margin: 0;
-    background: var(--background);
+    background-color: var(--background);
+    background-image: none;
     color: var(--foreground);
     font-family: var(--font-sans);
-    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   button:not(:disabled),

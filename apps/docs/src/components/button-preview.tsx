@@ -58,7 +58,7 @@ export function ButtonPreview({ showLink = false }: { showLink?: boolean }) {
           })}
         </div>
       </div>
-      <div className="space-y-8 px-4 py-10 sm:px-8">
+      <div className="space-y-6 px-4 py-6 sm:px-8">
         <div className="flex flex-wrap items-center justify-center gap-3">
           {variants.map((item) => (
             <button
