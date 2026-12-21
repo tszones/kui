@@ -1,6 +1,6 @@
 # Showcase
 
-Compose Multiplatform Desktop 示例应用，用来预览 Kotlin UI v0.1 的 `KuiTheme` 与 `KuiButton`。
+Compose Multiplatform Desktop 示例应用，用来预览 Kotlin UI v0.1 的主题、Typography 与基础组件。
 
 ```bash
 ./gradlew :apps:showcase:run
@@ -8,11 +8,14 @@ Compose Multiplatform Desktop 示例应用，用来预览 Kotlin UI v0.1 的 `Ku
 
 展示内容：
 
-- `KuiButton` 的 6 种 variant：Default / Secondary / Outline / Ghost / Destructive / Link
-- 4 种 size：Small / Medium / Large / Icon
-- Disabled 与 Loading 状态
+- `KuiTypography` 的 6 种 role 与 `KuiText` 的对应 variant
+- `KuiButton` 的 6 种 variant 与 4 种 size、Disabled 与 Loading 状态
+- `KuiIconButton` 的 5 种 variant、3 种 size、Disabled、Loading 与无障碍描述
+- `KuiBadge` 的 4 种 variant
+- `KuiSurface` 与 `KuiCard`（Header / Title / Description / Content / Footer）
+- `KuiSeparator` 的水平与垂直方向
 - Light / Dark 切换（通过 `KuiTheme`）
-- 点击按钮后的状态文字
+- 点击控件后的状态文字
 
 依赖只有 Compose Runtime / Foundation / UI / Animation，不引入 Material 或 Material 3。
 

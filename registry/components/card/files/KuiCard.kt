@@ -1,0 +1,128 @@
+package dev.kui.components.card
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import dev.kui.components.surface.KuiSurface
+import dev.kui.components.text.KuiText
+import dev.kui.components.text.KuiTextVariant
+import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiRadius
+import dev.kui.theme.LocalKuiSpacing
+
+/**
+ * Card container built on [KuiSurface].
+ *
+ * Draws the card background, border, and large radius from the active theme, and applies
+ * consistent inner padding and vertical spacing to its children. Compose it with
+ * [KuiCardHeader], [KuiCardTitle], [KuiCardDescription], [KuiCardContent], and
+ * [KuiCardFooter].
+ */
+@Composable
+fun KuiCard(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val colors = LocalKuiColors.current
+    val radius = LocalKuiRadius.current
+    val spacing = LocalKuiSpacing.current
+
+    KuiSurface(
+        modifier = modifier,
+        color = colors.card,
+        border = BorderStroke(1.dp, colors.border),
+        shape = RoundedCornerShape(radius.lg),
+    ) {
+        Column(
+            modifier = Modifier.padding(spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
+        ) {
+            content()
+        }
+    }
+}
+
+/** Groups the title and description at the top of a [KuiCard]. */
+@Composable
+fun KuiCardHeader(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val spacing = LocalKuiSpacing.current
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        content()
+    }
+}
+
+/** Card heading using the title typography token and card foreground color. */
+@Composable
+fun KuiCardTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = LocalKuiColors.current.cardForeground,
+) {
+    KuiText(
+        text = text,
+        modifier = modifier,
+        variant = KuiTextVariant.Title,
+        color = color,
+    )
+}
+
+/** Supporting text for a card heading, using muted foreground. */
+@Composable
+fun KuiCardDescription(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = LocalKuiColors.current.mutedForeground,
+) {
+    KuiText(
+        text = text,
+        modifier = modifier,
+        variant = KuiTextVariant.Body,
+        color = color,
+    )
+}
+
+/** Main body slot of a [KuiCard]. */
+@Composable
+fun KuiCardContent(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val spacing = LocalKuiSpacing.current
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        content()
+    }
+}
+
+/** Action row at the bottom of a [KuiCard]. */
+@Composable
+fun KuiCardFooter(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val spacing = LocalKuiSpacing.current
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content()
+    }
+}

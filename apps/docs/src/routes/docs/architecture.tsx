@@ -43,7 +43,7 @@ function ArchitecturePage() {
       </DocSection>
       <DocSection id="dependencies" title="Dependencies">
         <p>
-          <code className="font-mono">dependencies</code> are Gradle modules (Compose Runtime, Foundation, UI). <code className="font-mono">registryDependencies</code> are other items in this index. Button depends on theme. Theme depends on nothing in the registry.
+          <code className="font-mono">dependencies</code> are Gradle modules (Compose Runtime, Foundation, UI, Animation). <code className="font-mono">registryDependencies</code> are other items in this index. Theme depends on nothing in the registry; Button, Text, Surface, IconButton, Badge, and Separator depend on theme; Card depends on theme, text, and surface.
         </p>
         <p>
           The CLI resolves that graph in dependency order, deduplicates it, and detects cycles. It copies files into the directories from <code className="font-mono">kui.json</code>, skipping identical files and leaving differing files untouched as conflicts.
@@ -55,7 +55,7 @@ function ArchitecturePage() {
           <li>Neutral tokens and <code className="font-mono">KuiTheme</code> that provide colors through CompositionLocals. Done and tested.</li>
           <li><code className="font-mono">KuiButton</code> with a Desktop Showcase, compiling for JVM, Android, and iOS. Done; JVM tests pass, Android and iOS are compile-verified only and have not been run on a device or simulator.</li>
           <li>CLI copy of button and its theme dependency, without overwriting files the user edited. Done: real <code className="font-mono">init</code> and <code className="font-mono">add</code> with recursive dependencies, <code className="font-mono">--dry-run</code>, and conflict reporting.</li>
-          <li>Further foundation components. Not started. This site does not list them as available.</li>
+          <li>Further foundation components, phase 5. Wave 1 is done: <code className="font-mono">KuiTypography</code> tokens with <code className="font-mono">LocalKuiTypography</code>, <code className="font-mono">KuiText</code>, <code className="font-mono">KuiSurface</code>, <code className="font-mono">KuiIconButton</code>, <code className="font-mono">KuiBadge</code>, <code className="font-mono">KuiCard</code> with its subcomponents, and <code className="font-mono">KuiSeparator</code>, each with JVM tests and a registry item. Later waves are not started and this site does not list them as available.</li>
         </ol>
         <p>
           Longer notes for contributors are in <code className="font-mono">docs/architecture.md</code>. Gradle sync, JVM tests, and compilation are verified in this repository; Android and iOS have not been run on a device or simulator.

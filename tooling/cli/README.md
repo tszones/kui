@@ -7,6 +7,7 @@ bun tooling/cli/src/index.ts help
 bun tooling/cli/src/index.ts list
 bun tooling/cli/src/index.ts init
 bun tooling/cli/src/index.ts add button
+bun tooling/cli/src/index.ts add card
 bun tooling/cli/src/index.ts add button --dry-run
 ```
 
@@ -45,7 +46,7 @@ All five fields must be non-empty strings when `kui add` reads the file.
 | `ui/theme/<rest>` | `<sourceDir>/<themeDir>/<rest>` |
 | `ui/components/<rest>` | `<sourceDir>/<componentsDir>/<rest>` |
 
-With the default `kui.json`, `theme` installs to `composeApp/src/commonMain/kotlin/ui/theme/` and `button` installs to `composeApp/src/commonMain/kotlin/ui/components/button/`.
+With the default `kui.json`, `theme` installs to `composeApp/src/commonMain/kotlin/ui/theme/` and components such as `button`, `text`, `surface`, `icon-button` (directory `iconbutton`), `badge`, `card`, and `separator` install under `composeApp/src/commonMain/kotlin/ui/components/`.
 
 ## Conflict protection
 

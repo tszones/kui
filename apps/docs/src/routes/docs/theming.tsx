@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CodeBlock } from "@/components/code-block";
 import { DocPage, DocSection } from "@/components/doc-page";
-import { themeExample } from "@/content/samples";
+import { themeExample, typographyExample } from "@/content/samples";
 
 export const Route = createFileRoute("/docs/theming")({
   head: () => ({
@@ -61,13 +61,26 @@ function ThemingPage() {
         </ul>
       </DocSection>
       <DocSection id="type" title="Typography">
-        <p>The docs site uses Geist, installed as a font file with Bun, not fetched at build time from a CDN. Compose components use the platform default font. The scale below is the documentation scale.</p>
+        <p>
+          <code className="font-mono">KuiTypography</code> provides six Neutral text roles as Compose <code className="font-mono">TextStyle</code> tokens, supplied through <code className="font-mono">LocalKuiTypography</code>. <code className="font-mono">KuiTheme</code> takes a <code className="font-mono">typography</code> argument with <code className="font-mono">KuiTypography.Default</code>, so a subtree can override the scale without changing component APIs.
+        </p>
+        <ul>
+          <li><code className="font-mono">display</code>: 30sp, SemiBold, 36sp line height.</li>
+          <li><code className="font-mono">heading</code>: 24sp, SemiBold, 32sp line height.</li>
+          <li><code className="font-mono">title</code>: 18sp, SemiBold, 24sp line height.</li>
+          <li><code className="font-mono">body</code>: 14sp, Normal, 20sp line height.</li>
+          <li><code className="font-mono">label</code>: 14sp, Medium, 20sp line height.</li>
+          <li><code className="font-mono">caption</code>: 12sp, Normal, 16sp line height.</li>
+        </ul>
+        <p>
+          <code className="font-mono">KuiText</code> maps <code className="font-mono">KuiTextVariant</code> to these tokens and defaults its color to the theme foreground. The docs site itself uses Geist, installed as a font file with Bun; Compose components use the platform default font.
+        </p>
+        <CodeBlock code={typographyExample} language="kotlin" />
         <div className="space-y-4 rounded-xl border p-5">
-          <p className="text-3xl font-bold tracking-tight">Page title</p>
-          <p className="text-2xl font-semibold tracking-tight">Section</p>
-          <p className="text-base leading-7">Body at 16px. Long lines stay inside the column.</p>
-          <p className="text-sm text-muted-foreground">Secondary text uses muted-foreground.</p>
-          <p className="font-mono text-[13px]">kui add button</p>
+          <p className="text-2xl font-semibold tracking-tight">Heading</p>
+          <p className="text-lg font-semibold tracking-tight">Title</p>
+          <p className="text-sm leading-5">Body at 14px with a 20px line height.</p>
+          <p className="text-sm text-muted-foreground">Default caption color uses muted-foreground.</p>
         </div>
       </DocSection>
       <DocSection id="radius" title="Radius">
@@ -107,7 +120,7 @@ function ThemingPage() {
       </DocSection>
       <DocSection id="appearance" title="Light and dark">
         <p>
-          The header toggle writes <code className="font-mono">kui-theme</code> to localStorage. With no saved value, the first visit follows the system preference. In Compose, <code className="font-mono">KuiAppearance.System</code> follows the platform dark-mode setting, while <code className="font-mono">Light</code> and <code className="font-mono">Dark</code> select the Neutral palette. <code className="font-mono">KuiTheme</code> provides colors, radius, spacing, and motion through CompositionLocals; passing an explicit <code className="font-mono">colors</code> argument overrides appearance.
+          The header toggle writes <code className="font-mono">kui-theme</code> to localStorage. With no saved value, the first visit follows the system preference. In Compose, <code className="font-mono">KuiAppearance.System</code> follows the platform dark-mode setting, while <code className="font-mono">Light</code> and <code className="font-mono">Dark</code> select the Neutral palette. <code className="font-mono">KuiTheme</code> provides colors, radius, spacing, motion, and typography through CompositionLocals; passing an explicit <code className="font-mono">colors</code> argument overrides appearance.
         </p>
         <CodeBlock code={themeExample} language="kotlin" />
       </DocSection>

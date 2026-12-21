@@ -1,17 +1,18 @@
 # Kotlin UI
 
-面向 Compose Multiplatform 的 source-first 组件系统。组件源码复制进业务项目，而不是作为运行时黑盒依赖。当前是 v0.1：Gradle 工程、`KuiTheme`、`KuiButton`、Desktop Showcase 与可真实复制源码的 Bun CLI。
+面向 Compose Multiplatform 的 source-first 组件系统。组件源码复制进业务项目，而不是作为运行时黑盒依赖。当前是 v0.1：Gradle 工程、`KuiTheme`（含 Typography token）、`KuiText`、`KuiSurface`、`KuiButton`、`KuiIconButton`、`KuiBadge`、`KuiCard`、`KuiSeparator`、Desktop Showcase 与可真实复制源码的 Bun CLI。
 
 ## 当前状态
 
 - Gradle wrapper 已生成（Gradle 9.8.1，JDK 17）。Kotlin 2.5.0 / Compose Multiplatform 1.13.0 / AGP 9.4.1 组合已在本机实际 sync 并编译。
-- `core/ui` 的 `KuiTheme` 通过 CompositionLocal 提供 `KuiColors`、`KuiRadius`、`KuiSpacing`、`KuiMotion`，支持 Light / Dark / System。
+- `core/ui` 的 `KuiTheme` 通过 CompositionLocal 提供 `KuiColors`、`KuiRadius`、`KuiSpacing`、`KuiMotion`、`KuiTypography`，支持 Light / Dark / System。
+- 阶段 5 Wave 1 组件：`KuiTypography`（6 个排版 role，`LocalKuiTypography`）、`KuiText`（6 种 variant）、`KuiSurface`、`KuiIconButton`（5 种 variant / 3 种 size / disabled / loading / 无障碍描述）、`KuiBadge`（4 种 variant，非交互）、`KuiCard`（Card / Header / Title / Description / Content / Footer）、`KuiSeparator`（水平 / 垂直）。全部不依赖 Material。
 - `KuiButton` 已实现 6 种 variant、4 种 size、disabled、loading、onClick、Focus 边框与基础 Semantics，不依赖 Material。
-- `apps/showcase` 是 Compose Desktop 宿主，`./gradlew :apps:showcase:run` 可启动，展示全部 variant / size / disabled / loading 并切换 Light/Dark。
+- `apps/showcase` 是 Compose Desktop 宿主，`./gradlew :apps:showcase:run` 可启动，展示 Typography、Button、IconButton、Badge、Surface/Card、Separator 与 Light/Dark 切换。
 - `core/ui` JVM 编译与 `jvmTest` 通过；Android Kotlin 编译与 iOS Arm64 klib 编译也已通过（未跑 Android/iOS 实机）。
 - `registry/` 与 `core/ui` 对应源码通过 `bun run registry:sync` 同步，`bun run registry:check` 校验一致。
 - 文档站已部署到 `kui.tszones.com`（由前序任务完成）；本任务更新了站内文案与样例，没有执行 `wrangler deploy`。
-- CLI 用 Bun 编写：`init` 在当前项目写 `kui.json`（不覆盖已有文件），`add <item>` 读取 `kui.json`、按 `registryDependencies` 依赖顺序复制源码、跳过相同文件、对内容不同的已有文件报告冲突并以非零退出，支持 `--dry-run`；`list` / `help` 可用。测试在 `tooling/cli/test`，不污染仓库。没有发布到 Maven 或 npm。
+- CLI 用 Bun 编写：`init` 在当前项目写 `kui.json`（不覆盖已有文件），`add <item>` 读取 `kui.json`、按 `registryDependencies` 依赖顺序复制源码、跳过相同文件、对内容不同的已有文件报告冲突并以非零退出，支持 `--dry-run`；`list` / `help` 可用。registry 现有 `theme`、`button`、`text`、`surface`、`icon-button`、`badge`、`card`、`separator` 八个 item，其中 `card` 递归依赖 `theme`、`text`、`surface`。测试在 `tooling/cli/test`，不污染仓库。没有发布到 Maven 或 npm。
 
 ## 目录
 
@@ -114,6 +115,7 @@ bun run registry:check
 ```bash
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts init
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts add card
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button --dry-run
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts list
 ```
@@ -125,5 +127,6 @@ bun /path/to/kotlin-ui/tooling/cli/src/index.ts list
 - Android 与 iOS 没有实机或模拟器运行测试，只做了编译验证。
 - Desktop Showcase 在无 GL 的 Xvfb 环境里通过 Skiko 软件渲染回退启动；未在真实桌面/多显示器环境验证窗口行为。
 - 没有视觉回归测试，Focus 边框与 hover/pressed 状态通过实现和手动点击检查。
-- `apps/docs` 的 Button 预览仍独立用 React 实现，没有接入 Kotlin 渲染结果。
+- `apps/docs` 的组件预览仍独立用 React 实现，没有接入 Kotlin 渲染结果。
+- 阶段 5 后续 Wave 的组件尚未实现，registry 未列出。
 - 未发布 Maven / npm。

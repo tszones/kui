@@ -16,7 +16,11 @@ import { Route as DocsArchitectureRouteImport } from './routes/docs/architecture
 import { Route as DocsInstallationRouteImport } from './routes/docs/installation';
 import { Route as DocsIntroductionRouteImport } from './routes/docs/introduction';
 import { Route as DocsThemingRouteImport } from './routes/docs/theming';
+import { Route as DocsComponentsBadgeRouteImport } from './routes/docs/components/badge';
 import { Route as DocsComponentsButtonRouteImport } from './routes/docs/components/button';
+import { Route as DocsComponentsCardRouteImport } from './routes/docs/components/card';
+import { Route as DocsComponentsIconButtonRouteImport } from './routes/docs/components/icon-button';
+import { Route as DocsComponentsSeparatorRouteImport } from './routes/docs/components/separator';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,9 +57,30 @@ const DocsThemingRoute = DocsThemingRouteImport.update({
   path: '/theming',
   getParentRoute: () => DocsRoute,
 } as any);
+const DocsComponentsBadgeRoute = DocsComponentsBadgeRouteImport.update({
+  id: '/components/badge',
+  path: '/components/badge',
+  getParentRoute: () => DocsRoute,
+} as any);
 const DocsComponentsButtonRoute = DocsComponentsButtonRouteImport.update({
   id: '/components/button',
   path: '/components/button',
+  getParentRoute: () => DocsRoute,
+} as any);
+const DocsComponentsCardRoute = DocsComponentsCardRouteImport.update({
+  id: '/components/card',
+  path: '/components/card',
+  getParentRoute: () => DocsRoute,
+} as any);
+const DocsComponentsIconButtonRoute =
+  DocsComponentsIconButtonRouteImport.update({
+    id: '/components/icon-button',
+    path: '/components/icon-button',
+    getParentRoute: () => DocsRoute,
+  } as any);
+const DocsComponentsSeparatorRoute = DocsComponentsSeparatorRouteImport.update({
+  id: '/components/separator',
+  path: '/components/separator',
   getParentRoute: () => DocsRoute,
 } as any);
 
@@ -67,7 +92,11 @@ export interface FileRoutesByFullPath {
   '/docs/introduction': typeof DocsIntroductionRoute;
   '/docs/theming': typeof DocsThemingRoute;
   '/docs/': typeof DocsIndexRoute;
+  '/docs/components/badge': typeof DocsComponentsBadgeRoute;
   '/docs/components/button': typeof DocsComponentsButtonRoute;
+  '/docs/components/card': typeof DocsComponentsCardRoute;
+  '/docs/components/icon-button': typeof DocsComponentsIconButtonRoute;
+  '/docs/components/separator': typeof DocsComponentsSeparatorRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -76,7 +105,11 @@ export interface FileRoutesByTo {
   '/docs/introduction': typeof DocsIntroductionRoute;
   '/docs/theming': typeof DocsThemingRoute;
   '/docs': typeof DocsIndexRoute;
+  '/docs/components/badge': typeof DocsComponentsBadgeRoute;
   '/docs/components/button': typeof DocsComponentsButtonRoute;
+  '/docs/components/card': typeof DocsComponentsCardRoute;
+  '/docs/components/icon-button': typeof DocsComponentsIconButtonRoute;
+  '/docs/components/separator': typeof DocsComponentsSeparatorRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -87,7 +120,11 @@ export interface FileRoutesById {
   '/docs/introduction': typeof DocsIntroductionRoute;
   '/docs/theming': typeof DocsThemingRoute;
   '/docs/': typeof DocsIndexRoute;
+  '/docs/components/badge': typeof DocsComponentsBadgeRoute;
   '/docs/components/button': typeof DocsComponentsButtonRoute;
+  '/docs/components/card': typeof DocsComponentsCardRoute;
+  '/docs/components/icon-button': typeof DocsComponentsIconButtonRoute;
+  '/docs/components/separator': typeof DocsComponentsSeparatorRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -99,7 +136,11 @@ export interface FileRouteTypes {
     | '/docs/introduction'
     | '/docs/theming'
     | '/docs/'
-    | '/docs/components/button';
+    | '/docs/components/badge'
+    | '/docs/components/button'
+    | '/docs/components/card'
+    | '/docs/components/icon-button'
+    | '/docs/components/separator';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -108,7 +149,11 @@ export interface FileRouteTypes {
     | '/docs/introduction'
     | '/docs/theming'
     | '/docs'
-    | '/docs/components/button';
+    | '/docs/components/badge'
+    | '/docs/components/button'
+    | '/docs/components/card'
+    | '/docs/components/icon-button'
+    | '/docs/components/separator';
   id:
     | '__root__'
     | '/'
@@ -118,7 +163,11 @@ export interface FileRouteTypes {
     | '/docs/introduction'
     | '/docs/theming'
     | '/docs/'
-    | '/docs/components/button';
+    | '/docs/components/badge'
+    | '/docs/components/button'
+    | '/docs/components/card'
+    | '/docs/components/icon-button'
+    | '/docs/components/separator';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -177,11 +226,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsThemingRouteImport;
       parentRoute: typeof DocsRoute;
     };
+    '/docs/components/badge': {
+      id: '/docs/components/badge';
+      path: '/components/badge';
+      fullPath: '/docs/components/badge';
+      preLoaderRoute: typeof DocsComponentsBadgeRouteImport;
+      parentRoute: typeof DocsRoute;
+    };
     '/docs/components/button': {
       id: '/docs/components/button';
       path: '/components/button';
       fullPath: '/docs/components/button';
       preLoaderRoute: typeof DocsComponentsButtonRouteImport;
+      parentRoute: typeof DocsRoute;
+    };
+    '/docs/components/card': {
+      id: '/docs/components/card';
+      path: '/components/card';
+      fullPath: '/docs/components/card';
+      preLoaderRoute: typeof DocsComponentsCardRouteImport;
+      parentRoute: typeof DocsRoute;
+    };
+    '/docs/components/icon-button': {
+      id: '/docs/components/icon-button';
+      path: '/components/icon-button';
+      fullPath: '/docs/components/icon-button';
+      preLoaderRoute: typeof DocsComponentsIconButtonRouteImport;
+      parentRoute: typeof DocsRoute;
+    };
+    '/docs/components/separator': {
+      id: '/docs/components/separator';
+      path: '/components/separator';
+      fullPath: '/docs/components/separator';
+      preLoaderRoute: typeof DocsComponentsSeparatorRouteImport;
       parentRoute: typeof DocsRoute;
     };
   }
@@ -193,7 +270,11 @@ interface DocsRouteChildren {
   DocsIntroductionRoute: typeof DocsIntroductionRoute;
   DocsThemingRoute: typeof DocsThemingRoute;
   DocsIndexRoute: typeof DocsIndexRoute;
+  DocsComponentsBadgeRoute: typeof DocsComponentsBadgeRoute;
   DocsComponentsButtonRoute: typeof DocsComponentsButtonRoute;
+  DocsComponentsCardRoute: typeof DocsComponentsCardRoute;
+  DocsComponentsIconButtonRoute: typeof DocsComponentsIconButtonRoute;
+  DocsComponentsSeparatorRoute: typeof DocsComponentsSeparatorRoute;
 }
 
 const DocsRouteChildren: DocsRouteChildren = {
@@ -202,7 +283,11 @@ const DocsRouteChildren: DocsRouteChildren = {
   DocsIntroductionRoute: DocsIntroductionRoute,
   DocsThemingRoute: DocsThemingRoute,
   DocsIndexRoute: DocsIndexRoute,
+  DocsComponentsBadgeRoute: DocsComponentsBadgeRoute,
   DocsComponentsButtonRoute: DocsComponentsButtonRoute,
+  DocsComponentsCardRoute: DocsComponentsCardRoute,
+  DocsComponentsIconButtonRoute: DocsComponentsIconButtonRoute,
+  DocsComponentsSeparatorRoute: DocsComponentsSeparatorRoute,
 };
 
 const DocsRouteWithChildren = DocsRoute._addFileChildren(DocsRouteChildren);

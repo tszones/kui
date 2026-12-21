@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -25,13 +26,32 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.kui.components.badge.KuiBadge
+import dev.kui.components.badge.KuiBadgeVariant
+import dev.kui.components.badge.LocalKuiBadgeContentColor
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonSize
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.button.KuiButtonVariant
+import dev.kui.components.card.KuiCard
+import dev.kui.components.card.KuiCardContent
+import dev.kui.components.card.KuiCardDescription
+import dev.kui.components.card.KuiCardFooter
+import dev.kui.components.card.KuiCardHeader
+import dev.kui.components.card.KuiCardTitle
+import dev.kui.components.iconbutton.KuiIconButton
+import dev.kui.components.iconbutton.KuiIconButtonSize
+import dev.kui.components.iconbutton.KuiIconButtonVariant
+import dev.kui.components.iconbutton.LocalKuiIconButtonContentColor
+import dev.kui.components.separator.KuiSeparator
+import dev.kui.components.separator.KuiSeparatorOrientation
+import dev.kui.components.surface.KuiSurface
+import dev.kui.components.text.KuiText
+import dev.kui.components.text.KuiTextVariant
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiSpacing
 
 private enum class ShowcaseAppearance(val label: String) {
     Light("Light"),
@@ -39,13 +59,14 @@ private enum class ShowcaseAppearance(val label: String) {
 }
 
 /**
- * Desktop showcase for Kotlin UI v0.1.
- * Displays all button variants, sizes, disabled and loading states, and a Light/Dark switch.
+ * Desktop showcase for Kotlin UI.
+ * Displays typography, buttons, icon buttons, badges, surfaces, cards, and separators in
+ * Light and Dark appearance.
  */
 @Composable
 fun KuiShowcase() {
     var showcaseAppearance by remember { mutableStateOf(ShowcaseAppearance.Light) }
-    var message by remember { mutableStateOf("Click a button to see the event.") }
+    var message by remember { mutableStateOf("Click a control to see the event.") }
 
     KuiTheme(
         appearance = when (showcaseAppearance) {
@@ -54,6 +75,7 @@ fun KuiShowcase() {
         },
     ) {
         val colors = LocalKuiColors.current
+        val spacing = LocalKuiSpacing.current
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -72,26 +94,21 @@ fun KuiShowcase() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        BasicText(
-                            text = "Kotlin UI Showcase",
-                            style = TextStyle(
-                                color = colors.foreground,
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            ),
-                        )
-                        BasicText(
-                            text = "KuiButton on Compose Multiplatform Desktop",
-                            style = TextStyle(color = colors.mutedForeground, fontSize = 14.sp),
+                        KuiText(text = "Kotlin UI Showcase", variant = KuiTextVariant.Heading)
+                        KuiText(
+                            text = "Typography, Button, IconButton, Badge, Surface, Card, Separator on Compose Multiplatform Desktop",
+                            variant = KuiTextVariant.Body,
+                            color = colors.mutedForeground,
                         )
                     }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        BasicText(
+                        KuiText(
                             text = "Appearance: ${showcaseAppearance.label}",
-                            style = TextStyle(color = colors.mutedForeground, fontSize = 13.sp),
+                            variant = KuiTextVariant.Caption,
+                            color = colors.mutedForeground,
                         )
                         KuiButton(
                             variant = KuiButtonVariant.Outline,
@@ -113,77 +130,238 @@ fun KuiShowcase() {
                     }
                 }
 
-                ShowcaseSection(title = "Variants") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        KuiButtonVariant.entries.forEach { variant ->
-                            KuiButton(
-                                variant = variant,
-                                onClick = { message = "${variant.name} clicked." },
-                            ) {
-                                KuiButtonText(variant.name)
-                            }
-                        }
+                ShowcaseSection(title = "Typography") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        KuiText("Display", variant = KuiTextVariant.Display)
+                        KuiText("Heading", variant = KuiTextVariant.Heading)
+                        KuiText("Title", variant = KuiTextVariant.Title)
+                        KuiText("Body copy at the default size.", variant = KuiTextVariant.Body)
+                        KuiText("Label text", variant = KuiTextVariant.Label)
+                        KuiText(
+                            "Caption text uses muted foreground.",
+                            variant = KuiTextVariant.Caption,
+                            color = colors.mutedForeground,
+                        )
                     }
                 }
 
-                ShowcaseSection(title = "Sizes") {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        KuiButtonSize.entries.forEach { size ->
-                            KuiButton(
-                                size = size,
-                                onClick = { message = "${size.name} size clicked." },
-                            ) {
-                                KuiButtonText(if (size == KuiButtonSize.Icon) "+" else size.name)
+                KuiSeparator()
+
+                ShowcaseSection(title = "Button") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                            KuiButtonVariant.entries.forEach { variant ->
+                                KuiButton(
+                                    variant = variant,
+                                    onClick = { message = "${variant.name} clicked." },
+                                ) {
+                                    KuiButtonText(variant.name)
+                                }
                             }
                         }
-                    }
-                }
-
-                ShowcaseSection(title = "Disabled") {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        KuiButtonVariant.entries.forEach { variant ->
-                            KuiButton(
-                                variant = variant,
-                                enabled = false,
-                                onClick = { message = "Disabled ${variant.name} clicked." },
-                            ) {
-                                KuiButtonText(variant.name)
-                            }
-                        }
-                    }
-                }
-
-                ShowcaseSection(title = "Loading") {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        KuiButton(loading = true, onClick = {}) {
-                            KuiButtonText("Saving")
-                        }
-                        KuiButton(
-                            variant = KuiButtonVariant.Secondary,
-                            loading = true,
-                            onClick = {},
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            KuiButtonText("Loading")
+                            KuiButtonSize.entries.forEach { size ->
+                                KuiButton(
+                                    size = size,
+                                    onClick = { message = "${size.name} size clicked." },
+                                ) {
+                                    KuiButtonText(if (size == KuiButtonSize.Icon) "+" else size.name)
+                                }
+                            }
                         }
-                        KuiButton(
-                            variant = KuiButtonVariant.Default,
-                            size = KuiButtonSize.Icon,
-                            loading = true,
-                            onClick = {},
-                        ) {}
+                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                            KuiButtonVariant.entries.forEach { variant ->
+                                KuiButton(
+                                    variant = variant,
+                                    enabled = false,
+                                    onClick = { message = "Disabled ${variant.name} clicked." },
+                                ) {
+                                    KuiButtonText(variant.name)
+                                }
+                            }
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KuiButton(loading = true, onClick = {}) {
+                                KuiButtonText("Saving")
+                            }
+                            KuiButton(
+                                variant = KuiButtonVariant.Secondary,
+                                loading = true,
+                                onClick = {},
+                            ) {
+                                KuiButtonText("Loading")
+                            }
+                            KuiButton(
+                                variant = KuiButtonVariant.Default,
+                                size = KuiButtonSize.Icon,
+                                loading = true,
+                                onClick = {},
+                            ) {}
+                        }
+                    }
+                }
+
+                KuiSeparator()
+
+                ShowcaseSection(title = "IconButton") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KuiIconButtonVariant.entries.forEach { variant ->
+                                KuiIconButton(
+                                    contentDescription = "${variant.name} icon action",
+                                    variant = variant,
+                                    onClick = { message = "IconButton ${variant.name} clicked." },
+                                ) {
+                                    BasicText(
+                                        text = "+",
+                                        style = TextStyle(
+                                            color = LocalKuiIconButtonContentColor.current,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Medium,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KuiIconButtonSize.entries.forEach { size ->
+                                KuiIconButton(
+                                    contentDescription = "${size.name} icon action",
+                                    size = size,
+                                    variant = KuiIconButtonVariant.Outline,
+                                    onClick = { message = "IconButton ${size.name} clicked." },
+                                ) {
+                                    BasicText(
+                                        text = "⋯",
+                                        style = TextStyle(
+                                            color = LocalKuiIconButtonContentColor.current,
+                                            fontSize = 16.sp,
+                                        ),
+                                    )
+                                }
+                            }
+                            KuiIconButton(
+                                contentDescription = "Disabled icon action",
+                                enabled = false,
+                                onClick = {},
+                            ) {
+                                BasicText(
+                                    text = "×",
+                                    style = TextStyle(color = LocalKuiIconButtonContentColor.current, fontSize = 16.sp),
+                                )
+                            }
+                            KuiIconButton(
+                                contentDescription = "Loading icon action",
+                                loading = true,
+                                onClick = {},
+                            ) {}
+                        }
+                    }
+                }
+
+                KuiSeparator()
+
+                ShowcaseSection(title = "Badge") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        KuiBadgeVariant.entries.forEach { variant ->
+                            KuiBadge(variant = variant) {
+                                KuiText(
+                                    text = variant.name,
+                                    variant = KuiTextVariant.Caption,
+                                    color = LocalKuiBadgeContentColor.current,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                KuiSeparator()
+
+                ShowcaseSection(title = "Surface and Card") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        KuiSurface(modifier = Modifier.width(240.dp)) {
+                            Column(
+                                modifier = Modifier.padding(spacing.lg),
+                                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                            ) {
+                                KuiText("KuiSurface", variant = KuiTextVariant.Title)
+                                KuiText(
+                                    "Card background, border, and large radius.",
+                                    variant = KuiTextVariant.Body,
+                                    color = colors.mutedForeground,
+                                )
+                            }
+                        }
+                        KuiCard(modifier = Modifier.width(360.dp)) {
+                            KuiCardHeader {
+                                KuiCardTitle("Create project")
+                                KuiCardDescription("Start from the Neutral theme with source-owned components.")
+                            }
+                            KuiCardContent {
+                                KuiText("Includes typography tokens, layout primitives, and interactive controls.")
+                            }
+                            KuiSeparator()
+                            KuiCardFooter {
+                                KuiButton(
+                                    variant = KuiButtonVariant.Outline,
+                                    size = KuiButtonSize.Small,
+                                    onClick = { message = "Card cancel clicked." },
+                                ) {
+                                    KuiButtonText("Cancel")
+                                }
+                                KuiButton(
+                                    size = KuiButtonSize.Small,
+                                    onClick = { message = "Card create clicked." },
+                                ) {
+                                    KuiButtonText("Create")
+                                }
+                            }
+                        }
+                    }
+                }
+
+                KuiSeparator()
+
+                ShowcaseSection(title = "Separators") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        KuiText("Horizontal separator above.", variant = KuiTextVariant.Body)
+                        KuiSeparator()
+                        KuiText("Horizontal separator below.", variant = KuiTextVariant.Body)
+                        Row(
+                            modifier = Modifier.height(48.dp),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            KuiText("Left", variant = KuiTextVariant.Body)
+                            KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+                            KuiText("Right", variant = KuiTextVariant.Body)
+                        }
                     }
                 }
 
                 Spacer(Modifier.height(4.dp))
-                BasicText(
+                KuiText(
                     text = message,
-                    style = TextStyle(color = colors.mutedForeground, fontSize = 13.sp),
+                    variant = KuiTextVariant.Caption,
+                    color = colors.mutedForeground,
                 )
             }
         }
@@ -197,13 +375,10 @@ private fun ShowcaseSection(
 ) {
     val colors = LocalKuiColors.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        BasicText(
+        KuiText(
             text = title,
-            style = TextStyle(
-                color = colors.foreground,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-            ),
+            variant = KuiTextVariant.Title,
+            color = colors.foreground,
         )
         content()
     }

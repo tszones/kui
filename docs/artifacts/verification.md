@@ -139,3 +139,53 @@
 - Android / iOS 仍只做了编译验证，没有设备或模拟器运行；本任务没有重跑 `./gradlew :apps:showcase:run` 的 GUI。
 - 未验证 Firefox / Safari 或真实移动设备；浏览器检查为 Chrome 无头。
 - 未执行 `wrangler deploy` / `bun run docs:deploy`，未发布 npm/Maven 包，未 push。
+
+## 2026-12-21：阶段 5 Wave 1（Typography/KuiText、Surface、IconButton、Badge、Card、Separator）
+
+分支：`tszones/kotlin-ui-components-wave-1`（基于 `main` @ `bee4f56`）。未合并 `main`、未 push、未部署、未发布 npm/Maven。文档站未执行 `wrangler deploy`，只运行了 `deploy:dry-run`。
+
+### 实现范围
+
+- `theme/`：新增 `KuiTypography`（display / heading / title / body / label / caption 的 TextStyle token）与 `LocalKuiTypography`；`KuiTheme` 增加带默认值 `KuiTypography.Default` 的 `typography` 参数。
+- `components/text/`：`KuiText`、`KuiTextVariant`。
+- `components/surface/`：`KuiSurface`。
+- `components/iconbutton/`：`KuiIconButton`、`KuiIconButtonVariant`、`KuiIconButtonSize`。
+- `components/badge/`：`KuiBadge`、`KuiBadgeVariant`。
+- `components/card/`：`KuiCard`、`KuiCardHeader`、`KuiCardTitle`、`KuiCardDescription`、`KuiCardContent`、`KuiCardFooter`。
+- `components/separator/`：`KuiSeparator`、`KuiSeparatorOrientation`。
+- `registry/registry.json` 增加 `text`、`surface`、`icon-button`、`badge`、`card`（依赖 `theme`、`text`、`surface`）、`separator`，`theme` 增加 `KuiTypography.kt`；源码同步到 `registry/`。
+- `apps/showcase` 展示全部新组件、Typography、Light/Dark 与交互状态。
+- `apps/docs` 新增 IconButton、Badge、Card、Separator 组件页与侧栏导航、React 预览和样例；更新 Theming、Architecture、Introduction、Home、Installation、根 meta、目录树与文案。
+- 更新 `README.md`、`docs/architecture.md`、`core/ui/README.md`、`registry/README.md`、`apps/showcase/README.md`、`tooling/cli/README.md`。
+
+### 已运行
+
+- `bun run registry:sync`：同步 `KuiTheme.kt`、`KuiTypography.kt` 与所有新组件文件到 `registry/`。
+- `bun run check`：通过。
+  - `bun run check:registry` → `Registry matches core/ui.`
+  - `bun run check:kotlin` → `./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`，`BUILD SUCCESSFUL`。`KuiThemeTest` 覆盖 typography 默认值与覆盖；`KuiTextTest`、`KuiSurfaceTest`、`KuiIconButtonTest`、`KuiBadgeTest`、`KuiCardTest`、`KuiSeparatorTest` 覆盖渲染、全部 variant/size、点击、disabled/loading 不接受点击、无障碍描述、非交互 badge 与 Card 组合。
+  - `bun run check:cli` → `bun test tooling/cli`，13 pass / 0 fail（新增 `card` 依赖顺序安装、`icon-button`/`badge`/`separator` 安装、`list` 全 item 断言；原有 theme 文件数断言更新）。
+- 临时目录实际安装：`kui init` 后依次执行 `add card`、`add icon-button`、`add badge`、`add separator`，退出码 0；`card` 先写 theme（6 文件）→ text（2）→ surface（1）→ card（1），后续 item 跳过相同 theme 文件并写入各自组件文件，生成 17 个文件。
+- `./gradlew :apps:showcase:run`：在 `DISPLAY=:99` Xvfb（1280x960）下启动窗口 “Kotlin UI Showcase”（1120x820）。Skiko 打印 `Cannot create Linux GL context` 并回退软件渲染。窗口实际显示 Typography、Button、IconButton、Badge、Surface/Card、Separators；用 `xdotool` 点击 “Switch to Dark” 切换为深色，滚动到底部，点击 Card 的 “Create” 后状态文字变为 “Card create clicked.”。截图（本地证据，按 `.gitignore` 未提交）：
+  - `docs/artifacts/showcase-wave1-light.png`
+  - `docs/artifacts/showcase-wave1-dark.png`
+  - `docs/artifacts/showcase-wave1-dark-bottom.png`
+  - `docs/artifacts/showcase-wave1-dark-clicked.png`
+- `apps/docs`：先执行 `bun install`（当前 worktree 起初没有 `apps/docs/node_modules`）。
+  - `cd apps/docs && bun run typecheck`：通过（tsc 5.9.3）。
+  - `cd apps/docs && bun run build`：通过（Vite 7.3.6 / TanStack Start 1.168.33），并生成包含 4 个新路由的 `routeTree.gen.ts`。
+  - `cd apps/docs && CI=1 bun run deploy:dry-run`：通过（wrangler 4.152.0，`--dry-run --strict`，读取 27 个 client assets，无上传）。
+- 本地 `bun run preview`（`http://127.0.0.1:4317`）+ Playwright 1.62.0 无头 Chromium 检查 `/`、`/docs`、`/docs/theming`、`/docs/architecture`、`/docs/components/button`、`/docs/components/icon-button`、`/docs/components/badge`、`/docs/components/card`、`/docs/components/separator`，覆盖 1296×900 与 390×844、Light 与 Dark 共 36 组：
+  - 无控制台错误与 page error；无页面横向溢出；所有 `pre.kui-code` 无横向溢出。
+  - bash/kotlin 代码块均有 highlight.js token；每页首个 Copy 点击后变为 Copied（剪贴板权限已授予）；Architecture 的 text 树保持纯文本。
+  - 预览交互：Home 与 Button 点击 Default 显示 “Default clicked.”；IconButton 点击 “Default action” 显示 “Default clicked.”；Card 点击 “Create” 显示 “Create clicked.”；Badge 为无点击行为的 span；Separator 预览含 `hr`。
+  - Theming 页包含 `KuiTypography` / `LocalKuiTypography` 文档；Architecture 页包含阶段 5 Wave 1 状态。
+  - 截图（本地证据，按 `.gitignore` 未提交）：`docs/artifacts/wave1-<route>-<1296|390>-<light|dark>.png`，共 36 张。
+- `git status`：提交前仅包含本任务文件；提交后干净。
+
+### 未验证 / 说明
+
+- Android / iOS 仍只做了既有 JVM 测试与 Showcase 编译，没有设备或模拟器运行；本任务没有重跑 Android/iOS 编译。
+- 未在 Firefox / Safari 或真实移动设备验证文档站，浏览器检查为 Chrome 无头。
+- 没有视觉回归测试；Showcase 的 hover/focus 状态仍依靠实现与手动点击检查。
+- 没有执行 `wrangler deploy`、`git push`、合并 `main` 或任何 Maven / npm 发布。

@@ -7,7 +7,7 @@
     {
       "name": "theme",
       "title": "Theme",
-      "description": "Neutral semantic colors, radius, spacing, motion, and the KuiTheme entry point with Light/Dark CompositionLocals.",
+      "description": "Neutral semantic colors, typography, radius, spacing, motion, and the KuiTheme entry point with Light/Dark CompositionLocals.",
       "type": "registry:theme",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -39,6 +39,11 @@
         {
           "path": "theme/files/KuiTheme.kt",
           "target": "ui/theme/KuiTheme.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiTypography.kt",
+          "target": "ui/theme/KuiTypography.kt",
           "type": "registry:file"
         }
       ]
@@ -91,6 +96,204 @@
         {
           "path": "components/button/files/KuiButtonSize.kt",
           "target": "ui/components/button/KuiButtonSize.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "text",
+      "title": "Text",
+      "description": "General text primitive that reads KuiTypography and KuiColors tokens. Six variants: Display, Heading, Title, Body, Label, Caption.",
+      "type": "registry:ui",
+      "category": "typography",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "files": [
+        {
+          "path": "components/text/files/KuiText.kt",
+          "target": "ui/components/text/KuiText.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/text/files/KuiTextVariant.kt",
+          "target": "ui/components/text/KuiTextVariant.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "surface",
+      "title": "Surface",
+      "description": "Basic themed container with background, optional border, corner shape, and a content slot. No Material dependency.",
+      "type": "registry:ui",
+      "category": "layout",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "files": [
+        {
+          "path": "components/surface/files/KuiSurface.kt",
+          "target": "ui/components/surface/KuiSurface.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "title": "IconButton",
+      "description": "Square icon button with a content slot, accessibility description, five variants, three sizes, disabled, loading, and focus semantics.",
+      "type": "registry:ui",
+      "category": "action",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "variants": [
+        "default",
+        "secondary",
+        "outline",
+        "ghost",
+        "destructive"
+      ],
+      "sizes": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/icon-button/files/KuiIconButton.kt",
+          "target": "ui/components/iconbutton/KuiIconButton.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/icon-button/files/KuiIconButtonVariant.kt",
+          "target": "ui/components/iconbutton/KuiIconButtonVariant.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/icon-button/files/KuiIconButtonSize.kt",
+          "target": "ui/components/iconbutton/KuiIconButtonSize.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "description": "Non-interactive status or label badge with four variants: Default, Secondary, Outline, Destructive.",
+      "type": "registry:ui",
+      "category": "display",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "variants": [
+        "default",
+        "secondary",
+        "outline",
+        "destructive"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/badge/files/KuiBadge.kt",
+          "target": "ui/components/badge/KuiBadge.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/badge/files/KuiBadgeVariant.kt",
+          "target": "ui/components/badge/KuiBadgeVariant.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "title": "Card",
+      "description": "Card container built on Surface, with Header, Title, Description, Content, and Footer subcomponents using theme tokens.",
+      "type": "registry:ui",
+      "category": "layout",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text",
+        "surface"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/card/files/KuiCard.kt",
+          "target": "ui/components/card/KuiCard.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "title": "Separator",
+      "description": "Horizontal or vertical 1dp divider using the theme border color. Decorative and hidden from accessibility semantics.",
+      "type": "registry:ui",
+      "category": "layout",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/separator/files/KuiSeparator.kt",
+          "target": "ui/components/separator/KuiSeparator.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/separator/files/KuiSeparatorOrientation.kt",
+          "target": "ui/components/separator/KuiSeparatorOrientation.kt",
           "type": "registry:file"
         }
       ]

@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -97,6 +99,26 @@ class KuiThemeTest {
             assertEquals(radius, capturedRadius)
             assertEquals(spacing, capturedSpacing)
             assertEquals(motion, capturedMotion)
+        }
+    }
+
+    @Test
+    fun themeProvidesTypographyTokensAndAllowsOverride() = runComposeUiTest {
+        var capturedDefault: KuiTypography? = null
+        var capturedCustom: KuiTypography? = null
+        val custom = KuiTypography(body = KuiTypography.Default.body.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium))
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                capturedDefault = LocalKuiTypography.current
+                KuiTheme(typography = custom) {
+                    capturedCustom = LocalKuiTypography.current
+                }
+            }
+        }
+        runOnIdle {
+            assertEquals(KuiTypography.Default, capturedDefault)
+            assertEquals(custom, capturedCustom)
+            assertEquals(16.sp, capturedCustom?.body?.fontSize)
         }
     }
 }

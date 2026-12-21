@@ -44,7 +44,37 @@ const themeFiles = [
   "composeApp/src/commonMain/kotlin/ui/theme/KuiRadius.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiSpacing.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiMotion.kt",
+  "composeApp/src/commonMain/kotlin/ui/theme/KuiTypography.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiTheme.kt",
+];
+
+const textFiles = [
+  "composeApp/src/commonMain/kotlin/ui/components/text/KuiText.kt",
+  "composeApp/src/commonMain/kotlin/ui/components/text/KuiTextVariant.kt",
+];
+
+const surfaceFiles = [
+  "composeApp/src/commonMain/kotlin/ui/components/surface/KuiSurface.kt",
+];
+
+const cardFiles = [
+  "composeApp/src/commonMain/kotlin/ui/components/card/KuiCard.kt",
+];
+
+const iconButtonFiles = [
+  "composeApp/src/commonMain/kotlin/ui/components/iconbutton/KuiIconButton.kt",
+  "composeApp/src/commonMain/kotlin/ui/components/iconbutton/KuiIconButtonSize.kt",
+  "composeApp/src/commonMain/kotlin/ui/components/iconbutton/KuiIconButtonVariant.kt",
+];
+
+const badgeFiles = [
+  "composeApp/src/commonMain/kotlin/ui/components/badge/KuiBadge.kt",
+  "composeApp/src/commonMain/kotlin/ui/components/badge/KuiBadgeVariant.kt",
+];
+
+const separatorFiles = [
+  "composeApp/src/commonMain/kotlin/ui/components/separator/KuiSeparator.kt",
+  "composeApp/src/commonMain/kotlin/ui/components/separator/KuiSeparatorOrientation.kt",
 ];
 
 const buttonFiles = [
@@ -113,7 +143,7 @@ describe("kui add", () => {
     }
 
     const expectedTheme = readFileSync(join(registryRoot, "theme/files/KuiTheme.kt"), "utf8");
-    expect(readFileSync(join(workdir, themeFiles[4]), "utf8")).toBe(expectedTheme);
+    expect(readFileSync(join(workdir, themeFiles[5]), "utf8")).toBe(expectedTheme);
     const expectedButton = readFileSync(
       join(registryRoot, "components/button/files/KuiButton.kt"),
       "utf8",
@@ -149,7 +179,7 @@ describe("kui add", () => {
     const result = run(["add", "button"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0 written, 8 identical, 0 conflict(s)");
+    expect(result.stdout).toContain("0 written, 9 identical, 0 conflict(s)");
   });
 
   test("does not overwrite a modified file and reports the conflict", () => {
@@ -196,12 +226,49 @@ describe("kui add", () => {
   });
 });
 
+describe("kui add new component items", () => {
+  test("installs text, surface and card in dependency order", () => {
+    run(["init"]);
+
+    const result = run(["add", "card"]);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("Installing card (theme -> text -> surface -> card)");
+    for (const file of [...themeFiles, ...textFiles, ...surfaceFiles, ...cardFiles]) {
+      expect(existsSync(join(workdir, file))).toBe(true);
+    }
+    const expectedCard = readFileSync(
+      join(registryRoot, "components/card/files/KuiCard.kt"),
+      "utf8",
+    );
+    expect(readFileSync(join(workdir, cardFiles[0]), "utf8")).toBe(expectedCard);
+  });
+
+  test("installs icon-button, badge and separator with theme", () => {
+    run(["init"]);
+
+    for (const [name, files] of [
+      ["icon-button", iconButtonFiles],
+      ["badge", badgeFiles],
+      ["separator", separatorFiles],
+    ] as const) {
+      const result = run(["add", name]);
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).toContain(`Installing ${name} (theme -> ${name})`);
+      for (const file of [...themeFiles, ...files]) {
+        expect(existsSync(join(workdir, file))).toBe(true);
+      }
+    }
+  });
+});
+
 describe("kui list", () => {
-  test("lists theme and button", () => {
+  test("lists every registry item", () => {
     const result = run(["list"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("theme");
-    expect(result.stdout).toContain("button");
+    for (const name of ["theme", "button", "text", "surface", "icon-button", "badge", "card", "separator"]) {
+      expect(result.stdout).toContain(name);
+    }
   });
 });

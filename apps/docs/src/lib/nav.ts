@@ -12,7 +12,13 @@ export const docNav = [
   },
   {
     title: "Components",
-    items: [{ to: "/docs/components/button", label: "Button" }],
+    items: [
+      { to: "/docs/components/button", label: "Button" },
+      { to: "/docs/components/icon-button", label: "IconButton" },
+      { to: "/docs/components/badge", label: "Badge" },
+      { to: "/docs/components/card", label: "Card" },
+      { to: "/docs/components/separator", label: "Separator" },
+    ],
   },
   {
     title: "Architecture",

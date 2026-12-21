@@ -27,7 +27,7 @@ const features = [
   },
   {
     title: "Design tokens",
-    body: "Neutral semantic colors, type, radius, spacing, elevation, and motion. Light and dark share one component API.",
+    body: "Neutral semantic colors, typography tokens, radius, spacing, elevation, and motion. Light and dark share one component API.",
   },
   {
     title: "AI-ready registry",
@@ -44,7 +44,7 @@ function HomePage() {
             Build beautiful Kotlin applications with source-owned components.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-            A source-first component system for Compose Multiplatform. v0.1 includes Neutral tokens, a working KuiButton with a Desktop Showcase, and a Bun CLI that copies the source into your project.
+            A source-first component system for Compose Multiplatform. v0.1 includes Neutral tokens and typography, KuiText, KuiSurface, KuiButton, KuiIconButton, KuiBadge, KuiCard, KuiSeparator, a Desktop Showcase, and a Bun CLI that copies the source into your project.
           </p>
         </div>
         <div className="mx-auto mt-8 min-w-0 max-w-2xl">

@@ -13,7 +13,7 @@ export const Route = createRootRoute({
       { title: "Kotlin UI" },
       {
         name: "description",
-        content: "Source-first Compose Multiplatform components: Neutral tokens, a working Button, a Desktop Showcase, and a Bun CLI.",
+        content: "Source-first Compose Multiplatform components: Neutral tokens and typography, Button, IconButton, Badge, Card, Separator, a Desktop Showcase, and a Bun CLI.",
       },
     ],
     links: [

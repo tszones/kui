@@ -17,6 +17,7 @@ val LocalKuiColors = staticCompositionLocalOf { neutralLightColors() }
 val LocalKuiRadius = staticCompositionLocalOf { KuiRadius.Default }
 val LocalKuiSpacing = staticCompositionLocalOf { KuiSpacing.Default }
 val LocalKuiMotion = staticCompositionLocalOf { KuiMotion.Default }
+val LocalKuiTypography = staticCompositionLocalOf { KuiTypography.Default }
 
 /**
  * Theme entry point for Kotlin UI.
@@ -27,8 +28,8 @@ val LocalKuiMotion = staticCompositionLocalOf { KuiMotion.Default }
  *   [neutralLightColors], [KuiAppearance.Dark] uses [neutralDarkColors], and
  *   [KuiAppearance.System] follows [isSystemInDarkTheme].
  *
- * Radius, spacing, and motion default to the Neutral tokens and can be overridden
- * per subtree through their CompositionLocals.
+ * Radius, spacing, motion, and typography default to the Neutral tokens and can be
+ * overridden per subtree through their CompositionLocals.
  */
 @Composable
 fun KuiTheme(
@@ -37,6 +38,7 @@ fun KuiTheme(
     radius: KuiRadius = KuiRadius.Default,
     spacing: KuiSpacing = KuiSpacing.Default,
     motion: KuiMotion = KuiMotion.Default,
+    typography: KuiTypography = KuiTypography.Default,
     content: @Composable () -> Unit,
 ) {
     val resolvedColors = colors ?: when (appearance) {
@@ -50,6 +52,7 @@ fun KuiTheme(
         LocalKuiRadius provides radius,
         LocalKuiSpacing provides spacing,
         LocalKuiMotion provides motion,
+        LocalKuiTypography provides typography,
         content = content,
     )
 }
