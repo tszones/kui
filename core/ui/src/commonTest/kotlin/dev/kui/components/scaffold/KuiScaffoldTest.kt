@@ -2,6 +2,7 @@ package dev.kui.components.scaffold
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -32,6 +36,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -368,6 +373,22 @@ class KuiScaffoldTest {
         }
         assertEquals(DpRect(256.dp, 0.dp, 1200.dp, 56.dp), bounds("bar"))
         assertEquals(DpRect(256.dp, 56.dp, 1200.dp, 700.dp), bounds("page"))
+    }
+
+    @Test
+    fun theTabKeyReachesTheTopBarBeforeThePage() = runComposeUiTest {
+        lateinit var focus: FocusManager
+        setWindow({ 360.dp }) {
+            focus = LocalFocusManager.current
+            KuiScaffold(
+                navigation = navigation(),
+                topBar = { Box(Modifier.testTag("bar").size(40.dp).focusable()) },
+            ) { Box(Modifier.testTag("body").size(40.dp).focusable()) }
+        }
+        for (tag in listOf("bar", "body")) {
+            runOnUiThread { focus.moveFocus(FocusDirection.Next) }
+            onNodeWithTag(tag).assertIsFocused()
+        }
     }
 
     @Test

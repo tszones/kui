@@ -355,9 +355,10 @@ private fun Page(
             Constraints.fixed(constraints.maxWidth, (constraints.maxHeight - top).coerceAtLeast(0)),
         )
         layout(constraints.maxWidth, constraints.maxHeight) {
+            // First, because the Tab key follows this order, but above content that draws outside of
+            // its bounds.
+            bar?.placeRelative(0, 0, zIndex = 1f)
             body.placeRelative(0, top)
-            // Last, so that it is above content that draws outside of its bounds.
-            bar?.placeRelative(0, 0)
         }
     }
 }
