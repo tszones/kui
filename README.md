@@ -49,7 +49,7 @@ This is v0.1, and the API can still change.
 | Components | One set of tests, which passes on every system below |
 | Desktop | Tested on Linux, Windows, and macOS |
 | iOS | Tested on a simulator with iOS 26, not on a device |
-| Android | Tested on emulators with Android 7, 15, and 16, not on a device |
+| Android | Tested on emulators with Android 7 and 16, not on a device |
 | CLI | Tested on Linux with Node 20, 22, and 24 and Bun, and on Windows and macOS |
 
 [CI](https://github.com/tszones/kui/actions) runs these tests again for every change.
