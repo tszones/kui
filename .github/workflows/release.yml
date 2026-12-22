@@ -150,7 +150,10 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 17
+          # The code is compiled with 17. The app contains the last one, because its title bar needs 21 on Windows.
+          java-version: |
+            17
+            21
       - &gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - &build
@@ -248,18 +251,23 @@ jobs:
     env: *desktop-env
     steps:
       - *checkout
+      # Compiles the code.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
       # The newest of both, so that they are the same version. The last one is the one that builds.
       - id: arm64
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
           architecture: aarch64
           check-latest: true
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
           architecture: x64
           check-latest: true
       - *gradle

@@ -37,6 +37,7 @@ bun run docs:build       # needs `bun run docs:install` once; also compiles the 
 | [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on Android emulators (API 24 and 36) |
 | [iOS](.github/workflows/ios.yml) | `main`, or by hand on a branch | `commonTest` on an iOS simulator. When GitHub has no Mac for it, the run ends as cancelled without a step; start it again |
 | [Older Compose](.github/workflows/compat.yml) | `main`, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. A pull request gets the oldest version, and the oldest one that each component it changes works with. See [tooling/compat](tooling/compat/README.md) |
+| [Window](.github/workflows/window.yml) | By hand on a branch | Real windows on Windows, macOS, and Linux, used with a real pointer |
 
 A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Then wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. In a pull request it runs only for these changes:
 
@@ -97,12 +98,26 @@ Take a component named `DatePicker`. Everything is a new file, so two components
 
    Every public `@Composable` function without parameters is an example, found by its name. The first one is the main example, which is also the tile on the site. Private functions are helpers. Do not add a theme, a `KuiToaster`, or padding around an example, use sizes in whole `dp`, and use [Lucide](https://lucide.dev/icons) icons as `KuiIcons.<Name>`: `bun run registry:sync` adds the file of each one.
 3. **Screenshots.** Run `./gradlew :examples:recordScreenshots` and look at the new files in `examples/screenshots`.
-4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. "Usage" starts with the shortest code that uses the component, at most 15 lines besides the imports, which compiles as it is when someone copies it: a composable with its own state and without names that are not defined. Put it in `examples/src/commonMain/kotlin/dev/kui/usage/DatePicker.kt`, where it is compiled, and show it with `<ComponentUsage name="DatePicker" />`. Imports alone are not enough, and `bun run test` in `apps/docs` fails for a page without code there. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
+4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. "Usage" starts with the shortest code that uses the component, at most 15 lines besides the imports, which compiles as it is when someone copies it: a composable with its own state and without names that are not defined. Put it in `examples/src/commonMain/kotlin/dev/kui/usage/DatePicker.kt`, where it is compiled, and show it with `<ComponentUsage name="DatePicker" />`. For a component that exists only on desktop, that is `examples/src/jvmMain`. Imports alone are not enough, and `bun run test` in `apps/docs` fails for a page without code there. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
 5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.
 6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, the Older Compose runs fail and say which `minCompose` to add.
 7. Run `bun run check` and `bun run docs:build`.
 
 The sidebar, the overview, search, the registry, both Showcase apps, and the screenshot test pick the new files up by themselves.
+
+### Add a desktop component
+
+`window` is the only one so far. It differs from the steps above:
+
+- The source is in `core/ui/src/jvmMain`, its tests in `core/ui/src/jvmTest`, and `item.json` has `"sourceSet": "desktop"`. The CLI then installs it into the source set for the desktop.
+- It has no example in `examples`, because those also run on Android and in the browser. The Showcase for the desktop uses it.
+- The pictures on its page are screenshots of real windows, in `apps/docs/public/images`.
+
+A window needs a window manager and a pointer that nobody else uses, so its behavior is not part of `jvmTest`. The [Window](.github/workflows/window.yml) workflow opens one on Windows, macOS, and Linux with three window managers, drags and clicks it, and keeps screenshots:
+
+```bash
+gh workflow run window.yml --ref <branch>
+```
 
 ## Screenshots
 
@@ -134,7 +149,7 @@ npm accepts the workflow itself instead of a token ([trusted publishing](https:/
 ## Rules
 
 - Components use Compose Runtime, Foundation, UI, and Animation. No Material or Material 3.
-- Component source stays in `commonMain`, without `expect` / `actual`. The registry installs only `.kt` files.
+- Component source stays in `commonMain`, without `expect` / `actual`. What only makes sense on the desktop goes to `jvmMain`; see [Add a desktop component](#add-a-desktop-component). The registry installs only `.kt` files.
 - Use Bun for JavaScript and TypeScript. `apps/docs` has its own `package.json` and lockfile and is not part of a workspace.
 - The home page demo in `apps/docs` imitates some components in React. When they disagree, the Kotlin source is right.
 - State only what you have run. If something was only compiled, say so.

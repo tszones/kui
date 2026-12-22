@@ -1,6 +1,8 @@
 import { readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { KuiConfig } from "./config";
+import { desktopSourceDir } from "./desktop";
+import type { GradleModule } from "./gradle";
 import { destinationOf } from "./install";
 import { hasConflictMarkers, similarity } from "./merge";
 import { type Destination, inspectDestination, parseConfigDir } from "./paths";
@@ -71,6 +73,8 @@ export type Workspace = {
   mapping: PackageMapping | null;
   source: RegistrySource;
   records: Records;
+  /** The module that `sourceDir` is in, if it was found. */
+  module: GradleModule | null;
 };
 
 /** Below this, a file has more of its own than of the version it is compared with. */
@@ -91,15 +95,31 @@ export async function mapLimit<T, R>(values: T[], action: (value: T) => Promise<
 }
 
 /** Everything that was installed: what the records say, and what has files without a record. */
-export function installedNames({ projectRoot, config, source, records }: Workspace): string[] {
+export function installedNames(workspace: Workspace): string[] {
+  const { source, records } = workspace;
   const found = source.index.items
-    .filter((item) => item.files.some(({ target }) => locate(projectRoot, config, target).existing !== null))
+    .filter((item) => {
+      try {
+        return item.files.some(({ target }) => locate(workspace, item.name, target).existing !== null);
+      } catch (error) {
+        // Without a desktop target there is no place for it, so it cannot be there.
+        if (item.sourceSet === "desktop") return false;
+        throw error;
+      }
+    })
     .map(({ name }) => name);
   return [...new Set([...records.items.keys(), ...records.damaged.keys(), ...found])].sort();
 }
 
-function locate(projectRoot: string, config: KuiConfig, target: string): Destination & { displayPath: string } {
-  const segments = destinationOf(config, target);
+/** Where the files of an item go when it only exists for the desktop. Otherwise undefined. */
+export function desktopDirOf({ config, module, source }: Workspace, name: string): string | undefined {
+  const item = source.index.items.find((listed) => listed.name === name);
+  return item?.sourceSet === "desktop" ? desktopSourceDir(config, module, [item]) : undefined;
+}
+
+function locate(workspace: Workspace, item: string, target: string): Destination & { displayPath: string } {
+  const { projectRoot, config } = workspace;
+  const segments = destinationOf(config, target, desktopDirOf(workspace, item));
   return { ...inspectDestination(projectRoot, segments), displayPath: segments.join("/") };
 }
 
@@ -160,7 +180,7 @@ export async function inspectItems(workspace: Workspace, names: string[]): Promi
 }
 
 async function inspectFile(
-  { projectRoot, config, mapping }: Workspace,
+  workspace: Workspace,
   versions: Versions,
   moved: MovedFiles,
   item: string,
@@ -168,7 +188,8 @@ async function inspectFile(
   content: string | undefined,
   recorded: string | undefined,
 ): Promise<FileState | null> {
-  const { displayPath, physicalPath, existing } = locate(projectRoot, config, target);
+  const { mapping } = workspace;
+  const { displayPath, physicalPath, existing } = locate(workspace, item, target);
   const latest = content === undefined ? null : { sha256: sha256(content), text: mapping ? rewritePackage(content, mapping, target) : content };
   const source = existing && readSource(existing);
   const state = (status: FileStatus, more: Partial<FileState> = {}): FileState => ({

@@ -1,0 +1,182 @@
+---
+title: Window
+description: A desktop window with a title bar of your own, which the system still moves and snaps.
+---
+
+<Screenshot name="window" alt="A mail window. The list of folders reaches the top edge, and next to it a button, a search field, and the buttons to minimize, maximize, and close share one bar." width={704} height={432} />
+
+This is a real window on Windows. It cannot run on this page.
+
+## Installation
+
+<Installation name="window" />
+
+On Windows, the app has to run with Java 21 or newer. See [Java](#java).
+
+## Usage
+
+<ComponentUsage name="Window" />
+
+`KuiWindow` takes the place of Compose's `Window` and has the same parameters. Its content begins at the top edge, so put a `KuiTitleBar` there. The theme goes around the window, because the window uses its colors.
+
+Dragging the bar moves the window, a double-click maximizes it, and a right-click opens the window menu of the system. Buttons and fields in the bar keep their own clicks.
+
+### Only the colors
+
+To keep the title bar of the system and make it dark in a dark theme, use Compose's `Window` and call `KuiWindowAppearance` in it:
+
+```kotlin
+Window(onCloseRequest = ::exitApplication, title = "Mail") {
+    KuiTheme {
+        KuiWindowAppearance()
+        Inbox()
+    }
+}
+```
+
+It also colors the edge that shows for a moment while a window grows, which Java otherwise leaves light gray.
+
+## Examples
+
+### Menu and search
+
+`leading` and `trailing` get the space they need, and the content takes the rest.
+
+```kotlin
+KuiTitleBar(
+    leading = { FileMenu() },
+    trailing = { ThemeButton() },
+) {
+    KuiInput(rememberTextFieldState(), Modifier.width(240.dp), placeholder = "Search")
+}
+```
+
+### Sidebar up to the top edge
+
+Use two bars. The one above the sidebar has no window buttons. On macOS it leaves space for the buttons of the system, and the other one does not have to.
+
+```kotlin
+Row {
+    Column(Modifier.width(256.dp)) {
+        KuiTitleBar(windowControls = false, showDivider = false) { KuiTitleBarText("Mail") }
+        Folders()
+    }
+    Column(Modifier.weight(1f)) {
+        KuiTitleBar { KuiTitleBarText("Inbox") }
+        Messages()
+    }
+}
+```
+
+With a [Scaffold](/docs/components/scaffold), pass the second bar as `topBar`, and put the first one into `sidebarHeader`.
+
+### Move the window by something else
+
+```kotlin
+Box(Modifier.fillMaxWidth().height(64.dp).kuiWindowDragArea()) { … }
+```
+
+## Java
+
+The window asks the system for what Java does not offer. Since version 21, Java can do that without another library:
+
+| | Java 21 or newer | Older |
+| --- | --- | --- |
+| Windows | As described here | The window keeps the title bar of the system. Your bar is below it, without window buttons. |
+| macOS | As described here | A drag that begins in the top 28dp moves the window, also on a button or a field. A native title bar does not follow the theme. |
+| Linux | As described here | The app moves the window itself, so it does not snap. While a dark window grows, its edge is light gray. |
+
+A packaged app contains the Java that Gradle ran with, unless you set `javaHome` in `compose.desktop.application`. Compiling for an older version is fine. The first call to the system prints a warning, which this turns off:
+
+```kotlin title="build.gradle.kts"
+compose.desktop {
+    application {
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
+    }
+}
+```
+
+## Platforms
+
+The system does the moving and snapping, so it depends on the system what works. This was tried with a real window and a real pointer:
+
+| | Windows | macOS | GNOME | KDE |
+| --- | --- | --- | --- | --- |
+| Tried on | Windows 11 and Windows Server 2025 | macOS 26 | mutter 46 on X11 | KWin 5.27 on X11 |
+| `KuiTitleBar` follows the theme | Yes | Yes | Yes | Yes |
+| So does a title bar of the system, with `KuiWindowAppearance` | Yes | Yes | No, it follows the setting of the system | Yes |
+| Window buttons | Drawn by Kui | Drawn by macOS | Drawn by Kui | Drawn by Kui |
+| Drag the bar | Yes | Yes | Yes | Yes |
+| Double-click the bar | Maximizes | Does what System Settings says | Maximizes | Maximizes |
+| Snap at the edges of the screen | Yes | Yes | Yes | Yes |
+| Drag down from maximized | Gets its old size back | Keeps its size | Gets its old size back | Gets its old size back |
+| Right-click on the bar | System menu | Nothing, as in other apps | Needs GNOME Shell, not tried | Window menu of KDE |
+| Snap layouts at the maximize button | Yes, on Windows 11 | Does not exist | Does not exist | Does not exist |
+
+Other window managers on Linux get the same requests, but not each of them can snap windows. A Wayland session, a screen with a scale other than 100%, and several screens were not tried.
+
+In a right-to-left layout your content in the bar is mirrored, and the window buttons stay at the right end.
+
+## Keyboard
+
+These belong to the system and work as in other windows:
+
+| Key | |
+| --- | --- |
+| Win with an arrow key | Snaps, maximizes, or restores the window on Windows. |
+| Alt+F4 | Closes the window on Windows and Linux. |
+| Tab | Goes through your controls in the bar. The window buttons are left out, as in other windows, but a screen reader finds them. |
+
+## API Reference
+
+### KuiWindow
+
+The parameters of Compose's `Window`, except `undecorated` and `transparent`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onCloseRequest` | `() -> Unit` | Required | Called by the close button and by the system. The window stays open until you remove it. |
+| `state` | `WindowState` | `rememberWindowState()` | Size, position, and whether the window is maximized or fullscreen. |
+| `visible` | `Boolean` | `true` | Hides the window but keeps its content. |
+| `title` | `String` | `"Untitled"` | Shown by the system, for example in the task bar. |
+| `icon` | `Painter?` | `null` | Shown by the system. |
+| `resizable` | `Boolean` | `true` | When false, there is no maximize button. |
+| `enabled` | `Boolean` | `true` | Whether the window reacts to input. |
+| `focusable` | `Boolean` | `true` | Whether the window can get the focus. |
+| `alwaysOnTop` | `Boolean` | `false` | Keeps the window above others. |
+| `onPreviewKeyEvent` | `(KeyEvent) -> Boolean` | `{ false }` | Called for a key before the content gets it. |
+| `onKeyEvent` | `(KeyEvent) -> Boolean` | `{ false }` | Called for a key that the content has not used. |
+| `content` | `@Composable FrameWindowScope.() -> Unit` | Required | The window, with a `KuiTitleBar` at the top. |
+
+### KuiTitleBar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the bar. |
+| `height` | `Dp` | `40.dp` | Height of the bar. |
+| `windowControls` | `Boolean` | `true` | Whether the window buttons are at the right end. macOS has its own and ignores this. |
+| `windowControlLabels` | `KuiWindowControlLabels` | English | What a screen reader says: `minimize`, `maximize`, `restore`, and `close`. Translate it with your app. |
+| `showDivider` | `Boolean` | `true` | Draws a line at the bottom. |
+| `leading` | `(@Composable RowScope.() -> Unit)?` | `null` | For example an icon or a menu. |
+| `trailing` | `(@Composable RowScope.() -> Unit)?` | `null` | For example a button for the theme. |
+| `content` | `@Composable () -> Unit` | `{}` | Usually a `KuiTitleBarText`, but it can also be tabs or a search field. |
+
+### KuiTitleBarText
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The name of the app or the document, on one line. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiContentColor.current` | Fainter while the window does not have the focus. |
+
+### KuiWindowAppearance
+
+A function of `FrameWindowScope` without parameters, for a `Window` that keeps the title bar of the system. `KuiWindow` calls it itself.
+
+### Modifier.kuiWindowDragArea
+
+Moves a `KuiWindow` by the background of an element. `KuiTitleBar` has it already.
+
+## Source
+
+<ComponentSource name="window" />

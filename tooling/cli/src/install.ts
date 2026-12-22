@@ -31,10 +31,10 @@ export type InstallEntry = {
 };
 
 /** Where the file of a registry goes, as segments below the project directory. */
-export function destinationOf(config: KuiConfig, target: string): string[] {
+export function destinationOf(config: KuiConfig, target: string, sourceDir = config.sourceDir): string[] {
   const { root, rest } = parseTarget(target);
   return [
-    ...parseConfigDir(config.sourceDir, "sourceDir"),
+    ...parseConfigDir(sourceDir, "sourceDir"),
     ...parseConfigDir(root === "theme" ? config.themeDir : config.componentsDir, root === "theme" ? "themeDir" : "componentsDir"),
     ...rest,
   ];
@@ -46,13 +46,15 @@ export function planInstall(
   config: KuiConfig,
   mapping: PackageMapping | null,
   items: RegistryItem[],
+  /** Replaces `sourceDir` for items that only exist for the desktop. */
+  desktopDir?: string,
 ): InstallEntry[] {
   const owners = new Map<string, string>();
   const entries: InstallEntry[] = [];
 
   for (const item of items) {
     for (const file of item.files) {
-      const segments = destinationOf(config, file.target);
+      const segments = destinationOf(config, file.target, item.sourceSet === "desktop" ? desktopDir : undefined);
       const displayPath = segments.join("/");
       const { physicalPath, existing } = inspectDestination(projectRoot, segments);
 

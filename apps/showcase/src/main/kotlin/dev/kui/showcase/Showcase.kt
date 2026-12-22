@@ -32,11 +32,10 @@ import dev.kui.components.separator.KuiSeparator
 import dev.kui.components.separator.KuiSeparatorOrientation
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
-import dev.kui.components.toast.KuiToaster
+import dev.kui.components.window.KuiTitleBar
+import dev.kui.components.window.KuiTitleBarText
 import dev.kui.examples.Example
 import dev.kui.examples.ExampleGroups
-import dev.kui.theme.KuiAppearance
-import dev.kui.theme.KuiTheme
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiSpacing
 
@@ -59,38 +58,39 @@ private val screens = listOf(
 
 private val components = ExampleGroups.map { group -> Page(group.title) { Examples(group.examples) } }
 
-/** Every component, in light and dark. */
+/** Every component. The window has a title bar in two parts, so that the list reaches its top edge. */
 @Composable
-fun KuiShowcase() {
-    var dark by remember { mutableStateOf(false) }
+fun KuiShowcase(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var page by remember { mutableStateOf(components.first()) }
 
-    KuiTheme(appearance = if (dark) KuiAppearance.Dark else KuiAppearance.Light) {
-        KuiToaster {
-            Row(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
-                Column(
-                    modifier = Modifier.width(208.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.lg),
-                ) {
-                    KuiButton(
-                        onClick = { dark = !dark },
-                        modifier = Modifier.fillMaxWidth(),
-                        variant = KuiButtonVariant.Outline,
-                        size = KuiButtonSize.Small,
-                    ) {
+    Row(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
+        Column(Modifier.width(208.dp).fillMaxHeight()) {
+            KuiTitleBar(windowControls = false, showDivider = false) {
+                KuiTitleBarText("Kui", Modifier.padding(start = 4.dp))
+            }
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.lg),
+            ) {
+                Pages("Screens", screens, page) { page = it }
+                Pages("Components", components, page) { page = it }
+            }
+        }
+        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+        Column(Modifier.weight(1f)) {
+            KuiTitleBar(
+                trailing = {
+                    KuiButton(onClick = { onDarkChange(!dark) }, variant = KuiButtonVariant.Ghost, size = KuiButtonSize.Small) {
                         KuiButtonText(if (dark) "Switch to light" else "Switch to dark")
                     }
-                    Pages("Screens", screens, page) { page = it }
-                    Pages("Components", components, page) { page = it }
-                }
-                KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-                // A page starts from the top and in its first state.
-                key(page) {
-                    Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 32.dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                            KuiText(page.title, variant = KuiTextVariant.Heading)
-                            page.content()
-                        }
+                },
+            )
+            // A page starts from the top and in its first state.
+            key(page) {
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 32.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                        KuiText(page.title, variant = KuiTextVariant.Heading)
+                        page.content()
                     }
                 }
             }

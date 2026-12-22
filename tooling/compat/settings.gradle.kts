@@ -42,7 +42,8 @@ rootProject.name = "kui-compat"
 @Suppress("UNCHECKED_CAST")
 val items = gradle.extra["items"] as List<Map<String, Any>>
 val names = items.map { it["name"] as String }
-for (path in names.flatMap { listOf(":jvm:$it", ":android:$it") } + ":jvm:together" + ":android:together") {
+val desktopOnly = items.filter { it["sourceSet"] == "desktop" }.map { it["name"] as String }
+for (path in names.map { ":jvm:$it" } + (names - desktopOnly).map { ":android:$it" } + ":jvm:together" + ":android:together") {
     include(path)
     // The projects have no files of their own, but Gradle wants their directories to exist.
     project(path).projectDir = settingsDir.resolve("build/projects" + path.replace(":", "/")).apply { mkdirs() }

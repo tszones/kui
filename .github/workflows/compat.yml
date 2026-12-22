@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths: &paths
       - core/ui/src/commonMain/**
+      - core/ui/src/jvmMain/**
       - core/ui/src/commonTest/**
       - core/ui/src/jvmTest/**
       - registry/registry.json

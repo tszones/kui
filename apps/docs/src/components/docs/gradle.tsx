@@ -80,10 +80,25 @@ export function GradleSetup() {
         {
           label: "Desktop",
           content: (
-            <GradleCode
-              title="build.gradle.kts"
-              lines={["dependencies {", "    implementation(compose.desktop.currentOs)", "}"]}
-            />
+            <>
+              <GradleCode
+                title="build.gradle.kts"
+                lines={["dependencies {", `    implementation("org.jetbrains.compose.foundation:foundation:${composeVersions.at(-1)!.version}")`, "}"]}
+              />
+              <p>
+                Before Compose 1.13.0, a desktop app also needs <code>compose.desktop.currentOs</code>. It brings Material along, which Kui does not use:
+              </p>
+              <GradleCode
+                title="build.gradle.kts"
+                lines={[
+                  "dependencies {",
+                  "    implementation(compose.desktop.currentOs) {",
+                  '        exclude(group = "org.jetbrains.compose.material")',
+                  "    }",
+                  "}",
+                ]}
+              />
+            </>
           ),
         },
       ]}

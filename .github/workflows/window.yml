@@ -1,0 +1,107 @@
+name: Window
+
+# Uses a real window with a real pointer on each system, and keeps pictures of it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: window-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: ./gradlew :core:ui:windowLab
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-lab
+          path: core/ui/build/window-lab
+          retention-days: 2
+
+  window:
+    name: ${{ matrix.name }}, Java ${{ matrix.java }}
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows Server 2025, runner: windows-2025, java: 25 }
+          - { name: Windows Server 2025 with JetBrains Runtime, runner: windows-2025, java: 21, distribution: jetbrains }
+          - { name: Windows Server 2025, runner: windows-2025, java: 17 }
+          - { name: Windows 11 arm64, runner: windows-11-arm, java: 25, distribution: microsoft }
+          - { name: macOS 26 arm64, runner: macos-26, java: 25 }
+          - { name: macOS 26 Intel, runner: macos-26-intel, java: 21 }
+          - { name: GNOME, runner: ubuntu-24.04, java: 25, wm: "mutter --x11", packages: mutter }
+          - { name: KDE, runner: ubuntu-24.04, java: 21, wm: kwin_x11, packages: kwin-x11 breeze }
+          - { name: Openbox, runner: ubuntu-24.04, java: 17, wm: openbox, packages: openbox }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: ${{ matrix.distribution || 'temurin' }}
+          java-version: ${{ matrix.java }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: window-lab
+          path: lab
+      - if: runner.os == 'Linux'
+        run: |
+          # The mirror next to the runner can take ten minutes for KWin.
+          sudo sed -i 's#mirror+file:/etc/apt/apt-mirrors.txt#http://archive.ubuntu.com/ubuntu#' /etc/apt/sources.list.d/ubuntu.sources
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb dbus-x11 x11-utils libglib2.0-bin ${{ matrix.packages }}
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # The first start of Windows 11 asks about privacy, over every window.
+          Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker, WebExperienceHost* -ErrorAction SilentlyContinue | Tee-Object -Variable found | Stop-Process -Force
+          $found
+          Get-Process | Where-Object MainWindowTitle | Format-Table Name, MainWindowTitle
+          (New-Object -ComObject Shell.Application).MinimizeAll()
+      - name: Run
+        env:
+          WM: ${{ matrix.wm }}
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            # GNOME Shell turns this on. Here it is only its window manager.
+            printf '[org.gnome.mutter]\nedge-tiling=true\n' | sudo tee /usr/share/glib-2.0/schemas/99_window.gschema.override > /dev/null
+            sudo glib-compile-schemas /usr/share/glib-2.0/schemas
+            Xvfb :7 -screen 0 1280x800x24 & sleep 2
+            export DISPLAY=:7
+            dbus-run-session -- $WM > wm.log 2>&1 & sleep 5
+          fi
+          status=0
+          for part in plain native custom keys picture; do
+            echo "== $part"
+            if [ "$RUNNER_OS-$RUNNER_ARCH" = Windows-ARM64 ]; then
+              # The first start of Windows 11 also opens these, at any time. On Windows Server the runner is in a terminal.
+              for name in StartMenuExperienceHost wsl WindowsTerminal; do taskkill //F //IM $name.exe > /dev/null 2>&1 || true; done
+            fi
+            java -Dkui.window.log=1 --enable-native-access=ALL-UNNAMED -cp 'lab/*' dev.kui.components.window.WindowLabKt "out/$part" "$part" || status=$?
+          done
+          exit $status
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: window-${{ matrix.runner }}-${{ matrix.java }}-${{ matrix.wm && matrix.name || matrix.distribution || 'temurin' }}
+          path: |
+            out
+            wm.log

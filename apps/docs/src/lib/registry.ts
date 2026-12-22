@@ -10,6 +10,8 @@ export type RegistryItem = {
   files: RegistryFile[];
   /** The oldest entry of `composeVersions` it works with. Missing until a new item has been tested with older ones. */
   minCompose?: string;
+  /** `desktop` for what only works there. The CLI puts it in the source set for the desktop. */
+  sourceSet?: "desktop";
 };
 export type KotlinSource = { code: string; html: string };
 
@@ -45,6 +47,9 @@ export function suggestedCompose(name: string) {
 
 /** The `sourceDir` in examples: what the CLI finds in a new multiplatform project with the package com.example.app. */
 export const SOURCE_DIR = "shared/src/commonMain/kotlin/com/example/app";
+
+/** The same for components that only work on the desktop. */
+export const DESKTOP_SOURCE_DIR = SOURCE_DIR.replace("commonMain", "jvmMain");
 
 export function getItem(name: string): RegistryItem {
   const item = items.find((entry) => entry.name === name);

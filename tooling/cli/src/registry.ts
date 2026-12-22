@@ -16,6 +16,8 @@ export type RegistryIndexItem = {
   files: Omit<RegistryFile, "content">[];
   /** The oldest entry of `composeVersions` that the item works with. */
   minCompose?: string;
+  /** "desktop" when the files do not compile for other platforms. Without it they are common code. */
+  sourceSet?: string;
 };
 
 export type RegistryItem = Omit<RegistryIndexItem, "files"> & {
@@ -321,8 +323,13 @@ function validateMetadata(value: unknown, source: string): RegistryIndexItem {
       };
     }),
     ...(record.minCompose !== undefined ? { minCompose: requireVersion(record, "minCompose", what) } : {}),
+    ...(record.sourceSet !== undefined ? { sourceSet: requireText(record, "sourceSet", what) } : {}),
   };
 }
+
+/** Path of an item in a built registry. What an older CLI would put in the wrong place is in a directory of its own. */
+export const itemPath = ({ name, sourceSet }: { name: string; sourceSet?: string }): string =>
+  `${sourceSet === undefined ? "" : `${sourceSet}/`}${name}.json`;
 
 function validateCompose(value: unknown, what: string): ComposeRequirement {
   const record = asRecord(value, what);
@@ -632,12 +639,16 @@ export async function resolveNames(
 }
 
 export async function loadItem(source: RegistrySource, name: string, listed?: RegistryIndexItem): Promise<RegistryItem> {
+  if (listed?.sourceSet !== undefined && listed.sourceSet !== "desktop") {
+    throw new Error(`This version of the CLI cannot install "${name}". Nothing was written. Use the newest one: npx kui-kt@latest add ${name}`);
+  }
+  const file = itemPath(listed ?? { name });
   if (source.kind === "remote") {
-    const url = `${source.root}/${name}.json`;
+    const url = `${source.root}/${file}`;
     return validateItem(await fetchJson(url, { allowHttp: source.allowHttp }), name, url);
   }
   if (source.kind === "local-artifacts") {
-    const path = resolve(source.root, `${name}.json`);
+    const path = resolve(source.root, file);
     if (!existsSync(path)) throw new Error(`Registry file missing for "${name}": ${path}`);
     return validateItem(readLocalJson(path), name, path);
   }

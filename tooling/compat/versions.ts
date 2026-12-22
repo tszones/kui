@@ -17,7 +17,7 @@ export function versionsFor(files: string[], versions: string[], items: Item[]):
   const older = versions.slice(0, -1);
   const changed = new Set<string>();
   for (const file of files) {
-    const part = file.match(/^(?:registry|core\/ui\/src\/common(?:Main|Test)\/kotlin\/dev\/kui)\/(?:components\/([^/]+)|(theme))\//);
+    const part = file.match(/^(?:registry|core\/ui\/src\/(?:common|jvm)(?:Main|Test)\/kotlin\/dev\/kui)\/(?:components\/([^/]+)|(theme))\//);
     const name = part?.[2] ?? part?.[1]?.replaceAll("-", "");
     const item = items.find((one) => one.name.replaceAll("-", "") === name);
     if (item) changed.add(item.name);

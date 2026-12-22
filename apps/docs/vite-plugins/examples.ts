@@ -85,9 +85,14 @@ function exampleCode(directory: string, file: string, name: string): string {
   return `${imports.join("\n")}\n\n${code}`.replaceAll("import dev.kui.", `import ${PACKAGE}.`).trim();
 }
 
+/** Where the code of "Usage" is. The second one is for components that exist only on desktop. */
+export const usageDirectories = (repoRoot: string) =>
+  ["commonMain", "jvmMain"].map((sources) => resolve(repoRoot, `examples/src/${sources}/kotlin/dev/kui/usage`));
+
 /** The shortest code that uses a component, from `examples/`, where it is compiled. `name` is that of the file. */
 export function usageCode(repoRoot: string, name: string) {
-  const path = resolve(repoRoot, `examples/src/commonMain/kotlin/dev/kui/usage/${name}.kt`);
+  const [shared, desktop] = usageDirectories(repoRoot).map((directory) => resolve(directory, `${name}.kt`)) as [string, string];
+  const path = existsSync(desktop) ? desktop : shared;
   if (!existsSync(path)) throw new Error(`<ComponentUsage name="${name}" /> needs ${path}`);
   const text = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
   return { path, code: text.replace(/^package .*\n+/m, "").replaceAll("import dev.kui.", `import ${PACKAGE}.`).trim() };

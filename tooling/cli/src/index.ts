@@ -11,6 +11,7 @@ import {
   readConfiguredRegistry,
   writeNewConfig,
 } from "./config";
+import { desktopSourceDir } from "./desktop";
 import { kindNames, moduleForSourceDir } from "./detect";
 import { type GradleModule, type GradleProject, readGradleProject } from "./gradle";
 import { adviseGradle, usageExample } from "./guide";
@@ -292,7 +293,12 @@ async function runAdd(options: Options): Promise<void> {
   const needed = [...listed, ...ownIcons.flatMap((item) => item.registryDependencies)];
   const items = [...(await resolveInstallOrder(source, needed, `${runner} list`)), ...ownIcons];
   const names = [...listed, ...ownIcons.map(({ name }) => name)];
-  const entries = planInstall(projectRoot, config, mapping, items);
+  const module =
+    setup?.module ??
+    (project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")));
+  const desktopItems = items.filter((item) => item.sourceSet === "desktop");
+  const desktopDir = desktopItems.length > 0 ? desktopSourceDir(config, module, desktopItems) : undefined;
+  const entries = planInstall(projectRoot, config, mapping, items, desktopDir);
   const records = readRecords(projectRoot);
   // An SVG file of the user has no newer version to look for.
   const recorded = entries.filter(({ item }) => !ownIcons.some(({ name }) => name === item));
@@ -337,12 +343,14 @@ async function runAdd(options: Options): Promise<void> {
     }
   } else if (counts.write + counts.conflict > 0) {
     // Identical files only show up in the count.
-    const prefix = parseConfigDir(config.sourceDir, "sourceDir").join("/");
-    console.log(`Into ${prefix}:`);
-    for (const { status, displayPath } of entries) {
-      const path = prefix ? displayPath.slice(prefix.length + 1) : displayPath;
-      if (status === "write") console.log(`  write     ${path}`);
-      if (status === "conflict") console.log(`  conflict  ${path} (differs; left unchanged)`);
+    const prefixes = new Set([parseConfigDir(config.sourceDir, "sourceDir").join("/"), ...(desktopDir ? [desktopDir] : [])]);
+    for (const prefix of prefixes) {
+      const changed = entries.filter(({ status, displayPath }) => status !== "skip" && (prefix === "" || displayPath.startsWith(`${prefix}/`)));
+      if (changed.length > 0) console.log(`Into ${prefix}:`);
+      for (const { status, displayPath } of changed) {
+        const path = prefix === "" ? displayPath : displayPath.slice(prefix.length + 1);
+        console.log(status === "write" ? `  write     ${path}` : `  conflict  ${path} (differs; left unchanged)`);
+      }
     }
   }
   console.log(
@@ -353,11 +361,8 @@ async function runAdd(options: Options): Promise<void> {
   const warning = sourceDirWarning(project, config);
   if (warning) console.log(`\n${warning}`);
 
-  const module =
-    setup?.module ??
-    (project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")));
   const dependencies = [...new Set(items.flatMap((item) => item.dependencies))];
-  const advice = adviseGradle(projectRoot, project, module, dependencies, { ...source.index, items });
+  const advice = adviseGradle(projectRoot, project, module, dependencies, { ...source.index, items }, desktopItems.length > 0);
   if (advice.requirements.length > 0) {
     console.log("\nChange these first:");
     for (const line of advice.requirements) console.log(`  - ${line}`);

@@ -13,7 +13,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `tooling/sync-registry.ts`: copies `core/ui` into `registry/`, or compares them with `--check`.
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
 - `tooling/icons`: the pinned Lucide icons and what turns them into registry items. See [its README](../tooling/icons/README.md).
-- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
+- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, `desktop.ts` finds the source set for desktop components, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
 - `examples/`: one Kotlin file per component with the examples that everything below shows. See [Examples](#examples). `usage/` next to them has the code of "Usage" on the pages of the site: compiled, but not run or drawn.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
@@ -81,6 +81,15 @@ core/ui  →  registry  →  kui add  →  the user's project
 - On the desktop, Compose moves focus with Tab only. `KuiSidebar` and `KuiTabBar` handle the arrow keys and leave Tab alone.
 - `components/rovingfocus` is for groups that are one stop for Tab, like `KuiTabs`. All controls but one refuse the focus (`canFocus`), and an arrow key makes another one the stop before it asks for the focus. The order is the one of the layout nodes, so there is no list to keep. In a scroll container the group goes inside, because the container takes Page Up and Page Down.
 - The mark of `KuiTabs` is drawn, not laid out: it reads where the selected tab is, and slides there from where it was drawn last. The first selected tab is scrolled into view while the bar is measured, because an effect would do it one frame later.
+
+### Window
+
+`components/window` is the only component in `jvmMain`. It does nothing itself that the system can do: it says which part of the content is a title bar, and the system moves, snaps, and maximizes the window. A window that moves itself with `setLocation` loses snapping, and with it what each system adds over time.
+
+- Each system has a `KuiWindowFrame`. `KuiWindowsFrame` answers the messages that ask what is at a point (`WM_NCHITTEST`) and how large the content is (`WM_NCCALCSIZE`), so the maximize button of Kui gets the snap layouts of Windows 11. `KuiMacFrame` keeps the window of macOS with its buttons and lets the content reach behind the title bar. `KuiLinuxFrame` has a window without a frame and asks the window manager to move or resize it (`_NET_WM_MOVERESIZE`).
+- `KuiNativeCalls` calls the system with `java.lang.foreign`, by way of reflection: the files compile with JDK 17, and with an older Java than 21 `isAvailable` is `false`. Nothing needs JNA or the JetBrains Runtime.
+- The light edge of a growing window has two causes. Java clears new space with the background of the AWT components, which are `#EEEEEE`, so all of them get the color of the theme. On Linux there is also a window inside of the window, which keeps that color whatever Java is told, so its background is set with Xlib.
+- What a window does can only be seen on a screen. `WindowLab` in `jvmTest` uses a real one with a real pointer, and the Window workflow runs it on each system.
 
 ### Floating components
 

@@ -21,6 +21,8 @@ The first run reads your Gradle files to find the module and package, and saves 
 | Android | `src/main/kotlin` or `src/main/java` of the app, wherever your Kotlin files are |
 | Desktop | `src/main/kotlin` |
 
+Components that only work on the desktop, such as [Window](/docs/components/window), go into the source set for the desktop next to `commonMain`, for example `src/jvmMain/kotlin`. In a project for Android alone, the command says so and writes nothing.
+
 If several modules would fit, the command asks which one. Without a terminal to ask in, it stops and prints a command for each.
 
 ## Check the Gradle setup

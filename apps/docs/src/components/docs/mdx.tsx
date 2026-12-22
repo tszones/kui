@@ -9,6 +9,7 @@ import { ComponentPreview } from "./component-preview";
 import { GradleSetup, SupportedVersions, Versions } from "./gradle";
 import { Installation } from "./installation";
 import { InTable, ScrollTable } from "./scroll-table";
+import { Screenshot } from "./screenshot";
 import { ComponentSource } from "./source-files";
 import { ColorTokens, MotionTokens, RadiusTokens, SpacingTokens, TypographyTokens } from "./tokens";
 
@@ -75,6 +76,7 @@ export const mdxComponents: MDXComponents = {
   Kui,
   MotionTokens,
   RadiusTokens,
+  Screenshot,
   SpacingTokens,
   TypographyTokens,
   Versions,

@@ -59,3 +59,19 @@ kotlin {
 
 // Compose 1.13.0 leaves the output of this task unset, which fails the device test build. There are no resources here.
 tasks.matching { it.name == "copyAndroidDeviceTestComposeResourcesToAndroidAssets" }.configureEach { enabled = false }
+
+// Everything the window lab needs, to run it with other versions of Java and on other systems:
+//   java -cp "core/ui/build/window-lab/*" dev.kui.components.window.WindowLabKt <directory for pictures>
+val windowLabClasses = tasks.register<Jar>("windowLabClasses") {
+    archiveFileName = "window-lab.jar"
+    destinationDirectory = layout.buildDirectory.dir("tmp/window-lab")
+    val compilations = kotlin.jvm().compilations
+    from(compilations.getByName("main").output.allOutputs, compilations.getByName("test").output.allOutputs)
+}
+tasks.register<Sync>("windowLab") {
+    from(windowLabClasses)
+    from(kotlin.jvm().compilations.getByName("test").runtimeDependencyFiles.filter { it.extension == "jar" })
+    into(layout.buildDirectory.dir("window-lab"))
+    // Libraries of different groups can have the same file name.
+    eachFile { path = "${file.parentFile.name}-$name" }
+}

@@ -48,6 +48,7 @@ Exit codes: `0` on success, `1` on any error or conflict (including `--dry-run` 
 - **Compose**: the Compose plugins, `buildFeatures { compose = true }`, or an `androidx.compose` import, which covers convention plugins.
 - **Choice**: modules with Compose before those without, then multiplatform before the rest. Only modules below the current directory count. One left: used. Several: a numbered question in a terminal, otherwise exit code `1` and one command per module. A question is asked only when stdin and stdout are terminals and `CI` is not set.
 - **Source directory**: `src/commonMain/kotlin`, or whichever of `src/main/kotlin` and `src/main/java` has Kotlin files. The package directories are appended unless the existing sources leave them out.
+- **Desktop source directory**: for items with `sourceSet: "desktop"`, `sourceDir` with `commonMain` replaced by the source set of the `jvm()` target, which `desktop.ts` reads from the build script. `sourceDir` itself in a JVM module. In an Android module, or a multiplatform one without a `jvm()` target, `add` writes nothing and exits with `1`.
 - **Package**: the Android `namespace` when the sources use it, otherwise what their packages have in common, otherwise `namespace`, `applicationId`, `mainClass`, or `group`. If none is there, it is asked for like the module.
 
 `add` without a Gradle project writes nothing unless `--source-dir` and `--package` are given. `init` without one falls back to `composeApp/src/commonMain/kotlin` and says so. When `sourceDir` is not in any module of the build, `add` installs and warns.
@@ -59,7 +60,7 @@ Commands in messages start with what the user typed: `npx kui-kt@latest`, `bunx 
 `guide.ts` compares the module with what the installed items need, from `minCompose` and `composeVersions` in the registry index, and prints only what is missing:
 
 - Compose, the Compose BOM, or Kotlin when an item needs a newer one, with the names of those items. `compileSdk` and the Android Gradle Plugin when they are too old for the Compose the project has or has to move to. The Compose compiler plugin when the module does not have it. Values that are not written down literally, or in the version catalog or `gradle.properties`, are not checked.
-- A block for the end of the build script when Compose Foundation is not declared. It is the only module components need, because it exposes Runtime, UI, and Animation. The version is the project's own if it is new enough, and is left out next to a BOM. A project without Compose gets the newest version that its Kotlin, `compileSdk`, and Android Gradle Plugin allow. Android modules get the `androidx.compose` coordinates.
+- A block for the end of the build script when Compose Foundation is not declared. It is the only module components need, because it exposes Runtime, UI, and Animation. The version is the project's own if it is new enough, and is left out next to a BOM. A project without Compose gets the newest version that its Kotlin, `compileSdk`, and Android Gradle Plugin allow. Android modules get the `androidx.compose` coordinates. With a Compose older than 1.13.0, desktop modules, and the desktop source set for a component like `window`, get `compose.desktop.currentOs` without the Material that it depends on. Since 1.13.0, Foundation is enough there too, and the Compose plugin calls `currentOs` deprecated.
 - Code that uses the requested items, from their `example` in the registry, with imports for this project.
 
 ## kui.json
@@ -126,7 +127,7 @@ Three texts decide what happens to a file: what was installed, what is in the pr
 
 ```json
 {
-  "version": "0.5.1",
+  "version": "0.6.0",
   "files": {
     "ui/components/button/KuiButton.kt": "b356060ae700..."
   }

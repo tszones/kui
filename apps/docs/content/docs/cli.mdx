@@ -80,6 +80,8 @@ When a guess is wrong, pass `--source-dir` and `--package`, or edit `kui.json`:
 
 <Kui>add button --source-dir app/src/main/java/com/example/app --package com.example.app</Kui>
 
+A component that only works on the desktop, such as [Window](/docs/components/window), goes into the same package in the source set of your `jvm()` target: `jvmMain`, or `desktopMain` for `jvm("desktop")`. What it shares with other components stays in `commonMain`. In a module for the desktop alone, everything is in `sourceDir`. If the module has no desktop target, `add` writes nothing and says what is missing. This needs `kui-kt` 0.6.0 or later; older versions stop and print the command for the newest one.
+
 If `sourceDir` is not in any module of the build, `add` still copies the files and warns that Gradle will not compile them.
 
 ## Preview an install
@@ -118,7 +120,7 @@ If writing fails halfway, the files from that run are removed again.
 | --- | --- | --- |
 | `style` | Yes | The visual style. `neutral` is the only one. |
 | `package` | No | Your Kotlin package. See below. |
-| `sourceDir` | Yes | The directory for Kui files, relative to the project. |
+| `sourceDir` | Yes | The directory for Kui files, relative to the project. Desktop components go to the same place in the source set for the desktop. |
 | `componentsDir` | Yes | Where components go, inside `sourceDir`. |
 | `themeDir` | Yes | Where the theme goes, inside `sourceDir`. |
 | `registry` | No | A registry URL or directory, saved by `init --registry`. |

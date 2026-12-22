@@ -13,6 +13,7 @@ type RegistryFile = {
 
 type RegistryItem = {
   name: string;
+  sourceSet?: string;
   files: RegistryFile[];
 };
 
@@ -25,11 +26,11 @@ const registryRoot = resolve(repoRoot, "registry");
 const registry = readSourceRegistry(registryRoot) as Registry;
 
 const checkOnly = process.argv.includes("--check");
-const sourceRoot = resolve(repoRoot, "core/ui/src/commonMain/kotlin/dev/kui");
 let changed = 0;
 let mismatched = 0;
 
 for (const item of registry.items) {
+  const sourceRoot = resolve(repoRoot, `core/ui/src/${item.sourceSet === "desktop" ? "jvmMain" : "commonMain"}/kotlin/dev/kui`);
   for (const file of item.files) {
     if (!file.target.startsWith("ui/")) {
       console.error(`Unsupported target (expected ui/ prefix): ${file.target}`);

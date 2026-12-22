@@ -35,36 +35,38 @@ try {
   writeFileSync(join(project, "package.json"), '{ "private": true }\n');
   run(["npm", "install", "--no-audit", "--no-fund", join(temp, tarball!)], project);
 
-  const { items } = readSourceRegistry(join(repoRoot, "registry")) as { items: { name: string; files: { target: string }[] }[] };
+  const { items } = readSourceRegistry(join(repoRoot, "registry")) as { items: { name: string; sourceSet?: string; files: { target: string }[] }[] };
   const names = items.map((item) => item.name);
-  const files = items.flatMap((item) => item.files.map((file) => file.target));
+  // From the directory of the project.
+  const files = items.flatMap(({ sourceSet, files }) =>
+    files.map(({ target }) => `composeApp/src/${sourceSet === "desktop" ? "jvmMain" : "commonMain"}/kotlin/${target}`),
+  );
   // An absolute path with this system's separators, saved in kui.json by `init`.
   run(["npx", "--no-install", "kui", "init", "--package", "com.example.app", "--registry", join(repoRoot, "registry")], project);
   const added = run(["npx", "--no-install", "kui", "add", ...names], project);
   check(added.includes(`${files.length} written`), `expected ${files.length} written files`);
 
-  const sourceDir = join(project, "composeApp/src/commonMain/kotlin");
   for (const file of files) {
-    const path = join(sourceDir, file);
+    const path = join(project, file);
     check(existsSync(path), `${file} was not installed`);
     const content = readFileSync(path, "utf8");
     check(!content.includes("dev.kui"), `${file} still mentions dev.kui`);
     check(!content.includes("\r"), `${file} has CRLF line endings`);
   }
-  const leftovers = (readdirSync(sourceDir, { recursive: true }) as string[]).filter((name) => name.endsWith(".tmp"));
+  const leftovers = (readdirSync(join(project, "composeApp"), { recursive: true }) as string[]).filter((name) => name.endsWith(".tmp"));
   check(leftovers.length === 0, `temporary files remain: ${leftovers.join(", ")}`);
   check(run(["npx", "--no-install", "kui", "add", ...names], project).includes("0 written"), "a second add wrote files");
 
   // Git for Windows checks text files out with CRLF by default. That is not an edit.
   for (const file of files) {
-    const path = join(sourceDir, file);
+    const path = join(project, file);
     writeFileSync(path, readFileSync(path, "utf8").replaceAll("\n", "\r\n"));
   }
   check(run(["npx", "--no-install", "kui", "add", ...names], project).includes("0 conflict"), "CRLF was reported as a conflict");
 
-  writeFileSync(join(sourceDir, files[0]!), "// mine\n");
+  writeFileSync(join(project, files[0]!), "// mine\n");
   run(["npx", "--no-install", "kui", "add", ...names], project, 1);
-  check(readFileSync(join(sourceDir, files[0]!), "utf8") === "// mine\n", "an edited file was overwritten");
+  check(readFileSync(join(project, files[0]!), "utf8") === "// mine\n", "an edited file was overwritten");
   console.log(`Package check passed on ${process.platform}: ${names.length} items, ${files.length} files.`);
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

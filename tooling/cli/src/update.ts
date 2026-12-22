@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { configFileName } from "./config";
-import type { GradleModule, GradleProject } from "./gradle";
+import type { GradleProject } from "./gradle";
 import { uncommittedFiles } from "./git";
 import { adviseGradle } from "./guide";
 import { type FileChange, tempName } from "./install";
@@ -9,7 +9,7 @@ import { merge3, unifiedDiff } from "./merge";
 import { confirm } from "./prompt";
 import { commitWithJournal, finishJournal, type ItemRecord, recordChanges, recordDirectory, recordPath } from "./record";
 import { quote } from "./runner";
-import { type FileState, type FileStatus, inspectItems, installedNames, type ItemState, sourceDirectory, withDependencies, type Workspace } from "./state";
+import { desktopDirOf, type FileState, type FileStatus, inspectItems, installedNames, type ItemState, sourceDirectory, withDependencies, type Workspace } from "./state";
 import { writeSource } from "./text";
 
 export type UpdateContext = Workspace & {
@@ -18,7 +18,6 @@ export type UpdateContext = Workspace & {
   /** The options of this run that a follow-up command needs too, such as `--registry`. */
   sharedOptions: string[];
   project: GradleProject | null;
-  module: GradleModule | null;
 };
 
 const command = ({ runner, sharedOptions }: UpdateContext, name: string, items: string[] = []) =>
@@ -315,7 +314,7 @@ export async function runUpdate(context: UpdateContext, names: string[], options
   const items = states.flatMap(({ item, name }) => (item && active.has(name) ? [item] : []));
   if (items.length > 0) {
     const dependencies = [...new Set(items.flatMap((item) => item.dependencies))];
-    const advice = adviseGradle(projectRoot, context.project, context.module, dependencies, { ...source.index, items });
+    const advice = adviseGradle(projectRoot, context.project, context.module, dependencies, { ...source.index, items }, items.some(({ sourceSet }) => sourceSet === "desktop"));
     if (advice.requirements.length > 0) {
       console.log("\nThe new versions need this in your project:");
       for (const line of advice.requirements) console.log(`  - ${line}`);
@@ -326,7 +325,7 @@ export async function runUpdate(context: UpdateContext, names: string[], options
     }
   }
 
-  const uncommitted = actions.length > 0 ? uncommittedFiles(projectRoot, sourceDirectory(context.config)) : null;
+  const uncommitted = actions.length > 0 ? uncommittedFiles(projectRoot, directoriesOf(context, states)) : null;
   const dirty = actions.filter(({ file }) => file.existing && uncommitted?.has(file.displayPath));
   // Nobody would see the question, and git could not give back what was there before the merge.
   const atRisk = dirty.filter(({ kind }) => kind === "merge" || kind === "conflict");
@@ -379,19 +378,25 @@ export async function runUpdate(context: UpdateContext, names: string[], options
     throw new Error(
       `\nYou and Kui changed the same lines in ${count(conflicts.length, "file")}${dryRun ? ". The update would mark them" : ""}:\n` +
         conflicts.map(({ file, places }) => (dryRun ? `  ${file.displayPath}\n` : places.join(""))).join("") +
-        (dryRun ? "" : `${howToResolve}${checks(context, " Then check the result:\n")}`),
+        (dryRun ? "" : `${howToResolve}${checks(context, states, " Then check the result:\n")}`),
     );
   }
-  if (!dryRun && actions.length > 0) console.log(checks(context, "\nCheck the result:\n"));
+  if (!dryRun && actions.length > 0) console.log(checks(context, states, "\nCheck the result:\n"));
   if (left.length > 0) throw new Error(`\n${count(left.length, "file")} could not be updated and ${left.length > 1 ? "were" : "was"} left as ${left.length > 1 ? "they are" : "it is"}.`);
 }
 
 const howToResolve = "Between <<<<<<< and >>>>>>> are your lines and the new ones. Keep what you want and delete the markers.";
 
-function checks({ projectRoot, config, project, module }: UpdateContext, title: string): string {
+/** `sourceDir`, and the directory of the components that only exist for the desktop if there are any. */
+function directoriesOf(context: UpdateContext, states: ItemState[]): string[] {
+  return [...new Set([sourceDirectory(context.config), ...states.flatMap(({ name }) => desktopDirOf(context, name) ?? [])])];
+}
+
+function checks(context: UpdateContext, states: ItemState[], title: string): string {
+  const { projectRoot, project, module } = context;
   const lines: string[] = [];
-  const directory = sourceDirectory(config);
-  if (uncommittedFiles(projectRoot, directory)) lines.push(`git diff ${quote(directory || ".")}`);
+  const directories = directoriesOf(context, states);
+  if (uncommittedFiles(projectRoot, directories)) lines.push(`git diff ${directories.map((directory) => quote(directory || ".")).join(" ")}`);
   if (project && module?.kind) {
     // "./gradlew" also works in PowerShell and Git Bash. Only cmd needs the other slash, and has PROMPT.
     const wrapper = process.platform === "win32" && process.env.PROMPT && !process.env.MSYSTEM ? ".\\gradlew" : "./gradlew";
@@ -405,13 +410,10 @@ function checks({ projectRoot, config, project, module }: UpdateContext, title: 
 }
 
 function printPlan(context: UpdateContext, states: ItemState[], actions: Action[], left: FileState[]): void {
-  const prefix = sourceDirectory(context.config);
-  const short = (path: string) => (prefix ? path.slice(prefix.length + 1) : path);
   if (actions.length === 0) {
     const current = states.every((item) => ["same", "changed"].includes(statusOf(item)));
     console.log(current ? "Everything is up to date." : "There is nothing to change.");
   } else {
-    console.log(`In ${prefix || "."}:`);
     const labels = { update: color.cyan("update  "), merge: color.green("merge   "), conflict: color.red("conflict"), add: color.cyan("add     ") };
     const notes = {
       update: () => "",
@@ -419,7 +421,12 @@ function printPlan(context: UpdateContext, states: ItemState[], actions: Action[
       conflict: ({ conflicts }: Action) => ` (${count(conflicts, "place")} to resolve, the rest is merged)`,
       add: ({ file }: Action) => ` (new, for ${file.item})`,
     };
-    for (const action of actions) console.log(`  ${labels[action.kind]}  ${short(action.file.displayPath)}${color.dim(notes[action.kind](action))}`);
+    for (const directory of directoriesOf(context, states)) {
+      const prefix = directory && `${directory}/`;
+      const inside = actions.filter(({ file }) => file.displayPath.startsWith(prefix));
+      if (inside.length > 0) console.log(`In ${directory || "."}:`);
+      for (const action of inside) console.log(`  ${labels[action.kind]}  ${action.file.displayPath.slice(prefix.length)}${color.dim(notes[action.kind](action))}`);
+    }
   }
 
   const notes: string[] = [];

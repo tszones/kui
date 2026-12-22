@@ -105,10 +105,13 @@ describe("every repository registry item", () => {
     expect(result.stderr).toBe("");
     expect(result.exitCode).toBe(0);
 
-    const root = join(project, sourceDir);
-    const installed = (readdirSync(root, { recursive: true }) as string[]).filter((file) => file.endsWith(".kt"));
+    const installed = [sourceDir, sourceDir.replace("commonMain", "jvmMain")].flatMap((root) =>
+      (readdirSync(join(project, root), { recursive: true }) as string[])
+        .filter((file) => file.endsWith(".kt"))
+        .map((file) => ({ root: join(project, root), file })),
+    );
     expect(installed.length).toBe(registryItems.flatMap((entry) => entry.files).length);
-    for (const file of installed) {
+    for (const { root, file } of installed) {
       const text = readFileSync(join(root, file), "utf8");
       expect(text).not.toContain("dev.kui");
       expect(text).toContain(`package com.example.app.${relative(".", dirname(file)).split(sep).join(".")}\n`);

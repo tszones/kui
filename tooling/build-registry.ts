@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ComposeRequirement, readSourceRegistry, validateHistory, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { type ComposeRequirement, itemPath, readSourceRegistry, validateHistory, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
 import { addVersion, type History, isTracked, readHistory } from "./history";
 import { buildIcons } from "./icons/build";
 
@@ -22,6 +22,7 @@ type SourceItem = {
   dependencies?: string[];
   registryDependencies?: string[];
   minCompose?: string;
+  sourceSet?: string;
   files: SourceFile[];
   [key: string]: unknown;
 };
@@ -50,6 +51,7 @@ type OutputItem = {
   category?: string;
   dependencies: string[];
   registryDependencies: string[];
+  sourceSet?: string;
   files: OutputFile[];
   [key: string]: unknown;
 };
@@ -255,18 +257,33 @@ const index = {
         ...(file.type !== undefined ? { type: file.type } : {}),
       })),
     };
-    for (const key of ["variants", "sizes", "platforms", "minCompose", "minCompileSdk"]) {
+    for (const key of ["variants", "sizes", "platforms", "minCompose", "minCompileSdk", "sourceSet"]) {
       if (key in item) entry[key] = item[key];
     }
     return entry;
   }),
 };
 
+/**
+ * The CLI before 0.6 ignores `sourceSet` and would put the files into common code, where they do not
+ * compile. It prints an invalid entry when it refuses an item, so the entry says what to do.
+ */
+const forOlderCli = ({ name, title, description, type }: OutputItem) => ({
+  name,
+  title,
+  description,
+  type,
+  dependencies: [`This needs a newer CLI. Run: npx kui-kt@latest add ${name}`],
+  registryDependencies: [],
+  files: [],
+});
+
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 builtFiles.set("index.json", json(index));
 for (const item of outputItems) {
-  builtFiles.set(`${item.name}.json`, json(item));
+  builtFiles.set(itemPath(item), json(item));
+  if (item.sourceSet !== undefined) builtFiles.set(`${item.name}.json`, json(forOlderCli(item)));
 }
 const iconIndex = icons && {
   version: icons.version,

@@ -1,0 +1,68 @@
+{
+  "name": "window",
+  "title": "Window",
+  "description": "Desktop window with a title bar of your own that the system still moves, snaps, and maximizes.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "desktop",
+  "sourceSet": "desktop",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text"
+  ],
+  "platforms": [
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.*",
+    "KuiWindow(onCloseRequest = ::exitApplication, title = \"Mail\") {",
+    "    Column {",
+    "        KuiTitleBar { KuiTitleBarText(\"Mail\") }",
+    "        KuiText(\"Inbox\", Modifier.padding(16.dp))",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/window/files/KuiWindow.kt",
+      "target": "ui/components/window/KuiWindow.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiTitleBar.kt",
+      "target": "ui/components/window/KuiTitleBar.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiWindowFrame.kt",
+      "target": "ui/components/window/KuiWindowFrame.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiWindowsFrame.kt",
+      "target": "ui/components/window/KuiWindowsFrame.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiMacFrame.kt",
+      "target": "ui/components/window/KuiMacFrame.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiLinuxFrame.kt",
+      "target": "ui/components/window/KuiLinuxFrame.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiNativeCalls.kt",
+      "target": "ui/components/window/KuiNativeCalls.kt",
+      "type": "registry:file"
+    }
+  ]
+}

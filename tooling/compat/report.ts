@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { readSourceRegistry } from "../cli/src/registry";
 
 type Row = { version: string; androidCompileSdk: string } & Record<string, string>;
-type Item = { name: string; minCompose?: string; registryDependencies: string[] };
+type Item = { name: string; minCompose?: string; sourceSet?: string; registryDependencies: string[] };
 type Result = { jvm: boolean; android: boolean; tests: number; failed: string[] };
 /** A test that cannot pass on some versions because of Compose itself. `from` is included, `before` is not. */
 type Difference = { test: string; from?: string; before: string; why: string };
@@ -22,6 +22,7 @@ const testSources = resolve(import.meta.dir, "../../core/ui/src/commonTest/kotli
 const registryRoot = resolve(import.meta.dir, "../../registry");
 const { composeVersions: rows, items } = readSourceRegistry(registryRoot) as { composeVersions: Row[]; items: Item[] };
 const differences: Difference[] = JSON.parse(readFileSync(join(import.meta.dir, "differences.json"), "utf8"));
+const desktopOnly = new Set(items.filter(({ sourceSet }) => sourceSet === "desktop").map(({ name }) => name));
 const order = (version: string) => rows.findIndex((row) => row.version === version);
 const newest = rows.at(-1)!.version;
 
@@ -50,7 +51,7 @@ function readRun(version: string): Run {
     if (tested && tests === 0) failed.push("no test ran");
     results[name] = {
       jvm: existsSync(join(jvm, "compiled")),
-      android: name === "together" || existsSync(join(projects, "android", name, "build/compiled")),
+      android: name === "together" || desktopOnly.has(name) || existsSync(join(projects, "android", name, "build/compiled")),
       tests,
       failed,
     };

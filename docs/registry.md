@@ -28,7 +28,7 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "style": "neutral",
   "description": "...",
   "compose": { "version": "...", "kotlin": "...", "...": "..." },
@@ -191,9 +191,22 @@ The Kotlin files are not in this repository. The build makes them from
 `tooling/icons/lucide.json`; [tooling/icons](../tooling/icons/README.md) has the
 details.
 
+## Desktop components
+
+An item with `"sourceSet": "desktop"` holds code that only compiles for the JVM,
+such as `window`. The CLI writes its files to the same directories as others, but
+in the source set for the desktop instead of `commonMain`. Items that it depends on
+stay where they are.
+
+The build writes such an item to `desktop/<name>.json`. The CLI before 0.6 would not
+know the field and copy the files into `commonMain`, where they break the build for
+Android and iOS. So `<name>.json` is an item without files whose dependency is not a
+valid name but a sentence: those versions refuse it before they write anything, and
+their error message has the command for the newest version in it.
+
 ## Hosting on the documentation site
 
-`apps/docs` serves the artifacts at `/r/index.json` and `/r/<name>.json`. Its
+`apps/docs` serves the artifacts at `/r/index.json`, `/r/<name>.json`, `/r/icon/<name>.json`, and `/r/desktop/<name>.json`. Its
 `dev` and `build` scripts first run
 `bun ../../tooling/build-registry.ts --out public/r`, so there is no separate
 step. `apps/docs/public/r/` is generated and gitignored.

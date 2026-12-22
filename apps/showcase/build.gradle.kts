@@ -26,6 +26,8 @@ val showcaseVersion = providers.fileContents(rootProject.layout.projectDirectory
 compose.desktop {
     application {
         mainClass = "dev.kui.showcase.MainKt"
+        // The title bar calls the system, and Java 24 and newer warn about that without this.
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Kui Showcase"

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { readSourceRegistry } from "../src/registry";
+import { itemPath, readSourceRegistry } from "../src/registry";
 
 const cliPath = resolve(import.meta.dir, "../src/index.ts");
 const buildScript = resolve(import.meta.dir, "../../build-registry.ts");
@@ -198,7 +198,7 @@ describe("registry:build", () => {
       expect(result.exitCode).toBe(0);
     }
 
-    const sourceRegistry = readSourceRegistry(repoRegistry) as { items: { name: string; files: { path: string }[] }[] };
+    const sourceRegistry = readSourceRegistry(repoRegistry) as { items: { name: string; sourceSet?: string; files: { path: string }[] }[] };
     const index = JSON.parse(readFileSync(join(out1, "index.json"), "utf8"));
     expect(index.schemaVersion).toBe(1);
     expect(index.items.map((item: { name: string }) => item.name)).toEqual(
@@ -214,7 +214,7 @@ describe("registry:build", () => {
     }
 
     for (const item of sourceRegistry.items) {
-      const itemJson = JSON.parse(readFileSync(join(out1, `${item.name}.json`), "utf8"));
+      const itemJson = JSON.parse(readFileSync(join(out1, itemPath(item)), "utf8"));
       expect(itemJson.name).toBe(item.name);
       for (const file of item.files) {
         const built = itemJson.files.find((entry: { path: string }) => entry.path === file.path);

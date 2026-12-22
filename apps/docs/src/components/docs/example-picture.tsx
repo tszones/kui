@@ -1,6 +1,7 @@
 import tiles from "virtual:kui-example-tiles";
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import { screenshots, ScreenshotTile } from "./screenshot";
 
 /** How an example looks. Compose draws it when the site is built. */
 export type Picture = {
@@ -42,6 +43,7 @@ export function ExamplePicture({ picture, alt, className, style }: { picture: Pi
 
 /** The first example of a component, by the slug of its page, scaled down to fit. */
 export function ExampleTile({ slug }: { slug: string }) {
+  if (screenshots[slug]) return <ScreenshotTile shot={screenshots[slug]} />;
   const picture = tiles[slug]?.pictures[0];
   if (!picture) return null;
   // The background of the picture gives way to that of the tile, which may change under the pointer.

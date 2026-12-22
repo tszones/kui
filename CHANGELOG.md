@@ -4,6 +4,11 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.6.0
+
+- `add` can install components that exist for the desktop alone. The first one is [Window](https://kui.tszones.com/docs/components/window), a window with a title bar of your own: `npx kui-kt@latest add window`. In a multiplatform project its files go into `jvmMain` or `desktopMain`, and what it shares with other components stays in `commonMain`. In a project for Android only, `add` writes nothing and says why.
+- What `add` prints for a desktop project no longer brings in Material. With Compose 1.13.0 or newer, `foundation` is enough. Before that, `compose.desktop.currentOs` is printed without its Material part.
+
 ## 0.5.1
 
 - Without a terminal, as in a script or an AI agent, `update` no longer merges into files that are not committed to git. It writes nothing and says to commit first or add `--yes`. Everything else still works without a question.

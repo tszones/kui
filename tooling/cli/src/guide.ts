@@ -1,4 +1,5 @@
 import { relative, sep } from "node:path";
+import { desktopSourceSet } from "./desktop";
 import { type GradleModule, type GradleProject, blocks, readCompileSdk } from "./gradle";
 import type { ComposeRequirement, RegistryIndex, RegistryItem } from "./registry";
 
@@ -59,9 +60,9 @@ function declaredDependencies(project: GradleProject, module: GradleModule): Dec
       if (library) found.push(library);
     }
   }
-  // Shortcuts of the Compose Multiplatform plugin.
+  // Shortcuts of the Compose Multiplatform plugin. `compose.desktop { }` and `compose.desktop.application { }` are settings.
   const version = project.pluginVersions.get("org.jetbrains.compose");
-  for (const [, name] of main.matchAll(/(?<![\w.])compose\.(runtime|foundation|ui|animation|material3?|desktop)\b/g)) {
+  for (const [, name] of main.matchAll(/(?<![\w.])compose\.(runtime|foundation|ui|animation|material3?|desktop(?=\.(?!application|nativeApplication)))\b/g)) {
     found.push({ module: `org.jetbrains.compose.${name}:${name}`, version: name === "material3" ? undefined : version });
   }
   return found;
@@ -134,6 +135,8 @@ export function adviseGradle(
   module: GradleModule | null,
   dependencies: string[],
   composeNeeds: ComposeNeeds,
+  /** Whether something is installed that only exists for the desktop. */
+  desktop = false,
 ): GradleAdvice {
   const requirements: string[] = [];
   const { table, required, newer, rowOf, because } = readNeeds(composeNeeds);
@@ -181,6 +184,7 @@ export function adviseGradle(
   const version = outdated
     ? requiredVersion
     : (projectVersion ?? newer(required, table.findLast(fits))?.[column]);
+  const isDesktopApp = module?.kind === "jvm" && module.plugins.has("org.jetbrains.compose");
   const lines = needed.map((coordinate) => {
     const [group, artifact, ownVersion] = coordinate.split(":");
     if (!composeName(coordinate)) {
@@ -220,16 +224,35 @@ export function adviseGradle(
   }
 
   const indent = (depth: number) => "    ".repeat(depth);
+  // Before Compose 1.13.0, this brings the part that draws on this computer. Since then, Foundation is enough, and the plugin
+  // calls it deprecated. Any module can have it, because the app gets it from there.
+  const hasDesktop = !version || compareVersions(version, "1.13.0") >= 0 || project?.modules.some(({ build }) => /\bcompose\.desktop\.(?!application|nativeApplication)\w|\borg\.jetbrains\.compose\.desktop:/.test(build));
+  const desktopLines = [
+    "// Compose brings Material along. Nothing here uses it.",
+    "implementation(compose.desktop.currentOs) {",
+    `${indent(1)}exclude(group${module?.buildFile.endsWith(".gradle") ? ":" : " ="} "org.jetbrains.compose.material")`,
+    "}",
+  ];
+  const sourceSet = desktop && module?.kind === "multiplatform" && !hasDesktop ? desktopSourceSet(module) : null;
+  // This has Foundation too, which stands for the rest.
+  if (isDesktopApp && !hasDesktop && needed.some(composeName)) {
+    lines.splice(0, lines.length, ...lines.filter((_, index) => !composeName(needed[index])), ...desktopLines);
+  }
+  // Older versions of the Kotlin plugin have no accessor for the source set of a named target.
+  const [open, close] = sourceSet === "jvmMain" ? ["jvmMain.dependencies {", "}"] : [`named("${sourceSet}") { dependencies {`, "} }"];
   const snippet =
-    lines.length === 0
+    lines.length === 0 && !sourceSet
       ? []
       : module?.kind === "multiplatform"
         ? [
             "kotlin {",
             `${indent(1)}sourceSets {`,
-            `${indent(2)}commonMain.dependencies {`,
-            ...lines.map((line) => `${indent(3)}${line}`),
-            `${indent(2)}}`,
+            ...(lines.length > 0
+              ? [`${indent(2)}commonMain.dependencies {`, ...lines.map((line) => `${indent(3)}${line}`), `${indent(2)}}`]
+              : []),
+            ...(sourceSet
+              ? [`${indent(2)}${open}`, ...desktopLines.map((line) => `${indent(3)}${line}`), `${indent(2)}${close}`]
+              : []),
             `${indent(1)}}`,
             "}",
           ]
@@ -287,19 +310,23 @@ function androidRequirements({ agp, modules }: AndroidSetup, required: ComposeRe
  * `KuiTheme`, with imports for wherever this project put them.
  */
 export function usageExample(requested: RegistryItem[], installed: string[]): string[] {
-  const examples = requested.flatMap((item) => (item.example ? [item.example] : []));
+  const examples = requested.filter(({ example }) => example);
   if (examples.length === 0) return [];
+  const imports = new Set<string>();
+  const linesOf = (items: RegistryItem[]) =>
+    items.flatMap(({ example }) => example!).filter((line) => !line.startsWith("import ") || !imports.add(line));
+  // A window goes around an app and not between other components.
+  const windows = examples.filter(({ sourceSet }) => sourceSet === "desktop").map((item) => linesOf([item]));
+  const others = examples.filter(({ sourceSet }) => sourceSet !== "desktop");
+  const body = linesOf(others);
   // KuiTheme does not arrange its content, so several examples would overlap.
-  const stacked = examples.length > 1;
-  const imports = new Set<string>(stacked ? ["import androidx.compose.foundation.layout.Column"] : []);
-  const body: string[] = [];
-  for (const example of examples) {
-    for (const line of example) {
-      if (line.startsWith("import ")) imports.add(line);
-      else body.push(line);
-    }
-  }
-  const code = body.join("\n");
+  const stacked = others.length > 1;
+  if (stacked) imports.add("import androidx.compose.foundation.layout.Column");
+  const blocks = [
+    ...windows,
+    ...(others.length === 0 ? [] : [stacked ? ["Column {", ...body.map((line) => `    ${line}`), "}"] : body]),
+  ];
+  const code = blocks.flat().join("\n");
   const used = new Set(["KuiTheme", ...(code.match(/\b(?:(?:Local)?Kui|kui[A-Z])\w+/g) ?? [])]);
   // An icon is an extension property, which needs an import of its own.
   for (const [, icon] of code.matchAll(/\bKuiIcons\.(\w+)/g)) used.add(icon);
@@ -308,11 +335,5 @@ export function usageExample(requested: RegistryItem[], installed: string[]): st
     const packageName = installed.find((source) => declaration.test(source))?.match(/^package (\S+)/m)?.[1];
     if (packageName) imports.add(`import ${packageName}.${name}`);
   }
-  return [
-    ...[...imports].sort(),
-    "",
-    "KuiTheme {",
-    ...(stacked ? ["    Column {", ...body.map((line) => `        ${line}`), "    }"] : body.map((line) => `    ${line}`)),
-    "}",
-  ];
+  return [...[...imports].sort(), ...blocks.flatMap((block) => ["", "KuiTheme {", ...block.map((line) => `    ${line}`), "}"])];
 }
