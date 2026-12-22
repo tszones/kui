@@ -11,32 +11,13 @@ description: Several views in the same place, one at a time.
 
 ## Usage
 
-```kotlin
-import com.example.app.ui.components.tabs.KuiTab
-import com.example.app.ui.components.tabs.KuiTabContent
-import com.example.app.ui.components.tabs.KuiTabs
-```
-
-```kotlin
-var tab by remember { mutableStateOf(Section.Account) }
-
-KuiTabs {
-    KuiTab(tab == Section.Account, onClick = { tab = Section.Account }, label = "Account")
-    KuiTab(tab == Section.Password, onClick = { tab = Section.Password }, label = "Password")
-}
-KuiTabContent(tab) { shown ->
-    when (shown) {
-        Section.Account -> AccountForm()
-        Section.Password -> PasswordForm()
-    }
-}
-```
+<ComponentUsage name="Tabs" />
 
 You own the selected tab. The bar is as wide as its tabs; with `Modifier.fillMaxWidth()` they share the width.
 
 For the main pages of a phone app, use a [Tab Bar](/docs/components/tab-bar). To pick a value rather than a view, use a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select).
 
-The examples on this page also use [Card](/docs/components/card), [Input](/docs/components/input), [Icon](/docs/components/icon), and [Badge](/docs/components/badge).
+The code above and the examples on this page also use [Text](/docs/components/text), [Card](/docs/components/card), [Input](/docs/components/input), [Icon](/docs/components/icon), and [Badge](/docs/components/badge).
 
 ## Examples
 
