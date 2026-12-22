@@ -21,6 +21,8 @@ export type OpenPicture = {
   click: [x: number, y: number, button: number];
   control: Area;
   card: Area;
+  /** Whether `card` has a text field that takes the keyboard when it opens. */
+  takesKeyboard: boolean;
   /** The color around the picture, in light and in dark. */
   backdrop: [light: string, dark: string];
 };

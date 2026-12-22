@@ -189,15 +189,15 @@ private val MaxOpenPreviewHeight = 480.dp
 
 /**
  * Finds the window that shows an example together with what its first control opens, with the same space above and below.
- * Returns null when it opens nothing, and when the preview should start closed: when a list covers the rest of a form, and when a
- * text field takes the keyboard, which the page would lose as soon as the mouse is over the preview. [width] is that of the window.
+ * Returns null when it opens nothing, and when the preview should start closed: when a list covers the rest of a form, and when
+ * what opens still changes, such as a list that comes from a server. [width] is that of the window.
  */
 fun openPreview(example: Example, width: Dp): OpenPreview? {
     // With room on every side, so that a menu opens on the one it prefers.
-    val drawn = renderOpenPreview(example, width, OpenPreview(MaxOpenPreviewHeight * 2, top = null)) ?: return null
-    drawn.image.close()
+    fun draw(frames: Int) = renderOpenPreview(example, width, OpenPreview(MaxOpenPreviewHeight * 2, top = null), frames = frames)?.also { it.image.close() }
+    val drawn = draw(OpeningFrames) ?: return null
     val dims = drawn.backdrop != KuiAppearance.Light.background.toArgb()
-    if (drawn.takesKeyboard || drawn.coversExample && !dims) return null
+    if (drawn.coversExample && !dims || draw(SettlingFrames)?.card != drawn.card) return null
     // The example is in the middle, with room for a toast below.
     if (drawn.isToast) return OpenPreview(drawn.example.height.dp + (MaxOpenPreviewHeight * 2 - drawn.card.top.dp + PreviewPadding) * 2, top = null)
 
@@ -216,6 +216,7 @@ fun renderOpenPreview(
     preview: OpenPreview,
     appearance: KuiAppearance = KuiAppearance.Light,
     density: Density = Density(1f),
+    frames: Int = OpeningFrames,
 ): OpenPreviewRendering? {
     val padding = with(density) { PreviewPadding.roundToPx() }
     val window = with(density) { IntRect(0, 0, width.roundToPx(), preview.height.roundToPx()) }
@@ -225,7 +226,7 @@ fun renderOpenPreview(
         val measured = Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }
         PreviewWindow(example, appearance, typography, exampleModifier = measured, top = preview.top, motion = KuiMotion(0, 0))
     }.use { scene ->
-        val opened = scene.open({ bounds }, effects, frames = 8) ?: return null
+        val opened = scene.open({ bounds }, effects, frames) ?: return null
         val card = opened.card ?: window
         return opened.image.use { image ->
             OpenPreviewRendering(
@@ -282,16 +283,22 @@ private class Effects : CoroutineDispatcher(), Delay {
 
 private const val FrameMillis = 16L
 
+/** After so many frames, the page shows what has opened without animation. `mount` in `web/Main.kt` waits as long. */
+private const val OpeningFrames = 8
+
+/** After so many frames, everything has stopped moving. */
+private const val SettlingFrames = 60
+
 /** So long the mouse rests on a control to see whether it has a tooltip. */
 private const val HoverMillis = 600L
 
 /**
  * Opens what the first control opens and draws [frames], in which everything stops moving. First the mouse rests on the control,
- * for a tooltip, then it clicks. Without a control, it clicks the first thing that can be held with the right mouse button, which
- * opens a context menu. Returns null when nothing opens.
+ * for a tooltip, then it clicks the first one that is not a text field. Without a control, it clicks the first thing that can be
+ * held with the right mouse button, which opens a context menu. Returns null when nothing opens.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects, frames: Int = 60): Opened? {
+private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects, frames: Int = SettlingFrames): Opened? {
     var drawn = 0L
     fun frame() = render(drawn++ * FrameMillis * 1_000_000).also { effects.run(FrameMillis) }
     fun frames(count: Int) = repeat(count) { frame().close() }
@@ -321,7 +328,8 @@ private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects, fra
     }
 
     val enabled = controls.filter { SemanticsProperties.Disabled !in it.config }
-    val control = enabled.firstOrNull { SemanticsActions.OnClick in it.config }
+    // A click on a text field only gives it the focus. A date picker has a button in it.
+    val control = enabled.firstOrNull { SemanticsActions.OnClick in it.config && SemanticsActions.SetText !in it.config }
     val area = (control ?: enabled.firstOrNull { SemanticsActions.OnLongClick in it.config } ?: return null).boundsInRoot.roundToIntRect()
     // A context menu opens at the mouse, and must not cover what is in the middle.
     val below = IntOffset(area.center.x, (area.center.y + area.bottom) / 2)

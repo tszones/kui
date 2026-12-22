@@ -60,7 +60,7 @@ The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image
 
 ## Examples
 
-`<ComponentPreview name="ButtonVariants" />` shows the Kotlin function `ButtonVariants` from [`examples/`](../../examples) and its source. When its first control opens something, such as a menu, a dialog, a toast, or a tooltip, the preview shows that open and is as high as it needs. An example without controls can have a context menu instead. `height` sets a minimum height in pixels, for an example that scrolls. Some examples start closed, although they open something: a form, when a list would cover the rest of it, and a combobox, because the page would lose the keyboard to its text field. For those, `openHeight` is the height of the preview from the moment it opens something. Until then it is only as high as the example.
+`<ComponentPreview name="ButtonVariants" />` shows the Kotlin function `ButtonVariants` from [`examples/`](../../examples) and its source. When its first control opens something, such as a menu, a dialog, a toast, or a tooltip, the preview shows that open and is as high as it needs. An example without controls can have a context menu instead. `height` sets a minimum height in pixels, for an example that scrolls. Some examples start closed, although they open something: a form, when a list would cover the rest of it, and a list that is still loading. For those, `openHeight` is the height of the preview from the moment it opens something. Until then it is only as high as the example. When a text field opens, as in a combobox, the example runs after a click, because pointing at it must not take the keyboard away from the page.
 
 `bun run examples`, which `dev` and `build` run first, has Gradle put two things in `examples/build/web`:
 

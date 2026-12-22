@@ -68,7 +68,7 @@ private val Scales = 1..3
 
 /** A picture for every width at which the example looks different from the narrower one. */
 private fun draw(example: Example, title: String, output: File): String {
-    if (openPreview(example, OpenWindows.first()) != null) return drawOpen(example, output)
+    drawOpen(example, output)?.let { return it }
 
     var previous: List<ByteArray>? = null
     var description = ""
@@ -100,13 +100,13 @@ private val WindowStep = 16.dp
 /**
  * Pictures of whole previews in which the first control has opened something. The page opens it too before the live version
  * takes over, by clicking or resting at `click`: x, y, and the button. The areas are x, y, width, and height. Every
- * x is counted from the middle.
+ * x is counted from the middle. Returns null when nothing opens, or when the example should start closed in one of the windows.
  */
-private fun drawOpen(example: Example, output: File): String {
+private fun drawOpen(example: Example, output: File): String? {
+    val previews = OpenWindows.map { width -> width to (openPreview(example, width) ?: return null) }
     var previous: List<ByteArray>? = null
     var description = ""
-    val pictures = OpenWindows.mapNotNull { width ->
-        val preview = checkNotNull(openPreview(example, width))
+    val pictures = previews.mapNotNull { (width, preview) ->
         val renderings = listOf(KuiAppearance.Light, KuiAppearance.Dark).flatMap { appearance ->
             Scales.map { scale -> checkNotNull(renderOpenPreview(example, width, preview, appearance, Density(scale.toFloat()))) }
         }
@@ -126,6 +126,7 @@ private fun drawOpen(example: Example, output: File): String {
             "click" to "[${first.click.at.x - middle},${first.click.at.y},${first.click.button.inBrowser()}]",
             "control" to area(first.control),
             "card" to area(first.card),
+            "takesKeyboard" to "${first.takesKeyboard}",
             "backdrop" to list(listOf(first, renderings.last()).map { json("#%06x".format(it.backdrop and 0xFFFFFF)) }),
         )
         // The narrowest preview that gets this window. The width of a preview is even.

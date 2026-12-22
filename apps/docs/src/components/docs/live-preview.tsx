@@ -93,7 +93,8 @@ const covers = ([left, top, width, height]: Area, x: number, y: number) => x >= 
  * too before it takes over.
  *
  * With `openHeight`, the example starts closed, and the preview grows downwards to that height when it opens something. The
- * control that opens it stays where it is.
+ * control that opens it stays where it is. If that has a text field, pointing at the picture or focusing it only loads the
+ * example, because the text field takes the keyboard away from the rest of the page. A click, a tap, or Enter then opens it.
  */
 export function LivePreview({ example, height, openHeight }: { example: Example; height?: number; openHeight?: number }) {
   const { resolvedTheme } = useTheme();
@@ -111,11 +112,12 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
   const closed = useRef<Area>(null);
 
   const heightOf = (picture: Picture) => Math.max(height ?? MIN_HEIGHT, picture.sizes[0][1] + EXTRA_HEIGHT);
+  const opens = example.pictures[0]?.open;
 
   useEffect(() => {
     removed.current = false;
     // Someone may have pointed at it, or tapped it, before the page could react.
-    if (button.current?.matches(":hover, :focus")) void run();
+    if (button.current?.matches(":hover, :focus")) approach();
     return () => {
       removed.current = true;
     };
@@ -131,6 +133,11 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
     try {
       const app = await loadExamples();
       if (removed.current || !host.current) return;
+      // While it loaded, someone may have gone on to another part of the page and be typing there.
+      if (opens?.takesKeyboard && document.activeElement !== document.body && document.activeElement !== button.current) {
+        click.current = null;
+        return setState("still");
+      }
       app.setDark(document.documentElement.classList.contains("dark"));
       const width = host.current.parentElement!.clientWidth;
       const picture = example.pictures.filter(({ container }, index) => index === 0 || container <= width).at(-1)!;
@@ -184,6 +191,12 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
     growFor(event.clientX - left - width / 2, event.clientY - top);
   }
 
+  /** The mouse or the keyboard has come to the picture. */
+  function approach() {
+    if (opens?.takesKeyboard) loadExamples().catch(() => {});
+    else void run();
+  }
+
   function onPointerDown() {
     const released = new Promise<void>((resolve) => {
       // The click comes right after the pointer is up.
@@ -205,7 +218,7 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
 
   function onContextMenu(event: MouseEvent<HTMLButtonElement>) {
     // The menu of the example, not that of the browser, which is about the picture.
-    if (event.button !== 2 || example.pictures[0]?.open?.click[2] !== 2) return;
+    if (event.button !== 2 || opens?.click[2] !== 2) return;
     event.preventDefault();
     remember(event);
     void run();
@@ -219,7 +232,6 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
   }
 
   const live = state === "live";
-  const opens = example.pictures[0]?.open !== undefined;
   return (
     // An even width, because half a pixel beside a dialog in the middle would be rounded in different ways.
     <div
@@ -260,7 +272,7 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
           onPointerEnter={(event) => {
             if (event.pointerType !== "mouse") return;
             mouseInside.current = true;
-            void run();
+            approach();
           }}
           onPointerLeave={() => {
             mouseInside.current = false;
@@ -269,7 +281,7 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
             // Shift+Tab comes from further down the page.
             const isAfter = relatedTarget instanceof Node && (currentTarget.compareDocumentPosition(relatedTarget) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
             enterAt.current = isAfter ? "last" : "first";
-            void run();
+            approach();
           }}
           onPointerDown={onPointerDown}
           onClick={onClick}
