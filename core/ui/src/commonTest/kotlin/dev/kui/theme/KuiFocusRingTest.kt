@@ -14,10 +14,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performMouseInput
@@ -77,6 +84,44 @@ class KuiFocusRingTest {
     fun showsAfterTheKeyboardButNotAfterTheMouse() = toggles.forEach { (name, control) ->
         check(control, name, byMouse = false, expected = true)
         check(control, name, byMouse = true, expected = false)
+    }
+
+    /** Android does this when the control that has focus goes away: it moves focus to the first control of the new page. */
+    @Test
+    fun showsOnAControlThatGetsFocusWhileItIsAdded() = runComposeUiTest {
+        val colors = neutralLightColors()
+        val requester = FocusRequester()
+        var added by mutableStateOf(false)
+        setContent {
+            KuiTheme(colors = colors) {
+                Row {
+                    KuiButton({}, Modifier.testTag("first")) {}
+                    if (added) {
+                        Box(Modifier.testTag("surface").background(colors.background).padding(8.dp)) {
+                            KuiButton({}, Modifier.testTag("control").focusRequester(requester)) { Box(Modifier.size(20.dp)) }
+                        }
+                        Box(RequestFocusOnAttach(requester))
+                    }
+                }
+            }
+        }
+        onNodeWithTag("first").focusFromKeyboard()
+        added = true
+        waitForIdle()
+        onNodeWithTag("control").assertIsFocused()
+        val rows = onNodeWithTag("surface").drawnColors()
+        assertTrue(rows[rows.size / 2][5].isCloseTo(colors.ring))
+    }
+
+    private data class RequestFocusOnAttach(val requester: FocusRequester) : ModifierNodeElement<RequestFocusOnAttach.Node>() {
+        override fun create() = Node(requester)
+        override fun update(node: Node) = Unit
+
+        class Node(val requester: FocusRequester) : Modifier.Node() {
+            override fun onAttach() {
+                requester.requestFocus()
+            }
+        }
     }
 
     @Test

@@ -4,10 +4,11 @@ import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -27,6 +28,7 @@ import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -122,29 +124,35 @@ private class KuiFocusRingNode(
 @Composable
 fun InteractionSource.collectIsFocusVisibleAsState(): State<Boolean> {
     val visible = remember(this) { mutableStateOf(false) }
-    LaunchedEffect(this) {
-        var presses = 0
-        var show: Job? = null
-        interactions.collect { interaction ->
-            when (interaction) {
-                is PressInteraction.Press -> {
-                    presses++
-                    show?.cancel()
-                }
-                is PressInteraction.Release, is PressInteraction.Cancel -> presses--
-                // A click reports focus and press in the same frame, in either order.
-                is FocusInteraction.Focus -> if (presses == 0) {
-                    show = launch {
-                        withFrameNanos { }
-                        visible.value = true
+    val scope = rememberCoroutineScope()
+    DisposableEffect(this) {
+        // Listens at once. A LaunchedEffect starts a moment later and misses the focus of a control that gets it
+        // while it is added. Android does that when the focused control goes away.
+        val listener = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            var presses = 0
+            var show: Job? = null
+            interactions.collect { interaction ->
+                when (interaction) {
+                    is PressInteraction.Press -> {
+                        presses++
+                        show?.cancel()
                     }
-                }
-                is FocusInteraction.Unfocus -> {
-                    show?.cancel()
-                    visible.value = false
+                    is PressInteraction.Release, is PressInteraction.Cancel -> presses--
+                    // A click reports focus and press in the same frame, in either order.
+                    is FocusInteraction.Focus -> if (presses == 0) {
+                        show = launch {
+                            withFrameNanos { }
+                            visible.value = true
+                        }
+                    }
+                    is FocusInteraction.Unfocus -> {
+                        show?.cancel()
+                        visible.value = false
+                    }
                 }
             }
         }
+        onDispose { listener.cancel() }
     }
     return visible
 }

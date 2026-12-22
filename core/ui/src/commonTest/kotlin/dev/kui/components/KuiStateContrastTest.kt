@@ -1,6 +1,7 @@
 package dev.kui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -84,6 +85,8 @@ class KuiStateContrastTest {
     private fun inOneWindow(cases: List<Case>, check: ComposeUiTest.(Case) -> Unit) = runComposeUiTest {
         var case by mutableStateOf(cases.first())
         setContent {
+            // When the focused control goes away, Android moves the focus here instead of to the next control.
+            Box(Modifier.size(4.dp).focusable())
             key(case) {
                 KuiTheme(colors = case.colors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                     Box(Modifier.testTag("surface").background(case.surface).padding(8.dp)) {
