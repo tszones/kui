@@ -75,7 +75,7 @@ To try the CLI from source, run `bun <clone>/tooling/cli/src/index.ts` in anothe
 
 ## Add a component
 
-Take a component named `DatePicker`. Everything is a new file except one line in `README.md`.
+Take a component named `DatePicker`. Everything is a new file, so two components that are added at the same time do not conflict.
 
 1. **Component.** Create `core/ui/src/commonMain/kotlin/dev/kui/components/datepicker/KuiDatePicker.kt`, with tests in `core/ui/src/commonTest`. The directory name has no hyphens.
 2. **Examples.** Create `examples/src/commonMain/kotlin/dev/kui/examples/DatePicker.kt`:
@@ -100,8 +100,7 @@ Take a component named `DatePicker`. Everything is a new file except one line in
 4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
 5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.
 6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, the Older Compose runs fail and say which `minCompose` to add.
-7. **README.** Add the name to the list of components in `README.md`.
-8. Run `bun run check` and `bun run docs:build`.
+7. Run `bun run check` and `bun run docs:build`.
 
 The sidebar, the overview, search, the registry, both Showcase apps, and the screenshot test pick the new files up by themselves.
 
@@ -116,7 +115,15 @@ If the change is intended, run `./gradlew :examples:recordScreenshots` and commi
 The site and the registry go live when a change reaches `main`. Only the CLI needs a release.
 
 1. In a pull request, raise `version` in `tooling/cli/package.json` and say in [CHANGELOG.md](CHANGELOG.md) what is different for the people who use it.
-2. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
+2. If the release will have the Showcase app, run the tests that a pull request does not run, and merge when they have passed. The version's tag goes on this commit, so what fails here cannot be repaired in the release.
+
+   ```bash
+   gh workflow run platforms.yml --ref <branch>
+   gh workflow run ios.yml --ref <branch>
+   ```
+
+   Repeat iOS if GitHub had no Mac for it. If it still gets none, say in the pull request that iOS is not tested.
+3. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
 
 It publishes `kui-kt` to npm, and the Showcase app for Windows, macOS, Linux, and Android as the GitHub release `v<version>`. When that version has a tag already, everything is built from the tag, also when `main` has moved on; `-f version=<version>` does that for an older one. Each desktop app has to start before it is uploaded, except as noted below. The Android app has to update an older version, start, and open its main pages on emulators with API 24 and 36; the screenshots are in the `android-screenshots` artifact. The files appear only when all five are there, and only then the release becomes the latest one, because the README links to that. A release that is already there keeps its notes, gets a section about the files, and never keeps half of them. GitHub is often short of Macs with Apple silicon. An Intel Mac then makes that app from the ready-made arm64 parts (`.github/scripts/macos-arm64.sh`), and checks its binaries and signature, but cannot start it. A version that is already on npm is not published again, and files that are on GitHub stay as they are, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first; a tag needs that run to exist. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
 

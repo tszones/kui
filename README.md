@@ -39,7 +39,7 @@ You do not need the newest Compose: almost all components work with 1.8.0 or lat
 
 ## Components
 
-Button, IconButton, Icon, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Dialog, Popover, Dropdown Menu, Context Menu, Select, Progress, Skeleton, Spinner, Item, TopBar, TabBar, Sidebar, Scaffold, Scroll Area, Table, and Data Table.
+Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
 
 Icons are added one by one, so an app contains only those it uses. There are more than 2,000, all from [Lucide](https://lucide.dev/icons):
 
