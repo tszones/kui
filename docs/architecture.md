@@ -42,9 +42,9 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
 - `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
-- `KuiDialog` is a `Popup` as large as the window, with its own scrim and animation. Compose's `Dialog` has more parameters on each platform than in common code; from `commonMain` its scrim stays black at 60% on desktop and iOS, and its 200ms animation cannot be turned off.
-- On Android a popup takes back before the software keyboard does, and Compose asks for the lowest 200dp of each screen edge to be kept free of the back gesture. `KuiDialog` therefore closes the keyboard first, and treats an edge swipe that arrives as touch input as back.
-- While `KuiDialog` fades out it takes no more input.
+- `components/modal` is the shared base of the modal components. It is `internal` and has its own registry item, `modal`, with the type `registry:lib`: it is installed with the components that need it, and the site does not list it. `KuiModalLayer` is a `Popup` as large as the window with a scrim, back, and no input while it closes. `kuiModalPane` handles focus and the name for screen readers, and `KuiModalStack` lays out header, scrolling content, and footer.
+- Compose's `Dialog` has more parameters on each platform than in common code; from `commonMain` its scrim stays black at 60% on desktop and iOS, and its 200ms animation cannot be turned off. That is why the layer is a `Popup`.
+- On Android a popup takes back before the software keyboard does, and Compose asks for the lowest 200dp of each screen edge to be kept free of the back gesture. The layer therefore closes the keyboard first, and treats an edge swipe that arrives as touch input as back.
 - `KuiInput` is at least as high as a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
 - Compose text fields tell scroll containers only where the cursor is, so an on-screen keyboard would cover the lower border. `kuiTextFieldIntoView()` reports the whole field. Above 200dp it reports the cursor with some space around it, because such a field may not fit above the keyboard.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.

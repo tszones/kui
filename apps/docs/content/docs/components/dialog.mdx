@@ -163,7 +163,7 @@ The dialog has Compose's `dialog` semantics. `KuiDialogTitle` sets its pane titl
 
 ## Appearance
 
-The scrim is black at 50% in both appearances. The theme has no token for it, and a color of the palette would lighten a dark page or tint a light one. It is the constant `ScrimColor` at the top of the file. Opening takes `KuiMotion.baseMillis` and closing `fastMillis`; with both at 0 there is no animation.
+The scrim is black at 50% in both appearances. The theme has no token for it, and a color of the palette would lighten a dark page or tint a light one. It is the constant `ScrimColor` at the top of `KuiModalLayer.kt`, which every modal component shares. Opening takes `KuiMotion.baseMillis` and closing `fastMillis`; with both at 0 there is no animation.
 
 ## Platform differences
 
