@@ -1,9 +1,20 @@
 {
-  "name": "kui",
+  "name": "kotlin-ui-cli",
   "private": true,
   "version": "0.1.0",
+  "description": "CLI for installing Kotlin UI source components into Compose Multiplatform projects.",
   "type": "module",
   "bin": {
-    "kui": "./src/index.ts"
+    "kui": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.js"
   }
 }

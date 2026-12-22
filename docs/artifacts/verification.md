@@ -189,3 +189,43 @@
 - 未在 Firefox / Safari 或真实移动设备验证文档站，浏览器检查为 Chrome 无头。
 - 没有视觉回归测试；Showcase 的 hover/focus 状态仍依靠实现与手动点击检查。
 - 没有执行 `wrangler deploy`、`git push`、合并 `main` 或任何 Maven / npm 发布。
+
+
+## 2026-12-22：Registry 静态产物、CLI 远程安装与 npm 包就绪（不发布）
+
+分支：`tszones/kotlin-ui-registry-cli`（基于 `tszones/kotlin-ui-components-wave-1` @ `4a920df`，已确认包含该 commit）。只在本 worktree 修改与提交；未修改 `apps/docs`、`core/ui`、`apps/showcase`，对 `registry/` 仅补充 README；未 push、未部署、未发布 npm/Maven，`tooling/cli/package.json` 保留 `"private": true`。
+
+### 改动
+
+- 新增 `tooling/build-registry.ts`：`bun run registry:build` 读取 `registry/registry.json` 与文件，校验缺文件、未知依赖、循环依赖、重复名与不安全路径，输出确定排序、无时间戳的 `dist/registry/index.json` + `<name>.json`（内联逐字节一致的 `content`）；支持 `--out <dir>`、`--source <dir>`、`--check`；`dist/` 已加入 `.gitignore`。
+- `tooling/cli/src/index.ts`：支持 registry 来源优先级 `--registry` > `KUI_REGISTRY` > `kui.json.registry` > 默认值（源码运行默认仓库 `registry/`，打包运行默认 `https://kui.tszones.com/r`）；每次运行打印所用 registry；`init` 支持可选 `--registry` 写入 `kui.json` 且仍不覆盖；`add <item...>` 支持多个 item、远程 `<base>/<name>.json` 递归依赖解析（去重、环检测、依赖顺序）、冲突保护、`--dry-run` 与 Gradle 依赖汇总；`list` 支持本地/远程 index；10 秒超时、离线、404、非法 JSON 清晰报错非零退出；拒绝 `..`/绝对路径目标并限制写入 `kui.json` 配置目录。
+- `tooling/cli/package.json`：候选包名 `kotlin-ui-cli`、`private: true`、`bin.kui` 指向 `dist/index.js`、`engines.node >= 20`、`files: ["dist","README.md"]`、`build` 用 `bun build ./src/index.ts --target=node --outfile=./dist/index.js`；新增根脚本 `registry:build`、`registry:build:check`、`cli:build`，`check` 接入 `registry:build`。
+- 新增 `tooling/cli/test/registry-distribution.test.ts`（10 项，自带 fixture registry，不依赖仓库完整 item 列表）；更新 `tooling/cli/README.md`、根 `README.md`、`docs/architecture.md`、`registry/README.md`，新增 `docs/registry.md`（产物 schema 与站点集成说明）。
+
+### 已运行
+
+- `bun run registry:build`：`Built registry (8 items) into dist/registry`；`bun run registry:build:check`：`Registry build artifacts match source (9 files).`。
+- `bun run check`：通过。
+  - `check:registry` → `Registry matches core/ui.`
+  - `registry:build` → `Built registry (8 items) into dist/registry`
+  - `check:kotlin` → `./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`，`BUILD SUCCESSFUL`（jvmTest 与 compileKotlin 通过/缓存命中）
+  - `check:cli` → `bun test tooling/cli`，23 pass / 0 fail（原有 13 项全部保留通过 + 新增 10 项：产物确定性/结构与逐字节 content、缺文件/未知依赖/循环报错、远程 list、单个/多个 item 依赖顺序与去重、冲突与 dry-run、404/离线/非法 JSON、source 优先级、路径逃逸、Node 打包产物冒烟）。
+- 只读包名查询（`npm view <name> name version --json`）：
+  - `kui` → 已占用，`0.1.10`
+  - `kui-cli` → 已占用，`0.1.5`
+  - `kotlin-ui` → 404 未占用
+  - `kotlin-ui-cli` → 404 未占用
+  - `@kotlin-ui/cli` → 404 未占用
+  - `@kotlinui/cli` → 404 未占用
+- `bun run cli:build`：生成 `tooling/cli/dist/index.js`（17.7 KB，首行 `#!/usr/bin/env node`）。
+- `cd tooling/cli && npm pack --pack-destination /tmp/kui-pack`：生成 `/tmp/kui-pack/kotlin-ui-cli-0.1.0.tgz`；tarball 内容仅 `package/dist/index.js`、`package/package.json`、`package/README.md`（3 files，6.2 kB）。
+- 临时目录端到端（Node 24.18.0，非 Bun 运行 CLI；用本地 HTTP 服务托管 `dist/registry/`）：`npm install --no-audit --no-fund --ignore-scripts /tmp/kui-pack/kotlin-ui-cli-0.1.0.tgz` 后执行 `kui --help`（退出 0）、`kui init --registry ...`、`kui add card --registry ...` 写入 theme 6 + text 2 + surface 1 + card 1 共 10 文件（退出 0）、重复 add 为 `0 written, 10 identical, 0 conflict(s)`、修改 `KuiCard.kt` 后再次 add 退出码 1 且报 conflict 并保留本地修改、`kui list` 列出 8 项。证据目录：`/tmp/kui-e2e/`、tarball `/tmp/kui-pack/kotlin-ui-cli-0.1.0.tgz`。
+- `git status`：提交前仅包含本任务文件；提交后干净。
+
+### 未验证 / 说明
+
+- 未在 Bun 下直接运行 tarball 安装后的二进制（测试覆盖了 `bun` 直接运行源文件与 `bun build --target=node` 产物由 `node` 冒烟；tarball 由 `node` 端到端验证）。
+- 未验证 Windows / macOS 下 `npm pack` 安装与 CLI 行为；只在 Linux + Node 24.18.0 + Bun 1.4.3 验证。
+- 未验证真实网络环境（HTTPS、代理、DNS 失败）：远程测试用本机 `Bun.serve` 随机端口；离线用连接已关闭端口模拟。
+- 未验证文档站 `/r/` 实际托管（`apps/docs` 属并行任务，未修改）；集成步骤见 `docs/registry.md`。
+- 未发布 npm（`private: true` 保留），未部署，未 push，未合并 `main`。包名暂用 `kotlin-ui-cli`，最终名称与是否发布需主人决定。

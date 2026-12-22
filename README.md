@@ -12,7 +12,7 @@
 - `core/ui` JVM 编译与 `jvmTest` 通过；Android Kotlin 编译与 iOS Arm64 klib 编译也已通过（未跑 Android/iOS 实机）。
 - `registry/` 与 `core/ui` 对应源码通过 `bun run registry:sync` 同步，`bun run registry:check` 校验一致。
 - 文档站已部署到 `kui.tszones.com`（由前序任务完成）；本任务更新了站内文案与样例，没有执行 `wrangler deploy`。
-- CLI 用 Bun 编写：`init` 在当前项目写 `kui.json`（不覆盖已有文件），`add <item>` 读取 `kui.json`、按 `registryDependencies` 依赖顺序复制源码、跳过相同文件、对内容不同的已有文件报告冲突并以非零退出，支持 `--dry-run`；`list` / `help` 可用。registry 现有 `theme`、`button`、`text`、`surface`、`icon-button`、`badge`、`card`、`separator` 八个 item，其中 `card` 递归依赖 `theme`、`text`、`surface`。测试在 `tooling/cli/test`，不污染仓库。没有发布到 Maven 或 npm。
+- CLI 用 TypeScript 编写，可由 Bun 直接运行，也可打包成 Node >= 20 / Bun 通用的单文件（`#!/usr/bin/env node`）：`init` 在当前项目写 `kui.json`（不覆盖已有文件，可选 `registry` 字段），`add <item...>` 从 registry（本地目录或远程静态产物）递归解析 `registryDependencies`、去重、环检测、按依赖顺序复制源码并汇总 Gradle 依赖，跳过相同文件、对内容不同的已有文件报告冲突并以非零退出，支持一次多个 item 与 `--dry-run`；`list` / `help` 可用。registry 来源优先级为 `--registry` > `KUI_REGISTRY` > `kui.json` 的 `registry` > 默认值（源码运行为仓库 `registry/`，打包形态为 `https://kui.tszones.com/r`）。registry 现有 `theme`、`button`、`text`、`surface`、`icon-button`、`badge`、`card`、`separator` 八个 item，其中 `card` 递归依赖 `theme`、`text`、`surface`。`bun run registry:build` 把 registry 构建为可静态托管的 `index.json` 与 `<name>.json`（默认 `dist/registry/`，已 gitignore）。测试在 `tooling/cli/test`，不污染仓库。没有发布到 Maven 或 npm（`tooling/cli/package.json` 使用候选名 `kotlin-ui-cli` 并保留 `"private": true`）。
 
 ## 目录
 
@@ -28,6 +28,8 @@
 | `tooling/cli` | Bun CLI（`init` / `add` / `list`，真实复制源码并保护已有文件） |
 | `tooling/cli/README.md` | CLI 用法、`kui.json` 字段与目标路径映射、冲突保护与测试说明 |
 | `tooling/sync-registry.ts` | 把 `core/ui` 源码同步/校验到 `registry` |
+| `tooling/build-registry.ts` | 把 `registry/` 构建为可托管的静态 JSON 产物（`bun run registry:build`） |
+| `docs/registry.md` | 构建产物 schema 与文档站 `/r/` 集成说明 |
 | `docs/architecture.md` | 架构、source-first 边界、token、阶段 |
 | `docs/artifacts/verification.md` | 验证记录与未验证项 |
 
@@ -41,10 +43,12 @@
 bun run check
 ```
 
-它依次执行 `bun run check:registry`（`bun tooling/sync-registry.ts --check`，校验 `registry/` 与 `core/ui` 一致）、`bun run check:kotlin`（`./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`）和 `bun run check:cli`（`bun test tooling/cli`，用临时目录测试 CLI，不污染仓库）。三项也可单独运行：
+它依次执行 `bun run check:registry`（`bun tooling/sync-registry.ts --check`，校验 `registry/` 与 `core/ui` 一致）、`bun run registry:build`（校验 registry 依赖并生成 `dist/registry/`，输出确定且已 gitignore）、`bun run check:kotlin`（`./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`）和 `bun run check:cli`（`bun test tooling/cli`，用临时目录与 fixture registry 测试 CLI，不污染仓库）。各项也可单独运行：
 
 ```bash
 bun run check:registry
+bun run registry:build
+bun run registry:build:check
 bun run check:kotlin
 bun run check:cli
 ```
@@ -108,7 +112,7 @@ bun run registry:check
 
 脚本读取 `registry/registry.json` 的 `files[].target`，把 `ui/...` 映射回 `core/ui/src/commonMain/kotlin/dev/kui/...` 并覆盖写入。新增源码文件时同时更新 `registry.json` 的 `files` 与 `dependencies`，再运行 `bun run registry:sync`。
 
-## CLI
+## CLI 与 Registry 分发
 
 在目标 Compose 项目目录中运行仓库里的脚本（或 `cd` 到目标目录后用脚本绝对路径调用）：
 
@@ -116,11 +120,27 @@ bun run registry:check
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts init
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts add card
-bun /path/to/kotlin-ui/tooling/cli/src/index.ts add button --dry-run
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts add card button --dry-run
+bun /path/to/kotlin-ui/tooling/cli/src/index.ts add card --registry http://127.0.0.1:8080
 bun /path/to/kotlin-ui/tooling/cli/src/index.ts list
 ```
 
-在仓库根目录调试时也可用 `bun run cli <command>`；它会以当前 cwd 作为目标项目。默认 `kui.json` 把文件写到 `composeApp/src/commonMain/kotlin/ui/theme/` 和 `composeApp/src/commonMain/kotlin/ui/components/button/`。已有且内容不同的文件不会被覆盖，命令会列出冲突并非零退出。完整字段与路径映射见 `tooling/cli/README.md`。
+在仓库根目录调试时也可用 `bun run cli <command>`；它会以当前 cwd 作为目标项目。默认 `kui.json` 把文件写到 `composeApp/src/commonMain/kotlin/ui/theme/` 和 `composeApp/src/commonMain/kotlin/ui/components/button/`。已有且内容不同的文件不会被覆盖，命令会列出冲突并非零退出。完整字段、registry 优先级与路径映射见 `tooling/cli/README.md`。
+
+构建静态 registry 产物（默认 `dist/registry/`，可用 `--out <dir>`）：
+
+```bash
+bun run registry:build
+bun run registry:build --out /tmp/kui-registry
+```
+
+产物结构、校验规则与文档站 `/r/` 集成说明（生成路径、用户命令、CORS 与缓存头）见 `docs/registry.md`。CLI 可打成 Node >= 20 与 Bun 通用的单文件：
+
+```bash
+bun run cli:build
+```
+
+`tooling/cli/package.json` 暂用候选包名 `kotlin-ui-cli` 并保留 `"private": true`，尚未发布 npm。
 
 ## 未验证 / 遗留
 
@@ -129,4 +149,5 @@ bun /path/to/kotlin-ui/tooling/cli/src/index.ts list
 - 没有视觉回归测试，Focus 边框与 hover/pressed 状态通过实现和手动点击检查。
 - `apps/docs` 的组件预览仍独立用 React 实现，没有接入 Kotlin 渲染结果。
 - 阶段 5 后续 Wave 的组件尚未实现，registry 未列出。
-- 未发布 Maven / npm。
+- 未发布 Maven / npm；`tooling/cli` 的 npm 包只完成了本地 `npm pack` / tarball 安装与 Node 运行验证，`private` 仍为 `true`。
+- 文档站 `/r/` 尚未接入（`apps/docs` 由并行任务处理，集成步骤见 `docs/registry.md`）。

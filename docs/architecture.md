@@ -6,8 +6,9 @@ Kotlin UI v0.1 是 source-first 的 Compose Multiplatform 组件工程，不是�
 
 - `core/ui`：在本仓库里开发和测试组件的 Kotlin Multiplatform 模块，包名 `dev.kui`。业务工程不应该依赖它。
 - `registry/`：准备复制给用户的源码模板和 `registry.json`。`dependencies` 是 Gradle 模块（Compose Runtime / Foundation / UI / Animation）。`registryDependencies` 是其他 registry 项。`theme` 无依赖；`button`、`text`、`surface`、`icon-button`、`badge`、`separator` 依赖 `theme`；`card` 依赖 `theme`、`text`、`surface`。
-- `tooling/cli`：Bun / TypeScript CLI。`init` 写 `kui.json`（不覆盖已有文件），`add` 按 `registryDependencies` 依赖顺序复制源码到 `kui.json` 配置的路径，跳过相同文件，对内容不同的已有文件报告冲突并非零退出，支持 `--dry-run`；`list` / `help` 可用。不保留 Kotlin/JVM CLI。
+- `tooling/cli`：TypeScript CLI，可由 Bun 直接运行，也可打包为 Node >= 20 / Bun 通用的单文件（`bin.kui` 指向 `dist/index.js`，带 `#!/usr/bin/env node`）。`init` 写 `kui.json`（不覆盖已有文件，支持可选 `registry` 字段），`add <item...>` 从本地目录或远程静态产物递归解析 `registryDependencies`（去重、环检测、依赖顺序），按 `kui.json` 配置的路径复制源码并汇总 Gradle 依赖，跳过相同文件，对内容不同的已有文件报告冲突并非零退出，支持一次多个 item 与 `--dry-run`；`list` / `help` 可用。registry 优先级为 `--registry` > `KUI_REGISTRY` > `kui.json` 的 `registry` > 默认值（仓库源码运行为 `registry/`，打包形态为 `https://kui.tszones.com/r`）。拒绝路径逃逸，只写配置目录。不保留 Kotlin/JVM CLI。
 - `tooling/sync-registry.ts`：把 `core/ui/src/commonMain/kotlin/dev/kui/` 的源码覆盖到 `registry/` 对应文件，并支持 `--check` 校验。
+- `tooling/build-registry.ts`：把 `registry/registry.json` 与文件构建为静态产物（`index.json` + `<name>.json`，内联文件内容，稳定排序、无时间戳，默认 `dist/registry/`），构建时校验缺文件、未知依赖与循环依赖；schema 与站点集成说明见 `docs/registry.md`。
 - `apps/docs`：TanStack Start 文档站，独立 `package.json` 与 `bun.lock`，已部署到 `kui.tszones.com`。文案与样例随实现同步更新。
 - `apps/showcase`：Compose Desktop 宿主，通过 `./gradlew :apps:showcase:run` 运行，展示 `KuiTheme`、Typography、`KuiText`、`KuiSurface`、`KuiButton`、`KuiIconButton`、`KuiBadge`、`KuiCard` 与 `KuiSeparator`。
 
@@ -59,3 +60,4 @@ AGP 9.4.1 的 `com.android.kotlin.multiplatform.library` 插件使用 `kotlin { 
 3. 三端可编译的 Button 与 Desktop Showcase。已完成；Android/iOS 只验证编译，未跑实机。
 4. CLI 复制 button 及其 theme 依赖，且不覆盖用户改过的文件。已完成：`init` / `add` 真实写入文件，递归解析依赖，支持 `--dry-run` 与冲突报告；`bun test tooling/cli` 覆盖临时目录测试。
 5. 其余基础组件。Wave 1 已完成：`KuiTypography` / `LocalKuiTypography`、`KuiText`、`KuiSurface`、`KuiIconButton`、`KuiBadge`、`KuiCard`、`KuiSeparator`，均有 commonTest 与 registry item；`card` 递归安装 `theme`、`text`、`surface`。后续 Wave 尚未开始，文档不把它们写成已有组件。
+6. Registry 托管产物与远程安装。已完成 `registry:build` 静态产物、CLI 远程/本地 registry 安装与 npm 包就绪（单文件 Node/Bun 兼容、`npm pack` 与 tarball Node 端到端验证）；`/r/` 站点接入与 npm 发布尚未执行。

@@ -27,3 +27,6 @@ docs/artifacts/*
 .env
 .env.*
 !.env.example
+
+# Registry build output
+dist/

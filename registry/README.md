@@ -19,3 +19,7 @@ bun run registry:check
 The script maps each `registry.json` `files[].target` (`ui/...`) back to `core/ui/src/commonMain/kotlin/dev/kui/...`. When adding a public source file or dependency, update `registry.json` first, then run the sync script.
 
 `kui add` copies these files in dependency order, skips identical existing files, and reports differing files as conflicts without overwriting them. See `tooling/cli/README.md`.
+
+## Static build artifacts
+
+`bun run registry:build` validates the index (missing files, unknown or cyclic `registryDependencies`) and writes a deterministic, statically hostable directory to `dist/registry/` (or `--out <dir>`): `index.json` with item metadata and `<name>.json` with inlined `content` per file. The CLI can install from `<base>/<name>.json` over HTTP(S) or from a local artifact directory. Schema and docs-site `/r/` integration notes: `docs/registry.md`.
