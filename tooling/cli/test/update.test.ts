@@ -761,7 +761,7 @@ describe("output", () => {
   test("without a terminal, it does not merge into files that git could not give back", async () => {
     const project = await installed();
     const git = (...args: string[]) =>
-      expect(Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: project }).exitCode).toBe(0);
+      expect(Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "maintenance.auto=false", ...args], { cwd: project }).exitCode).toBe(0);
     git("init", "-q");
     git("add", "-A");
     git("commit", "-q", "-m", "x");
@@ -797,7 +797,7 @@ describe("output", () => {
   test("without a terminal, committed changes are merged, and a conflict in others is not written", async () => {
     const project = await installed();
     const git = (...args: string[]) =>
-      expect(Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: project }).exitCode).toBe(0);
+      expect(Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "maintenance.auto=false", ...args], { cwd: project }).exitCode).toBe(0);
     edit(project, "= 8", "= 20");
     git("init", "-q");
     publish([buttonItem(button()), themeItem()], [buttonItem(button("6")), themeItem()]);
