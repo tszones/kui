@@ -24,7 +24,7 @@ const actionVariants: Record<ActionVariant, string> = {
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/70",
   outline: "border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
   ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
-  destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80",
+  destructive: "bg-(--destructive-fill) text-destructive-foreground hover:bg-(--destructive-fill)/90 active:bg-(--destructive-fill)/82",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -104,7 +104,7 @@ const badgeVariants: Record<BadgeVariant, string> = {
   default: "bg-primary text-primary-foreground",
   secondary: "bg-secondary text-secondary-foreground",
   outline: "text-foreground shadow-[inset_0_0_0_1px_var(--border)]",
-  destructive: "bg-destructive text-destructive-foreground",
+  destructive: "bg-(--destructive-fill) text-destructive-foreground",
 };
 
 export function KuiBadge({ variant = "default", className, children }: { variant?: BadgeVariant; className?: string; children: ReactNode }) {
