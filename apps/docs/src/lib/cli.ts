@@ -8,6 +8,11 @@ export const CLI_PUBLISHED: boolean = true;
 
 export const CLI_PACKAGE = packageName;
 
+/** Whether `kui <args>` puts files into a project. */
+export function installs(args: string): boolean {
+  return args.startsWith("add ") && !args.includes("--dry-run");
+}
+
 /** The full shell command for `kui <args>`. Until the package is published, `kui` is an alias to a checkout. */
 export function kui(args: string): string {
   return CLI_PUBLISHED ? `npx ${CLI_PACKAGE}@latest ${args}` : `kui ${args}`;

@@ -11,6 +11,7 @@
     "build": "bun run registry && bun run examples && vite build",
     "preview": "vite preview --port 4317 --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
+    "test": "bun test test",
     "deploy": "wrangler deploy --config dist/server/wrangler.json --strict",
     "deploy:dry-run": "wrangler deploy --config dist/server/wrangler.json --dry-run --strict"
   },

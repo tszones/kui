@@ -2,6 +2,7 @@ import defaultComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
 import { type ComponentProps, Fragment } from "react";
 import { CliSetup, CliStatus, Kui } from "./cli-setup";
+import { CodeBlock, Pre } from "./code-block";
 import { Command } from "./command";
 import { ComponentGrid } from "./component-grid";
 import { ComponentPreview } from "./component-preview";
@@ -32,6 +33,11 @@ export const mdxComponents: MDXComponents = {
   ...defaultComponents,
   SupportedVersions,
   code: InlineCode,
+  pre: ({ children, ...props }) => (
+    <CodeBlock {...props}>
+      <Pre>{children}</Pre>
+    </CodeBlock>
+  ),
   table: ScrollTable,
   CliSetup,
   CliStatus,

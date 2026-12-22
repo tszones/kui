@@ -1,17 +1,18 @@
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { type ComponentProps, lazy, type ReactNode, Suspense, useLayoutEffect, useState } from "react";
+import { type ComponentProps, lazy, type ReactNode, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { NotFound } from "@/components/site/not-found";
 import type { Typed } from "@/components/site/search-dialog";
 import { SiteHeader } from "@/components/site/site-header";
 import { notFoundTitle, site } from "@/lib/site";
 import { source } from "@/lib/source";
 import { themeCss } from "@/lib/theme-css";
+import { readStatsChoice, startVisits } from "@/lib/visits";
 import appCss from "@/styles/app.css?url";
 
 const LazySearchDialog = lazy(() => import("@/components/site/search-dialog").then((module) => ({ default: module.SearchDialog })));
@@ -106,6 +107,13 @@ function Document({ children }: { children: ReactNode }) {
 
 function Root() {
   const { tree } = useFumadocsLoader(Route.useLoaderData());
+  const navigate = useNavigate();
+  useEffect(() => {
+    const choice = readStatsChoice(location.href);
+    // The privacy page says which choice is in effect.
+    if (choice) void navigate({ to: "/privacy", replace: true });
+    if (choice !== "off") startVisits();
+  }, [navigate]);
   return (
     <RootProvider
       theme={{ storageKey: "kui-theme", hotKey: false }}

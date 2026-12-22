@@ -24,7 +24,10 @@ const columns = [
   },
   {
     title: "Project",
-    links: [{ to: "/docs/architecture", label: "Architecture" }],
+    links: [
+      { to: "/docs/architecture", label: "Architecture" },
+      { to: "/privacy", label: "Privacy" },
+    ],
   },
 ];
 

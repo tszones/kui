@@ -1,6 +1,7 @@
 import project from "virtual:kui-project";
-import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
+import { Fragment } from "react";
 import { components, composeVersions, minCompose, oldestCompose, suggestedCompose } from "@/lib/registry";
+import { CodeBlock, Pre } from "./code-block";
 import { ScrollTable } from "./scroll-table";
 import { UnderlineTabs } from "./tabs";
 
@@ -11,9 +12,13 @@ function GradleCode({ lines, title }: { lines: string[]; title?: string }) {
       <Pre>
         <code>
           {lines.map((line, index) => (
-            <span key={index} className="line">
-              {line.split(/("[^"]*")/).map((part, at) => (at % 2 ? <span key={at} className="kui-code-string">{part}</span> : part))}
-            </span>
+            <Fragment key={index}>
+              {/* Not visible, but part of what gets copied. */}
+              {index > 0 && "\n"}
+              <span className="line">
+                {line.split(/("[^"]*")/).map((part, at) => (at % 2 ? <span key={at} className="kui-code-string">{part}</span> : part))}
+              </span>
+            </Fragment>
           ))}
         </code>
       </Pre>

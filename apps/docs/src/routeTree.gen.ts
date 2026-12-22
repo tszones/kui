@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
 import { Route as DocsRouteRouteImport } from './routes/docs/route';
 import { Route as IconsRouteImport } from './routes/icons';
+import { Route as PrivacyRouteImport } from './routes/privacy';
 import { Route as SearchDotjsonRouteImport } from './routes/search[.]json';
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
 import { Route as DocsSplatRouteImport } from './routes/docs/$';
@@ -30,6 +31,11 @@ const DocsRouteRoute = DocsRouteRouteImport.update({
 const IconsRoute = IconsRouteImport.update({
   id: '/icons',
   path: '/icons',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any);
 const SearchDotjsonRoute = SearchDotjsonRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/docs': typeof DocsRouteRouteWithChildren;
   '/icons': typeof IconsRoute;
+  '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/docs': typeof DocsRouteRouteWithChildren;
   '/icons': typeof IconsRoute;
+  '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute;
   '/docs': typeof DocsRouteRouteWithChildren;
   '/icons': typeof IconsRoute;
+  '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/docs'
     | '/icons'
+    | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
     | '/docs/$'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/docs'
     | '/icons'
+    | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
     | '/docs/$'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/docs'
     | '/icons'
+    | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
     | '/docs/$'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   DocsRouteRoute: typeof DocsRouteRouteWithChildren;
   IconsRoute: typeof IconsRoute;
+  PrivacyRoute: typeof PrivacyRoute;
   SearchDotjsonRoute: typeof SearchDotjsonRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
 }
@@ -140,6 +153,13 @@ declare module '@tanstack/react-router' {
       path: '/icons';
       fullPath: '/icons';
       preLoaderRoute: typeof IconsRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/privacy': {
+      id: '/privacy';
+      path: '/privacy';
+      fullPath: '/privacy';
+      preLoaderRoute: typeof PrivacyRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/search.json': {
@@ -191,6 +211,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DocsRouteRoute: DocsRouteRouteWithChildren,
   IconsRoute: IconsRoute,
+  PrivacyRoute: PrivacyRoute,
   SearchDotjsonRoute: SearchDotjsonRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 };

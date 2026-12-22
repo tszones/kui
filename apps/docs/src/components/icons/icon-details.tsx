@@ -1,10 +1,9 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { type ReactNode, type RefObject, useEffect, useState } from "react";
-import { Command } from "@/components/docs/command";
+import { Kui } from "@/components/docs/cli-setup";
 import { CopyButton } from "@/components/docs/copy-button";
 import { iconButton } from "@/components/site/site-header";
-import { kui } from "@/lib/cli";
 import { cn } from "@/lib/cn";
 import { iconPropertyName } from "../../../../../tooling/cli/src/svg";
 import { IconSvg } from "./icon-svg";
@@ -102,7 +101,7 @@ function Details({ icon }: { icon: Icon }) {
           {icon.mirrored ? <p className="mt-1.5 text-sm">Flips in right-to-left layouts</p> : null}
         </div>
       </div>
-      <Command className="my-0">{kui(`add icon/${icon.name}`)}</Command>
+      <Kui className="my-0">{`add icon/${icon.name}`}</Kui>
       <div className="flex items-center rounded-xl border bg-code py-1.5 pr-2 pl-4 font-mono text-[13px]">
         <code tabIndex={0} className="fd-scroll-container flex-1 overflow-x-auto py-1 whitespace-pre">{highlight(call)}</code>
         <CopyButton text={call} label="Copy Kotlin call" />

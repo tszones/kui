@@ -1,10 +1,10 @@
-import { CLI_PACKAGE, CLI_PUBLISHED, kui } from "@/lib/cli";
+import { CLI_PACKAGE, CLI_PUBLISHED, installs, kui } from "@/lib/cli";
 import { site } from "@/lib/site";
 import { Command } from "./command";
 
 /** `<Kui>add button</Kui>`: a `kui` command in the form that works today. */
 export function Kui({ children, className }: { children: string; className?: string }) {
-  return <Command className={className}>{kui(children)}</Command>;
+  return <Command action={installs(children) ? "copy-install" : "copy-code"} className={className}>{kui(children)}</Command>;
 }
 
 /** For the Status table. */
