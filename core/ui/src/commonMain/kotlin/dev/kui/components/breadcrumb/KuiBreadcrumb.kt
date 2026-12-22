@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -144,7 +145,7 @@ fun KuiBreadcrumb(
         val shown = links.indices.filter { it !in left }
         // Only the page that is open can be too wide now.
         val tooWide = maxOf(0, widthWithout(left) - constraints.maxWidth)
-        val parts = buildList {
+        val parts = buildList<Placeable> {
             for (index in shown) {
                 if (ellipsis != null && !left.isEmpty() && index > left.last && none { it === ellipsis }) add(ellipsis)
                 val width = if (index == last) maxOf(0, natural[index] - tooWide) else natural[index]
