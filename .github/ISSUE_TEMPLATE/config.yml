@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://kui.tszones.com/docs/installation
+    about: Setup, supported versions, and every component
+  - name: Security problem
+    url: https://github.com/tszones/kui/security/advisories/new
+    about: Report it privately, not in an issue

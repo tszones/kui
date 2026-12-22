@@ -1,0 +1,32 @@
+name: Bug report
+description: A component or the CLI does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happens
+      description: The steps, what you expected, and what you got. For a component, the code that shows it and a screenshot. For the CLI, the command and everything it printed.
+    validations:
+      required: true
+  - type: input
+    id: component
+    attributes:
+      label: Component or command
+      placeholder: KuiDialog, or npx kui-kt@latest add button
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: Android 16 on a Pixel 9, iOS 26 simulator, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Compose and Kotlin
+      placeholder: Compose Multiplatform 1.13.0, Kotlin 2.5.0
+    validations:
+      required: true

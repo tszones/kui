@@ -115,10 +115,12 @@ If the change is intended, run `./gradlew :examples:recordScreenshots` and commi
 
 The site and the registry go live when a change reaches `main`. Only the CLI needs a release.
 
-1. Raise `version` in `tooling/cli/package.json` in a pull request.
+1. In a pull request, raise `version` in `tooling/cli/package.json` and say in [CHANGELOG.md](CHANGELOG.md) what is different for the people who use it.
 2. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
 
 It publishes `kui-kt` to npm, and the Showcase app for Windows, macOS, Linux, and Android as the GitHub release `v<version>`. When that version has a tag already, everything is built from the tag, also when `main` has moved on; `-f version=<version>` does that for an older one. Each desktop app has to start before it is uploaded, except as noted below. The Android app has to update an older version, start, and open its main pages on emulators with API 24 and 36; the screenshots are in the `android-screenshots` artifact. The files appear only when all five are there, and only then the release becomes the latest one, because the README links to that. A release that is already there keeps its notes, gets a section about the files, and never keeps half of them. GitHub is often short of Macs with Apple silicon. An Intel Mac then makes that app from the ready-made arm64 parts (`.github/scripts/macos-arm64.sh`), and checks its binaries and signature, but cannot start it. A version that is already on npm is not published again, and files that are on GitHub stay as they are, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first; a tag needs that run to exist. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
+
+The [Release notes](.github/workflows/release-notes.yml) workflow looks once an hour for a version on npm that has no GitHub release, and creates it with the text from `CHANGELOG.md`, tagged at the commit that raised the version. Such a release is not marked as the latest until it has the Showcase app, because `README.md` links to the latest one for the downloads. Start it by hand to not wait: `gh workflow run release-notes.yml`.
 
 npm accepts the workflow itself instead of a token ([trusted publishing](https://docs.npmjs.com/trusted-publishers)) and adds provenance. The package settings on npm name the repository and `release.yml`, so renaming that file breaks publishing.
 

@@ -1,0 +1,38 @@
+name: Release notes
+
+# Creates the GitHub release of a kui-kt version once it is on npm, with the notes from CHANGELOG.md.
+# A run that finds nothing new changes nothing. The Showcase app is added by release.yml.
+on:
+  push:
+    branches: [main]
+    paths:
+      - CHANGELOG.md
+      - tooling/cli/package.json
+      - .github/workflows/release-notes.yml
+      - .github/scripts/github-releases*
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release-notes
+
+jobs:
+  release:
+    name: Create missing releases
+    if: github.repository == 'tszones/kui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun test ./.github/scripts
+      - run: bun .github/scripts/github-releases.ts
+        env:
+          GH_TOKEN: ${{ github.token }}

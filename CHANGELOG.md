@@ -1,0 +1,31 @@
+# Changelog
+
+The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt), the command that copies components into your project. Components do not wait for one: `npx kui-kt@latest add` always installs what is on [kui.tszones.com](https://kui.tszones.com), and `npx kui-kt@latest list` shows it.
+
+Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
+
+## 0.4.1
+
+- The command can read a `registry/` folder that keeps one `item.json` per component, as this repository now does. Nothing changes when you install from the published registry.
+
+## 0.4.0
+
+- You no longer need the newest Compose. Almost every component works with Compose 1.8.0, Kotlin 2.0.21, and, on Android, `compileSdk` 35. Dialog needs Compose 1.10.0.
+- When something in your project is too old, `add` names the component and the version it needs. It only asks for what the components you chose need.
+
+## 0.3.0
+
+- Icons, one at a time: `npx kui-kt@latest add icon/search` copies a single [Lucide](https://lucide.dev/icons) icon as a short Kotlin file. Your app and code completion contain only the icons you added. A typo prints the closest names.
+- Your own drawings too: `npx kui-kt@latest add ./logo.svg` turns an SVG file into the same kind of Kotlin file.
+- `KuiIcon` takes its color from the button, alert, or card around it, and its size from the theme.
+- 188 icons that point backward or forward flip in right-to-left layouts.
+
+## 0.2.0
+
+- `add` works on the first run in a plain Android, desktop, or multiplatform project. It finds the module and package by itself and asks when there are several. 0.1.0 could copy the files to a folder that Gradle never compiled.
+- After an install it prints what your project still lacks, and code that uses the component with your own package name.
+- `--source-dir` sets the place by hand.
+
+## 0.1.0
+
+- First release.

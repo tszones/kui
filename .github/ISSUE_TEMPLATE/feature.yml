@@ -1,0 +1,16 @@
+name: Feature request
+description: A component, or something a component should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you building, and what is missing?
+      description: The [components](https://kui.tszones.com/docs/components) page shows what is there already.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: What should it do?
+      description: A sketch, or an app or library that does it well, says more than a long text.
