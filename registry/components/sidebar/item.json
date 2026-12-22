@@ -1,0 +1,50 @@
+{
+  "name": "sidebar",
+  "title": "Sidebar",
+  "description": "Side navigation for tablets and desktop with groups, header, and footer. Collapses to icons.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "icon-button",
+    "badge"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var section by remember { mutableStateOf(\"Inbox\") }",
+    "KuiSidebar {",
+    "    KuiSidebarGroup(\"Mail\") {",
+    "        for (name in listOf(\"Inbox\", \"Archive\")) {",
+    "            KuiSidebarItem(selected = section == name, onClick = { section = name }, label = name) {",
+    "                KuiText(name.take(1))",
+    "            }",
+    "        }",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/sidebar/files/KuiSidebar.kt",
+      "target": "ui/components/sidebar/KuiSidebar.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/sidebar/files/KuiSidebarItem.kt",
+      "target": "ui/components/sidebar/KuiSidebarItem.kt",
+      "type": "registry:file"
+    }
+  ]
+}

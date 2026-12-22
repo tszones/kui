@@ -1,0 +1,129 @@
+---
+title: Sidebar
+description: Navigation at the side of a tablet or desktop window.
+---
+
+<ComponentPreview name="SidebarExample" />
+
+## Installation
+
+<Installation name="sidebar" />
+
+The preview above also uses [Icon](/docs/components/icon) and [TopBar](/docs/components/top-bar).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.icon.*
+import com.example.app.ui.components.sidebar.KuiSidebar
+import com.example.app.ui.components.sidebar.KuiSidebarGroup
+import com.example.app.ui.components.sidebar.KuiSidebarItem
+import com.example.app.ui.components.sidebar.KuiSidebarToggle
+```
+
+```kotlin
+Row {
+    KuiSidebar(
+        collapsed = collapsed,
+        footer = {
+            KuiSidebarItem(onClick = ::openAccount, label = "Maya Chen") { Avatar(user) }
+        },
+    ) {
+        KuiSidebarGroup("Workspace") {
+            KuiSidebarItem(page == Page.Inbox, onClick = { page = Page.Inbox }, label = "Inbox") {
+                KuiIcon(KuiIcons.Inbox, contentDescription = null)
+            }
+        }
+    }
+    Content(page)
+}
+```
+
+`header` and `footer` stay in place, and the groups scroll between them. You keep the open page and `collapsed`.
+
+What you pass decides what an item does:
+
+| Parameters | The item is |
+| --- | --- |
+| `selected` and `onClick` | A page. |
+| `onClick` | A button, such as the user in the footer. |
+| neither | Text only, such as the name of the app. |
+
+### Collapsed
+
+A collapsed sidebar shows icons only. They stay in place while the width changes, and a badge moves to the corner of its icon. A screen reader still reads the labels. There are no tooltips yet, so choose icons that can be told apart.
+
+`KuiSidebarToggle` is a button for the state. It can be anywhere, for example in a [TopBar](/docs/components/top-bar).
+
+### In a drawer
+
+There is no drawer. To slide the sidebar in over a narrow window, put `KuiSidebar` in a panel of your own.
+
+## Examples
+
+### Icons only
+
+<ComponentPreview name="SidebarCollapsed" />
+
+## Keyboard
+
+| Key | Result |
+| --- | --- |
+| Up, Down | Moves between the items, also from group to group. Stops at the first and the last one. |
+| Home, End | Moves to the first or the last item. |
+| Tab, Shift+Tab | Moves to the next or previous item, and out of the sidebar. |
+| Enter, Space | Opens the focused item. |
+
+Moving the focus does not open a page. There is no shortcut for collapsing, because it could clash with one of your app. shadcn/ui uses Ctrl+B.
+
+## API Reference
+
+### KuiSidebar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the sidebar. |
+| `collapsed` | `Boolean` | `false` | Shows icons only. |
+| `width` | `Dp` | `256.dp` | Width while it is open, without insets. |
+| `header` | `(@Composable () -> Unit)?` | `null` | Stays at the top. |
+| `footer` | `(@Composable () -> Unit)?` | `null` | Stays at the bottom. |
+| `windowInsets` | `WindowInsets` | System bars and cutout, start, top, and bottom | Space to keep clear. |
+| `content` | `@Composable () -> Unit` | Required | The groups. |
+
+### KuiSidebarGroup
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `String?` | `null` | Name of the section. Hidden while the sidebar is collapsed. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the section. |
+| `content` | `@Composable () -> Unit` | Required | The items. |
+
+### KuiSidebarItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Boolean` | | Whether this page is open. Needs `onClick`. |
+| `onClick` | `() -> Unit` | | Called on click, Enter, or Space. |
+| `label` | `String` | Required | Up to two lines, then an ellipsis. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the item. |
+| `description` | `String?` | `null` | A muted line below the label. |
+| `enabled` | `Boolean` | `true` | Dims the item and ignores input when false. |
+| `badge` | `(@Composable () -> Unit)?` | `null` | Usually a `KuiCountBadge`. |
+| `icon` | `@Composable () -> Unit` | Required | 16 to 20dp, or an avatar of up to 32dp. |
+
+### KuiSidebarToggle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `collapsed` | `Boolean` | Required | Whether the sidebar is collapsed. |
+| `onCollapsedChange` | `(Boolean) -> Unit` | Required | Called with the new value. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the button. |
+| `contentDescription` | `String` | `"Expand sidebar"` or `"Collapse sidebar"` | What a screen reader says. Translate it with your app. |
+
+## Platforms
+
+On a tablet, the background reaches behind the system bars and a camera cutout, and the items stay clear of them. Items are 36dp high, and 40dp with [touch sizes](/docs/theming#touch-sizes).
+
+## Source
+
+<ComponentSource name="sidebar" />

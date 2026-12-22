@@ -29,6 +29,7 @@ For people who ask their system for more contrast there is a [high contrast them
 | Enter, Space | Presses a button |
 | Space | Toggles a checkbox or switch, or selects a radio button |
 | Left, Right | Moves between the tabs of a [TabBar](/docs/components/tab-bar) |
+| Up, Down, Home, End | Moves between the items of a [Sidebar](/docs/components/sidebar) |
 | Enter | Runs `onKeyboardAction` in a single-line field, and starts a new line in a textarea |
 
 The [focus ring](/docs/theming#focus-ring) shows where you are, and moving to a control scrolls the whole ring into view. A button that starts loading keeps focus, so nobody is sent back to the start of the window after submitting a form.
@@ -96,6 +97,7 @@ These texts are not on the screen, so they are easy to miss. Their defaults are 
 | Button, IconButton | `loadingDescription` | `"Loading"` |
 | Spinner | `contentDescription` | `"Loading"` |
 | TopBar: `KuiTopBarBackButton` | `contentDescription` | `"Back"` |
+| Sidebar: `KuiSidebarToggle` | `contentDescription` | `"Collapse sidebar"`, `"Expand sidebar"` |
 | Input, PasswordInput, Textarea | `errorDescription` | `"Invalid input"` |
 
 ### Say when a switch changes
@@ -112,7 +114,7 @@ Checkboxes and radio buttons do not need it.
 
 ### Mark headings
 
-Screen reader users jump from heading to heading. The title of a [TopBar](/docs/components/top-bar) is one already. Kui cannot know which other text is, so mark the titles of sections:
+Screen reader users jump from heading to heading. The titles of a [TopBar](/docs/components/top-bar) and of the groups in a [Sidebar](/docs/components/sidebar) are headings already. Kui cannot know which other text is, so mark the titles of sections:
 
 ```kotlin
 KuiText(
@@ -140,4 +142,4 @@ A `Row` squeezes its last child when large text leaves no room. Put badges, chip
 
 ### Leave room for the focus ring
 
-It reaches 4dp out of the control. Give containers that clip their content at least that much padding. An [Item](/docs/components/item) and a tab need none, because they draw the ring inside.
+It reaches 4dp out of the control. Give containers that clip their content at least that much padding. An [Item](/docs/components/item), a tab, and a sidebar item need none, because they draw the ring inside.
