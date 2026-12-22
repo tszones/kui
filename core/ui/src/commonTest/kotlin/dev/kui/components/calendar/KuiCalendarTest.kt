@@ -148,6 +148,47 @@ class KuiCalendarTest {
         assertEquals(KuiDate(2027, 2, 3), picked)
     }
 
+    /** All of them before the next frame, as on a slow computer. */
+    private fun ComposeUiTest.pressAtOnce(keys: List<Key>) {
+        onNode(isFocused()).performKeyInput {
+            for (key in keys) {
+                keyDown(key)
+                keyUp(key)
+            }
+        }
+        waitForIdle()
+    }
+
+    @Test
+    fun keysCanBeFasterThanFrames() = runComposeUiTest {
+        set { Single() }
+        grid().focusFromKeyboard()
+        pressAtOnce(listOf(Key.DirectionRight, Key.DirectionDown, Key.Enter))
+        assertEquals(KuiDate(2026, 12, 31), picked)
+        pressAtOnce(listOf(Key.PageDown, Key.PageDown, Key.PageUp, Key.DirectionLeft, Key.Enter))
+        assertEquals(KuiDate(2027, 1, 27), picked)
+        onNodeWithText("January 2027").performClick()
+        pressAtOnce(listOf(Key.PageDown, Key.DirectionDown, Key.Enter))
+        waitForIdle()
+        onNodeWithText("April 2028").performClick()
+        onNodeWithText("2028").performClick()
+        pressAtOnce(listOf(Key.PageUp, Key.DirectionRight, Key.Enter))
+        waitForIdle()
+        onNodeWithText("2017").assertExists()
+    }
+
+    @Test
+    fun clicksCanBeFasterThanFrames() = runComposeUiTest {
+        val ranges = mutableListOf<KuiDateRange>()
+        set { KuiRangeCalendar(range, { range = it; ranges += it }, today) }
+        grid().focusFromKeyboard()
+        pressAtOnce(listOf(Key.Enter, Key.DirectionRight, Key.Enter))
+        assertEquals(KuiDateRange(today, today.plusDays(1)), range)
+        pressAtOnce(listOf(Key.Enter, Key.Enter, Key.Enter, Key.Enter))
+        assertEquals(KuiDateRange(today.plusDays(1), today.plusDays(1)), range)
+        assertEquals(3, ranges.size)
+    }
+
     @Test
     fun arrowKeysInRightToLeft() = runComposeUiTest {
         set(direction = LayoutDirection.Rtl) { Single() }
