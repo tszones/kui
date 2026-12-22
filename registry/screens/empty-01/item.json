@@ -1,0 +1,44 @@
+{
+  "name": "empty-01",
+  "title": "Empty state",
+  "description": "A page with nothing on it yet, and how to begin.",
+  "type": "registry:screen",
+  "minCompose": "1.8.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "icon",
+    "surface",
+    "text",
+    "icon/package"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var state by remember { mutableStateOf(EmptyState()) }",
+    "EmptyScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/empty-01/files/EmptyScreen.kt",
+      "target": "ui/screens/empty01/EmptyScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/empty-01/files/EmptyState.kt",
+      "target": "ui/screens/empty01/EmptyState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
