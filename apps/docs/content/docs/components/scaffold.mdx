@@ -61,6 +61,8 @@ The page stays in place while the layout changes, so it keeps its state and scro
 
 The page is laid out between the bars and above the software keyboard, so a focused field in a scrolling page moves into view. `padding` is what no bar covers, such as the gesture bar on a page without a tab bar. Pass it as `contentPadding` to a list, or to `Modifier.padding`.
 
+After `Modifier.padding(padding)`, add `Modifier.consumeWindowInsets(padding)` if the page contains something that keeps clear of the system bars by itself, such as another tab bar. Otherwise the space is there twice.
+
 On Android, call `enableEdgeToEdge()` in the activity and set `android:windowSoftInputMode="adjustResize"`.
 
 ### A top bar per page

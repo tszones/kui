@@ -118,7 +118,9 @@ data class KuiScaffoldBreakpoints(
  * [content] is laid out between the bars, not behind them, and above the software keyboard, so that
  * a focused text field in a scrolling page moves into view. What is left are the insets that no
  * bar covers, such as the gesture bar below a page without a tab bar. They are in the
- * [PaddingValues]: pass them as `contentPadding` to let a list scroll behind the gesture bar.
+ * [PaddingValues]: pass them as `contentPadding` to let a list scroll behind the gesture bar. With
+ * `Modifier.padding`, add `Modifier.consumeWindowInsets` with the same values when something inside
+ * keeps clear of the system bars by itself, such as another tab bar.
  *
  * @param modifier applied to the frame, which fills the available size.
  * @param navigation the main pages, three to five if there is a tab bar. Empty draws no navigation.
