@@ -53,6 +53,7 @@ import dev.kui.components.scaffold.KuiScaffold
 import dev.kui.components.scaffold.KuiScaffoldBreakpoints
 import dev.kui.components.scaffold.KuiScaffoldLayout
 import dev.kui.components.sidebar.KuiSidebarItem
+import dev.kui.components.sidebar.KuiSidebarToggle
 import dev.kui.components.switch.KuiSwitch
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
@@ -74,7 +75,8 @@ fun ScaffoldExample() {
 @Composable
 internal fun MailApp() {
     var page by rememberSaveable { mutableStateOf(MailPage.Inbox) }
-    var openMail by rememberSaveable { mutableStateOf<String?>(null) }
+    var openSender by rememberSaveable { mutableStateOf<String?>(null) }
+    val openMail = (InboxMails + ArchivedMails).find { it.sender == openSender }
     // Keeps the scroll position and the input of a page while another one is open.
     val savedPages = rememberSaveableStateHolder()
 
@@ -85,7 +87,7 @@ internal fun MailApp() {
                 selected = it == page,
                 onClick = {
                     page = it
-                    openMail = null
+                    openSender = null
                 },
                 badge = if (it == MailPage.Inbox) {
                     { KuiCountBadge("3", contentDescription = "3 unread") }
@@ -106,12 +108,11 @@ internal fun MailApp() {
             }
         },
     ) {
-        val sender = openMail
-        savedPages.SaveableStateProvider(sender ?: page.name) {
+        savedPages.SaveableStateProvider(openSender ?: page.name) {
             when {
-                sender != null -> MailDetails(sender, onBack = { openMail = null })
+                openMail != null -> MailDetails(openMail, onBack = { openSender = null })
                 page == MailPage.Settings -> MailSettings()
-                else -> MailList(page, onOpen = { openMail = it })
+                else -> MailList(page, onOpen = { openSender = it.sender })
             }
         }
     }
@@ -123,27 +124,113 @@ private enum class MailPage(val icon: ImageVector) {
     Settings(KuiIcons.Settings),
 }
 
+private class InboxMail(val sender: String, val subject: String, val text: String)
+
+private val InboxMails = listOf(
+    InboxMail(
+        sender = "Jonas Olsen",
+        subject = "Plan for the spring release",
+        text = "The first draft is in the shared folder. The numbers for the second half of the year are still missing.\n\n" +
+            "Could you look at the order of the steps before Thursday? I am not sure that the import should come first.",
+    ),
+    InboxMail(
+        sender = "Ana Lima",
+        subject = "Photos from Saturday",
+        text = "I sorted them by place, about 80 in all. The ones from the lighthouse turned out best.\n\n" +
+            "Tell me which ones you want printed. I am going to the shop on Friday.",
+    ),
+    InboxMail(
+        sender = "Priya Nair",
+        subject = "Interview moved to 14:30",
+        text = "The candidate's train is late, so we start half an hour later. The room stays the same.\n\n" +
+            "I will take the first part. Can you prepare the two questions about testing?",
+    ),
+    InboxMail(
+        sender = "Tom Baker",
+        subject = "Your order is ready",
+        text = "Two sourdough loaves and the walnut cake are waiting for you at the counter.\n\n" +
+            "We are open until 18:00 today and from 7:00 tomorrow.",
+    ),
+    InboxMail(
+        sender = "Lea Martin",
+        subject = "Notes from the design review",
+        text = "Everyone liked the shorter form. Two people missed the hint below the date field at first.\n\n" +
+            "I moved it above the field and uploaded a new version.",
+    ),
+    InboxMail(
+        sender = "Omar Aziz",
+        subject = "Can I borrow the projector?",
+        text = "We are showing a film in the courtyard on Sunday, and ours has stopped working.\n\n" +
+            "I would pick it up on Saturday and bring it back on Monday morning.",
+    ),
+    InboxMail(
+        sender = "Eva Novak",
+        subject = "Bill for November",
+        text = "The bill for November is attached. The hours for the workshop are listed separately.\n\n" +
+            "Payment is due in 30 days. Thank you for the good work together.",
+    ),
+    InboxMail(
+        sender = "Kenji Mori",
+        subject = "Slides for Tuesday",
+        text = "I cut the part about prices, so we are down to twelve slides.\n\n" +
+            "Slide 7 still needs a chart. Do you have the numbers from last quarter?",
+    ),
+    InboxMail(
+        sender = "Ruth Cohen",
+        subject = "Book club: next title",
+        text = "Most of you voted for the short stories, so that is what we read in January.\n\n" +
+            "We meet at my place on the 15th. Bring something to drink, I will cook.",
+    ),
+    InboxMail(
+        sender = "Ivan Petrov",
+        subject = "Heating check on Wednesday",
+        text = "A technician visits all flats between 9:00 and 12:00. It takes about ten minutes.\n\n" +
+            "If you are not at home, please leave a key with me.",
+    ),
+    InboxMail(
+        sender = "Zoe Clark",
+        subject = "Train tickets",
+        text = "I booked the 8:12, two seats by the window. We arrive just before noon.\n\n" +
+            "The tickets are in the app. I also have them on paper, just in case.",
+    ),
+    InboxMail(
+        sender = "Ben Fischer",
+        subject = "The bike is fixed",
+        text = "It was only the chain. I changed the brake pads as well, they were almost gone.\n\n" +
+            "You can pick it up any evening this week.",
+    ),
+)
+
+private val ArchivedMails = listOf(
+    InboxMail(
+        sender = "Noor Haddad",
+        subject = "Welcome to the team",
+        text = "Your account is ready, and your laptop is on the second desk by the window.\n\n" +
+            "We have lunch together at 12:30. I will come and get you.",
+    ),
+    InboxMail(
+        sender = "Sam Reyes",
+        subject = "Keys for the office",
+        text = "The new keys work for the front door and the bicycle cellar.\n\n" +
+            "Please return the old one to me by the end of the month.",
+    ),
+)
+
 @Composable
-private fun MailList(page: MailPage, onOpen: (sender: String) -> Unit) {
-    val senders = when (page) {
-        MailPage.Archive -> listOf("Noor Haddad", "Sam Reyes")
-        else -> listOf(
-            "Jonas Olsen", "Ana Lima", "Priya Nair", "Tom Baker", "Lea Martin", "Omar Aziz",
-            "Eva Novak", "Kenji Mori", "Ruth Cohen", "Ivan Petrov", "Zoe Clark", "Ben Fischer",
-        )
-    }
+private fun MailList(page: MailPage, onOpen: (InboxMail) -> Unit) {
+    val mails = if (page == MailPage.Archive) ArchivedMails else InboxMails
     val list = rememberLazyListState()
 
     KuiScaffold(topBar = { KuiTopBar(scrolled = list.canScrollBackward) { KuiTopBarTitle(page.name) } }) { padding ->
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = padding) {
-            items(senders) { sender ->
+            items(mails) { mail ->
                 KuiItem(
-                    onClick = { onOpen(sender) },
-                    leading = { Avatar(sender, size = 36.dp) },
+                    onClick = { onOpen(mail) },
+                    leading = { Avatar(mail.sender, size = 36.dp) },
                     trailing = { KuiItemChevron() },
                 ) {
-                    KuiItemTitle(sender, maxLines = 1)
-                    KuiItemDescription("Can you take a look at the plan before Thursday?", maxLines = 1)
+                    KuiItemTitle(mail.sender, maxLines = 1)
+                    KuiItemDescription(mail.subject, maxLines = 1)
                 }
             }
         }
@@ -151,7 +238,7 @@ private fun MailList(page: MailPage, onOpen: (sender: String) -> Unit) {
 }
 
 @Composable
-private fun MailDetails(sender: String, onBack: () -> Unit) {
+private fun MailDetails(mail: InboxMail, onBack: () -> Unit) {
     val scroll = rememberScrollState()
     var reply by rememberSaveable { mutableStateOf("") }
 
@@ -161,7 +248,7 @@ private fun MailDetails(sender: String, onBack: () -> Unit) {
                 scrolled = scroll.canScrollBackward,
                 leading = { KuiTopBarBackButton(onBack) },
             ) {
-                KuiTopBarTitle(sender)
+                KuiTopBarTitle(mail.sender)
             }
         },
     ) { padding ->
@@ -169,18 +256,13 @@ private fun MailDetails(sender: String, onBack: () -> Unit) {
             modifier = Modifier.verticalScroll(scroll).padding(padding).padding(16.dp).widthIn(max = 640.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            KuiText("Can you take a look at the plan before Thursday?", variant = KuiTextVariant.Title)
-            repeat(3) {
-                KuiText(
-                    "The first draft is in the shared folder. The numbers for the second half of the year are still " +
-                        "missing, and I would like your opinion on the order of the steps.",
-                )
-            }
+            KuiText(mail.subject, variant = KuiTextVariant.Title)
+            KuiText(mail.text)
             KuiTextarea(
                 value = reply,
                 onValueChange = { reply = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = "Reply to $sender",
+                placeholder = "Reply to ${mail.sender}",
             )
             KuiButton(onClick = onBack, modifier = Modifier.align(Alignment.End), enabled = reply.isNotBlank()) {
                 KuiButtonText("Send")
@@ -260,6 +342,32 @@ fun ScaffoldLayouts() {
                 topBar = { KuiTopBar { KuiTopBarTitle("Inbox") } },
             ) {}
         }
+    }
+}
+
+@Composable
+fun ScaffoldSidebarButton() {
+    var page by rememberSaveable { mutableStateOf(MailPage.Inbox) }
+    var open by rememberSaveable { mutableStateOf(false) }
+
+    Box(Modifier.fillMaxWidth().height(320.dp).windowFrame()) {
+        KuiScaffold(
+            navigation = MailPage.entries.map {
+                KuiNavigationItem(it.name, selected = it == page, onClick = { page = it }) {
+                    KuiIcon(it.icon, contentDescription = null, size = 20.dp)
+                }
+            },
+            topBar = {
+                KuiTopBar(leading = { KuiSidebarToggle(collapsed = !open, onCollapsedChange = { open = !it }) }) {
+                    KuiTopBarTitle(page.name)
+                }
+            },
+            showTabBar = false,
+            sidebarOpen = open,
+            onSidebarDismissRequest = { open = false },
+            // Narrow at every width, to show it here on a large screen too.
+            breakpoints = KuiScaffoldBreakpoints(medium = Dp.Infinity, wide = Dp.Infinity),
+        ) {}
     }
 }
 

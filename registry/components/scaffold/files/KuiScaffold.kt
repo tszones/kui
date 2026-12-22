@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
@@ -37,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import dev.kui.components.sidebar.KuiSidebar
 import dev.kui.components.sidebar.KuiSidebarGroup
 import dev.kui.components.sidebar.KuiSidebarItem
+import dev.kui.components.sidebar.KuiSidebarSheet
 import dev.kui.components.tabbar.KuiTabBar
 import dev.kui.components.tabbar.KuiTabBarItem
 import dev.kui.theme.LocalKuiColors
@@ -123,13 +125,20 @@ data class KuiScaffoldBreakpoints(
  * @param topBar usually a [KuiTopBar][dev.kui.components.topbar.KuiTopBar]. It is next to the
  *   sidebar, not above it.
  * @param showTabBar whether the tab bar is shown in a narrow window. Set it to `false` on a detail
- *   page, or to open the navigation in another way.
+ *   page, or to open the navigation with [sidebarOpen] instead.
+ * @param sidebarOpen whether the sidebar is slid in over the page. For a button in the top bar of a
+ *   narrow or medium window, where the sidebar with labels has no space of its own. A wide window
+ *   ignores it.
+ * @param onSidebarDismissRequest called when the slid-in sidebar should close: after a click on one
+ *   of the [navigation] pages, on the scrim, on Escape or back, and when the window becomes wide.
+ *   Set [sidebarOpen] to `false` here.
  * @param sidebarCollapsed whether a wide window shows icons only as well. See
  *   [KuiSidebarToggle][dev.kui.components.sidebar.KuiSidebarToggle].
  * @param sidebarWidth width of the sidebar while it shows labels, without insets.
  * @param sidebarHeader shown at the top of the sidebar.
  * @param sidebarFooter shown at the bottom of the sidebar, usually the signed-in user.
- * @param sidebarContent more groups below the [navigation], in the sidebar only.
+ * @param sidebarContent more groups below the [navigation], in the sidebar only. A click on one of
+ *   their items does not close a slid-in sidebar by itself.
  * @param breakpoints widths at which the layout changes.
  * @param content the page.
  */
@@ -139,6 +148,8 @@ fun KuiScaffold(
     navigation: List<KuiNavigationItem> = emptyList(),
     topBar: (@Composable () -> Unit)? = null,
     showTabBar: Boolean = true,
+    sidebarOpen: Boolean = false,
+    onSidebarDismissRequest: () -> Unit = {},
     sidebarCollapsed: Boolean = false,
     sidebarWidth: Dp = 256.dp,
     sidebarHeader: (@Composable () -> Unit)? = null,
@@ -167,18 +178,7 @@ fun KuiScaffold(
                         header = sidebarHeader,
                         footer = sidebarFooter,
                     ) {
-                        KuiSidebarGroup {
-                            navigation.forEach { item ->
-                                KuiSidebarItem(
-                                    selected = item.selected,
-                                    onClick = item.onClick,
-                                    label = item.label,
-                                    enabled = item.enabled,
-                                    badge = item.badge,
-                                    icon = item.icon,
-                                )
-                            }
-                        }
+                        SidebarPages(navigation)
                         sidebarContent?.invoke()
                     }
                 },
@@ -198,6 +198,37 @@ fun KuiScaffold(
                 },
                 topBar = topBar,
                 content = content,
+            )
+            if (navigation.isNotEmpty()) {
+                val wide = layout == KuiScaffoldLayout.Wide
+                val currentOnDismiss by rememberUpdatedState(onSidebarDismissRequest)
+                // Otherwise it would slide in again when the window becomes narrow.
+                LaunchedEffect(wide, sidebarOpen) { if (wide && sidebarOpen) currentOnDismiss() }
+                KuiSidebarSheet(open = sidebarOpen && !wide, onDismissRequest = onSidebarDismissRequest) {
+                    KuiSidebar(width = sidebarWidth, header = sidebarHeader, footer = sidebarFooter) {
+                        SidebarPages(navigation, afterClick = onSidebarDismissRequest)
+                        sidebarContent?.invoke()
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SidebarPages(navigation: List<KuiNavigationItem>, afterClick: () -> Unit = {}) {
+    KuiSidebarGroup {
+        navigation.forEach { item ->
+            KuiSidebarItem(
+                selected = item.selected,
+                onClick = {
+                    item.onClick()
+                    afterClick()
+                },
+                label = item.label,
+                enabled = item.enabled,
+                badge = item.badge,
+                icon = item.icon,
             )
         }
     }

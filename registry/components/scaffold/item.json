@@ -1,9 +1,9 @@
 {
   "name": "scaffold",
   "title": "Scaffold",
-  "description": "Frame of an app. One list of pages becomes a tab bar, a narrow sidebar, or a full sidebar, depending on the width of the window.",
+  "description": "Frame of an app. One list of pages becomes a tab bar, a narrow sidebar, or a full sidebar, depending on the width of the window. The sidebar can also slide in.",
   "type": "registry:ui",
-  "minCompose": "1.8.0",
+  "minCompose": "1.10.0",
   "category": "navigation",
   "dependencies": [
     "org.jetbrains.compose.runtime:runtime",

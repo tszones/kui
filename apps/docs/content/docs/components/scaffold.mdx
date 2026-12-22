@@ -11,7 +11,7 @@ A small app with a list, its details, and settings. In a narrow window, the page
 
 <Installation name="scaffold" />
 
-This brings Tab Bar and Sidebar along. The preview above also uses [Icon](/docs/components/icon), [Top Bar](/docs/components/top-bar), [Item](/docs/components/item), [Button](/docs/components/button), [Switch](/docs/components/switch), and [Textarea](/docs/components/textarea).
+This brings Tab Bar, Sidebar, and Sheet along. The preview above also uses [Icon](/docs/components/icon), [Top Bar](/docs/components/top-bar), [Item](/docs/components/item), [Button](/docs/components/button), [Switch](/docs/components/switch), and [Textarea](/docs/components/textarea).
 
 ## Usage
 
@@ -127,7 +127,31 @@ KuiScaffold(
 
 ### Sliding the sidebar in
 
-To open the navigation from a button in a narrow window, set `showTabBar = false` and show a [Sidebar](/docs/components/sidebar) in a panel of your own. Kui has no drawer yet.
+To open the navigation from a button instead of a tab bar, set `showTabBar = false` and pass `sidebarOpen`:
+
+```kotlin
+var open by rememberSaveable { mutableStateOf(false) }
+
+KuiScaffold(
+    navigation = …,
+    topBar = {
+        KuiTopBar(
+            leading = {
+                KuiSidebarToggle(!open, onCollapsedChange = { open = !it })
+            },
+        ) {
+            KuiTopBarTitle(page.title)
+        }
+    },
+    showTabBar = false,
+    sidebarOpen = open,
+    onSidebarDismissRequest = { open = false },
+) { … }
+```
+
+The whole sidebar slides in over the page, with its header and footer. `onSidebarDismissRequest` is called after a click on a page, on a click beside the sidebar, on Escape or back, and when the window becomes wide. It works in a medium window too, where the sidebar next to the page has icons only.
+
+<ComponentPreview name="ScaffoldSidebarButton" />
 
 ## Examples
 
@@ -151,6 +175,8 @@ Tab goes through the sidebar, the top bar, the page, and the tab bar. See [Sideb
 | `navigation` | `List<KuiNavigationItem>` | `emptyList()` | The main pages. Empty draws no navigation. |
 | `topBar` | `(@Composable () -> Unit)?` | `null` | Usually a `KuiTopBar`. It is next to the sidebar. |
 | `showTabBar` | `Boolean` | `true` | Set it to `false` on a details page. |
+| `sidebarOpen` | `Boolean` | `false` | Slides the sidebar in over the page. A wide window ignores it. |
+| `onSidebarDismissRequest` | `() -> Unit` | `{}` | Called when the slid-in sidebar should close. |
 | `sidebarCollapsed` | `Boolean` | `false` | Shows icons only in a wide window too. |
 | `sidebarWidth` | `Dp` | `256.dp` | Width of the sidebar while it shows labels, without insets. |
 | `sidebarHeader` | `(@Composable () -> Unit)?` | `null` | Top of the sidebar. |

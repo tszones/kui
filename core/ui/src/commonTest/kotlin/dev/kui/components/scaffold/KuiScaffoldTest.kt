@@ -298,6 +298,43 @@ class KuiScaffoldTest {
     }
 
     @Test
+    fun theSidebarSlidesInOverANarrowWindow() = runComposeUiTest {
+        var width by mutableStateOf(360.dp)
+        var selected by mutableStateOf("Inbox")
+        var open by mutableStateOf(false)
+        setWindow({ width }) {
+            KuiScaffold(
+                navigation = navigation(selected) { selected = it },
+                showTabBar = false,
+                sidebarOpen = open,
+                onSidebarDismissRequest = { open = false },
+                sidebarHeader = { KuiText("Header") },
+            ) { Page() }
+        }
+        onAllNodes(isTab).assertCountEquals(0)
+        open = true
+        waitForIdle()
+        onAllNodes(isTab).assertCountEquals(3)
+        onNodeWithText("Header").assertExists()
+        assertEquals(DpRect(0.dp, 0.dp, 360.dp, 700.dp), bounds("page"))
+        onNode(isTab and hasText("Drafts")).performClick()
+        assertEquals("Drafts", selected)
+        assertEquals(false, open)
+        onAllNodes(isTab).assertCountEquals(0)
+
+        // Next to the one with icons only.
+        width = 700.dp
+        open = true
+        waitForIdle()
+        onNode(isTab and hasText("Drafts")).assertExists()
+        // A wide window shows the labels anyway, and the sidebar is not there again afterwards.
+        width = 1024.dp
+        waitForIdle()
+        assertEquals(false, open)
+        onAllNodes(isTab).assertCountEquals(3)
+    }
+
+    @Test
     fun aWideSidebarCanBeCollapsed() = runComposeUiTest {
         var collapsed by mutableStateOf(false)
         setWindow({ 1200.dp }) {
