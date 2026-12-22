@@ -28,7 +28,9 @@ KuiTable(
         KuiTableColumn("Method", KuiTableWidth.Share()),
         KuiTableColumn("Amount", align = Alignment.End),
     ),
-    modifier = Modifier.semantics { contentDescription = "Recent invoices" },
+    modifier = Modifier.semantics {
+        contentDescription = "Recent invoices"
+    },
 ) {
     for (invoice in invoices) {
         row {

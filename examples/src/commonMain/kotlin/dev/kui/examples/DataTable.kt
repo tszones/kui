@@ -1,12 +1,17 @@
 package dev.kui.examples
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,12 +19,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.kui.components.badge.KuiBadge
 import dev.kui.components.badge.KuiBadgeVariant
 import dev.kui.components.button.KuiButton
+import dev.kui.components.button.KuiButtonSize
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.button.KuiButtonVariant
 import dev.kui.components.datatable.KuiDataTable
@@ -27,7 +35,11 @@ import dev.kui.components.datatable.KuiDataTableColumn
 import dev.kui.components.datatable.KuiDataTablePagination
 import dev.kui.components.datatable.KuiDataTableSort
 import dev.kui.components.datatable.rememberKuiDataTableState
+import dev.kui.components.dropdownmenu.KuiDropdownMenu
+import dev.kui.components.dropdownmenu.KuiDropdownMenuContent
 import dev.kui.components.input.KuiInput
+import dev.kui.components.menu.KuiMenuCheckboxItem
+import dev.kui.components.overlay.kuiOpens
 import dev.kui.components.separator.KuiSeparator
 import dev.kui.components.surface.KuiSurface
 import dev.kui.components.text.KuiText
@@ -95,6 +107,9 @@ fun DataTableMembers() {
     var search by remember { mutableStateOf("") }
     var sort by remember { mutableStateOf<KuiDataTableSort?>(KuiDataTableSort("name")) }
     var selected by remember { mutableStateOf(emptySet<String>()) }
+    var hidden by remember { mutableStateOf(emptySet<String>()) }
+    var choosing by remember { mutableStateOf(false) }
+    var filterHeight by remember { mutableStateOf(0) }
 
     val columns = remember {
         listOf(
@@ -124,35 +139,72 @@ fun DataTableMembers() {
 
     KuiSurface(Modifier.fillMaxWidth()) {
         Column {
-            FlowRow(
-                modifier = Modifier.padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                KuiInput(
-                    value = search,
-                    onValueChange = { search = it },
-                    modifier = Modifier.width(240.dp).semantics { contentDescription = "Filter by name or email" },
-                    placeholder = "Filter by name or email",
-                )
-                // Always there, so that the table does not move when the first row is selected.
+            BoxWithConstraints(Modifier.padding(12.dp)) {
+                // A phone has no room for the filter and the actions, so there one takes the place of the other.
+                val wide = maxWidth >= 600.dp
                 val some = selected.isNotEmpty()
-                KuiButton({ change { it.copy(role = "Admin") } }, variant = KuiButtonVariant.Outline, enabled = some) { KuiButtonText("Make admin") }
-                KuiButton({ change { it.copy(active = false) } }, variant = KuiButtonVariant.Outline, enabled = some) { KuiButtonText("Suspend") }
-                KuiButton(
-                    onClick = {
-                        change { null }
-                        selected = emptySet()
-                    },
-                    variant = KuiButtonVariant.Destructive,
-                    enabled = some,
-                ) { KuiButtonText("Remove") }
+                Row(
+                    // As high as the filter also without it, so that the table stays where it is.
+                    modifier = Modifier.fillMaxWidth().heightIn(min = with(LocalDensity.current) { filterHeight.toDp() }),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (wide || !some) {
+                        KuiInput(
+                            value = search,
+                            onValueChange = { search = it },
+                            modifier = (if (wide) Modifier.width(240.dp) else Modifier.weight(1f))
+                                .onSizeChanged { filterHeight = it.height }
+                                .semantics { contentDescription = "Filter by name or email" },
+                            placeholder = "Filter members",
+                        )
+                    }
+                    if (wide || some) {
+                        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                            if (some) {
+                                KuiButton({ change { it.copy(role = "Admin") } }, variant = KuiButtonVariant.Outline, size = KuiButtonSize.Small) {
+                                    KuiButtonText("Make admin")
+                                }
+                                KuiButton({ change { it.copy(active = false) } }, variant = KuiButtonVariant.Outline, size = KuiButtonSize.Small) {
+                                    KuiButtonText("Suspend")
+                                }
+                                KuiButton(
+                                    onClick = {
+                                        change { null }
+                                        selected = emptySet()
+                                    },
+                                    variant = KuiButtonVariant.Destructive,
+                                    size = KuiButtonSize.Small,
+                                ) { KuiButtonText("Remove") }
+                            }
+                        }
+                    }
+                    if (wide || !some) {
+                        KuiDropdownMenu(open = choosing, onOpenChange = { choosing = it }) {
+                            KuiButton(
+                                onClick = { choosing = true },
+                                modifier = Modifier.kuiOpens(choosing) { choosing = it },
+                                variant = KuiButtonVariant.Outline,
+                                size = KuiButtonSize.Small,
+                            ) { KuiButtonText("Columns") }
+                            KuiDropdownMenuContent {
+                                for (column in columns.drop(1)) {
+                                    KuiMenuCheckboxItem(
+                                        text = column.title,
+                                        checked = column.key !in hidden,
+                                        onCheckedChange = { hidden = if (it) hidden - column.key else hidden + column.key },
+                                        closeOnClick = false,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
             KuiSeparator()
             KuiDataTable(
                 rows = rows,
-                columns = columns,
+                columns = remember(hidden) { columns.filter { it.key !in hidden } },
                 rowKey = { it.email },
                 modifier = Modifier.height(320.dp).semantics { contentDescription = "Members" },
                 sort = sort,

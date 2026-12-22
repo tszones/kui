@@ -5,7 +5,7 @@ description: A table for thousands of rows, with sorting, selection, columns tha
 
 <ComponentPreview name="DataTableMembers" height={520} />
 
-Sort by a column, filter by name, select a few members, and change them together.
+Sort by a column, filter by name, choose the columns, or select a few members and change them together.
 
 Only the rows and columns on the screen exist, so ten thousand rows scroll like twenty. For a handful of rows that should simply be as tall as their content, use the [Table](/docs/components/table).
 
@@ -13,7 +13,7 @@ Only the rows and columns on the screen exist, so ten thousand rows scroll like 
 
 <Installation name="data-table" />
 
-The previews on this page also use [Badge](/docs/components/badge), [Button](/docs/components/button), [Input](/docs/components/input), [Separator](/docs/components/separator), [Surface](/docs/components/surface), and [Text](/docs/components/text).
+The previews on this page also use [Badge](/docs/components/badge), [Button](/docs/components/button), [Dropdown Menu](/docs/components/dropdown-menu), [Input](/docs/components/input), [Separator](/docs/components/separator), [Surface](/docs/components/surface), and [Text](/docs/components/text).
 
 ## Usage
 
@@ -27,12 +27,22 @@ import com.example.app.ui.components.datatable.KuiDataTableSort
 var sort by remember { mutableStateOf<KuiDataTableSort?>(null) }
 val columns = remember {
     listOf(
-        KuiDataTableColumn<Order>("number", "Order", sortable = true) { it.number },
-        KuiDataTableColumn<Order>("total", "Total", align = Alignment.End, sortable = true) { it.total.toString() },
+        KuiDataTableColumn<Order>("number", "Order", sortable = true) {
+            it.number
+        },
+        KuiDataTableColumn<Order>(
+            key = "total",
+            title = "Total",
+            align = Alignment.End,
+            sortable = true,
+        ) { it.total.toString() },
     )
 }
 val sorted = remember(orders, sort) {
-    val by: Comparator<Order> = if (sort?.column == "total") compareBy { it.total } else compareBy { it.number }
+    val by: Comparator<Order> = when (sort?.column) {
+        "total" -> compareBy { it.total }
+        else -> compareBy { it.number }
+    }
     orders.sortedWith(if (sort?.descending == true) by.reversed() else by)
 }
 
@@ -40,7 +50,9 @@ KuiDataTable(
     rows = sorted,
     columns = columns,
     rowKey = { it.number },
-    modifier = Modifier.height(400.dp).semantics { contentDescription = "Orders" },
+    modifier = Modifier
+        .height(400.dp)
+        .semantics { contentDescription = "Orders" },
     sort = sort,
     onSortChange = { sort = it },
     onOpen = { openOrder(it) },
@@ -58,12 +70,22 @@ The table needs a limited height, such as `Modifier.height` or `Modifier.weight(
 A column says what a cell reads as with `text`. To draw something else, pass `cell`:
 
 ```kotlin
-KuiDataTableColumn<Order>("status", "Status", cell = { order -> KuiBadge(variant = KuiBadgeVariant.Outline) { KuiText(order.status.label) } }) { it.status.label }
+KuiDataTableColumn<Order>(
+    key = "status",
+    title = "Status",
+    cell = { order ->
+        KuiBadge(variant = KuiBadgeVariant.Outline) {
+            KuiText(order.status.label)
+        }
+    },
+) { it.status.label }
 ```
 
 Accessibility services still get `text`.
 
 When the columns are narrower than the table, all of them grow by the same factor. When someone drags the end of a header, the other columns stay as wide as they are. A double click on that end goes back to the first width.
+
+To hide a column, leave it out of `columns`. The example at the top does that from a menu.
 
 `state.widths` holds the chosen widths by the key of the column. Read it to save them, and write it to restore them.
 
@@ -96,7 +118,9 @@ Phones have no such keys. `kuiDataTableText(rows, columns)` returns the same tex
 There is nothing to set: pass the rows that match.
 
 ```kotlin
-val shown = remember(orders, search) { orders.filter { search in it.number } }
+val shown = remember(orders, search) {
+    orders.filter { search in it.number }
+}
 ```
 
 ### Keyboard
