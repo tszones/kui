@@ -107,7 +107,7 @@ internal fun AlertRetry() {
 @Composable
 private fun NamedProgress(name: String, progress: Float, value: String) {
     Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
-        Row {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KuiText(name, Modifier.weight(1f), KuiTextVariant.Label)
             KuiText(value, color = LocalKuiColors.current.mutedForeground)
         }

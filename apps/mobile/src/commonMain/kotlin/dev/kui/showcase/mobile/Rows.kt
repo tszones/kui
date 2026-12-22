@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kui.components.checkbox.KuiCheckbox
@@ -141,6 +142,8 @@ internal fun SwitchRow(
         modifier = modifier
             .fillMaxWidth()
             .toggleable(checked, source, null, enabled, Role.Switch, onCheckedChange)
+            // Without it, TalkBack 15 does not say the new state after a double tap.
+            .semantics { stateDescription = if (checked) "On" else "Off" }
             .heightIn(min = 52.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),

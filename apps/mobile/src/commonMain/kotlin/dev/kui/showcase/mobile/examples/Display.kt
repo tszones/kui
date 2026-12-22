@@ -3,6 +3,7 @@ package dev.kui.showcase.mobile.examples
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,7 +58,11 @@ internal fun BadgeText(text: String) {
 
 @Composable
 internal fun BadgeVariants() {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Wraps when a large font leaves no room for all of them.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         KuiBadge { BadgeText("New") }
         KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeText("Draft") }
         KuiBadge(variant = KuiBadgeVariant.Outline) { BadgeText("v0.1.0") }

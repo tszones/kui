@@ -28,9 +28,9 @@ internal fun Icon(
 
 /** Outline icons on a 24-unit grid. */
 internal object Icons {
-    val Back = outline("Back", "M20 12H4.5M11 5.5L4.5 12L11 18.5")
-    val ChevronLeft = outline("ChevronLeft", "M14.5 6L8.5 12L14.5 18")
-    val ChevronRight = outline("ChevronRight", "M9.5 6L15.5 12L9.5 18")
+    val Back = outline("Back", "M20 12H4.5M11 5.5L4.5 12L11 18.5", directional = true)
+    val ChevronLeft = outline("ChevronLeft", "M14.5 6L8.5 12L14.5 18", directional = true)
+    val ChevronRight = outline("ChevronRight", "M9.5 6L15.5 12L9.5 18", directional = true)
     val Check = outline("Check", "M5 12.5L10 17.5L19.5 7")
     val Close = outline("Close", "M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5")
     val Plus = outline("Plus", "M12 5V19M5 12H19")
@@ -56,8 +56,9 @@ internal object Icons {
 private fun circle(x: Float, y: Float, r: Float) =
     "M${x - r} ${y}A$r $r 0 1 0 ${x + r} ${y}A$r $r 0 1 0 ${x - r} ${y}Z"
 
-private fun outline(name: String, vararg paths: String, filled: String? = null): ImageVector =
-    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+/** @param directional whether the icon points backward or forward, and so turns around in right-to-left layouts. */
+private fun outline(name: String, vararg paths: String, filled: String? = null, directional: Boolean = false): ImageVector =
+    ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = directional).apply {
         if (filled != null) addPath(addPathNodes(filled), fill = SolidColor(Color.Black))
         paths.forEach { path ->
             addPath(

@@ -51,6 +51,7 @@ This is what TalkBack on Android 15 says about the examples in the [Showcase app
 | Progress | "64 percent, lofoten-photos.zip, Progress bar" |
 | Spinner | "In progress, Loading, Progress bar" |
 | Alert | Title and text together, as soon as it appears |
+| Dialog | Its title when it opens. TalkBack stays inside until it closes, then returns to the button that opened it |
 
 Separators, skeletons, and the box of a checkbox inside a clickable row are skipped. The components have not been tried with VoiceOver or with a screen reader on the desktop. Tests check the names, roles, and states that they pass on to the system.
 
@@ -60,7 +61,7 @@ Components grow with the system font size. At 200% on a 320dp wide screen, label
 
 ### Right to left
 
-Layout, icons, the switch, and the progress bar mirror in right-to-left layouts.
+Everything changes sides in right-to-left layouts, the switch turns on toward the left, and the progress bar fills from the right.
 
 ### Motion
 
@@ -95,6 +96,18 @@ These texts are not on the screen, so they are easy to miss. Their defaults are 
 | Spinner | `contentDescription` | `"Loading"` |
 | Input, PasswordInput, Textarea | `errorDescription` | `"Invalid input"` |
 
+### Say when a switch changes
+
+TalkBack 15 reads "On" or "Off" when it reaches a switch, but says nothing after a double tap. A state description on the row fixes that:
+
+```kotlin
+Modifier
+    .toggleable(value = on, role = Role.Switch, onValueChange = { on = it })
+    .semantics { stateDescription = if (on) "On" else "Off" }
+```
+
+Checkboxes and radio buttons do not need it.
+
 ### Mark headings
 
 Screen reader users jump from heading to heading. Kui cannot know which text is one, so mark the titles of a screen and its sections:
@@ -114,6 +127,14 @@ KuiText(
 ### Check your own colors
 
 A palette of your own has no tests. Keep text at 4.5:1, and `input` and `ring` at 3:1, against `background`, `card`, and `muted`.
+
+### Turn arrows around
+
+An icon that points backward or forward has to turn around in right-to-left layouts. Create it with `autoMirror = true`.
+
+### Let rows wrap
+
+A `Row` squeezes its last child when large text leaves no room. Put badges, chips, and buttons in a `FlowRow`.
 
 ### Leave room for the focus ring
 
