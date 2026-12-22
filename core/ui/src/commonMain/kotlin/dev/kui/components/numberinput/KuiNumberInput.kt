@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -202,11 +203,13 @@ fun KuiNumberInput(
     LaunchedEffect(number, focused) { if (!focused) number.finish() }
 
     val canChange = enabled && !readOnly
+    val onlyCorrects = onKeyboardAction == null &&
+        keyboardOptions.imeAction in listOf(ImeAction.Unspecified, ImeAction.Default, ImeAction.Done)
     KuiInput(
         state = number.state,
         modifier = modifier
             .focusRequester(focus)
-            .onPreviewKeyEvent { canChange && number.onKey(it) },
+            .onPreviewKeyEvent { canChange && (number.onKey(it) || onlyCorrects && number.onEnter(it)) },
         enabled = enabled,
         readOnly = readOnly,
         isError = isError,
@@ -321,6 +324,13 @@ private class NumberText(value: Double?, var format: (Double) -> String) {
             else -> return false
         }
         if (event.type == KeyEventType.KeyDown) move(steps)
+        return true
+    }
+
+    /** Enter would otherwise also close the on-screen keyboard, and in a browser the field loses the focus with it. */
+    fun onEnter(event: KeyEvent): Boolean {
+        if (event.key != Key.Enter && event.key != Key.NumPadEnter) return false
+        if (event.type == KeyEventType.KeyDown) finish()
         return true
     }
 
