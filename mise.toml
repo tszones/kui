@@ -1,0 +1,6 @@
+# Kui toolchain pins.
+#
+[tools]
+bun = "1.4.3"
+
+# Gradle needs JDK 17, which is not managed here. Install it separately.

@@ -1,0 +1,88 @@
+---
+title: Label
+description: Names a form control.
+---
+
+<ComponentPreview name="label">
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    KuiLabel("Project name")
+    KuiInput(
+        value = name,
+        onValueChange = { name = it },
+        modifier = Modifier.semantics { contentDescription = "Project name" },
+        placeholder = "kui",
+    )
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="label" />
+
+The preview above also uses [Input](/docs/components/input).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.label.KuiLabel
+```
+
+```kotlin
+KuiLabel("Email")
+```
+
+A label is text only. It does not move focus to the field next to it, and screen readers do not connect the two, so set `contentDescription` on the field as well.
+
+## Examples
+
+### States
+
+Disable the label together with its control.
+
+<ComponentPreview name="label-states">
+```kotlin
+KuiLabel("Enabled")
+KuiLabel("Disabled", enabled = false)
+```
+</ComponentPreview>
+
+### Clickable row
+
+For a checkbox, switch, or radio button, let the row own the click. The label then toggles the control and names it for screen readers.
+
+<ComponentPreview name="label-row">
+```kotlin
+val source = remember { MutableInteractionSource() }
+
+Row(
+    modifier = Modifier.toggleable(
+        value = notifications,
+        interactionSource = source,
+        indication = null,
+        role = Role.Switch,
+        onValueChange = { notifications = it },
+    ),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    KuiSwitch(checked = notifications, onCheckedChange = null, interactionSource = source)
+    KuiLabel("Email notifications")
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiLabel
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The label. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `enabled` | `Boolean` | `true` | Uses `mutedForeground` when false. |
+
+## Source
+
+<ComponentSource name="label" />

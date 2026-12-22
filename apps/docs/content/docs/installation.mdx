@@ -1,0 +1,71 @@
+---
+title: Installation
+description: Set up the CLI, add a component, and wrap your app in the theme.
+---
+
+You need a Compose Multiplatform project. The components are built with these versions:
+
+<Versions />
+
+## Get the CLI
+
+<CliSetup />
+
+## Initialize your project
+
+Run this in the root of your project, with your own package:
+
+<Kui>init --package com.example.app</Kui>
+
+It writes `kui.json`, which tells the CLI where source files go and which package they get. Change the paths if your module is laid out differently.
+
+```json title="kui.json"
+{
+  "style": "neutral",
+  "platform": "multiplatform",
+  "package": "com.example.app",
+  "sourceDir": "composeApp/src/commonMain/kotlin",
+  "componentsDir": "ui/components",
+  "themeDir": "ui/theme"
+}
+```
+
+## Add the Compose modules
+
+Components use Compose itself and nothing else. Add these to `commonMain`:
+
+<GradleDependencies />
+
+## Add a component
+
+<Kui>add button</Kui>
+
+The theme comes along with it, because the button needs it. Files land under the directories in `kui.json`.
+
+## Use it
+
+Wrap your app in `KuiTheme` and call the component:
+
+```kotlin title="App.kt"
+import androidx.compose.runtime.Composable
+import com.example.app.ui.components.button.KuiButton
+import com.example.app.ui.components.button.KuiButtonText
+import com.example.app.ui.theme.KuiTheme
+
+@Composable
+fun App() {
+    KuiTheme {
+        KuiButton(onClick = { println("Saved") }) {
+            KuiButtonText("Save changes")
+        }
+    }
+}
+```
+
+Examples on this site use `com.example.app`. Replace it with the `package` in your `kui.json`. If you did not set one, imports start with `dev.kui.components` and `dev.kui.theme`.
+
+## Next
+
+- [CLI](/docs/cli): every option, `kui.json`, and what happens to files you have changed.
+- [Design tokens](/docs/theming): colors, type, and custom themes.
+- [Components](/docs/components)

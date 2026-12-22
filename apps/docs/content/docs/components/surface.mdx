@@ -1,0 +1,71 @@
+---
+title: Surface
+description: A themed container with a background, border, and rounded corners.
+---
+
+<ComponentPreview name="surface">
+```kotlin
+KuiSurface(modifier = Modifier.width(320.dp)) {
+    Column(Modifier.padding(16.dp)) {
+        KuiText("Storage", variant = KuiTextVariant.Label)
+        KuiText(
+            "Backups run nightly and are kept for 30 days.",
+            color = LocalKuiColors.current.mutedForeground,
+        )
+    }
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="surface" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.surface.KuiSurface
+```
+
+```kotlin
+KuiSurface {
+    // Your content
+}
+```
+
+Surface adds no padding. For a container that spaces its content, use [Card](/docs/components/card).
+
+## Examples
+
+### Styles
+
+Change the color, border, or shape. Pass `border = null` to remove the outline.
+
+<ComponentPreview name="surface-styles">
+```kotlin
+KuiSurface { Label("Default") }
+KuiSurface(color = LocalKuiColors.current.muted, border = null) { Label("Muted") }
+KuiSurface(
+    color = Color.Transparent,
+    shape = RoundedCornerShape(LocalKuiRadius.current.sm),
+) {
+    Label("Outlined")
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiSurface
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the container. |
+| `color` | `Color` | `LocalKuiColors.current.card` | Background color. |
+| `border` | `BorderStroke?` | `BorderStroke(1.dp, LocalKuiColors.current.border)` | Outline, or `null` for none. |
+| `shape` | `Shape` | `RoundedCornerShape(LocalKuiRadius.current.lg)` | Clips the background and content. |
+| `content` | `@Composable () -> Unit` | Required | Anything. |
+
+## Source
+
+<ComponentSource name="surface" />

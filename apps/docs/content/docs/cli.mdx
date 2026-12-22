@@ -1,0 +1,110 @@
+---
+title: CLI
+description: Every command and option, and the fields of kui.json.
+---
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `kui init` | Writes `kui.json` in the current directory. Leaves an existing one alone. |
+| `kui add <item...>` | Copies one or more items and everything they need. |
+| `kui list` | Lists the items in the registry. |
+| `kui help` | Prints usage. |
+
+Run them in the directory that has, or should get, `kui.json`. [Installation](/docs/installation) covers how to get `kui`.
+
+| Option | Commands | Effect |
+| --- | --- | --- |
+| `--package <name>` | `init` | Saves your Kotlin package in `kui.json`. |
+| `--registry <url-or-dir>` | all | Reads from this registry. `init` also saves it. |
+| `--allow-http` | all | Accepts a plain `http://` registry on another machine. |
+| `--dry-run` | `add` | Prints the plan and writes nothing. |
+
+Options go after the command.
+
+### init
+
+<Kui>init --package com.example.app</Kui>
+
+### add
+
+<Kui>add card input</Kui>
+
+Dependencies are written first, each file once. The command ends with the Gradle modules the installed items need.
+
+### list
+
+<Kui>list</Kui>
+
+## Preview an install
+
+<Kui>add card --dry-run</Kui>
+
+This prints every file as a write, a skip, or a conflict, along with the package mapping.
+
+## Files that already exist
+
+`add` never overwrites a file.
+
+| Your file | Result |
+| --- | --- |
+| Missing | Written |
+| Identical | Skipped |
+| Changed | Left as it is and reported as a conflict |
+
+After a conflict, the other missing files are still written and the command exits with `1`, so scripts notice. To take the registry version of a file, delete yours and run `add` again.
+
+If writing fails halfway, the files from that run are removed again.
+
+## kui.json
+
+```json title="kui.json"
+{
+  "style": "neutral",
+  "platform": "multiplatform",
+  "package": "com.example.app",
+  "sourceDir": "composeApp/src/commonMain/kotlin",
+  "componentsDir": "ui/components",
+  "themeDir": "ui/theme"
+}
+```
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `style` | Yes | The visual style. `neutral` is the only one. |
+| `platform` | Yes | `multiplatform`. |
+| `package` | No | Your Kotlin package. See below. |
+| `sourceDir` | Yes | The Kotlin source root, relative to the project. |
+| `componentsDir` | Yes | Where components go, inside `sourceDir`. |
+| `themeDir` | Yes | Where the theme goes, inside `sourceDir`. |
+| `registry` | No | A registry URL or directory, saved by `init --registry`. |
+
+### Package and imports
+
+In the registry, sources use the `dev.kui` package. With `package` set, `add` rewrites it in package declarations, imports, and KDoc links. What you import follows from three fields:
+
+| Source | Import | With the file above |
+| --- | --- | --- |
+| Components | `package` + `componentsDir` | `com.example.app.ui.components.card.KuiCard` |
+| Theme | `package` + `themeDir` | `com.example.app.ui.theme.KuiTheme` |
+| Without `package` | Unchanged | `dev.kui.components.card.KuiCard` |
+
+- The last part of a component package has no hyphens: `icon-button` is imported from `components.iconbutton`, and `radio-group` from `components.radiogroup`.
+- Files still go to `sourceDir` plus `componentsDir`. To have the package in the path as well, add it to `sourceDir`, for example `composeApp/src/commonMain/kotlin/com/example/app`.
+- Set `package` before the first `add`. If you change it later, the files you already have are reported as conflicts.
+
+## Registries
+
+A registry is a folder of JSON files, on a server or on disk. The first of these that is set is used:
+
+1. `--registry`
+2. The `KUI_REGISTRY` environment variable
+3. `registry` in `kui.json`
+4. The default: `https://kui.tszones.com/r` for the packaged CLI, or the `registry` folder of the checkout when it runs from source
+
+<Kui>{"add card --registry http://127.0.0.1:8080"}</Kui>
+
+Remote registries use `https://`. Plain `http://` works for this machine, and for any other host only with `--allow-http`, because someone on the network could change the code on its way to you.
+
+Only add from registries you trust. The CLI limits where files go and installs only `.kt` files, but it does not check what the code does.

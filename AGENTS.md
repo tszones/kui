@@ -1,0 +1,17 @@
+# AGENTS.md
+
+Compose Multiplatform components that are copied into the user's project as source, not used as a library. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and how to change a component, and [docs/architecture.md](docs/architecture.md) for the design.
+
+| Path | Contents |
+| --- | --- |
+| `core/ui` | The only place components are developed (`dev.kui`) |
+| `registry` | Generated copies plus the hand-written `registry.json` |
+| `tooling` | Registry sync and build scripts, and the CLI |
+| `apps/showcase` | Compose for Desktop app |
+| `apps/docs` | Documentation site |
+
+- After changing `core/ui`, run `bun run registry:sync`. Before committing, run `bun run check`.
+- Use Bun, not npm, pnpm, or yarn. Do not add Material dependencies.
+- Do not deploy, publish packages, or add CI workflows unless asked.
+- Never report a check as passed if you did not run it.
+- Keep `README.md` and `docs/` in step with the code.

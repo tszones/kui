@@ -1,0 +1,123 @@
+# kui CLI
+
+TypeScript CLI for installing Kui source into a Compose Multiplatform project. It runs as a Bun script from this repository or as a single Node >= 20 / Bun-compatible bundled file (`dist/index.js`, shebang `#!/usr/bin/env node`).
+
+## Running from the repository
+
+```bash
+bun tooling/cli/src/index.ts help
+bun tooling/cli/src/index.ts init --package com.example.app
+bun tooling/cli/src/index.ts list
+bun tooling/cli/src/index.ts add button
+bun tooling/cli/src/index.ts add card --dry-run
+bun tooling/cli/src/index.ts add card --registry http://127.0.0.1:8080
+```
+
+When run from `tooling/cli/src/index.ts`, the default registry is this repository's `registry/` directory (development mode, no network). The bundled `dist/index.js` defaults to `https://kui.tszones.com/r`. Both print the registry actually used.
+
+## Registry source priority
+
+1. `--registry <url-or-local-dir>`
+2. `KUI_REGISTRY` environment variable
+3. `registry` field in `kui.json` (optional; relative paths resolve against the project directory)
+4. Default: repository `registry/` from source, `https://kui.tszones.com/r` from the bundled package
+
+Remote registries are static directories built by `bun run registry:build` and served at `<base>/index.json` plus `<base>/<name>.json`. Local directories can be either a built artifact directory or this repository's source `registry/` directory. Every `add`/`list`/`init` prints `Registry: <resolved source>`. No telemetry and no network requests other than the registry fetches.
+
+## Commands
+
+- `kui init [--package <name>] [--registry <url-or-dir>] [--allow-http]` writes `kui.json` in the current directory and never overwrites an existing file or link. It does not use the network. `--package` and `--registry` are saved in the file; without them the fields are omitted.
+- `kui add <item...> [--registry <url-or-dir>] [--allow-http] [--dry-run]` reads `kui.json`, fetches each item, recursively resolves `registryDependencies` (deduplicated, cycle-checked, dependency first), and copies files into the project. It ends with the Gradle dependencies the installed items need.
+- `kui add <item...> --dry-run` prints what would be written, skipped, or treated as a conflict, including the package mapping, without changing disk.
+- `kui list [--registry <url-or-dir>] [--allow-http]` prints the items in the registry index.
+- `kui help`, `--help`, `-h` (also after a command) print usage.
+
+Options go after the command. Unknown commands, options, and extra arguments are errors.
+
+Exit codes: `0` on success, `1` on any error or conflict (including `--dry-run` with conflicts).
+
+## kui.json
+
+`kui init --package com.example.app` writes:
+
+```json
+{
+  "style": "neutral",
+  "platform": "multiplatform",
+  "package": "com.example.app",
+  "sourceDir": "composeApp/src/commonMain/kotlin",
+  "componentsDir": "ui/components",
+  "themeDir": "ui/theme"
+}
+```
+
+`package` and `registry` are optional strings; the other five fields must be non-empty strings. The three directories are project-relative and use `/`. Absolute paths, `..`, empty segments, backslashes, and `:` are refused.
+
+## Package rewriting
+
+With `package` set, `add` rewrites every reference in the copied source: package declarations, imports, qualified names, KDoc links, and strings.
+
+| In the registry | In your project | With the config above |
+| --- | --- | --- |
+| `dev.kui.components.<x>` | `<package>.<componentsDir with dots>.<x>` | `com.example.app.ui.components.<x>` |
+| `dev.kui.theme` | `<package>.<themeDir with dots>` | `com.example.app.ui.theme` |
+
+- File locations do not change: `KuiCard.kt` still goes to `<sourceDir>/ui/components/card/`. This is Kotlin's convention of omitting the common root package from the directory tree. To have the full package in the path, include it in `sourceDir` (`.../kotlin/com/example/app`).
+- Every segment of `package`, `componentsDir`, and `themeDir` must be a plain Kotlin identifier. Hyphens, leading digits, and hard keywords such as `in` or `object` are refused.
+- A `dev.kui` reference outside `components` and `theme` has no destination, so the install stops before writing anything.
+- Without `package`, files are copied unchanged and keep `dev.kui.*`.
+- Skip and conflict detection compare rewritten content. Adding or changing `package` after installing therefore reports the old files as conflicts. Delete the ones you have not edited and run `add` again, or update them by hand.
+
+## Target path mapping and safety
+
+| Registry target | Destination |
+| --- | --- |
+| `ui/theme/<rest>` | `<sourceDir>/<themeDir>/<rest>` |
+| `ui/components/<rest>` | `<sourceDir>/<componentsDir>/<rest>` |
+
+Registry content is treated as untrusted when deciding where to write:
+
+- A target must be below one of those two roots, use `/`, consist of portable ASCII segments (no `..`, empty segments, drive letters, backslashes, or hidden names), and end in `.kt`. No other file type is installed.
+- Existing symbolic links are followed only while they stay inside the project. A link that leaves the project, or a broken link, stops the install.
+- Two items that install the same path are refused.
+
+This limits where and what kind of file is written. It does not vouch for the Kotlin code itself: only use registries you trust, and review the copied source like any other change.
+
+## Writes and conflicts
+
+All targets are checked before the first write. New files are staged as `.kui-<uuid>.tmp` next to their target and then renamed. If any step fails, everything written by that run is removed and the error says so; anything that could not be removed is listed. A killed process cannot clean up: `.kui-*.tmp` files may remain and can be deleted, and running `add` again completes the install.
+
+Existing files are never overwritten:
+
+- Missing target: written.
+- Identical bytes: skipped.
+- Different bytes: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
+
+## Network behavior
+
+- Only `<base>/index.json` and `<base>/<name>.json` for the needed items are requested. No telemetry.
+- `https://` is expected. Plain `http://` is accepted only for this machine (`localhost`, `127.0.0.0/8`, `[::1]`); any other host needs `--allow-http` on each command. URLs with credentials, a query, or a fragment are refused.
+- Redirects are followed up to 5 times and only on the same origin, or from `http` to `https` on the same host.
+- Each request, including its redirects and body, has 10 seconds in total.
+- Limits: 4 MiB per response (decompressed), 1000 index items, 100 files per item, 512 KiB per file, and 200 items or 16 MiB per install.
+- Responses are validated before use: required fields and types, `schemaVersion`, item name equal to the requested one, plain UTF-8 text, and no control characters in anything printed.
+
+## npm package
+
+`tooling/cli` is the npm package `kui-kt`; its command is `kui`. `tooling/cli/README.md` is the page npm shows, so keep repository details in this file. The tarball holds `dist/index.js`, `README.md`, `LICENSE` (a copy of the root one, checked by a test), and `package.json`.
+
+```bash
+bun run cli:build   # from repo root, or: bun --cwd tooling/cli build
+```
+
+The build runs `bun build ./src/index.ts --target=node --outfile=./dist/index.js`. `prepack` runs it too, so `npm pack` never ships a missing or stale bundle.
+
+## Tests
+
+```bash
+bun test tooling/cli
+```
+
+Tests use temporary directories, fixture registries, and local servers on random ports. They need `node` and `npm` on `PATH` (the bundle, the network limits, and the tarball contents are checked with them) and are part of `bun run check`. `package-rewrite.test.ts` reads `registry/registry.json`, so new items are covered automatically.
+
+Registry templates are kept in sync with `bun run registry:sync`; static artifacts are built with `bun run registry:build` (see `docs/registry.md`).

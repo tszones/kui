@@ -1,0 +1,72 @@
+---
+title: Architecture
+description: How the repository is organized and how source gets from there into your project.
+---
+
+## From source to your project
+
+Components are written and tested in `core/ui`. A sync script copies them into `registry`, and the CLI copies them from there into your project.
+
+```text
+core/ui  →  registry  →  kui add  →  your project
+```
+
+You never depend on `core/ui`. The files the CLI writes are the whole product. On the way, it changes the `dev.kui` package to [yours](/docs/cli#package-and-imports).
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `core/ui` | Component source and tests, in the `dev.kui` package |
+| `registry` | The files that are copied, plus `registry.json` |
+| `tooling/build-registry.ts` | Builds the registry into static JSON for hosting |
+| `tooling/cli` | The `kui` command line tool |
+| `tooling/sync-registry.ts` | Keeps `registry` identical to `core/ui` |
+| `apps/showcase` | A Compose for Desktop app that shows every component |
+| `apps/docs` | This site |
+
+## Registry items
+
+Each entry in `registry.json` lists the files to copy, the Gradle modules they need, and the other items they build on:
+
+```json title="registry/registry.json"
+{
+  "name": "separator",
+  "title": "Separator",
+  "type": "registry:ui",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": ["theme"],
+  "files": [
+    {
+      "path": "components/separator/files/KuiSeparator.kt",
+      "target": "ui/components/separator/KuiSeparator.kt",
+      "type": "registry:file"
+    }
+  ]
+}
+```
+
+The CLI follows `registryDependencies` and writes dependencies first. Adding a card brings in the theme, text, and surface before the card itself.
+
+## Hosted registry
+
+This site serves the registry under `/r`: `/r/index.json` lists every item, and `/r/card.json` holds one item with its source inlined. Both are built from `registry` together with the site.
+
+## Working on the components
+
+You need JDK 17 and Bun. Run the showcase:
+
+```bash
+./gradlew :apps:showcase:run
+```
+
+After changing a component, sync the registry and run every check:
+
+```bash
+bun run registry:sync
+bun run check
+```

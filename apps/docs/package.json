@@ -1,0 +1,46 @@
+{
+  "name": "kui-docs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "scripts": {
+    "registry": "bun ../../tooling/build-registry.ts --out public/r",
+    "dev": "bun run registry && vite dev --port 4317 --host 127.0.0.1",
+    "build": "bun run registry && vite build",
+    "preview": "vite preview --port 4317 --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy --config dist/server/wrangler.json --strict",
+    "deploy:dry-run": "wrangler deploy --config dist/server/wrangler.json --dry-run --strict"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource-variable/geist": "5.2.8",
+    "@fontsource-variable/geist-mono": "5.2.7",
+    "@tanstack/react-router": "1.170.18",
+    "@tanstack/react-start": "1.168.33",
+    "fumadocs-core": "17.0.3",
+    "fumadocs-ui": "17.0.3",
+    "lucide-react": "0.561.0",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.3",
+    "zod": "4"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.65.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/hast": "3.0.5",
+    "@types/mdx": "2.0.14",
+    "@types/node": "22.19.3",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "fumadocs-mdx": "16.1.6",
+    "hast-util-to-html": "9.0.7",
+    "typescript": "5.9.3",
+    "vite": "7.3.6",
+    "wrangler": "4.152.0"
+  }
+}

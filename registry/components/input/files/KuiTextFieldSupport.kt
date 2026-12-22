@@ -1,0 +1,234 @@
+package dev.kui.components.input
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import dev.kui.components.text.KuiText
+import dev.kui.components.text.KuiTextVariant
+import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiMotion
+import dev.kui.theme.LocalKuiRadius
+import dev.kui.theme.LocalKuiSpacing
+import dev.kui.theme.LocalKuiTypography
+
+// Shared by KuiInput, KuiPasswordInput, and KuiTextarea. Not part of the public API.
+
+/**
+ * Bridges a `value` / `onValueChange` pair to the [TextFieldState] that Foundation text fields
+ * edit. Create it with [rememberKuiControlledText].
+ *
+ * The caller owns the text; the field owns the cursor, selection, and IME composition. Every
+ * user edit is reported once. If the caller then keeps a different value, the field shows the
+ * caller's value again.
+ */
+internal class KuiControlledText(initialValue: String) {
+    val state = TextFieldState(initialValue)
+
+    var onValueChange: (String) -> Unit = {}
+
+    /** Bumped after each report so the field recomposes even if the caller kept its old value. */
+    var reports by mutableIntStateOf(0)
+        private set
+
+    /** The last text both sides know about: reported to the caller, or received from it. */
+    private var lastSharedText = initialValue
+
+    /** Sends a pending user edit to the caller. Does nothing when there is none. */
+    fun report() {
+        val text = state.text.toString()
+        if (text == lastSharedText) return
+        lastSharedText = text
+        onValueChange(text)
+        reports++
+    }
+
+    /** Applies the caller's [value] unless a newer user edit has not been reported yet. */
+    fun accept(value: String) {
+        val text = state.text.toString()
+        if (text != lastSharedText) return
+        if (text != value) {
+            state.replaceKeepingCursor(value)
+            // Undo must not bring back text that the caller replaced or rejected.
+            state.undoState.clearHistory()
+        }
+        lastSharedText = value
+    }
+
+    /** Reports pending text before [handler] runs, so a submit action reads the latest value. */
+    fun reportingBefore(handler: KeyboardActionHandler?): KeyboardActionHandler? =
+        handler?.let {
+            KeyboardActionHandler { performDefaultAction ->
+                report()
+                it.onKeyboardAction(performDefaultAction)
+            }
+        }
+}
+
+@Composable
+internal fun rememberKuiControlledText(
+    value: String,
+    onValueChange: (String) -> Unit,
+): KuiControlledText {
+    val controlled = remember { KuiControlledText(value) }
+    // Reading the counter re-runs the SideEffect below after every report.
+    controlled.reports
+    SideEffect {
+        controlled.onValueChange = onValueChange
+        controlled.accept(value)
+    }
+    LaunchedEffect(controlled) {
+        snapshotFlow { controlled.state.text.toString() }.collect { controlled.report() }
+    }
+    return controlled
+}
+
+/**
+ * Replaces only the part that differs from [newText], so the cursor keeps its place relative to
+ * the text around it. Text after the cursor is matched first because a user edit always ends at
+ * the cursor.
+ */
+private fun TextFieldState.replaceKeepingCursor(newText: String) = edit {
+    val oldText = asCharSequence()
+    val maxSuffix = minOf(oldText.length - selection.max, newText.length)
+    var suffix = 0
+    while (
+        suffix < maxSuffix &&
+        oldText[oldText.length - 1 - suffix] == newText[newText.length - 1 - suffix]
+    ) {
+        suffix++
+    }
+    val maxPrefix = minOf(oldText.length, newText.length) - suffix
+    var prefix = 0
+    while (prefix < maxPrefix && oldText[prefix] == newText[prefix]) {
+        prefix++
+    }
+    replace(prefix, oldText.length - suffix, newText.substring(prefix, newText.length - suffix))
+}
+
+/** Body typography in the theme foreground color. */
+@Composable
+internal fun kuiTextFieldTextStyle(): TextStyle =
+    LocalKuiTypography.current.body.copy(color = LocalKuiColors.current.foreground)
+
+/** Provides theme selection colors to the text field in [content]. */
+@Composable
+internal fun KuiTextFieldSelectionTheme(content: @Composable () -> Unit) {
+    val colors = LocalKuiColors.current
+    val selectionColors = TextSelectionColors(
+        handleColor = colors.primary,
+        backgroundColor = colors.primary.copy(alpha = 0.2f),
+    )
+    CompositionLocalProvider(
+        LocalTextSelectionColors provides selectionColors,
+        content = content,
+    )
+}
+
+/**
+ * Foundation ignores a keyboard action handler while the IME action is unspecified. A single-line
+ * field that has a [handler] therefore uses [ImeAction.Done] unless the caller chose an action.
+ */
+internal fun KeyboardOptions.withActionFor(handler: KeyboardActionHandler?): KeyboardOptions {
+    val hasAction = imeAction != ImeAction.Unspecified && imeAction != ImeAction.Default
+    return if (handler == null || hasAction) this else copy(imeAction = ImeAction.Done)
+}
+
+/** Marks the text field as invalid for accessibility services. */
+internal fun Modifier.kuiTextFieldError(isError: Boolean, errorDescription: String): Modifier =
+    if (isError) semantics { error(errorDescription) } else this
+
+/**
+ * Background, border, focus ring, placeholder, and icon slots around [innerTextField]. Runs
+ * inside the text field's decorator, so the whole frame belongs to the field's hit target.
+ */
+@Composable
+internal fun KuiTextFieldFrame(
+    state: TextFieldState,
+    singleLine: Boolean,
+    enabled: Boolean,
+    isError: Boolean,
+    focused: Boolean,
+    placeholder: String?,
+    leadingIcon: (@Composable () -> Unit)?,
+    trailingIcon: (@Composable () -> Unit)?,
+    innerTextField: @Composable () -> Unit,
+) {
+    val colors = LocalKuiColors.current
+    val spacing = LocalKuiSpacing.current
+    val motion = LocalKuiMotion.current
+    val shape = RoundedCornerShape(LocalKuiRadius.current.md)
+
+    val showFocus = focused && enabled
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            isError -> colors.destructive
+            showFocus -> colors.ring
+            else -> colors.input
+        },
+        animationSpec = tween(durationMillis = if (enabled) motion.fastMillis else 0),
+        label = "kui-text-field-border",
+    )
+    val verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 36.dp)
+            .alpha(if (enabled) 1f else 0.5f)
+            .background(colors.background, shape)
+            .border(if (showFocus) 2.dp else 1.dp, borderColor, shape)
+            .padding(horizontal = spacing.md, vertical = if (singleLine) 0.dp else spacing.sm),
+        verticalAlignment = verticalAlignment,
+    ) {
+        if (leadingIcon != null) {
+            leadingIcon()
+            Spacer(Modifier.width(spacing.sm))
+        }
+        Box(modifier = Modifier.weight(1f)) {
+            if (placeholder != null && state.text.isEmpty()) {
+                KuiText(
+                    text = placeholder,
+                    variant = KuiTextVariant.Body,
+                    color = colors.mutedForeground,
+                    maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                )
+            }
+            innerTextField()
+        }
+        if (trailingIcon != null) {
+            Spacer(Modifier.width(spacing.sm))
+            trailingIcon()
+        }
+    }
+}

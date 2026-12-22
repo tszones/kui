@@ -1,0 +1,139 @@
+---
+title: Switch
+description: Turns a setting on or off, effective immediately.
+---
+
+<ComponentPreview name="switch">
+```kotlin
+var notifications by remember { mutableStateOf(true) }
+val source = remember { MutableInteractionSource() }
+
+Row(
+    modifier = Modifier.toggleable(
+        value = notifications,
+        interactionSource = source,
+        indication = null,
+        role = Role.Switch,
+        onValueChange = { notifications = it },
+    ),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    KuiSwitch(checked = notifications, onCheckedChange = null, interactionSource = source)
+    KuiLabel("Email notifications")
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="switch" />
+
+The preview above also uses [Label](/docs/components/label).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.switch.KuiSwitch
+```
+
+The track is 36 by 20dp. Make the whole row clickable, as in the first example. The row has the `toggleable` modifier, the switch gets `onCheckedChange = null` and only draws its state, and both share one `interactionSource` so the switch shows the focus ring.
+
+To place a switch without a row, pass `onCheckedChange` and describe it:
+
+```kotlin
+KuiSwitch(
+    checked = notifications,
+    onCheckedChange = { notifications = it },
+    modifier = Modifier.semantics { contentDescription = "Email notifications" },
+)
+```
+
+## Examples
+
+### States
+
+<ComponentPreview name="switch-states">
+```kotlin
+SwitchRow("On", checked = first, onCheckedChange = { first = it })
+SwitchRow("Off", checked = second, onCheckedChange = { second = it })
+SwitchRow("Disabled, on", checked = true, onCheckedChange = {}, enabled = false)
+SwitchRow("Disabled, off", checked = false, onCheckedChange = {}, enabled = false)
+```
+</ComponentPreview>
+
+`SwitchRow` wraps the row from the first example:
+
+```kotlin
+@Composable
+fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier.toggleable(
+            value = checked,
+            interactionSource = source,
+            indication = null,
+            enabled = enabled,
+            role = Role.Switch,
+            onValueChange = onCheckedChange,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KuiSwitch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            interactionSource = source,
+        )
+        KuiLabel(label, enabled = enabled)
+    }
+}
+```
+
+### Settings list
+
+Put the label first and let it take the free space, so the switches line up at the end.
+
+<ComponentPreview name="switch-settings">
+```kotlin
+Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .toggleable(
+            value = summary,
+            interactionSource = source,
+            indication = null,
+            role = Role.Switch,
+            onValueChange = { summary = it },
+        ),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    KuiLabel("Weekly summary", modifier = Modifier.weight(1f))
+    KuiSwitch(checked = summary, onCheckedChange = null, interactionSource = source)
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiSwitch
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `Boolean` | Required | Whether the switch is on. |
+| `onCheckedChange` | `((Boolean) -> Unit)?` | Required | Called with the new value on click or Space. With `null`, the switch only draws its state. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the switch. |
+| `enabled` | `Boolean` | `true` | Dims the switch and ignores input when false. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Where focus is observed. Pass the row's source when the row owns the toggle. |
+
+The thumb and colors animate with the theme's [motion](/docs/theming#motion) values. `KuiMotion(fastMillis = 0, baseMillis = 0)` turns that off.
+
+## Source
+
+<ComponentSource name="switch" />

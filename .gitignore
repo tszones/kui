@@ -1,0 +1,30 @@
+# Gradle / Kotlin
+.gradle/
+build/
+**/build/
+.kotlin/
+
+# Bun / Vite
+node_modules/
+dist/
+.output/
+.wrangler/
+*.iml
+.idea/
+local.properties
+captures/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local notes and screenshots
+docs/artifacts/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Registry build output
+dist/

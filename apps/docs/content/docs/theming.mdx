@@ -1,0 +1,103 @@
+---
+title: Design tokens
+description: The colors, type, radius, spacing, and motion every component reads from.
+---
+
+`KuiTheme` provides the tokens. By default it follows the system appearance:
+
+```kotlin
+KuiTheme {
+    App()
+}
+```
+
+Pass `appearance` to pin it to light or dark:
+
+```kotlin
+KuiTheme(appearance = KuiAppearance.Dark) {
+    App()
+}
+```
+
+Every component installs the theme for you. To add it on its own:
+
+<Installation name="theme" />
+
+## Colors
+
+Colors are named by role. A component asks for `primary` or `border`, and the theme decides what that means in light and dark.
+
+<ColorTokens />
+
+Read them anywhere inside the theme:
+
+```kotlin
+val colors = LocalKuiColors.current
+
+Box(Modifier.background(colors.muted)) {
+    KuiText("Quiet surface", color = colors.mutedForeground)
+}
+```
+
+## Typography
+
+<TypographyTokens />
+
+Use a role through [Text](/docs/components/text), or read the style from `LocalKuiTypography`.
+
+## Radius
+
+The corners are drawn at four times their size.
+
+<RadiusTokens />
+
+## Spacing
+
+<SpacingTokens />
+
+## Motion
+
+<MotionTokens />
+
+## Custom themes
+
+Start from the Neutral palette and change the roles you care about. When you pass `colors`, the theme uses exactly those, so choose the palette for each appearance yourself:
+
+```kotlin title="BrandTheme.kt"
+@Composable
+fun BrandTheme(content: @Composable () -> Unit) {
+    val colors = if (isSystemInDarkTheme()) {
+        neutralDarkColors().copy(
+            primary = Color(0xFF93C5FD),
+            primaryForeground = Color(0xFF0B1220),
+        )
+    } else {
+        neutralLightColors().copy(
+            primary = Color(0xFF1D4ED8),
+            primaryForeground = Color(0xFFFFFFFF),
+        )
+    }
+
+    KuiTheme(
+        colors = colors,
+        radius = KuiRadius(sm = 4.dp, md = 6.dp, lg = 8.dp),
+        content = content,
+    )
+}
+```
+
+Themes nest. Wrap part of a screen in another `KuiTheme` to change only that subtree.
+
+## API reference
+
+### KuiTheme
+
+| Parameter | Type | Default |
+| --- | --- | --- |
+| `appearance` | `KuiAppearance` | `KuiAppearance.System` |
+| `colors` | `KuiColors?` | `null` |
+| `radius` | `KuiRadius` | `KuiRadius.Default` |
+| `spacing` | `KuiSpacing` | `KuiSpacing.Default` |
+| `motion` | `KuiMotion` | `KuiMotion.Default` |
+| `typography` | `KuiTypography` | `KuiTypography.Default` |
+| `content` | `@Composable () -> Unit` | Required |

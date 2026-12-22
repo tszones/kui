@@ -1,0 +1,83 @@
+---
+title: Text
+description: Type in six roles, from display headings to captions.
+---
+
+<ComponentPreview name="text">
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    KuiText("Release notes", variant = KuiTextVariant.Heading)
+    KuiText("Faster cold starts and a calmer settings screen.")
+    KuiText(
+        "Updated today",
+        modifier = Modifier.padding(top = 8.dp),
+        variant = KuiTextVariant.Caption,
+        color = LocalKuiColors.current.mutedForeground,
+    )
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="text" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.text.KuiText
+import com.example.app.ui.components.text.KuiTextVariant
+```
+
+```kotlin
+KuiText("Hello")
+```
+
+## Examples
+
+### Variants
+
+Sizes and weights come from the [typography tokens](/docs/theming#typography).
+
+<ComponentPreview name="text-variants">
+```kotlin
+KuiText("Display", variant = KuiTextVariant.Display)
+KuiText("Heading", variant = KuiTextVariant.Heading)
+KuiText("Title", variant = KuiTextVariant.Title)
+KuiText("Body", variant = KuiTextVariant.Body)
+KuiText("Label", variant = KuiTextVariant.Label)
+KuiText("Caption", variant = KuiTextVariant.Caption)
+```
+</ComponentPreview>
+
+### Truncation
+
+<ComponentPreview name="text-overflow">
+```kotlin
+KuiText(
+    "A long title that stays on a single line",
+    modifier = Modifier.width(240.dp),
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiText
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The text. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `variant` | `KuiTextVariant` | `KuiTextVariant.Body` | `Display`, `Heading`, `Title`, `Body`, `Label`, or `Caption`. |
+| `color` | `Color` | `Color.Unspecified` | Falls back to the theme foreground. |
+| `textAlign` | `TextAlign?` | `null` | Horizontal alignment. |
+| `maxLines` | `Int` | `Int.MAX_VALUE` | Lines before the text is cut. |
+| `overflow` | `TextOverflow` | `TextOverflow.Clip` | How cut text ends. |
+| `softWrap` | `Boolean` | `true` | Whether long lines wrap. |
+
+## Source
+
+<ComponentSource name="text" />

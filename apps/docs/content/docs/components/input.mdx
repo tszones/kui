@@ -1,0 +1,215 @@
+---
+title: Input
+description: A single-line text field, with a variant that masks passwords.
+---
+
+<ComponentPreview name="input">
+```kotlin
+var email by remember { mutableStateOf("") }
+
+Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    KuiLabel("Email")
+    KuiInput(
+        value = email,
+        onValueChange = { email = it },
+        modifier = Modifier.semantics { contentDescription = "Email" },
+        placeholder = "you@example.com",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+    )
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="input" />
+
+`KuiPasswordInput` is part of the same item.
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.input.KuiInput
+import com.example.app.ui.components.input.KuiPasswordInput
+```
+
+```kotlin
+var name by remember { mutableStateOf("") }
+
+KuiInput(value = name, onValueChange = { name = it })
+```
+
+The field fills the available width and is 36dp tall, the same as a Medium [Button](/docs/components/button). Set the width with `modifier`.
+
+### Value or state
+
+Both fields come in two forms.
+
+| Form | Use it when |
+| --- | --- |
+| `value` and `onValueChange` | The text lives in Compose state or a view model that updates right away. This fits most forms. |
+| `state: TextFieldState` | You control the cursor or selection, or the text is saved asynchronously. |
+
+With `value`, update it directly inside `onValueChange`. If the new text is not in `value` by the next frame, the field goes back to the old one. That is also how you [reject input](#filter-input). A round trip through a database or a delayed flow is too slow for this and drops characters, so use `state` there:
+
+```kotlin
+val search = rememberTextFieldState()
+
+KuiInput(state = search, placeholder = "Search")
+
+LaunchedEffect(search) {
+    snapshotFlow { search.text.toString() }.collect { query -> load(query) }
+}
+```
+
+### Name the field
+
+`KuiLabel` is not linked to the field for screen readers. Set `contentDescription` on the field, as in the first example.
+
+## Examples
+
+### States
+
+<ComponentPreview name="input-states">
+```kotlin
+KuiInput(value = text, onValueChange = { text = it }, placeholder = "Placeholder")
+KuiInput(value = "Read-only value", onValueChange = {}, readOnly = true)
+KuiInput(value = "Disabled value", onValueChange = {}, enabled = false)
+```
+</ComponentPreview>
+
+Read-only text can still be focused, selected, and copied. A focused field shows a 2dp ring.
+
+### Error
+
+`isError` changes the border. `errorDescription` is announced by screen readers and not drawn, so show the message yourself:
+
+<ComponentPreview name="input-error">
+```kotlin
+var email by remember { mutableStateOf("ada.example.com") }
+val invalid = '@' !in email
+
+Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    KuiLabel("Email")
+    KuiInput(
+        value = email,
+        onValueChange = { email = it },
+        modifier = Modifier.semantics { contentDescription = "Email" },
+        isError = invalid,
+        errorDescription = "Enter a valid email address",
+    )
+    if (invalid) {
+        KuiText("Enter a valid email address", variant = KuiTextVariant.Caption)
+    }
+}
+```
+</ComponentPreview>
+
+### Icons and text
+
+<ComponentPreview name="input-icons">
+```kotlin
+val muted = LocalKuiColors.current.mutedForeground
+
+KuiInput(
+    value = handle,
+    onValueChange = { handle = it },
+    leadingIcon = { KuiText("@", color = muted) },
+)
+KuiInput(
+    value = price,
+    onValueChange = { price = it },
+    trailingIcon = { KuiText("USD", color = muted) },
+)
+```
+</ComponentPreview>
+
+### Password
+
+Copy and cut are disabled. `value` holds the real text, not the mask.
+
+<ComponentPreview name="input-password">
+```kotlin
+var password by remember { mutableStateOf("") }
+var visible by remember { mutableStateOf(false) }
+
+KuiPasswordInput(
+    value = password,
+    onValueChange = { password = it },
+    modifier = Modifier.semantics { contentDescription = "Password" },
+    textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.System,
+    trailingIcon = {
+        KuiText(
+            text = if (visible) "Hide" else "Show",
+            modifier = Modifier.clickable(role = Role.Button) { visible = !visible },
+            color = LocalKuiColors.current.mutedForeground,
+        )
+    },
+)
+```
+</ComponentPreview>
+
+`rememberTextFieldState()` writes its text to saved instance state. To keep a password out of it, use `value` or `remember { TextFieldState() }`.
+
+### Filter input
+
+<ComponentPreview name="input-filter">
+```kotlin
+var port by remember { mutableStateOf("1024") }
+
+KuiInput(
+    value = port,
+    onValueChange = { text -> port = text.filter(Char::isDigit) },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+)
+```
+</ComponentPreview>
+
+### Submit on Enter
+
+`onKeyboardAction` runs for the keyboard action on a phone and for Enter on a hardware keyboard:
+
+```kotlin
+KuiPasswordInput(
+    value = password,
+    onValueChange = { password = it },
+    onKeyboardAction = { signIn() },
+)
+```
+
+## API Reference
+
+### KuiInput
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `String` | Required | The text to show. |
+| `onValueChange` | `(String) -> Unit` | Required | Called with the full text after each edit. |
+| `state` | `TextFieldState` | Required | Replaces `value` and `onValueChange` in the second form. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `enabled` | `Boolean` | `true` | Dims the field and blocks focus when false. |
+| `readOnly` | `Boolean` | `false` | Allows focus and selection but no edits. |
+| `isError` | `Boolean` | `false` | Draws the border in `destructive` and marks the field as invalid. |
+| `errorDescription` | `String` | `"Invalid input"` | Announced by screen readers while `isError` is true. |
+| `placeholder` | `String?` | `null` | Shown while the text is empty. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the text. |
+| `trailingIcon` | `(@Composable () -> Unit)?` | `null` | Content after the text. |
+| `inputTransformation` | `InputTransformation?` | `null` | Filters or changes edits before they reach the text. |
+| `outputTransformation` | `OutputTransformation?` | `null` | Changes only how the text is displayed. |
+| `keyboardOptions` | `KeyboardOptions` | `KeyboardOptions.Default` | Keyboard type, action, capitalization, and auto-correct. |
+| `onKeyboardAction` | `KeyboardActionHandler?` | `null` | Runs for the keyboard action and for Enter. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus and hover. |
+
+### KuiPasswordInput
+
+Takes the parameters of `KuiInput` except `outputTransformation`, and one more:
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `textObfuscationMode` | `TextObfuscationMode` | `TextObfuscationMode.System` | `System` follows the platform setting for showing the last character, `Hidden` never shows it, `Visible` shows all text. |
+
+`keyboardOptions` defaults to `KuiPasswordKeyboardOptions`, a password keyboard without auto-correct. Use its `copy` to change it.
+
+## Source
+
+<ComponentSource name="input" />

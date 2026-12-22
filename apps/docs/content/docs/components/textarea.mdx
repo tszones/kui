@@ -1,0 +1,115 @@
+---
+title: Textarea
+description: A text field for several lines that grows with its content.
+---
+
+<ComponentPreview name="textarea">
+```kotlin
+var notes by remember { mutableStateOf("") }
+
+Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    KuiLabel("Notes")
+    KuiTextarea(
+        value = notes,
+        onValueChange = { notes = it },
+        modifier = Modifier.semantics { contentDescription = "Notes" },
+        placeholder = "Anything we should know?",
+    )
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="textarea" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.textarea.KuiTextarea
+```
+
+```kotlin
+var notes by remember { mutableStateOf("") }
+
+KuiTextarea(value = notes, onValueChange = { notes = it })
+```
+
+Enter inserts a line break. Tab and Shift+Tab move focus and never insert a tab character.
+
+### Value or state
+
+Use `value` and `onValueChange` when the text lives in state that updates right away. Use the `TextFieldState` form to control the cursor, or when a draft is saved asynchronously:
+
+```kotlin
+val draft = rememberTextFieldState(initialText = "Hello")
+
+KuiTextarea(state = draft)
+```
+
+The rules are the same as for [Input](/docs/components/input#value-or-state).
+
+## Examples
+
+### States
+
+<ComponentPreview name="textarea-states">
+```kotlin
+KuiTextarea(
+    value = text,
+    onValueChange = { text = it },
+    isError = true,
+    errorDescription = "Write at least one sentence",
+    minLines = 2,
+)
+KuiTextarea(value = "Read-only value", onValueChange = {}, readOnly = true, minLines = 2)
+KuiTextarea(value = "Disabled value", onValueChange = {}, enabled = false, minLines = 2)
+```
+</ComponentPreview>
+
+`errorDescription` is announced by screen readers and not drawn. Show the message below the field yourself.
+
+### Height
+
+The height starts at `minLines`, grows up to `maxLines`, and then the text scrolls.
+
+<ComponentPreview name="textarea-lines">
+```kotlin
+KuiTextarea(
+    value = message,
+    onValueChange = { message = it },
+    placeholder = "Grows from 2 to 4 lines",
+    minLines = 2,
+    maxLines = 4,
+)
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiTextarea
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `String` | Required | The text to show. |
+| `onValueChange` | `(String) -> Unit` | Required | Called with the full text after each edit. |
+| `state` | `TextFieldState` | Required | Replaces `value` and `onValueChange` in the second form. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `enabled` | `Boolean` | `true` | Dims the field and blocks focus when false. |
+| `readOnly` | `Boolean` | `false` | Allows focus and selection but no edits. |
+| `isError` | `Boolean` | `false` | Draws the border in `destructive` and marks the field as invalid. |
+| `errorDescription` | `String` | `"Invalid input"` | Announced by screen readers while `isError` is true. |
+| `placeholder` | `String?` | `null` | Shown while the text is empty. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the text. |
+| `trailingIcon` | `(@Composable () -> Unit)?` | `null` | Content after the text. |
+| `inputTransformation` | `InputTransformation?` | `null` | Filters or changes edits before they reach the text. |
+| `outputTransformation` | `OutputTransformation?` | `null` | Changes only how the text is displayed. |
+| `keyboardOptions` | `KeyboardOptions` | `KeyboardOptions.Default` | Keyboard type, action, capitalization, and auto-correct. |
+| `onKeyboardAction` | `KeyboardActionHandler?` | `null` | Runs for an action set in `keyboardOptions`, such as Send. |
+| `minLines` | `Int` | `3` | Smallest visible height, in lines. |
+| `maxLines` | `Int` | `Int.MAX_VALUE` | Largest visible height, in lines. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus and hover. |
+
+## Source
+
+<ComponentSource name="textarea" />

@@ -1,0 +1,106 @@
+---
+title: RadioGroup
+description: Picks exactly one option from a short list.
+---
+
+<ComponentPreview name="radio-group">
+```kotlin
+var plan by remember { mutableStateOf("Pro") }
+
+KuiRadioGroup(modifier = Modifier.semantics { contentDescription = "Plan" }) {
+    listOf("Free", "Pro", "Team").forEach { option ->
+        RadioRow(option, selected = plan == option, onClick = { plan = option })
+    }
+}
+```
+</ComponentPreview>
+
+`RadioRow` is defined under [Usage](#usage).
+
+## Installation
+
+<Installation name="radio-group" />
+
+The preview above also uses [Label](/docs/components/label).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.radiogroup.KuiRadioButton
+import com.example.app.ui.components.radiogroup.KuiRadioGroup
+```
+
+`KuiRadioGroup` spaces the options and marks them as one group. You keep the selected value. Make each row clickable, so the label is part of the target and names the option for screen readers:
+
+```kotlin
+@Composable
+fun RadioRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier.selectable(
+            selected = selected,
+            interactionSource = source,
+            indication = null,
+            enabled = enabled,
+            role = Role.RadioButton,
+            onClick = onClick,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KuiRadioButton(
+            selected = selected,
+            onClick = null,
+            enabled = enabled,
+            interactionSource = source,
+        )
+        KuiLabel(label, enabled = enabled)
+    }
+}
+```
+
+With `onClick = null` the radio button only draws its state. Sharing the `interactionSource` lets it show the focus ring when the row has keyboard focus.
+
+Tab moves from option to option and Space selects one. Arrow keys do not change the selection.
+
+## Examples
+
+### States
+
+<ComponentPreview name="radio-group-states">
+```kotlin
+KuiRadioGroup {
+    RadioRow("Selected", selected = option == 0, onClick = { option = 0 })
+    RadioRow("Unselected", selected = option == 1, onClick = { option = 1 })
+    RadioRow("Disabled", selected = false, onClick = {}, enabled = false)
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiRadioGroup
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the group. |
+| `content` | `@Composable ColumnScope.() -> Unit` | Required | The options, usually one row each. |
+
+### KuiRadioButton
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Boolean` | Required | Whether this option is selected. |
+| `onClick` | `(() -> Unit)?` | Required | Called on click or Space. With `null`, the radio button only draws its state. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the radio button. |
+| `enabled` | `Boolean` | `true` | Dims the radio button and ignores input when false. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Where focus is observed. Pass the row's source when the row owns the selection. |
+
+## Source
+
+<ComponentSource name="radio-group" />

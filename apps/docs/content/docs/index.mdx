@@ -1,0 +1,51 @@
+---
+title: Introduction
+description: Compose Multiplatform components that live in your repository, not behind a version number.
+---
+
+These are restrained, Material-free components for Compose Multiplatform. You do not add them as a library. You run a command, the Kotlin source is copied into your project, and from then on it is your code.
+
+```kotlin
+KuiTheme {
+    KuiCard {
+        KuiCardHeader {
+            KuiCardTitle("Create project")
+            KuiCardDescription("Pick a name and a region.")
+        }
+        KuiCardFooter {
+            KuiButton(onClick = { create() }) {
+                KuiButtonText("Create")
+            }
+        }
+    }
+}
+```
+
+## Why own the source
+
+- **Change anything.** Adjust a radius, rename a variant, or delete what you do not use. There is no wrapper to fight.
+- **Upgrade on your terms.** Nothing changes underneath you. The CLI never overwrites a file you have edited.
+- **Read what runs.** Each component is a small file built on Compose Foundation, with no Material dependency.
+
+## What is included
+
+- [Components](/docs/components) for actions, forms, status, layout, and text, written in `commonMain`.
+- A [theme](/docs/theming) of semantic colors, type, radius, spacing, and motion, with light and dark built in.
+- A [CLI](/docs/cli) that copies a component together with everything it depends on.
+- A [registry](/docs/architecture#registry-items) that describes every item in JSON.
+
+## Status
+
+This is v0.1, and the API can still change.
+
+| Area | State |
+| --- | --- |
+| Components | Covered by JVM tests |
+| Desktop | Runs in the Showcase app, checked on Linux |
+| Android, iOS | Compiled only, not yet run on a device or simulator |
+| Phone keyboards, input methods, and screen readers | Not yet tested on a device |
+| CLI | Tested on Linux, not on macOS or Windows. <CliStatus /> |
+
+## Next steps
+
+[Set up the CLI](/docs/installation), then add your first [component](/docs/components).

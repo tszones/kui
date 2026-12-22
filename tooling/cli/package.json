@@ -1,0 +1,38 @@
+{
+  "name": "kui-kt",
+  "version": "0.1.0",
+  "description": "Copies Kui components for Kotlin and Compose Multiplatform into your project as source you own.",
+  "keywords": [
+    "kotlin",
+    "compose",
+    "compose-multiplatform",
+    "kotlin-multiplatform",
+    "jetpack-compose",
+    "components",
+    "ui",
+    "cli"
+  ],
+  "homepage": "https://kui.tszones.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tszones/kui.git",
+    "directory": "tooling/cli"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "kui": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.js",
+    "prepack": "bun run build"
+  }
+}

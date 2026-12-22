@@ -1,0 +1,111 @@
+---
+title: IconButton
+description: A square button for a single icon, with a label for screen readers.
+---
+
+<ComponentPreview name="icon-button">
+```kotlin
+KuiIconButton(contentDescription = "Add", onClick = { add() }) {
+    Glyph(PlusIcon)
+}
+KuiIconButton(
+    contentDescription = "Search",
+    onClick = { search() },
+    variant = KuiIconButtonVariant.Outline,
+) {
+    Glyph(SearchIcon)
+}
+KuiIconButton(
+    contentDescription = "More",
+    onClick = { openMenu() },
+    variant = KuiIconButtonVariant.Ghost,
+) {
+    Glyph(MoreIcon)
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="icon-button" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.iconbutton.KuiIconButton
+import com.example.app.ui.components.iconbutton.KuiIconButtonSize
+import com.example.app.ui.components.iconbutton.KuiIconButtonVariant
+import com.example.app.ui.components.iconbutton.LocalKuiIconButtonContentColor
+```
+
+Bring any icon set. This small helper draws an `ImageVector` in the color the button provides, and the examples on this page use it:
+
+```kotlin
+@Composable
+fun Glyph(icon: ImageVector) {
+    Image(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+        colorFilter = ColorFilter.tint(LocalKuiIconButtonContentColor.current),
+    )
+}
+```
+
+## Examples
+
+### Variants
+
+<ComponentPreview name="icon-button-variants">
+```kotlin
+KuiIconButton("Add", onClick = {}) { Glyph(PlusIcon) }
+KuiIconButton("Copy", onClick = {}, variant = KuiIconButtonVariant.Secondary) { Glyph(CopyIcon) }
+KuiIconButton("Edit", onClick = {}, variant = KuiIconButtonVariant.Outline) { Glyph(EditIcon) }
+KuiIconButton("Notifications", onClick = {}, variant = KuiIconButtonVariant.Ghost) { Glyph(BellIcon) }
+KuiIconButton("Delete", onClick = {}, variant = KuiIconButtonVariant.Destructive) { Glyph(TrashIcon) }
+```
+</ComponentPreview>
+
+### Sizes
+
+<ComponentPreview name="icon-button-sizes">
+```kotlin
+KuiIconButton(
+    contentDescription = "Archive",
+    onClick = {},
+    variant = KuiIconButtonVariant.Outline,
+    size = KuiIconButtonSize.Small, // or Medium, Large
+) {
+    Glyph(ArchiveIcon)
+}
+```
+</ComponentPreview>
+
+### States
+
+<ComponentPreview name="icon-button-states">
+```kotlin
+KuiIconButton("Add", onClick = {}, enabled = false) { Glyph(PlusIcon) }
+KuiIconButton("Syncing", onClick = {}, loading = true) { Glyph(SyncIcon) }
+KuiIconButton("Syncing", onClick = {}, variant = KuiIconButtonVariant.Outline, loading = true) { Glyph(SyncIcon) }
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiIconButton
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `contentDescription` | `String` | Required | What the button does, read aloud by screen readers. |
+| `onClick` | `() -> Unit` | Required | Called when the button is pressed. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the outer container. |
+| `variant` | `KuiIconButtonVariant` | `KuiIconButtonVariant.Default` | `Default`, `Secondary`, `Outline`, `Ghost`, or `Destructive`. |
+| `size` | `KuiIconButtonSize` | `KuiIconButtonSize.Medium` | `Small` (32dp), `Medium` (36dp), or `Large` (40dp). |
+| `enabled` | `Boolean` | `true` | Dims the button and ignores clicks when false. |
+| `loading` | `Boolean` | `false` | Replaces the icon with a spinner and ignores clicks. |
+| `content` | `@Composable () -> Unit` | Required | The icon. |
+
+## Source
+
+<ComponentSource name="icon-button" />

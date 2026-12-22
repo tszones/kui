@@ -1,0 +1,15 @@
+import { cn } from "@/lib/cn";
+import { CopyButton } from "./copy-button";
+
+/** A shell command on one line, such as `kui add button`. */
+export function Command({ children, className }: { children: string; className?: string }) {
+  return (
+    <div className={cn("not-prose my-4 flex items-center rounded-xl border bg-code py-1.5 pr-2 pl-4 font-mono text-[13px]", className)}>
+      <code tabIndex={0} className="fd-scroll-container flex-1 overflow-x-auto py-1 whitespace-pre">
+        <span aria-hidden="true" className="mr-2.5 text-muted-foreground select-none">$</span>
+        {children}
+      </code>
+      <CopyButton text={children} label="Copy command" />
+    </div>
+  );
+}

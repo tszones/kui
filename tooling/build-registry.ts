@@ -1,0 +1,281 @@
+#!/usr/bin/env bun
+
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateIndex, validateItem } from "./cli/src/registry";
+
+type SourceFile = {
+  path: string;
+  target: string;
+  type?: string;
+};
+
+type SourceItem = {
+  name: string;
+  title: string;
+  description: string;
+  type: string;
+  category?: string;
+  dependencies?: string[];
+  registryDependencies?: string[];
+  files: SourceFile[];
+  [key: string]: unknown;
+};
+
+type SourceRegistry = {
+  name: string;
+  version: string;
+  style?: string;
+  description?: string;
+  items: SourceItem[];
+};
+
+type OutputFile = {
+  path: string;
+  target: string;
+  type?: string;
+  content?: string;
+};
+
+type OutputItem = {
+  name: string;
+  title: string;
+  description: string;
+  type: string;
+  category?: string;
+  dependencies: string[];
+  registryDependencies: string[];
+  files: OutputFile[];
+  [key: string]: unknown;
+};
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+function argValue(flag: string): string | undefined {
+  const index = process.argv.indexOf(flag);
+  if (index >= 0) {
+    const value = process.argv[index + 1];
+    if (!value || value.startsWith("--")) fail(`${flag} requires a value`);
+    return value;
+  }
+  const prefix = `${flag}=`;
+  const match = process.argv.find((arg) => arg.startsWith(prefix));
+  return match ? match.slice(prefix.length) : undefined;
+}
+
+const sourceRoot = resolve(argValue("--source") ?? resolve(repoRoot, "registry"));
+const outDir = resolve(argValue("--out") ?? resolve(repoRoot, "dist/registry"));
+const checkOnly = process.argv.includes("--check");
+
+function fail(message: string): never {
+  console.error(`registry:build: ${message}`);
+  process.exit(1);
+}
+
+function isInside(parent: string, child: string): boolean {
+  const rel = relative(parent, child);
+  return rel === "" || (!rel.startsWith("..") && !rel.startsWith(sep) && rel !== "..");
+}
+
+const registryPath = resolve(sourceRoot, "registry.json");
+if (!existsSync(registryPath)) fail(`missing registry.json at ${registryPath}`);
+
+let sourceRegistry: SourceRegistry;
+try {
+  sourceRegistry = JSON.parse(readFileSync(registryPath, "utf8")) as SourceRegistry;
+} catch (error) {
+  fail(`invalid JSON in ${registryPath}: ${(error as Error).message}`);
+}
+
+if (!sourceRegistry || !Array.isArray(sourceRegistry.items)) {
+  fail(`${registryPath} must contain an items array`);
+}
+
+const names = new Set<string>();
+for (const item of sourceRegistry.items) {
+  if (!item || typeof item.name !== "string" || item.name.trim() === "") {
+    fail("every registry item needs a non-empty name");
+  }
+  if (names.has(item.name)) fail(`duplicate item name "${item.name}"`);
+  names.add(item.name);
+}
+
+const itemsByName = new Map(sourceRegistry.items.map((item) => [item.name, item]));
+
+for (const item of sourceRegistry.items) {
+  for (const dependency of item.registryDependencies ?? []) {
+    if (!itemsByName.has(dependency)) {
+      fail(`item "${item.name}" depends on unknown registry item "${dependency}"`);
+    }
+  }
+}
+
+const visiting = new Set<string>();
+const visited = new Set<string>();
+
+function assertAcyclic(name: string, trail: string[]): void {
+  if (visited.has(name)) return;
+  if (visiting.has(name)) {
+    fail(`dependency cycle: ${[...trail, name].join(" -> ")}`);
+  }
+  visiting.add(name);
+  const item = itemsByName.get(name)!;
+  for (const dependency of item.registryDependencies ?? []) {
+    assertAcyclic(dependency, [...trail, name]);
+  }
+  visiting.delete(name);
+  visited.add(name);
+}
+
+for (const name of [...names].sort()) assertAcyclic(name, []);
+
+function baseMetadata(item: SourceItem): Record<string, unknown> {
+  const { files: _files, ...metadata } = item;
+  return metadata;
+}
+
+function sortKeys(record: Record<string, unknown>): Record<string, unknown> {
+  const ordered: Record<string, unknown> = {};
+  for (const key of [
+    "name",
+    "title",
+    "description",
+    "type",
+    "category",
+    "dependencies",
+    "registryDependencies",
+    "variants",
+    "sizes",
+    "platforms",
+  ]) {
+    if (key in record && record[key] !== undefined) ordered[key] = record[key];
+  }
+  for (const key of Object.keys(record).sort()) {
+    if (!(key in ordered) && record[key] !== undefined) ordered[key] = record[key];
+  }
+  return ordered;
+}
+
+const outputItems: OutputItem[] = [];
+const builtFiles = new Map<string, string>();
+
+for (const item of [...sourceRegistry.items].sort((a, b) => a.name.localeCompare(b.name))) {
+  const files: OutputFile[] = [];
+  for (const file of [...item.files].sort((a, b) => a.path.localeCompare(b.path))) {
+    if (typeof file.target !== "string" || file.target.trim() === "") {
+      fail(`item "${item.name}" has a file without target`);
+    }
+    if (file.target.startsWith("/") || file.target.split(/[\\/]/).includes("..")) {
+      fail(`item "${item.name}" has unsafe target "${file.target}"`);
+    }
+    const sourcePath = resolve(sourceRoot, file.path);
+    if (!isInside(sourceRoot, sourcePath)) {
+      fail(`item "${item.name}" file path escapes registry: ${file.path}`);
+    }
+    if (!existsSync(sourcePath)) {
+      fail(`item "${item.name}" is missing file ${file.path} (${sourcePath})`);
+    }
+    const content = readFileSync(sourcePath, "utf8");
+    files.push({
+      path: file.path,
+      target: file.target,
+      ...(file.type !== undefined ? { type: file.type } : {}),
+      content,
+    });
+  }
+  const metadata = sortKeys(baseMetadata(item)) as Record<string, unknown>;
+  const outputItem: OutputItem = {
+    ...(metadata as Omit<OutputItem, "name" | "title" | "description" | "type">),
+    name: item.name,
+    title: item.title,
+    description: item.description,
+    type: item.type,
+    ...(item.category !== undefined ? { category: item.category } : {}),
+    dependencies: item.dependencies ?? [],
+    registryDependencies: item.registryDependencies ?? [],
+    files,
+  };
+  outputItems.push(outputItem);
+}
+
+const index = {
+  schemaVersion: 1,
+  name: sourceRegistry.name,
+  version: sourceRegistry.version,
+  ...(sourceRegistry.style !== undefined ? { style: sourceRegistry.style } : {}),
+  ...(sourceRegistry.description !== undefined
+    ? { description: sourceRegistry.description }
+    : {}),
+  items: outputItems.map((item) => {
+    const { name, title, description, type, category, dependencies, registryDependencies } = item;
+    const entry: Record<string, unknown> = {
+      name,
+      title,
+      description,
+      type,
+      ...(category !== undefined ? { category } : {}),
+      dependencies,
+      registryDependencies,
+      files: item.files.map((file) => ({
+        path: file.path,
+        target: file.target,
+        ...(file.type !== undefined ? { type: file.type } : {}),
+      })),
+    };
+    for (const key of ["variants", "sizes", "platforms"]) {
+      if (key in item) entry[key] = item[key];
+    }
+    return entry;
+  }),
+};
+
+const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+
+builtFiles.set("index.json", json(index));
+for (const item of outputItems) {
+  builtFiles.set(`${item.name}.json`, json(item));
+}
+
+// Apply the same rules as the CLI, so nothing is published that it would refuse.
+try {
+  validateIndex(index, "index.json");
+  for (const item of outputItems) validateItem(item, item.name, `${item.name}.json`);
+} catch (error) {
+  fail((error as Error).message);
+}
+
+if (checkOnly) {
+  for (const [name, expected] of builtFiles) {
+    const path = resolve(outDir, name);
+    if (!existsSync(path)) fail(`missing build output ${name} in ${outDir}`);
+    if (readFileSync(path, "utf8") !== expected) {
+      fail(`build output ${name} in ${outDir} is out of date`);
+    }
+  }
+  const existing = new Set(
+    readdirSync(outDir).filter((name) => name.endsWith(".json")),
+  );
+  for (const name of existing) {
+    if (!builtFiles.has(name)) fail(`unexpected build output ${name} in ${outDir}`);
+  }
+  console.log(`Registry build artifacts match source (${builtFiles.size} files).`);
+} else {
+  // The output directory is replaced, so only accept an empty one or a previous build.
+  if (existsSync(outDir)) {
+    const entries = readdirSync(outDir);
+    const isPreviousBuild =
+      entries.includes("index.json") && entries.every((name) => name.endsWith(".json"));
+    if (entries.length > 0 && !isPreviousBuild) {
+      fail(`refusing to replace ${outDir}: it contains files that are not registry artifacts`);
+    }
+  }
+  if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
+  mkdirSync(outDir, { recursive: true });
+  for (const [name, content] of builtFiles) {
+    writeFileSync(resolve(outDir, name), content);
+  }
+  console.log(
+    `Built registry (${outputItems.length} items) into ${relative(process.cwd(), outDir) || "."}`,
+  );
+}

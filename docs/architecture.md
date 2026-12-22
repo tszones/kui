@@ -1,0 +1,55 @@
+# Architecture
+
+Component source is written once, in `core/ui`, and copied twice: into `registry/` by a script, and from there into a user's project by the CLI.
+
+```text
+core/ui  →  registry  →  kui add  →  the user's project
+```
+
+## Parts
+
+- `core/ui`: the Kotlin Multiplatform module where components are developed and tested, in the `dev.kui` package. User projects do not depend on it.
+- `registry/`: the files that are distributed, and `registry.json`. `dependencies` are Gradle modules; `registryDependencies` are other items.
+- `tooling/sync-registry.ts`: copies `core/ui` into `registry/`, or compares them with `--check`.
+- `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
+- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`.
+- `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
+- `apps/showcase`: a Compose for Desktop app with every component.
+
+## Theme
+
+`KuiTheme(appearance, colors, radius, spacing, motion, typography, content)` provides five CompositionLocals: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, and `KuiTypography`.
+
+- Without `colors`, `Light` uses `neutralLightColors()`, `Dark` uses `neutralDarkColors()`, and `System` follows `isSystemInDarkTheme()`. With `colors`, that palette is used as it is.
+- Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
+
+## Components
+
+- Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
+- `KuiInput` is at least 36dp high, like a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
+- `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
+- In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
+- Checkbox, Switch, and RadioButton draw a 2dp focus ring 2dp outside the control. With a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.
+
+### Text fields with `value` and `onValueChange`
+
+Compose 1.13.0 deprecates `BasicTextField(value, onValueChange)`, so the fields are built on `TextFieldState`. `KuiControlledText` in `KuiTextFieldSupport.kt` adds the `value` / `onValueChange` form on top:
+
+- Each edit is reported once. If the caller still passes a different `value` on the next frame, the field goes back to `value`.
+- An edit that has not been reported yet is never replaced by an old `value`, so fast typing loses nothing.
+- A replacement from outside changes only the part that differs, which keeps the cursor in place. It also clears the undo history.
+- Edits are reported before an input method action runs, so a submit handler reads the latest text.
+
+As with the old API, `value` must be updated synchronously in `onValueChange`. If the text lives in asynchronous state, use the overload that takes a `TextFieldState`.
+
+## Versions
+
+| Tool | Version |
+| --- | --- |
+| JDK | 17 |
+| Kotlin | 2.5.0 |
+| Compose Multiplatform | 1.13.0 |
+| Gradle | 9.8.1 |
+| Android Gradle Plugin | 9.4.1 |
+
+The Android target uses `com.android.kotlin.multiplatform.library` with a `kotlin { android { ... } }` block.

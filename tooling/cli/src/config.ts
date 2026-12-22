@@ -1,0 +1,88 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { parseConfigDir } from "./paths";
+import { createPackageMapping } from "./rewrite";
+
+export type KuiConfig = {
+  style: string;
+  platform: string;
+  package?: string;
+  sourceDir: string;
+  componentsDir: string;
+  themeDir: string;
+  registry?: string;
+};
+
+export const configFileName = "kui.json";
+
+export const defaultConfig: KuiConfig = {
+  style: "neutral",
+  platform: "multiplatform",
+  sourceDir: "composeApp/src/commonMain/kotlin",
+  componentsDir: "ui/components",
+  themeDir: "ui/theme",
+};
+
+function readConfigObject(projectRoot: string): Record<string, unknown> | null {
+  const configPath = resolve(projectRoot, configFileName);
+  if (!existsSync(configPath)) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(configPath, "utf8"));
+  } catch (error) {
+    throw new Error(`Could not parse ${configPath}: ${(error as Error).message}`);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error(`${configPath} must contain a JSON object.`);
+  }
+  const record = parsed as Record<string, unknown>;
+  if (record.registry !== undefined && typeof record.registry !== "string") {
+    throw new Error(`${configPath} has a non-string "registry" field.`);
+  }
+  return record;
+}
+
+/** The configured registry, if there is a kui.json at all. */
+export function readConfiguredRegistry(projectRoot: string): string | undefined {
+  return readConfigObject(projectRoot)?.registry as string | undefined;
+}
+
+export function readConfig(projectRoot: string): KuiConfig {
+  const record = readConfigObject(projectRoot);
+  if (!record) {
+    throw new Error(
+      `No ${configFileName} found in ${projectRoot}.\nRun \`kui init\` first to create it.`,
+    );
+  }
+  for (const key of ["style", "platform", "sourceDir", "componentsDir", "themeDir"] as const) {
+    const value = record[key];
+    if (typeof value !== "string" || value.trim() === "") {
+      throw new Error(`${configFileName} is missing a non-empty "${key}" string.`);
+    }
+  }
+  if (record.package !== undefined && typeof record.package !== "string") {
+    throw new Error(`${configFileName} has a non-string "package" field.`);
+  }
+  const config = record as unknown as KuiConfig;
+  for (const key of ["sourceDir", "componentsDir", "themeDir"] as const) {
+    parseConfigDir(config[key], key);
+  }
+  if (config.package !== undefined) createPackageMapping({ ...config, package: config.package });
+  return config;
+}
+
+/** Writes a new kui.json. Returns false, leaving it alone, if the path is taken. */
+export function writeNewConfig(projectRoot: string, config: KuiConfig): boolean {
+  try {
+    // "wx" is O_CREAT | O_EXCL: it never overwrites and never follows a link.
+    writeFileSync(
+      resolve(projectRoot, configFileName),
+      `${JSON.stringify(config, null, 2)}\n`,
+      { flag: "wx" },
+    );
+    return true;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
+    throw error;
+  }
+}

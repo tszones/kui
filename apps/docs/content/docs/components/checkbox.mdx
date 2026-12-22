@@ -1,0 +1,121 @@
+---
+title: Checkbox
+description: Turns one option on or off, alone or in a list.
+---
+
+<ComponentPreview name="checkbox">
+```kotlin
+var checked by remember { mutableStateOf(true) }
+val source = remember { MutableInteractionSource() }
+
+Row(
+    modifier = Modifier.toggleable(
+        value = checked,
+        interactionSource = source,
+        indication = null,
+        role = Role.Checkbox,
+        onValueChange = { checked = it },
+    ),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    KuiCheckbox(checked = checked, onCheckedChange = null, interactionSource = source)
+    KuiLabel("Remember me")
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="checkbox" />
+
+The preview above also uses [Label](/docs/components/label).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.checkbox.KuiCheckbox
+```
+
+The box is 16dp, which is small to hit. Make the whole row clickable, as in the first example:
+
+- The row has the `toggleable` modifier, so the label is part of the target and names the checkbox for screen readers.
+- `onCheckedChange = null` leaves the checkbox to draw its state only.
+- Sharing one `interactionSource` lets the checkbox show the focus ring when the row has keyboard focus.
+
+A reusable version, used by the examples below:
+
+```kotlin
+@Composable
+fun CheckboxRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+) {
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier.toggleable(
+            value = checked,
+            interactionSource = source,
+            indication = null,
+            enabled = enabled,
+            role = Role.Checkbox,
+            onValueChange = onCheckedChange,
+        ),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KuiCheckbox(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            interactionSource = source,
+        )
+        KuiLabel(label, enabled = enabled)
+    }
+}
+```
+
+## Examples
+
+### States
+
+<ComponentPreview name="checkbox-states">
+```kotlin
+CheckboxRow("Checked", checked = first, onCheckedChange = { first = it })
+CheckboxRow("Unchecked", checked = second, onCheckedChange = { second = it })
+CheckboxRow("Disabled, checked", checked = true, onCheckedChange = {}, enabled = false)
+CheckboxRow("Disabled, unchecked", checked = false, onCheckedChange = {}, enabled = false)
+```
+</ComponentPreview>
+
+### Without a label
+
+In a table row there may be no text beside the box. Pass `onCheckedChange` and describe the checkbox:
+
+<ComponentPreview name="checkbox-alone">
+```kotlin
+KuiCheckbox(
+    checked = selected,
+    onCheckedChange = { selected = it },
+    modifier = Modifier.semantics { contentDescription = "Select row" },
+)
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiCheckbox
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `Boolean` | Required | Whether the box is checked. |
+| `onCheckedChange` | `((Boolean) -> Unit)?` | Required | Called with the new value on click or Space. With `null`, the checkbox only draws its state. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the checkbox. |
+| `enabled` | `Boolean` | `true` | Dims the checkbox and ignores input when false. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Where focus is observed. Pass the row's source when the row owns the toggle. |
+
+## Source
+
+<ComponentSource name="checkbox" />

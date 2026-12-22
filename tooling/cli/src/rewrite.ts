@@ -1,0 +1,86 @@
+import { parseConfigDir } from "./paths";
+
+/** Hard keywords cannot be used as a bare package segment. */
+const kotlinHardKeywords = new Set([
+  "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in",
+  "interface", "is", "null", "object", "package", "return", "super", "this", "throw",
+  "true", "try", "typealias", "typeof", "val", "var", "when", "while",
+]);
+
+export type PackageMapping = {
+  root: string;
+  /** Replaces `dev.kui.components`. */
+  components: string;
+  /** Replaces `dev.kui.theme`. */
+  theme: string;
+};
+
+function packageSegmentProblem(segment: string): string | null {
+  if (segment === "") return "it has an empty segment";
+  if (!/^[\p{L}_][\p{L}\p{Nd}_]*$/u.test(segment)) {
+    return `"${segment}" is not a valid Kotlin identifier`;
+  }
+  if (/^_+$/.test(segment)) return `"${segment}" is reserved in Kotlin`;
+  if (kotlinHardKeywords.has(segment)) return `"${segment}" is a Kotlin keyword`;
+  return null;
+}
+
+export function validatePackageName(name: string): void {
+  for (const segment of name.split(".")) {
+    const problem = packageSegmentProblem(segment);
+    if (problem) {
+      throw new Error(
+        `Invalid package ${JSON.stringify(name)}: ${problem}. Use a name such as com.example.app.`,
+      );
+    }
+  }
+}
+
+export function createPackageMapping(config: {
+  package: string;
+  componentsDir: string;
+  themeDir: string;
+}): PackageMapping {
+  validatePackageName(config.package);
+  const toPackage = (key: "componentsDir" | "themeDir") => {
+    const segments = parseConfigDir(config[key], key);
+    for (const segment of segments) {
+      const problem = packageSegmentProblem(segment);
+      if (problem) {
+        throw new Error(
+          `kui.json "${key}" (${JSON.stringify(config[key])}) cannot be part of a Kotlin package: ` +
+            `${problem}. Rename the directory, or remove "package" to keep dev.kui.*.`,
+        );
+      }
+    }
+    return [config.package, ...segments].join(".");
+  };
+  return {
+    root: config.package,
+    components: toPackage("componentsDir"),
+    theme: toPackage("themeDir"),
+  };
+}
+
+const kuiReference =
+  /(?<![\p{L}\p{N}_$.`])dev\.kui(?![\p{L}\p{N}_])(?:\.(components|theme)(?![\p{L}\p{N}_]))?/gu;
+
+/**
+ * Rewrites every `dev.kui.components` / `dev.kui.theme` reference (package
+ * declaration, imports, qualified names, KDoc links, strings) in one pass, so
+ * the result never depends on what the user's own package is called. Any other
+ * `dev.kui` reference has no destination and is an error.
+ */
+export function rewritePackage(source: string, mapping: PackageMapping, label: string): string {
+  return source.replace(
+    kuiReference,
+    (match: string, root: "components" | "theme" | undefined, offset: number) => {
+      if (root) return mapping[root];
+      const line = source.slice(0, offset).split("\n").length;
+      throw new Error(
+        `Cannot rewrite ${label}:${line} to package ${mapping.root}: only dev.kui.components ` +
+          `and dev.kui.theme can be mapped, found "${match}".`,
+      );
+    },
+  );
+}

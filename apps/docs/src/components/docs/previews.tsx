@@ -1,0 +1,455 @@
+import { Archive, Bell, Copy, Ellipsis, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
+import {
+  KuiBadge,
+  KuiButton,
+  KuiCard,
+  KuiCardContent,
+  KuiCardDescription,
+  KuiCardFooter,
+  KuiCardHeader,
+  KuiCardTitle,
+  KuiCheckbox,
+  KuiIconButton,
+  KuiInput,
+  KuiLabel,
+  KuiPasswordInput,
+  KuiRadioButton,
+  KuiRadioGroup,
+  KuiSeparator,
+  KuiSurface,
+  KuiSwitch,
+  KuiText,
+  KuiTextarea,
+  KuiToggleRow,
+} from "@/components/kui";
+
+function Row({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap items-center justify-center gap-3">{children}</div>;
+}
+
+function ProjectCard() {
+  return (
+    <KuiCard className="max-w-90">
+      <KuiCardHeader>
+        <KuiCardTitle>Create project</KuiCardTitle>
+        <KuiCardDescription>Pick a name and a region. You can change both later.</KuiCardDescription>
+      </KuiCardHeader>
+      <KuiCardContent>
+        <KuiText>New projects start on the Neutral theme.</KuiText>
+      </KuiCardContent>
+      <KuiSeparator />
+      <KuiCardFooter>
+        <KuiButton variant="outline" size="small">Cancel</KuiButton>
+        <KuiButton size="small">Create</KuiButton>
+      </KuiCardFooter>
+    </KuiCard>
+  );
+}
+
+function Stack({ children }: { children: ReactNode }) {
+  return <div className="flex w-full max-w-80 flex-col gap-4">{children}</div>;
+}
+
+/** A label above a field, 8px apart. */
+function Field({ label, disabled, error, children }: { label: string; disabled?: boolean; error?: string; children: (id: string) => ReactNode }) {
+  const id = useId();
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <KuiLabel htmlFor={id} disabled={disabled}>{label}</KuiLabel>
+      {children(id)}
+      {error ? <KuiText variant="caption">{error}</KuiText> : null}
+    </div>
+  );
+}
+
+function EmailError() {
+  const [value, setValue] = useState("ada.example.com");
+  const invalid = !value.includes("@");
+  return (
+    <Field label="Email" error={invalid ? "Enter a valid email address" : undefined}>
+      {(id) => <KuiInput id={id} value={value} onChange={(event) => setValue(event.target.value)} error={invalid} />}
+    </Field>
+  );
+}
+
+function PasswordToggle() {
+  const [visible, setVisible] = useState(false);
+  return (
+    <Field label="Password">
+      {(id) => (
+        <KuiPasswordInput
+          id={id}
+          defaultValue="correct-horse"
+          visible={visible}
+          trailing={
+            <button type="button" aria-pressed={visible} onClick={() => setVisible(!visible)} className="rounded-sm text-sm leading-5 text-muted-foreground">
+              {visible ? "Hide" : "Show"}
+            </button>
+          }
+        />
+      )}
+    </Field>
+  );
+}
+
+function DigitsOnly() {
+  const [value, setValue] = useState("1024");
+  return (
+    <Field label="Port">
+      {(id) => <KuiInput id={id} inputMode="numeric" value={value} onChange={(event) => setValue(event.target.value.replace(/\D/g, ""))} />}
+    </Field>
+  );
+}
+
+function Radios({ options, initial, disabled }: { options: string[]; initial: string; disabled?: string[] }) {
+  const name = useId();
+  return (
+    <KuiRadioGroup aria-label="Plan">
+      {options.map((option) => (
+        <KuiToggleRow key={option} label={option} disabled={disabled?.includes(option)}>
+          <KuiRadioButton name={name} defaultChecked={option === initial} disabled={disabled?.includes(option)} />
+        </KuiToggleRow>
+      ))}
+    </KuiRadioGroup>
+  );
+}
+
+/** Used by `<ComponentPreview name="…">` in MDX. */
+export const previews: Record<string, () => ReactNode> = {
+  badge: () => (
+    <Row>
+      <KuiBadge>New</KuiBadge>
+      <KuiBadge variant="secondary">Draft</KuiBadge>
+      <KuiBadge variant="outline">v2.4</KuiBadge>
+      <KuiBadge variant="destructive">Failed</KuiBadge>
+    </Row>
+  ),
+  "badge-variants": () => (
+    <Row>
+      <KuiBadge>Default</KuiBadge>
+      <KuiBadge variant="secondary">Secondary</KuiBadge>
+      <KuiBadge variant="outline">Outline</KuiBadge>
+      <KuiBadge variant="destructive">Destructive</KuiBadge>
+    </Row>
+  ),
+  "badge-with-text": () => (
+    <div className="flex items-center gap-2">
+      <KuiText variant="label">Production</KuiText>
+      <KuiBadge variant="secondary">Healthy</KuiBadge>
+    </div>
+  ),
+
+  button: () => (
+    <Row>
+      <KuiButton>Save changes</KuiButton>
+      <KuiButton variant="outline">Cancel</KuiButton>
+    </Row>
+  ),
+  "button-variants": () => (
+    <Row>
+      <KuiButton>Default</KuiButton>
+      <KuiButton variant="secondary">Secondary</KuiButton>
+      <KuiButton variant="outline">Outline</KuiButton>
+      <KuiButton variant="ghost">Ghost</KuiButton>
+      <KuiButton variant="destructive">Destructive</KuiButton>
+      <KuiButton variant="link">Link</KuiButton>
+    </Row>
+  ),
+  "button-sizes": () => (
+    <Row>
+      <KuiButton size="small">Small</KuiButton>
+      <KuiButton>Medium</KuiButton>
+      <KuiButton size="large">Large</KuiButton>
+      <KuiButton size="icon" aria-label="Add">+</KuiButton>
+    </Row>
+  ),
+  "button-states": () => (
+    <Row>
+      <KuiButton disabled>Disabled</KuiButton>
+      <KuiButton loading>Saving</KuiButton>
+      <KuiButton variant="outline" loading>Loading</KuiButton>
+    </Row>
+  ),
+
+  card: () => <ProjectCard />,
+  "card-header-only": () => (
+    <KuiCard className="max-w-90">
+      <KuiCardHeader>
+        <KuiCardTitle>Weekly digest</KuiCardTitle>
+        <KuiCardDescription>Sent every Monday at 09:00.</KuiCardDescription>
+      </KuiCardHeader>
+    </KuiCard>
+  ),
+  "card-badge": () => (
+    <KuiCard className="max-w-90">
+      <div className="flex items-start justify-between gap-3">
+        <KuiCardHeader>
+          <KuiCardTitle>Release 2.4</KuiCardTitle>
+          <KuiCardDescription>Ready to roll out to everyone.</KuiCardDescription>
+        </KuiCardHeader>
+        <KuiBadge variant="secondary">Staged</KuiBadge>
+      </div>
+      <KuiCardFooter>
+        <KuiButton size="small">Promote</KuiButton>
+      </KuiCardFooter>
+    </KuiCard>
+  ),
+
+  "icon-button": () => (
+    <Row>
+      <KuiIconButton label="Add"><Plus /></KuiIconButton>
+      <KuiIconButton label="Search" variant="outline"><Search /></KuiIconButton>
+      <KuiIconButton label="More" variant="ghost"><Ellipsis /></KuiIconButton>
+    </Row>
+  ),
+  "icon-button-variants": () => (
+    <Row>
+      <KuiIconButton label="Add"><Plus /></KuiIconButton>
+      <KuiIconButton label="Copy" variant="secondary"><Copy /></KuiIconButton>
+      <KuiIconButton label="Edit" variant="outline"><Pencil /></KuiIconButton>
+      <KuiIconButton label="Notifications" variant="ghost"><Bell /></KuiIconButton>
+      <KuiIconButton label="Delete" variant="destructive"><Trash2 /></KuiIconButton>
+    </Row>
+  ),
+  "icon-button-sizes": () => (
+    <Row>
+      <KuiIconButton label="Archive, small" variant="outline" size="small"><Archive /></KuiIconButton>
+      <KuiIconButton label="Archive, medium" variant="outline"><Archive /></KuiIconButton>
+      <KuiIconButton label="Archive, large" variant="outline" size="large"><Archive /></KuiIconButton>
+    </Row>
+  ),
+  "icon-button-states": () => (
+    <Row>
+      <KuiIconButton label="Add" disabled><Plus /></KuiIconButton>
+      <KuiIconButton label="Syncing" loading />
+      <KuiIconButton label="Syncing" variant="outline" loading />
+    </Row>
+  ),
+
+  separator: () => (
+    <div className="flex w-full max-w-80 flex-col gap-3">
+      <KuiText variant="label">Kui</KuiText>
+      <KuiSeparator />
+      <div className="flex h-5 items-center gap-3">
+        <KuiText muted>Docs</KuiText>
+        <KuiSeparator orientation="vertical" />
+        <KuiText muted>Source</KuiText>
+        <KuiSeparator orientation="vertical" />
+        <KuiText muted>Releases</KuiText>
+      </div>
+    </div>
+  ),
+  "separator-horizontal": () => (
+    <div className="flex w-full max-w-80 flex-col gap-3">
+      <KuiText>Profile</KuiText>
+      <KuiSeparator />
+      <KuiText>Billing</KuiText>
+      <KuiSeparator />
+      <KuiText>Members</KuiText>
+    </div>
+  ),
+  "separator-vertical": () => (
+    <div className="flex h-5 items-center gap-3">
+      <KuiText>Edit</KuiText>
+      <KuiSeparator orientation="vertical" />
+      <KuiText>Duplicate</KuiText>
+      <KuiSeparator orientation="vertical" />
+      <KuiText>Archive</KuiText>
+    </div>
+  ),
+
+  surface: () => (
+    <KuiSurface className="max-w-80 p-4">
+      <KuiText variant="label">Storage</KuiText>
+      <KuiText muted>Backups run nightly and are kept for 30 days.</KuiText>
+    </KuiSurface>
+  ),
+  "surface-styles": () => (
+    <div className="grid w-full max-w-120 grid-cols-3 gap-3">
+      <KuiSurface className="p-4 text-center"><KuiText variant="caption">Default</KuiText></KuiSurface>
+      <KuiSurface className="border-transparent bg-muted p-4 text-center"><KuiText variant="caption">Muted</KuiText></KuiSurface>
+      <KuiSurface className="rounded-kui-sm bg-transparent p-4 text-center"><KuiText variant="caption">Outlined</KuiText></KuiSurface>
+    </div>
+  ),
+
+  text: () => (
+    <div className="flex w-full max-w-90 flex-col gap-1">
+      <KuiText variant="heading">Release notes</KuiText>
+      <KuiText>Faster cold starts and a calmer settings screen.</KuiText>
+      <KuiText variant="caption" muted className="mt-2">Updated today</KuiText>
+    </div>
+  ),
+  "text-variants": () => (
+    <div className="flex flex-col gap-3">
+      <KuiText variant="display">Display</KuiText>
+      <KuiText variant="heading">Heading</KuiText>
+      <KuiText variant="title">Title</KuiText>
+      <KuiText>Body</KuiText>
+      <KuiText variant="label">Label</KuiText>
+      <KuiText variant="caption">Caption</KuiText>
+    </div>
+  ),
+  "text-overflow": () => (
+    <KuiText className="w-full max-w-60 truncate">A long title that stays on a single line</KuiText>
+  ),
+
+  checkbox: () => (
+    <KuiToggleRow label="Remember me"><KuiCheckbox defaultChecked /></KuiToggleRow>
+  ),
+  "checkbox-states": () => (
+    <div className="flex flex-col gap-2">
+      <KuiToggleRow label="Checked"><KuiCheckbox defaultChecked /></KuiToggleRow>
+      <KuiToggleRow label="Unchecked"><KuiCheckbox /></KuiToggleRow>
+      <KuiToggleRow label="Disabled, checked" disabled><KuiCheckbox defaultChecked disabled /></KuiToggleRow>
+      <KuiToggleRow label="Disabled, unchecked" disabled><KuiCheckbox disabled /></KuiToggleRow>
+    </div>
+  ),
+  "checkbox-alone": () => <KuiCheckbox defaultChecked aria-label="Select row" />,
+
+  input: () => (
+    <Stack>
+      <Field label="Email">{(id) => <KuiInput id={id} type="email" autoComplete="off" placeholder="you@example.com" />}</Field>
+    </Stack>
+  ),
+  "input-states": () => (
+    <Stack>
+      <Field label="Default">{(id) => <KuiInput id={id} placeholder="Placeholder" />}</Field>
+      <Field label="Read-only">{(id) => <KuiInput id={id} readOnly value="Read-only value" />}</Field>
+      <Field label="Disabled" disabled>{(id) => <KuiInput id={id} disabled value="Disabled value" />}</Field>
+    </Stack>
+  ),
+  "input-error": () => <Stack><EmailError /></Stack>,
+  "input-icons": () => (
+    <Stack>
+      <Field label="Handle">{(id) => <KuiInput id={id} defaultValue="kui" leading={<KuiText muted>@</KuiText>} />}</Field>
+      <Field label="Price">{(id) => <KuiInput id={id} inputMode="decimal" defaultValue="24" trailing={<KuiText muted>USD</KuiText>} />}</Field>
+    </Stack>
+  ),
+  "input-password": () => <Stack><PasswordToggle /></Stack>,
+  "input-filter": () => <Stack><DigitsOnly /></Stack>,
+
+  label: () => (
+    <Stack>
+      <Field label="Project name">{(id) => <KuiInput id={id} placeholder="kui" />}</Field>
+    </Stack>
+  ),
+  "label-states": () => (
+    <Row>
+      <KuiLabel>Enabled</KuiLabel>
+      <KuiLabel disabled>Disabled</KuiLabel>
+    </Row>
+  ),
+  "label-row": () => (
+    <KuiToggleRow label="Email notifications"><KuiSwitch defaultChecked /></KuiToggleRow>
+  ),
+
+  "radio-group": () => <Radios options={["Free", "Pro", "Team"]} initial="Pro" />,
+  "radio-group-states": () => <Radios options={["Selected", "Unselected", "Disabled"]} initial="Selected" disabled={["Disabled"]} />,
+
+  switch: () => (
+    <KuiToggleRow label="Email notifications"><KuiSwitch defaultChecked /></KuiToggleRow>
+  ),
+  "switch-states": () => (
+    <div className="flex flex-col gap-2">
+      <KuiToggleRow label="On"><KuiSwitch defaultChecked /></KuiToggleRow>
+      <KuiToggleRow label="Off"><KuiSwitch /></KuiToggleRow>
+      <KuiToggleRow label="Disabled, on" disabled><KuiSwitch defaultChecked disabled /></KuiToggleRow>
+      <KuiToggleRow label="Disabled, off" disabled><KuiSwitch disabled /></KuiToggleRow>
+    </div>
+  ),
+  "switch-settings": () => (
+    <div className="flex w-full max-w-80 flex-col gap-3">
+      <KuiToggleRow label="Weekly summary" className="w-full flex-row-reverse justify-between"><KuiSwitch defaultChecked /></KuiToggleRow>
+      <KuiSeparator />
+      <KuiToggleRow label="Product news" className="w-full flex-row-reverse justify-between"><KuiSwitch /></KuiToggleRow>
+    </div>
+  ),
+
+  textarea: () => (
+    <Stack>
+      <Field label="Notes">{(id) => <KuiTextarea id={id} placeholder="Anything we should know?" />}</Field>
+    </Stack>
+  ),
+  "textarea-states": () => (
+    <Stack>
+      <Field label="Error" error="Write at least one sentence">{(id) => <KuiTextarea id={id} error minLines={2} defaultValue="Hm" />}</Field>
+      <Field label="Read-only">{(id) => <KuiTextarea id={id} readOnly minLines={2} value="Read-only value" />}</Field>
+      <Field label="Disabled" disabled>{(id) => <KuiTextarea id={id} disabled minLines={2} value="Disabled value" />}</Field>
+    </Stack>
+  ),
+  "textarea-lines": () => (
+    <Stack>
+      <Field label="Message">{(id) => <KuiTextarea id={id} minLines={2} maxLines={4} placeholder="Grows from 2 to 4 lines" />}</Field>
+    </Stack>
+  ),
+};
+
+/** Tiles on `/docs/components`, keyed by page slug. A page without one shows its main preview. */
+export const thumbnails: Record<string, () => ReactNode> = {
+  badge: () => (
+    <Row>
+      <KuiBadge>New</KuiBadge>
+      <KuiBadge variant="secondary">Draft</KuiBadge>
+      <KuiBadge variant="outline">v2.4</KuiBadge>
+    </Row>
+  ),
+  button: () => (
+    <Row>
+      <KuiButton size="small">Save</KuiButton>
+      <KuiButton size="small" variant="outline">Cancel</KuiButton>
+    </Row>
+  ),
+  card: () => (
+    <KuiCard className="w-52 gap-2">
+      <KuiCardHeader>
+        <KuiText variant="label">Weekly digest</KuiText>
+        <KuiText variant="caption" muted>Sent every Monday.</KuiText>
+      </KuiCardHeader>
+      <KuiCardFooter>
+        <KuiButton size="small" tabIndex={-1}>Edit</KuiButton>
+      </KuiCardFooter>
+    </KuiCard>
+  ),
+  separator: () => (
+    <div className="flex w-40 flex-col gap-3">
+      <KuiText variant="caption">Profile</KuiText>
+      <KuiSeparator />
+      <KuiText variant="caption">Billing</KuiText>
+    </div>
+  ),
+  surface: () => (
+    <div className="relative h-20 w-40">
+      <KuiSurface className="absolute top-0 left-0 h-14 w-28 bg-muted" />
+      <KuiSurface className="absolute right-0 bottom-0 h-14 w-28" />
+    </div>
+  ),
+  text: () => (
+    <div className="flex items-baseline gap-3">
+      <KuiText variant="display">Aa</KuiText>
+      <KuiText variant="title">Aa</KuiText>
+      <KuiText muted>Aa</KuiText>
+    </div>
+  ),
+  checkbox: () => (
+    <div className="flex flex-col gap-2.5">
+      <KuiToggleRow label="Remember me"><KuiCheckbox defaultChecked /></KuiToggleRow>
+      <KuiToggleRow label="Send updates"><KuiCheckbox /></KuiToggleRow>
+    </div>
+  ),
+  input: () => <KuiInput className="w-44" aria-label="Email" placeholder="you@example.com" />,
+  label: () => (
+    <div className="flex w-44 flex-col gap-2">
+      <KuiLabel>Project name</KuiLabel>
+      <span className="h-9 rounded-kui-md border border-dashed border-foreground/20" />
+    </div>
+  ),
+  "radio-group": () => <Radios options={["Free", "Pro", "Team"]} initial="Pro" />,
+  switch: () => (
+    <div className="flex flex-col gap-2.5">
+      <KuiToggleRow label="Notifications"><KuiSwitch defaultChecked /></KuiToggleRow>
+      <KuiToggleRow label="Newsletter"><KuiSwitch /></KuiToggleRow>
+    </div>
+  ),
+  textarea: () => <KuiTextarea className="w-44" aria-label="Notes" placeholder="Anything we should know?" />,
+};

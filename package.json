@@ -1,0 +1,24 @@
+{
+  "name": "kui",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "scripts": {
+    "docs:install": "bun install --cwd apps/docs",
+    "docs:dev": "bun --cwd apps/docs dev",
+    "docs:build": "bun --cwd apps/docs build",
+    "docs:preview": "bun --cwd apps/docs preview",
+    "docs:deploy": "bun --cwd apps/docs run deploy",
+    "docs:deploy:dry-run": "bun --cwd apps/docs run deploy:dry-run",
+    "cli": "bun tooling/cli/src/index.ts",
+    "registry:sync": "bun tooling/sync-registry.ts",
+    "registry:check": "bun tooling/sync-registry.ts --check",
+    "registry:build": "bun tooling/build-registry.ts",
+    "registry:build:check": "bun tooling/build-registry.ts --check",
+    "cli:build": "bun --cwd tooling/cli build",
+    "check:registry": "bun tooling/sync-registry.ts --check",
+    "check:kotlin": "./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin",
+    "check:cli": "bun test tooling/cli",
+    "check": "bun run check:registry && bun run registry:build && bun run check:kotlin && bun run check:cli"
+  }
+}
