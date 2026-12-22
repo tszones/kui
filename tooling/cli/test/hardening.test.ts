@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
-  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -12,6 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { commitInstall, planInstall } from "../src/install";
 import { parseConfigDir, parseTarget } from "../src/paths";
 import { fetchJson, limits, resolveRegistryBase } from "../src/registry";
@@ -291,7 +291,7 @@ describe.each(["bun", "node"])("network limits under %s", (runtime) => {
         (error) => console.log(JSON.stringify({ error: error.message })),
       );`;
     const proc = Bun.spawn(
-      ["node", "--input-type=module", "-e", script, module, url, JSON.stringify(options)],
+      ["node", "--input-type=module", "-e", script, pathToFileURL(module).href, url, JSON.stringify(options)],
       { stdout: "pipe", stderr: "inherit" },
     );
     const result = JSON.parse(await new Response(proc.stdout).text());
@@ -371,19 +371,18 @@ describe("dependency resolution", () => {
 });
 
 describe("atomic writes", () => {
-  test("a failure while staging leaves nothing behind", async () => {
-    const registry = writeArtifacts(join(temp, "r"), [
-      item("a", { "ui/theme/A.kt": "1", "ui/components/a/A.kt": "2" }),
-    ]);
+  test("a failure while staging leaves nothing behind", () => {
     const project = makeProject(join(temp, "p"));
-    const locked = join(project, sourceDir, "ui/components");
-    mkdirSync(locked, { recursive: true });
-    chmodSync(locked, 0o555);
-    try {
-      await expectRefused(project, ["a", "--registry", registry], /no files were changed: EACCES/);
-    } finally {
-      chmodSync(locked, 0o755);
-    }
+    const config = { style: "s", platform: "p", sourceDir: "src", componentsDir: "c", themeDir: "t" };
+    const items = [item("a", { "ui/theme/A.kt": "1", "ui/components/a/A.kt": "2" })] as never;
+
+    const entries = planInstall(project, config, null, items);
+    // The second file needs a directory where there is a file by now.
+    mkdirSync(join(project, "src/c"), { recursive: true });
+    writeFileSync(join(project, "src/c/a"), "mine");
+    const before = snapshot(project);
+    expect(() => commitInstall(entries)).toThrow(/no files were changed/);
+    expect(snapshot(project)).toEqual(before);
   });
 
   test("a failure while renaming rolls back files already in place", async () => {
@@ -487,7 +486,7 @@ describe("package", () => {
       "dist/index.js",
       "package.json",
     ]);
-  });
+  }, 60_000); // npm starts slowly on Windows.
 
   test("the packaged LICENSE is the repository LICENSE", () => {
     expect(readFileSync(join(cliPath, "../../LICENSE"), "utf8")).toBe(readFileSync(join(repoRoot, "LICENSE"), "utf8"));

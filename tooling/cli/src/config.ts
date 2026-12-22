@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseConfigDir } from "./paths";
 import { createPackageMapping } from "./rewrite";
@@ -73,10 +73,12 @@ export function readConfig(projectRoot: string): KuiConfig {
 
 /** Writes a new kui.json. Returns false, leaving it alone, if the path is taken. */
 export function writeNewConfig(projectRoot: string, config: KuiConfig): boolean {
+  const path = resolve(projectRoot, configFileName);
+  // "wx" never overwrites, but on Windows it does create the target of a broken link.
+  if (lstatSync(path, { throwIfNoEntry: false })) return false;
   try {
-    // "wx" is O_CREAT | O_EXCL: it never overwrites and never follows a link.
     writeFileSync(
-      resolve(projectRoot, configFileName),
+      path,
       `${JSON.stringify(config, null, 2)}\n`,
       { flag: "wx" },
     );

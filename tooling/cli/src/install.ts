@@ -130,7 +130,8 @@ function rollBack(temps: string[], installed: InstallEntry[], createdDirs: strin
       if (expected && !readFileSync(path).equals(expected)) leftovers.push(path);
       else unlinkSync(path);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") leftovers.push(path);
+      // ENOTDIR: a parent is a file by now, so there is nothing at this path either.
+      if (!["ENOENT", "ENOTDIR"].includes((error as NodeJS.ErrnoException).code ?? "")) leftovers.push(path);
     }
   };
   for (const temp of temps) remove(temp);
