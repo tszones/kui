@@ -1,0 +1,52 @@
+{
+  "name": "scroll-area",
+  "title": "Scroll Area",
+  "description": "Scrollbars for scroll modifiers, lazy lists, and lazy grids. Drag, page by click, and hover with a mouse; visible only while scrolling with a finger. Rows of different heights do not make the thumb jump.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.fillMaxSize",
+    "import androidx.compose.foundation.lazy.LazyColumn",
+    "import androidx.compose.foundation.lazy.rememberLazyListState",
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.ui.Modifier",
+    "val scrollAreaState = rememberLazyListState()",
+    "KuiScrollArea(vertical = scrollAreaState) {",
+    "    LazyColumn(Modifier.fillMaxSize(), state = scrollAreaState) {",
+    "        items(200) { BasicText(\"Row ${it + 1}\", style = LocalKuiTypography.current.body.copy(color = LocalKuiColors.current.foreground)) }",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/scroll-area/files/KuiScrollArea.kt",
+      "target": "ui/components/scrollarea/KuiScrollArea.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/scroll-area/files/KuiScrollPosition.kt",
+      "target": "ui/components/scrollarea/KuiScrollPosition.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/scroll-area/files/KuiScrollbar.kt",
+      "target": "ui/components/scrollarea/KuiScrollbar.kt",
+      "type": "registry:file"
+    }
+  ]
+}

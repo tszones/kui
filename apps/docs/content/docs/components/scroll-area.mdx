@@ -1,0 +1,141 @@
+---
+title: Scroll Area
+description: Scrollbars for a mouse and for a finger, over anything that scrolls.
+---
+
+<ComponentPreview name="ScrollAreaExample" />
+
+## Installation
+
+<Installation name="scroll-area" />
+
+The previews on this page also use [Surface](/docs/components/surface), [Separator](/docs/components/separator), and [Text](/docs/components/text).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.scrollarea.KuiScrollArea
+```
+
+For content that does not scroll by itself, the area does the scrolling. Limit its height:
+
+```kotlin
+KuiScrollArea(Modifier.height(288.dp)) {
+    tags.forEach { KuiText(it) }
+}
+```
+
+For something that already scrolls, pass its state to both:
+
+```kotlin
+val state = rememberLazyListState()
+
+KuiScrollArea(vertical = state) {
+    LazyColumn(state = state) {
+        items(messages) { MessageRow(it) }
+    }
+}
+```
+
+It is all common code, so the same scrollbar works on the desktop, on the web, and on phones. These work:
+
+| What scrolls | State |
+| --- | --- |
+| `Modifier.verticalScroll`, `Modifier.horizontalScroll` | `ScrollState` |
+| `LazyColumn`, `LazyRow` | `LazyListState` |
+| `LazyVerticalGrid`, `LazyHorizontalGrid` | `LazyGridState` |
+
+Pagers, staggered grids, and text fields do not. Any other state throws an exception that says so.
+
+### With a mouse
+
+- The thumb is thin and gets thicker under the pointer. Drag it, also when the pointer leaves the bar.
+- A click beside the thumb scrolls by a page. Hold the button to go on until the thumb is under the pointer.
+- The bar is 12dp wide and lies on top of the content. Leave that much room at the edge, or a click on a small control there hits the bar.
+
+### With a finger
+
+- The bar shows while the content scrolls, and fades out after that.
+- It takes no touches, so nothing below it is blocked.
+
+The area watches which of the two is used last. Before there was a pointer, the system decides, and a theme with `KuiControlSizes.Touch` always starts without a bar.
+
+### Keyboard and screen readers
+
+They do not notice the bar. It has no focus and no semantics; the content announces its own scroll position. Like `verticalScroll` and `LazyColumn` themselves, the area does not scroll with Page Up and Page Down.
+
+## Examples
+
+### Lazy list with rows of different heights
+
+A lazy list measures only the rows on the screen, so nobody knows how high all of them are together. A bar that guesses from the visible rows jumps whenever the guess changes. This one shows how many rows are above and below what you see. That is known, so the thumb never moves back while you scroll forward, and it stays under the pointer when you drag it. It also means that the thumb moves a little faster past short rows than past tall ones.
+
+<ComponentPreview name="ScrollAreaLazyColumn" height={320} />
+
+### Sideways
+
+Pass `null` for the direction that does not scroll.
+
+<ComponentPreview name="ScrollAreaHorizontal" />
+
+### Both directions
+
+<ComponentPreview name="ScrollAreaBoth" />
+
+### Grid
+
+<ComponentPreview name="ScrollAreaGrid" />
+
+### A bar on its own
+
+`KuiScrollArea` puts the bar at the edge of everything in it. To put it somewhere else, for example beside the rows of a list but not beside its title, place a `KuiScrollbar`:
+
+```kotlin
+Column {
+    ListTitle()
+    Box {
+        LazyColumn(state = state) { ... }
+        KuiScrollbar(
+            state = state,
+            orientation = Orientation.Vertical,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        )
+    }
+}
+```
+
+## API Reference
+
+### KuiScrollArea
+
+Scrolls its content vertically.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the area. |
+| `state` | `ScrollState` | `rememberScrollState()` | The scroll position. |
+| `content` | `@Composable ColumnScope.() -> Unit` | Required | Placed in a column. |
+
+Shows bars over content that scrolls by itself.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `vertical` | `ScrollableState?` | Required | State of what scrolls up and down. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the area. |
+| `horizontal` | `ScrollableState?` | `null` | State of what scrolls sideways. |
+| `content` | `@Composable () -> Unit` | Required | What scrolls. |
+
+In right-to-left layouts the vertical bar is on the left, and the horizontal one starts on the right. A lazy list with `reverseLayout` starts at the bottom, and so does its thumb.
+
+### KuiScrollbar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `state` | `ScrollableState` | Required | State of what scrolls. |
+| `orientation` | `Orientation` | Required | The direction it scrolls in. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the bar. It fills the length it is given. |
+| `touch` | `Boolean` | `true` with `KuiControlSizes.Touch` | Whether the bar is for a finger: thin, only while scrolling, and without input. |
+
+## Source
+
+<ComponentSource name="scroll-area" />
