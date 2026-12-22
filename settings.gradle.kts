@@ -17,6 +17,8 @@ dependencyResolutionManagement {
 rootProject.name = "kui"
 
 include(
+    ":apps:android",
+    ":apps:mobile",
     ":apps:showcase",
     ":core:ui",
 )
