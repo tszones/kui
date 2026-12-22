@@ -1,0 +1,98 @@
+---
+title: Number Input
+description: Text field for a number, with buttons to make it larger and smaller.
+---
+
+<ComponentPreview name="NumberInputExample" />
+
+## Installation
+
+<Installation name="number-input" />
+
+## Usage
+
+<ComponentUsage name="NumberInput" />
+
+`value` is an `Int` or a `Double`, or `null` while the field is empty.
+
+- While someone types, the text can be anything on the way to a number, such as `-` or `1.`. `onValueChange` is called as soon as it is a number in `range`.
+- When the focus leaves the field, and for Enter, a number outside of `range` is moved to its end, and a text that is no number goes back to the last one.
+- A button that is held repeats. At the end of the range it is off.
+- Name the field for screen readers with `Modifier.semantics { contentDescription = "Guests" }`.
+
+## Examples
+
+### Decimals
+
+Ten steps of 0.1 make exactly 1. A comma is read as a decimal point, because some phones have only that on their keyboard.
+
+<ComponentPreview name="NumberInputDecimals" />
+
+### Your own format
+
+Compose has no number formatting that works on all platforms, so the app decides. `format` writes a number when nobody is typing, and `parse` has to read it again.
+
+<ComponentPreview name="NumberInputFormat" />
+
+### Error
+
+<ComponentPreview name="NumberInputError" />
+
+### Disabled
+
+<ComponentPreview name="NumberInputDisabled" />
+
+## Keyboard
+
+| Key | Function |
+| --- | --- |
+| Up, Down | One step more or less. |
+| Page Up, Page Down | Ten steps more or less. |
+| Shift with Up or Down | Ten steps more or less. |
+| Enter | Corrects the number and runs `onKeyboardAction`. |
+
+The other keys edit the text. Tab does not stop at the buttons, because the arrow keys do the same.
+
+## Accessibility
+
+The buttons are read as "Increase" and "Decrease". Pass translated texts with `increaseDescription` and `decreaseDescription`.
+
+## Platform differences
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+
+## Known limitations
+
+- The number keyboard of an iPhone has no minus sign. When numbers can be negative, pass `KeyboardOptions(keyboardType = KeyboardType.Ascii)`.
+- The mouse wheel does not change the number.
+
+## API Reference
+
+There is one `KuiNumberInput` for `Int` and one for `Double`. `N` is either of them.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `N?` | Required | The number, or `null` for an empty field. |
+| `onValueChange` | `(N?) -> Unit` | Required | Called with another number, or with `null` when the field was emptied. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `range` | `IntRange` or `ClosedFloatingPointRange<Double>` | All numbers | The smallest and the largest number. |
+| `step` | `N` | `1` | How much the arrow keys and the buttons add. Typed numbers can be in between. |
+| `format` | `(N) -> String` | Digits, with a decimal point | How a number is written when nobody is typing. |
+| `parse` | `(String) -> N?` | Reads digits, a point, or a comma | Returns `null` for a text that is not a number. |
+| `enabled` | `Boolean` | `true` | A disabled field is dimmed and cannot be edited. |
+| `readOnly` | `Boolean` | `false` | The number can be selected and copied, and there are no buttons. |
+| `isError` | `Boolean` | `false` | Draws the border in `KuiColors.destructive` and reports the error to screen readers. |
+| `errorDescription` | `String` | `"Invalid number"` | What screen readers say while `isError` is `true`. |
+| `placeholder` | `String?` | `null` | Shown while the field is empty. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the number, such as a currency. |
+| `increaseDescription` | `String` | `"Increase"` | Name of the button with the plus. |
+| `decreaseDescription` | `String` | `"Decrease"` | Name of the button with the minus. |
+| `keyboardOptions` | `KeyboardOptions` | Number or decimal keyboard | Keyboard type and action. |
+| `onKeyboardAction` | `KeyboardActionHandler?` | `null` | Runs for the keyboard action and for Enter. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus and hover. |
+
+## Source
+
+<ComponentSource name="number-input" />
