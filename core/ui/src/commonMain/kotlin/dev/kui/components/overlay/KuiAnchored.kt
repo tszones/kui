@@ -104,14 +104,16 @@ internal class KuiAnchor {
      */
     fun boundsIn(layer: KuiAnchor): IntRect? {
         val anchor = coordinates?.takeIf { it.isAttached } ?: return null
-        val root = layer.coordinates?.takeIf { it.isAttached }
-        val offset = if (root == null) {
-            anchor.positionInWindow()
-        } else {
-            anchor.positionOnScreen() - root.positionOnScreen()
-        }
-        val at = point ?: return IntRect(offset.round(), anchor.size)
-        return IntRect((offset + at).round(), IntSize.Zero)
+        val corner = cornerIn(layer) ?: return null
+        val at = point ?: return IntRect(corner.round(), anchor.size)
+        return IntRect((corner + at).round(), IntSize.Zero)
+    }
+
+    /** The top left corner relative to [layer], also when [point] is set. */
+    fun cornerIn(layer: KuiAnchor): Offset? {
+        val anchor = coordinates?.takeIf { it.isAttached } ?: return null
+        val root = layer.coordinates?.takeIf { it.isAttached } ?: return anchor.positionInWindow()
+        return anchor.positionOnScreen() - root.positionOnScreen()
     }
 }
 
@@ -211,6 +213,7 @@ internal fun KuiAnchored(
  * thing that takes input while [open]. A press outside of the card, Escape, and back call [onClose].
  *
  * @param modifier applied to the whole layer, for example to watch the mouse.
+ * @param takesFocus see [KuiModalLayer].
  * @param content the cards, each in [KuiAnchored]. Gets the progress of the opening, from 0 to 1.
  */
 @Composable
@@ -218,6 +221,7 @@ internal fun KuiFloatingLayer(
     open: Boolean,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    takesFocus: Boolean = true,
     content: @Composable (progress: () -> Float) -> Unit,
 ) {
     val motion = LocalKuiMotion.current
@@ -233,6 +237,7 @@ internal fun KuiFloatingLayer(
             scrim = { 0f },
             onBack = onClose,
             onClickOutside = null,
+            takesFocus = takesFocus,
         ) {
             transition.Run(open, openMillis = motion.baseMillis, closeMillis = motion.fastMillis)
             CompositionLocalProvider(LocalKuiPageEdges provides edges) {

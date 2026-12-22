@@ -123,7 +123,7 @@ The corners are drawn at four times their size.
 
 ## Touch sizes
 
-Buttons, icon buttons, and text fields start at sizes that suit a mouse. For an app used mainly on phones, switch to the larger set:
+Buttons, icon buttons, text fields, and menus start at sizes that suit a mouse. For an app used mainly on phones, switch to the larger set:
 
 ```kotlin
 KuiTheme(controlSizes = KuiControlSizes.Touch) {
@@ -136,9 +136,10 @@ KuiTheme(controlSizes = KuiControlSizes.Touch) {
 | Small button | 32dp | 36dp |
 | Medium button, text field | 36dp | 40dp |
 | Large button | 40dp | 44dp |
-| Text in fields | From `typography.body`, 14sp | 16sp |
+| Row in a menu | 32dp | 44dp |
+| Text in fields and menus | From `typography.body`, 14sp | 16sp |
 
-Button labels keep their size. For your own sizes, pass `KuiControlSizes(small = …, medium = …, large = …)`, or start from `KuiControlSizes.Touch.copy(…)`. The Android showcase uses `Touch`.
+Button labels keep their size. For your own sizes, pass `KuiControlSizes(small = …, medium = …, large = …, menuItem = …)`, or start from `KuiControlSizes.Touch.copy(…)`. The Android showcase uses `Touch`.
 
 ## Custom themes
 

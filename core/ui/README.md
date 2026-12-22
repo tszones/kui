@@ -29,6 +29,8 @@ What is here now:
 - `components/modal/`: internals shared by `KuiDialog` and other modal components.
 - `components/overlay/`: `KuiSide`, `KuiAlign`, `Modifier.kuiOpens`, and internals shared by everything that floats next to a control.
 - `components/popover/`: `KuiPopover`, `KuiPopoverContent`, `KuiPopoverHeader`, `KuiPopoverTitle`, `KuiPopoverDescription`.
+- `components/menu/`: `KuiMenuItem`, `KuiMenuCheckboxItem`, `KuiMenuRadioItem`, `KuiMenuSub`, `KuiMenuLabel`, `KuiMenuSeparator`, and internals shared by the menus and `KuiSelect`.
+- `components/dropdownmenu/`: `KuiDropdownMenu`, `KuiDropdownMenuContent`.
 - `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
 - `components/topbar/`: `KuiTopBar`, `KuiTopBarTitle`, `KuiTopBarBackButton`.
 - `components/tabbar/`: `KuiTabBar`, `KuiTabBarItem`.

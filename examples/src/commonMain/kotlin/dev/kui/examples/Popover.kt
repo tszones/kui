@@ -1,14 +1,15 @@
 package dev.kui.examples
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,12 +55,12 @@ fun PopoverExample() {
 
 @Composable
 private fun SizeField(label: String, value: String, onValueChange: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        KuiLabel(label)
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        KuiLabel(label, modifier = Modifier.weight(1f))
         KuiInput(
             value = value,
             onValueChange = onValueChange,
-            modifier = Modifier.semantics { contentDescription = label },
+            modifier = Modifier.weight(1.5f).semantics { contentDescription = label },
         )
     }
 }

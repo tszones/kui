@@ -1,0 +1,172 @@
+---
+title: Dropdown Menu
+description: Actions and options that open next to a button.
+---
+
+<ComponentPreview name="DropdownMenuExample" height={420} />
+
+## Installation
+
+<Installation name="dropdown-menu" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.dropdownmenu.KuiDropdownMenu
+import com.example.app.ui.components.dropdownmenu.KuiDropdownMenuContent
+import com.example.app.ui.components.menu.KuiMenuItem
+import com.example.app.ui.components.menu.KuiMenuSeparator
+import com.example.app.ui.components.overlay.kuiOpens
+```
+
+`KuiDropdownMenu` holds the button and a `KuiDropdownMenuContent`. You own `open`. The mouse and the down arrow open the menu by themselves, through `onOpenChange(true)`. For a tap, Enter, and Space the button sets `open` in its `onClick`.
+
+- To open or close the menu from code, set `open`.
+- Keep `KuiDropdownMenuContent` in the composition. Inside `if (open)` it disappears without its animation.
+- `Modifier.kuiOpens(open) { open = it }` on the button tells screen readers that it opens something, and whether it is open.
+- `shortcut` is only a text. The app has to handle the keys.
+
+The examples on this page also use [Button](/docs/components/button).
+
+## Examples
+
+### Options that can be on or off
+
+Choosing an item closes the menu. With `closeOnClick = false` it stays open, so that several options can be changed in one go.
+
+<ComponentPreview name="DropdownMenuCheckboxes" height={340} />
+
+### One of several options
+
+<ComponentPreview name="DropdownMenuRadio" height={280} />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Enter, Space | On the button: opens the menu at its first item. On an item: chooses it, or opens its submenu. |
+| Down arrow | On the button: opens the menu at its first item. In the menu: moves to the next item. |
+| Up arrow | Moves to the previous item. |
+| Home, End, Page Up, Page Down | Move to the first or the last item. |
+| Right arrow | Opens the submenu. |
+| Left arrow | Closes the submenu. |
+| Letters, digits | Move to the next item that starts with what was typed. |
+| Escape | Closes the menu with all its submenus. |
+| Tab | Does nothing while the menu is open. |
+
+In right-to-left layouts the left and right arrows are swapped. Disabled items are skipped, and the arrows stop at the ends. These are the keys of [Radix Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu#keyboard-interactions).
+
+## Pointer
+
+The mouse opens the menu when it is pressed. It can also stay pressed, move to an item, and choose it by letting go. A submenu opens when the mouse rests on its item, and stays open while the mouse moves towards it across other items. On a touch screen, a tap opens a submenu; a narrow screen has no room beside the menu, so the submenu then opens below its item.
+
+## Accessibility
+
+The focus is on the current item, also when the mouse put it there, so screen readers follow. Items are buttons, checkboxes, or radio buttons with their position in the menu. The item the keyboard is on has a ring in `KuiColors.ring`, because the difference between `accent` and `card` alone is below 3:1.
+
+## Appearance
+
+Items are `KuiControlSizes.menuItem` high at least: 32dp, or 44dp with `KuiControlSizes.Touch`. The menu is as wide as its longest item, from 128dp to 320dp.
+
+Width, spacing, and scroll position are parameters. This menu is 280dp wide, has no space around its items, and more in them:
+
+```kotlin
+KuiDropdownMenuContent(
+    modifier = Modifier.width(280.dp),
+    contentPadding = PaddingValues(0.dp),
+    itemPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+) {
+    // Items
+}
+```
+
+A menu that is taller than the room it has scrolls. To draw a scroll bar, pass your own `scrollState` and draw over the card with `modifier`.
+
+Unlike in shadcn/ui, check marks and dots are at the end of an item. Items with and without them line up that way, so there is no `inset`.
+
+## Platform differences
+
+The menu is drawn like a [Popover](/docs/components/popover#platform-differences), with the same differences.
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand | Not by hand |
+
+## Known limitations
+
+- In a [Dialog](/docs/components/dialog) on Android 10 and older, it can reach under the status bar.
+- A long menu scrolls, but has no visible scroll bar unless the app draws one.
+- Not operated by hand on iOS or on the web yet.
+
+## API Reference
+
+### KuiDropdownMenu
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the menu is shown. |
+| `onOpenChange` | `(Boolean) -> Unit` | Required | Called with `true` when the mouse or the down arrow opens the menu, and with `false` when an item is chosen, on Escape, back, and a press outside. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the button. The menu lines up with this box. |
+| `enabled` | `Boolean` | `true` | Pass the same as to the button. When `false`, neither the mouse nor the down arrow opens the menu. |
+| `content` | `@Composable () -> Unit` | Required | The button and a `KuiDropdownMenuContent`. |
+
+### KuiDropdownMenuContent
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the card, not to submenus. `Modifier.width` sets a fixed width. |
+| `side` | `KuiSide` | `KuiSide.Bottom` | Where the menu opens if there is room. |
+| `align` | `KuiAlign` | `KuiAlign.Start` | How the menu lines up with the button. |
+| `contentPadding` | `PaddingValues` | 4dp | Space between the border and the items, also in submenus. |
+| `itemPadding` | `PaddingValues` | 8dp by 6dp | Space in each item around its icon and text, also in submenus. |
+| `scrollState` | `ScrollState` | `rememberScrollState()` | How far the menu is scrolled. It starts at the top each time it opens. |
+| `content` | `@Composable ColumnScope.() -> Unit` | Required | The items. |
+
+### KuiMenuItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | What the item says. |
+| `onClick` | `() -> Unit` | Required | Called when the item is chosen. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the row. |
+| `enabled` | `Boolean` | `true` | A disabled item is dimmed and skipped. |
+| `destructive` | `Boolean` | `false` | Draws the item in `KuiColors.destructive`. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the text, usually a `KuiIcon`. |
+| `shortcut` | `String?` | `null` | Keys that do the same, shown at the end. |
+| `closeOnClick` | `Boolean` | `true` | Whether choosing the item closes the menu. |
+
+### KuiMenuCheckboxItem
+
+Has `text`, `modifier`, `enabled`, `leadingIcon`, and `closeOnClick` like `KuiMenuItem`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `Boolean` | Required | Whether the option is on. |
+| `onCheckedChange` | `(Boolean) -> Unit` | Required | Called with the opposite of `checked`. |
+
+### KuiMenuRadioItem
+
+Has `text`, `onClick`, `modifier`, `enabled`, `leadingIcon`, and `closeOnClick` like `KuiMenuItem`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Boolean` | Required | Whether this is the current option. |
+
+### KuiMenuSub
+
+Has `text`, `modifier`, `enabled`, and `leadingIcon` like `KuiMenuItem`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `content` | `@Composable ColumnScope.() -> Unit` | Required | The items of the submenu. They can be submenus too. |
+
+### KuiMenuLabel, KuiMenuSeparator
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | Heading of a group. Only `KuiMenuLabel` has it. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the heading or the line. |
+
+## Source
+
+<ComponentSource name="dropdown-menu" />

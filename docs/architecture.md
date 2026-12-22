@@ -32,7 +32,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `Modifier.kuiFocusRing` draws the focus ring of a control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control. When it appears it scrolls all of itself into view; otherwise Tab would scroll the control just to the edge of the window and cut the ring off. Rows and tabs, which have no space around them, draw it inside instead.
 - `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, the dialog, and the popover.
 
-- `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
+- `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields and rows of 44dp in menus; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
 
 ## Icons
 
@@ -84,7 +84,7 @@ A popover is a layer as large as the window (`KuiFloatingLayer`, which is a `Kui
 | Is | A layer in the same window | A window of its own, as large as its content |
 | Shadow | Drawn whole | Cut off 8dp around the content |
 | Input outside of it | A focusable popup takes all of it, and reports a press only | The same |
-| A drag that began on the page | Stays with the page while the popup opens | The same |
+| A press that began on the page | After a focusable popup has opened, the page only hears of the release | Stays with the page, with all moves |
 | Back | Escape, unless something in the popup used it | Back button and gesture, before the software keyboard gets it |
 | When the page scrolls | Moves in the same frame | The window moves a frame later |
 | When it closes | Keys go back to the page, whose focused control has not changed | The same |
@@ -98,6 +98,16 @@ With a layer as large as the window, shadows are whole, the card follows its con
 - Up to Android 10, a popup that covers the screen gets no insets, although the system bars cover it. `KuiPageEdges` finds the bars through the page, which either has insets or begins and ends at the bars.
 - Positions in two windows can only be compared on the screen (`positionOnScreen`). Below Android 15, the page of an app that is not edge to edge begins under the status bar, and the layer at the top of the screen.
 - A mouse closes the card when it is pressed outside, a finger when it is lifted without having moved.
+
+### Menus
+
+`components/menu` has the items of a menu and what all menus share.
+
+- The current row has the real keyboard focus, also when the mouse put it there, so screen readers follow. If the mouse is on none, the card has the focus and still gets the keys.
+- The mouse is handled once, for the whole layer, not by each row. A press can begin on the button and end on a row, and the way to a submenu may cross other rows: the menu waits while the mouse is inside the triangle between where it left the row and the submenu.
+- While a mouse button is down, Compose for desktop reports its moves to nobody once a popup with focus opens. A menu that opens on a press therefore takes the focus when the button is let go (`takesFocus` of `KuiModalLayer`).
+- Rows scroll into view for the keyboard only. With the mouse, the next row would move under it, and then the next.
+- An item is chosen when the key comes up. Otherwise the repeats of a held key would press the button that has the focus once the menu is closed.
 
 ### Text fields with `value` and `onValueChange`
 

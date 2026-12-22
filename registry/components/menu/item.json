@@ -1,0 +1,40 @@
+{
+  "name": "menu",
+  "title": "Menu",
+  "description": "Items of Dropdown Menu and Context Menu, and what every menu shares: keys, typing to find an item, submenus, and the mouse.",
+  "type": "registry:lib",
+  "minCompose": "1.9.0",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "modal",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "files": [
+    {
+      "path": "components/menu/files/KuiMenu.kt",
+      "target": "ui/components/menu/KuiMenu.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/menu/files/KuiMenuItem.kt",
+      "target": "ui/components/menu/KuiMenuItem.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/menu/files/KuiMenuList.kt",
+      "target": "ui/components/menu/KuiMenuList.kt",
+      "type": "registry:file"
+    }
+  ]
+}

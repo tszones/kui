@@ -63,6 +63,8 @@ private val ScrimColor = Color.Black.copy(alpha = 0.5f)
  * @param onBack called for Escape and the system back action. Not called for a back that closes
  *   the software keyboard.
  * @param onClickOutside called for a click on the scrim, or `null` to ignore it.
+ * @param takesFocus while `false`, the layer has no keyboard focus, and a mouse button that was
+ *   pressed before it opened keeps reporting to where it was pressed. For menus that open on a press.
  * @param content drawn over the scrim, and also the place for the effect that runs the animation.
  */
 @Composable
@@ -72,6 +74,7 @@ internal fun KuiModalLayer(
     scrim: () -> Float,
     onBack: () -> Unit,
     onClickOutside: (() -> Unit)?,
+    takesFocus: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     var hideKeyboard by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -95,7 +98,7 @@ internal fun KuiModalLayer(
                 // Back always goes to the popup, which ignores it when it should. Without this,
                 // Android could pass it on and leave the screen. The scrim handles clicks outside.
                 properties = PopupProperties(
-                    focusable = true,
+                    focusable = takesFocus,
                     dismissOnBackPress = true,
                     dismissOnClickOutside = false,
                     clippingEnabled = false,

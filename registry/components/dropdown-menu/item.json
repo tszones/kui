@@ -1,0 +1,41 @@
+{
+  "name": "dropdown-menu",
+  "title": "Dropdown Menu",
+  "description": "Actions and options that open next to a button, with submenus, shortcuts, checkboxes, and radio items.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "action",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "menu",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.runtime.*",
+    "var open by remember { mutableStateOf(true) }",
+    "KuiDropdownMenu(open = open, onOpenChange = { open = it }) {",
+    "    BasicText(\"Actions\")",
+    "    KuiDropdownMenuContent {",
+    "        KuiMenuItem(\"Rename\", onClick = {})",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/dropdown-menu/files/KuiDropdownMenu.kt",
+      "target": "ui/components/dropdownmenu/KuiDropdownMenu.kt",
+      "type": "registry:file"
+    }
+  ]
+}
