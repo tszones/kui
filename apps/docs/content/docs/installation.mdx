@@ -7,6 +7,18 @@ You need a Compose Multiplatform project. The components are built with these ve
 
 <Versions />
 
+To build for Android, set `compileSdk` to 37.1 or later. Compose 1.13.0 requires it, and with an older one the build stops at the AAR metadata check. In AGP 9:
+
+```kotlin title="build.gradle.kts"
+android {
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
+}
+```
+
+`minSdk` and `targetSdk` do not have to change.
+
 ## Get the CLI
 
 <CliSetup />
@@ -29,6 +41,23 @@ It writes `kui.json`, which tells the CLI where source files go and which packag
   "themeDir": "ui/theme"
 }
 ```
+
+### Android projects without Multiplatform
+
+The components also work in a plain Jetpack Compose app. Point `sourceDir` at the package folder of your app module and leave the rest as it is:
+
+```json title="kui.json"
+{
+  "style": "neutral",
+  "platform": "multiplatform",
+  "package": "com.example.app",
+  "sourceDir": "app/src/main/kotlin/com/example/app",
+  "componentsDir": "ui/components",
+  "themeDir": "ui/theme"
+}
+```
+
+If your sources are in `app/src/main/java`, use that instead.
 
 ## Add the Compose modules
 

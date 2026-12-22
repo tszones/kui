@@ -14,6 +14,8 @@ npx kui-kt@latest list
 - `add` copies components together with everything they need. It never overwrites a file you have changed.
 - `list` shows the available components.
 
+Android builds need `compileSdk` 37.1 or later, because Compose 1.13.0 requires it.
+
 The command is called `kui`. `bunx kui-kt@latest` works too.
 
 Components target Android, iOS, and Desktop and do not depend on Material. They run on Desktop and on an Android 15 emulator; iOS is compiled but not yet tested on a device.

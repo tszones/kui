@@ -31,7 +31,7 @@ Options go after the command.
 
 <Kui>add card input</Kui>
 
-Dependencies are written first, each file once. The command ends with the Gradle modules the installed items need.
+Dependencies are written first, each file once. The command ends with the Gradle modules the installed items need. It does not check your Android `compileSdk`, which has to be [37.1 or later](/docs/installation).
 
 ### list
 
@@ -92,6 +92,7 @@ In the registry, sources use the `dev.kui` package. With `package` set, `add` re
 
 - The last part of a component package has no hyphens: `icon-button` is imported from `components.iconbutton`, and `radio-group` from `components.radiogroup`.
 - Files still go to `sourceDir` plus `componentsDir`. To have the package in the path as well, add it to `sourceDir`, for example `composeApp/src/commonMain/kotlin/com/example/app`.
+- In an Android project without Multiplatform, `sourceDir` is `app/src/main/kotlin/com/example/app`, or the same under `java`. `platform` stays `multiplatform`.
 - Set `package` before the first `add`. If you change it later, the files you already have are reported as conflicts.
 
 ## Registries
