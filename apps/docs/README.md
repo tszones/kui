@@ -34,9 +34,9 @@ Nothing is copied by hand from Kotlin. At build time the plugins parse color, ty
 
 The home page editor works the same way. `vite-plugins/editable-source.ts` cuts its excerpts and starting values out of `registry/` and fails when an anchor no longer matches. `vite-plugins/cli-run.ts` runs the CLI in a temporary project, edits a file, and runs it again; the page prints that output. The components beside the code are the React replicas, painted with the edited values.
 
-Search is a static index. `vite build` prerenders `/search.json`, and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
+Search is a static index. `vite build` prerenders `/search.json` (and `/sitemap.xml`, which lists the same pages), and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
 
-The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image for shared links, has the name drawn in, so remake it after a change.
+The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image for shared links, has the name drawn in, so remake it after a change. `public/favicon.ico` and `public/apple-touch-icon.png` are `public/favicon.svg` as bitmaps.
 
 ## Retake the Showcase images
 

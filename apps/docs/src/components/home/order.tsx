@@ -73,7 +73,10 @@ export const Order = memo(function Order({ className }: { className?: string }) 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.count, 0);
 
   function put(item: { name: string; note: string; price: number }, amount: number) {
-    setItems((now) => [...now.filter(({ name }) => name !== item.name), { ...item, count: amount }]);
+    // A paid order is closed: the next item starts a new one.
+    const kept = stage === "placed" ? [] : items.filter(({ name }) => name !== item.name);
+    setItems([...kept, { ...item, count: amount }]);
+    if (stage === "placed") setStage("open");
   }
 
   function add() {

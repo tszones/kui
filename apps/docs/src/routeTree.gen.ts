@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root';
 import { Route as IndexRouteImport } from './routes/index';
 import { Route as DocsRouteRouteImport } from './routes/docs/route';
 import { Route as SearchDotjsonRouteImport } from './routes/search[.]json';
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
 import { Route as DocsSplatRouteImport } from './routes/docs/$';
 import { Route as DocsIntroductionRouteImport } from './routes/docs/introduction';
 
@@ -30,6 +31,11 @@ const SearchDotjsonRoute = SearchDotjsonRouteImport.update({
   path: '/search.json',
   getParentRoute: () => rootRouteImport,
 } as any);
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const DocsSplatRoute = DocsSplatRouteImport.update({
   id: '/$',
   path: '/$',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
   '/docs': typeof DocsRouteRouteWithChildren;
   '/search.json': typeof SearchDotjsonRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute;
   '/docs': typeof DocsRouteRouteWithChildren;
   '/search.json': typeof SearchDotjsonRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
 }
@@ -60,19 +68,33 @@ export interface FileRoutesById {
   '/': typeof IndexRoute;
   '/docs': typeof DocsRouteRouteWithChildren;
   '/search.json': typeof SearchDotjsonRoute;
+  '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: '/' | '/docs' | '/search.json' | '/docs/$' | '/docs/introduction';
+  fullPaths:
+    | '/'
+    | '/docs'
+    | '/search.json'
+    | '/sitemap.xml'
+    | '/docs/$'
+    | '/docs/introduction';
   fileRoutesByTo: FileRoutesByTo;
-  to: '/' | '/docs' | '/search.json' | '/docs/$' | '/docs/introduction';
+  to:
+    | '/'
+    | '/docs'
+    | '/search.json'
+    | '/sitemap.xml'
+    | '/docs/$'
+    | '/docs/introduction';
   id:
     | '__root__'
     | '/'
     | '/docs'
     | '/search.json'
+    | '/sitemap.xml'
     | '/docs/$'
     | '/docs/introduction';
   fileRoutesById: FileRoutesById;
@@ -81,6 +103,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
   DocsRouteRoute: typeof DocsRouteRouteWithChildren;
   SearchDotjsonRoute: typeof SearchDotjsonRoute;
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -104,6 +127,13 @@ declare module '@tanstack/react-router' {
       path: '/search.json';
       fullPath: '/search.json';
       preLoaderRoute: typeof SearchDotjsonRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/sitemap.xml': {
+      id: '/sitemap.xml';
+      path: '/sitemap.xml';
+      fullPath: '/sitemap.xml';
+      preLoaderRoute: typeof SitemapDotxmlRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/docs/$': {
@@ -141,6 +171,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DocsRouteRoute: DocsRouteRouteWithChildren,
   SearchDotjsonRoute: SearchDotjsonRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

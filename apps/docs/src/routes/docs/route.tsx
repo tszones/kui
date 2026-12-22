@@ -2,10 +2,12 @@ import { createFileRoute, getRouteApi, Outlet } from "@tanstack/react-router";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { NotFound } from "@/components/site/not-found";
+import { notFoundTitle } from "@/lib/site";
 
 const root = getRouteApi("__root__");
 
 export const Route = createFileRoute("/docs")({
+  head: ({ match }) => (match.status === "notFound" ? { meta: [{ title: notFoundTitle }] } : {}),
   component: DocsShell,
   notFoundComponent: NotFound,
 });

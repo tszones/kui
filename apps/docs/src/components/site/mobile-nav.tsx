@@ -21,6 +21,7 @@ function NavNodes({ nodes, pathname, onSelect }: { nodes: Node[]; pathname: stri
       <Link
         key={node.url}
         to={node.url as string}
+        activeOptions={{ exact: true }}
         onClick={onSelect}
         aria-current={active ? "page" : undefined}
         className={cn("block rounded-lg px-3 py-2 text-[15px]", active ? "bg-secondary font-medium" : "text-muted-foreground hover:text-foreground")}

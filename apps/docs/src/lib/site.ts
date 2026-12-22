@@ -37,3 +37,5 @@ export function pageMeta({ title, description, path }: { title: string; descript
     links: [{ rel: "canonical", href: url }],
   };
 }
+
+export const notFoundTitle = `Page not found – ${name}`;

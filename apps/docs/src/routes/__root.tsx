@@ -1,12 +1,14 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
+import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { lazy, type ReactNode, Suspense } from "react";
+import { type ComponentProps, lazy, type ReactNode, Suspense } from "react";
 import { NotFound } from "@/components/site/not-found";
 import { SiteHeader } from "@/components/site/site-header";
-import { site } from "@/lib/site";
+import { notFoundTitle, site } from "@/lib/site";
 import { source } from "@/lib/source";
 import { themeCss } from "@/lib/theme-css";
 import appCss from "@/styles/app.css?url";
@@ -22,6 +24,13 @@ function SearchDialog(props: SharedProps) {
   );
 }
 
+/** Fumadocs links, marked as the current page only on that page and not on every page below it. */
+function DocsLink({ href = "", prefetch = true, ...props }: ComponentProps<"a"> & { prefetch?: boolean }) {
+  if (href.startsWith("#")) return <a href={href} {...props} />;
+  const { pathname, hash } = new URL(href, site.url);
+  return <Link to={pathname as string} hash={hash.slice(1) || undefined} preload={prefetch ? "intent" : false} activeOptions={{ exact: true }} {...props} />;
+}
+
 const loadTree = createServerFn({ method: "GET" }).handler(async () => ({
   tree: await source.serializePageTree(source.getPageTree()),
 }));
@@ -29,14 +38,12 @@ const loadTree = createServerFn({ method: "GET" }).handler(async () => ({
 export const Route = createRootRoute({
   loader: () => loadTree(),
   staleTime: Number.POSITIVE_INFINITY,
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: site.title },
+      { title: match.globalNotFound ? notFoundTitle : site.title },
       { name: "description", content: site.description },
-      { name: "theme-color", content: "#FFFFFF", media: "(prefers-color-scheme: light)" },
-      { name: "theme-color", content: "#09090B", media: "(prefers-color-scheme: dark)" },
       { property: "og:site_name", content: site.name },
       { property: "og:type", content: "website" },
       { property: "og:title", content: site.title },
@@ -49,7 +56,11 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      // Both faces are in the first screen of every page.
+      ...[geist, geistMono].map((href) => ({ rel: "preload", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const, href })),
     ],
   }),
   shellComponent: Document,
@@ -62,6 +73,9 @@ function Document({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        {/* Here because the router keeps only one meta tag per name. */}
+        <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
         <HeadContent />
       </head>
       <body className="flex min-h-dvh flex-col">
@@ -78,6 +92,7 @@ function Root() {
     <RootProvider
       theme={{ storageKey: "kui-theme", hotKey: false }}
       search={{ SearchDialog }}
+      components={{ Link: DocsLink }}
     >
       <SiteHeader tree={tree} />
       <Outlet />

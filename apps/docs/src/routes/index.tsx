@@ -1,5 +1,3 @@
-import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
-import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import versions from "virtual:kui-project";
@@ -15,18 +13,13 @@ import { registryVersion } from "@/lib/registry";
 import { pageMeta, site } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
-  head: () => {
-    const { meta, links } = pageMeta({ title: site.title, path: "/" });
-    // The first screen is set in both faces.
-    const fonts = [geist, geistMono].map((href) => ({ rel: "preload", as: "font", type: "font/woff2", crossOrigin: "anonymous" as const, href }));
-    return { meta, links: [...links, ...fonts] };
-  },
+  head: () => pageMeta({ title: site.title, path: "/" }),
   component: Home,
 });
 
 const heading = "text-3xl leading-tight font-semibold tracking-[-0.035em] text-balance md:text-[2.75rem]";
 
-function Section({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+function Section({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
   return (
     <section className="mx-auto w-full max-w-332 px-4 pt-20 md:px-6 md:pt-32 lg:px-10">
       <div className="mb-6 flex flex-col gap-x-10 gap-y-2 md:mb-8 lg:flex-row lg:items-end lg:justify-between">
@@ -48,7 +41,12 @@ function Home() {
           <Install />
         </Section>
 
-        <Section title="The same components on desktop and Android" text="Screenshots of the running apps.">
+        <Section title="The same components on desktop and Android" text={
+            <>
+              Real screenshots.{" "}
+              <Link to="/docs/$" params={{ _splat: "" }} hash="status" className="rounded-sm text-foreground underline decoration-foreground/35 underline-offset-4 hover:decoration-current">Platform status</Link>
+            </>
+          }>
           <Screens />
         </Section>
 

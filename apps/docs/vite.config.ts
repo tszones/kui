@@ -35,8 +35,8 @@ export default defineConfig({
       router: { quoteStyle: "single", semicolons: true },
       start: { entry: "./start.tsx" },
       server: { entry: "./server.ts" },
-      // Only the search index is prerendered. Pages stay server-rendered so their URLs keep no trailing slash.
-      pages: [{ path: "/search.json" }],
+      // Only the search index and the sitemap are prerendered. Pages stay server-rendered so their URLs keep no trailing slash.
+      pages: [{ path: "/search.json" }, { path: "/sitemap.xml" }],
       prerender: { enabled: true, crawlLinks: false, autoStaticPathsDiscovery: false },
     }),
     viteReact(),

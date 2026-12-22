@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kui.tszones.com/sitemap.xml

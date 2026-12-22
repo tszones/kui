@@ -10,7 +10,7 @@ import {
   SearchDialogOverlay,
 } from "fumadocs-ui/components/dialog/search";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 
 const squash = (text: string) => text.toLowerCase().replace(/[\s-]/g, "");
 
@@ -32,6 +32,26 @@ function titlesFirst({ query, items }: SearchResult): SearchResult {
 /** Searches the index built into `/search.json`, entirely in the browser. */
 export function SearchDialog(props: SharedProps) {
   const search = useStaticSearch({ from: "/search.json" });
+  const { open } = props;
+  const text = useRef("");
+  text.current = search.search;
+  const setText = useRef(search.onSearchChange);
+  setText.current = search.onSearchChange;
+
+  // Every search starts empty, and keys pressed before the field has focus still count.
+  useLayoutEffect(() => {
+    if (!open) return;
+    setText.current((text.current = ""));
+    const typeAhead = (event: KeyboardEvent) => {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      if ((event.target as Element).closest('[role="dialog"]')) return;
+      event.preventDefault();
+      setText.current((text.current += event.key));
+    };
+    window.addEventListener("keydown", typeAhead, true);
+    return () => window.removeEventListener("keydown", typeAhead, true);
+  }, [open]);
+
   const data = useMemo(() => search.data && titlesFirst(search.data), [search.data]);
   return (
     <Dialog {...search} data={data} {...props}>

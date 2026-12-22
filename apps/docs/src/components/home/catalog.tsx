@@ -55,7 +55,7 @@ export function Catalog() {
             </span>
           ))}
           <span className="flex items-center justify-between gap-3 px-4 pt-2 pb-3.5">
-            One theme for all {components.length}
+            One theme for all {components.length} components
             <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </span>
         </Link>

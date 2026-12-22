@@ -29,7 +29,8 @@ export function SiteHeader({ tree }: { tree: Root }) {
             <Link
               key={to}
               to={to as string}
-              aria-current={active === to ? "page" : undefined}
+              activeOptions={{ exact: true }}
+              aria-current={active === to ? "true" : undefined}
               className={cn("rounded-sm text-sm transition-colors hover:text-foreground", active === to ? "font-medium text-foreground" : "text-muted-foreground")}
             >
               {label}
