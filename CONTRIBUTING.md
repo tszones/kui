@@ -34,25 +34,27 @@ bun run docs:build       # needs `bun run docs:install` once; also compiles the 
 | Workflow | Runs | What |
 | --- | --- | --- |
 | [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android app on Linux; the JVM and CLI tests on Windows |
-| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on Android emulators (API 24 and 36) |
-| [iOS](.github/workflows/ios.yml) | `main`, or by hand on a branch | `commonTest` on an iOS simulator. When GitHub has no Mac for it, the run ends as cancelled without a step; start it again |
-| [Older Compose](.github/workflows/compat.yml) | `main`, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. A pull request gets the oldest version, and the oldest one that each component it changes works with. See [tooling/compat](tooling/compat/README.md) |
+| [Platforms](.github/workflows/platforms.yml) | `main` every two hours, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on Android emulators (API 24 and 36) |
+| [iOS](.github/workflows/ios.yml) | `main` every two hours, or by hand on a branch | `commonTest` on an iOS simulator. When GitHub has no Mac for it, the run ends as cancelled without a step; start it again |
+| [Older Compose](.github/workflows/compat.yml) | `main` every two hours, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. See [tooling/compat](tooling/compat/README.md) |
 | [Window](.github/workflows/window.yml) | By hand on a branch | Real windows on Windows, macOS, and Linux, used with a real pointer |
 
-A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Then wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. In a pull request it runs only for these changes:
+A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Then wait for `CI passed`. Jobs that a change cannot affect are skipped. The other workflows are not part of it, but fix what fails there. A pull request gets only this from them:
 
-- `core/ui/src`: the emulator with API 24
-- the CLI, Gradle files, or code for one platform: macOS
+- An emulator with API 24, for the tests of the components it changes. All tests run when it changes the theme, `overlay`, `modal`, the helpers of the tests, or the Gradle files. [device-tests.ts](tooling/device-tests.ts) decides.
+- One older Compose version: the oldest that a component it changes works with.
+- macOS, for `jvmMain`, `jvmTest`, `appleMain`, and `desktop.yml`.
 
-Start the rest by hand when you need it:
+Start the rest by hand when you need it, for example before a change to what every component uses:
 
 ```bash
 gh workflow run platforms.yml --ref <branch>               # everything
 gh workflow run platforms.yml --ref <branch> -f run=macos  # or android
 gh workflow run ios.yml --ref <branch>
+gh workflow run compat.yml --ref <branch>
 ```
 
-The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main` CI checks every commit, but when the pull request has passed with the same commit, only the jobs that it skipped run. The site is deployed from the build that CI has made of that commit. The other workflows finish a run that has started, and then take the newest commit. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
+The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main` CI checks every commit, but when the pull request has passed with the same commit, only the jobs that it skipped run. The site is deployed from the build that CI has made of that commit. The other workflows look at `main` every two hours, and run when something they test has changed since their last scheduled run. Whoever changed it repairs what fails there. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
 
 The run page of each job on a device or another system shows how many tests ran. To run the device tests yourself:
 
@@ -100,7 +102,7 @@ Take a component named `DatePicker`. Everything is a new file, so two components
 3. **Screenshots.** Run `./gradlew :examples:recordScreenshots` and look at the new files in `examples/screenshots`.
 4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. "Usage" starts with the shortest code that uses the component, at most 15 lines besides the imports, which compiles as it is when someone copies it: a composable with its own state and without names that are not defined. Put it in `examples/src/commonMain/kotlin/dev/kui/usage/DatePicker.kt`, where it is compiled, and show it with `<ComponentUsage name="DatePicker" />`. For a component that exists only on desktop, that is `examples/src/jvmMain`. Imports alone are not enough, and `bun run test` in `apps/docs` fails for a page without code there. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
 5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.
-6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, the Older Compose runs fail and say which `minCompose` to add.
+6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, Older Compose fails and says which `minCompose` to add.
 7. Run `bun run check` and `bun run docs:build`.
 
 The sidebar, the overview, search, the registry, both Showcase apps, and the screenshot test pick the new files up by themselves.

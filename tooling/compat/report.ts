@@ -2,7 +2,7 @@
 // Reads what a run of this build left behind, and compares it with `minCompose` in every item.json.
 //
 //   bun report.ts 1.8.0 --out results/1.8.0.json   after a run: save it, and fail when an item needs a newer Compose than it says
-//                                                  with --strict, also when an item without minCompose works
+//                                                  with --strict, also when an item has no minCompose
 //   bun report.ts --table results                  a Markdown table of the saved runs
 //   bun report.ts --write results                  set minCompose from them; needs a run of every version
 
@@ -156,10 +156,14 @@ if (first === "--table" && second) {
       console.log(`::notice::${name} works with Compose ${first}, and says that it needs ${minCompose}.`);
     }
   }
-  const silent = items.filter((item) => item.minCompose === undefined && works(run, item.name)).map((item) => item.name);
-  if (process.argv.includes("--strict") && silent.length > 0) {
-    console.error(`\nWithout minCompose in item.json, but works with Compose ${first}: ${silent.join(", ")}.`);
-    console.error("Set it to the oldest version whose run says this. Otherwise projects are asked for the newest Compose.");
+  const silent = process.argv.includes("--strict") ? items.filter((item) => item.minCompose === undefined) : [];
+  for (const { name } of silent) {
+    console.error(`\n${name} has no minCompose in its item.json, so projects would be asked for the newest Compose.`);
+    console.error(
+      works(run, name)
+        ? `It works with Compose ${first}. Set it to that.`
+        : `It does not work with Compose ${first}. To see which version is the oldest that does: gh workflow run compat.yml --ref <branch>`,
+    );
     process.exitCode = 1;
   }
   if (broken.length > 0) {
