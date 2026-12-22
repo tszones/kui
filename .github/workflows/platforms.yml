@@ -132,7 +132,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - run: ./gradlew :core:ui:assembleAndroidDeviceTest
+      # The emulator action asks over and over whether the phone has started, and waits without a limit for each answer.
+      # On Android 7 one now and then never comes. Without it, the action asks again.
+      - name: Do not wait for a phone that does not answer
+        if: env.TESTS != ''
+        run: nohup bash -c 'while sleep 5; do pkill --older 20 -f "[g]etprop sys.boot_completed"; done' > /dev/null 2>&1 &
+      - run: bash tooling/compat/retry.sh ./gradlew :core:ui:assembleAndroidDeviceTest
         if: env.TESTS != ''
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         if: env.TESTS != ''

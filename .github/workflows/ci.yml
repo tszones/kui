@@ -84,7 +84,7 @@ jobs:
         run: bun run test
         working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
-        run: bun run build
+        run: bash ../../tooling/compat/retry.sh bun run build
         working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
         run: bun run deploy:dry-run
@@ -129,7 +129,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         if: steps.filter.outputs.kotlin == 'true'
       - if: steps.filter.outputs.kotlin == 'true'
-        run: ./gradlew :core:ui:jvmTest :examples:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin :apps:android:assembleRelease --continue
+        # Again when Maven Central refuses a download, which says nothing about the change.
+        run: bash tooling/compat/retry.sh ./gradlew :core:ui:jvmTest :examples:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin :apps:android:assembleRelease --continue
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() && steps.filter.outputs.kotlin == 'true' }}
         with:
