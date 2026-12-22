@@ -124,6 +124,32 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: ./gradlew :apps:showcase:createDistributable
+      - name: Put the version into the macOS app
+        # The packager refuses a version that starts with 0. The change breaks the signature, so sign again.
+        if: runner.os == 'macOS' && startsWith(needs.version.outputs.version, '0.')
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          app="apps/showcase/build/compose/binaries/main/app/Kui Showcase.app"
+          for key in CFBundleShortVersionString CFBundleVersion; do
+            plutil -replace "$key" -string "${VERSION%%-*}" "$app/Contents/Info.plist"
+          done
+          sed -i '' "s/^\(java-options=-Djpackage.app-version=\).*/\1${VERSION%%-*}/" "$app/Contents/app/Kui Showcase.cfg"
+          codesign --force --sign - --preserve-metadata=entitlements,flags "$app"
+          codesign --verify --deep --strict "$app"
+      - name: Check that the app has the version of the release
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          cd apps/showcase/build/compose/binaries/main/app
+          # Installers take numbers only, so 1.2.0-beta.1 is 1.2.0.
+          expected=${VERSION%%-*}
+          check() { echo "$1: $2"; [ "$2" = "$expected" ] || { echo "::error::$1 is $2, but the release is $VERSION"; exit 1; }; }
+          check "Version in the app" "$(find . -name 'Kui Showcase.cfg' -exec sed -n 's/^java-options=-Djpackage.app-version=//p' {} + | tr -d '\r')"
+          case "$RUNNER_OS" in
+            Windows) check "Version in the file properties" "$(powershell -NoProfile -Command "(Get-Item 'Kui Showcase/Kui Showcase.exe').VersionInfo.ProductVersion.Trim()" | tr -d '\r')" ;;
+            macOS) check "Version in Finder" "$(plutil -extract CFBundleShortVersionString raw "Kui Showcase.app/Contents/Info.plist")" ;;
+          esac
       - name: Start the app and see that it keeps running
         run: |
           cd apps/showcase/build/compose/binaries/main/app
