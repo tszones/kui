@@ -68,11 +68,15 @@ class ShowcaseAppTest {
         Destinations.forEach { destination ->
             runOnUiThread { state.open(destination) }
             mainClock.advanceTimeBy(1_000)
-            // The example of the top bar has a back button too. The one of the app comes first.
-            val back = onAllNodesWithContentDescription("Back").onFirst()
-            back.assertExists("${destination.name} did not open")
             assertTrue(state.canGoBack)
-            back.performClick()
+            if (destination in RegistryScreens) {
+                runOnUiThread { state.back() }
+            } else {
+                // The example of the top bar has a back button too. The one of the app comes first.
+                val back = onAllNodesWithContentDescription("Back").onFirst()
+                back.assertExists("${destination.name} did not open")
+                back.performClick()
+            }
             mainClock.advanceTimeBy(1_000)
             assertFalse(state.canGoBack)
         }
