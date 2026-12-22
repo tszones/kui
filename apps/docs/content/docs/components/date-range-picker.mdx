@@ -1,0 +1,73 @@
+---
+title: Date Range Picker
+description: A text field for the first and the last date of a range.
+---
+
+<ComponentPreview name="DateRangePickerExample" height={480} />
+
+## Installation
+
+<Installation name="date-range-picker" />
+
+This also installs [Date Picker](/docs/components/date-picker) and [Calendar](/docs/components/calendar). The examples on this page use [Field](/docs/components/field) as well.
+
+## Usage
+
+<ComponentUsage name="DateRangePicker" />
+
+A `KuiDateRange` has a `start`, an `end`, and a `length` in days. Both dates belong to it, so a stay from Monday to Wednesday is three days and two nights.
+
+Both dates can be typed one after the other, as in a [Date Picker](/docs/components/date-picker#typing). In the wrong order they change places. In the calendar the first click is one end and the second click the other one; <kbd>Escape</kbd> takes the first click back.
+
+The calendar shows two months next to each other where they fit, and one in a drawer on a phone.
+
+## Examples
+
+### Presets
+
+Ranges that people often need are one click away with `presets`. You calculate them from `today`:
+
+```kotlin
+val month = today.yearMonth
+val presets = listOf(
+    KuiDateRangePreset(
+        "Last 7 days", KuiDateRange(today.plusDays(-6), today),
+    ),
+    KuiDateRangePreset(
+        "This month", KuiDateRange(month.firstDay, month.lastDay),
+    ),
+)
+```
+
+One that breaks the rules of the picker, such as `max`, is off. The first example on this page has five.
+
+### Limits
+
+`isDateEnabled` decides where a range can start and end, and `isRangeEnabled` about everything in between. Here a stay has 2 to 14 nights and keeps clear of another one from 4 to 8 January. After the first click, all days that would break that are off.
+
+<ComponentPreview name="DateRangePickerStay" height={480} />
+
+## API Reference
+
+### KuiDateRangePicker
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `KuiDateRange?` | Required | The chosen range. |
+| `onValueChange` | `(KuiDateRange?) -> Unit` | Required | Called with every other range, and with `null` when the text is none. |
+| `today` | `KuiDate` | Required | Marked in the calendar. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `enabled` | `Boolean` | `true` | Whether the field can be used. |
+| `isError` | `Boolean` | `false` | Red border for reasons of your own. |
+| `errorDescription` | `String` | `"Invalid input"` | What a screen reader says while `isError` is true. |
+| `onErrorChange` | `(String?) -> Unit` | `{}` | Called with the message for a text that is no range, and with `null` when that is over. |
+| `min`, `max` | `KuiDate` | Years 1 and 9999 | First and last date that can be chosen. |
+| `isDateEnabled` | `(KuiDate) -> Boolean` | All | Whether a range can start or end with a date. |
+| `isRangeEnabled` | `(KuiDateRange) -> Boolean` | All | Whether a range can be chosen. |
+| `presets` | `List<KuiDateRangePreset>` | None | Ranges next to the calendar, each with a `name` and a `range`. |
+| `months` | `Int` | `2` | How many months to show side by side, if they fit. |
+| `locale` | `KuiDateLocale` | `LocalKuiDateLocale` | How dates are written, and all words. |
+
+## Source
+
+<ComponentSource name="date-range-picker" />

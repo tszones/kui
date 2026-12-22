@@ -1,0 +1,37 @@
+{
+  "name": "date-range-picker",
+  "title": "Date Range Picker",
+  "description": "A text field for the first and the last date of a range, with two months side by side and ranges such as the last 7 days.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "calendar",
+    "date-picker",
+    "picker-field"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var stay by remember { mutableStateOf<KuiDateRange?>(null) }",
+    "KuiDateRangePicker(stay, { stay = it }, today = KuiDate(2026, 12, 23))"
+  ],
+  "files": [
+    {
+      "path": "components/date-range-picker/files/KuiDateRangePicker.kt",
+      "target": "ui/components/daterangepicker/KuiDateRangePicker.kt",
+      "type": "registry:file"
+    }
+  ]
+}
