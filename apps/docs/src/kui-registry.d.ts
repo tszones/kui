@@ -43,6 +43,8 @@ declare module "@examples/app/kui-examples.mjs" {
   export function click(host: Element, x: number, y: number, button: number, pointer: string): void;
   export function focus(host: Element, control: "first" | "last" | "none"): void;
   export function leave(host: Element): void;
+  export function mountThemed(host: Element, name: string, onReady: () => void): void;
+  export function setTheme(light: string, dark: string, sm: number, md: number, lg: number, spacing: string, controlSizes: string): void;
 }
 
 declare module "@examples/app/*?url" {

@@ -3,6 +3,7 @@
 package dev.kui.examples.web
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -21,11 +23,16 @@ import dev.kui.examples.ExampleGroups
 import dev.kui.examples.ScreenPreviews
 import dev.kui.examples.preview.PreviewWindow
 import dev.kui.examples.preview.PreviewedScreen
+import dev.kui.examples.preview.PreviewedTheme
 import dev.kui.examples.preview.ScreenSize
 import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
+import dev.kui.theme.KuiColors
+import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
+import dev.kui.theme.KuiRadius
+import dev.kui.theme.KuiSpacing
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsExport
 import kotlinx.browser.window
@@ -102,8 +109,58 @@ fun setScreenSize(size: String) {
 
 /** Runs a whole screen in [host], which has the shape of the window from [setScreenSize] and may be smaller. */
 @JsExport
-fun mountScreen(host: Element, name: String, onReady: () -> Unit) {
-    val screen = ScreenPreviews.first { it.name == name }
+fun mountScreen(host: Element, name: String, onReady: () -> Unit) = mountScreen(host, onReady) { motion ->
+    BoxWithConstraints(Modifier.fillMaxSize().background(appearance.background).tabLeavesPreview(host)) {
+        // Smaller instead of narrower: the screen lays itself out for the whole width of its window.
+        val density = Density(constraints.maxWidth / screenSize.width.value, LocalDensity.current.fontScale)
+        CompositionLocalProvider(LocalDensity provides density) {
+            PreviewedScreen(screen(name), screenSize, appearance, typography, motion)
+        }
+    }
+}
+
+private var theme by mutableStateOf<PreviewedTheme?>(null)
+
+/**
+ * The theme for [mountThemed]. [light] and [dark] are 17 colors of six digits in the order of `KuiColors`, with spaces
+ * between them. [spacing] and [controlSizes] are names of what these classes have, such as `Compact`.
+ */
+@JsExport
+fun setTheme(light: String, dark: String, sm: Int, md: Int, lg: Int, spacing: String, controlSizes: String) {
+    theme = PreviewedTheme(
+        light = colors(light),
+        dark = colors(dark),
+        radius = KuiRadius(sm.dp, md.dp, lg.dp),
+        spacing = when (spacing) {
+            "Default" -> KuiSpacing.Default
+            "Compact" -> KuiSpacing.Compact
+            else -> error("No KuiSpacing.$spacing")
+        },
+        controlSizes = when (controlSizes) {
+            "Default" -> KuiControlSizes.Default
+            "Compact" -> KuiControlSizes.Compact
+            "Touch" -> KuiControlSizes.Touch
+            else -> error("No KuiControlSizes.$controlSizes")
+        },
+    )
+}
+
+private fun colors(values: String): KuiColors {
+    val c = values.split(" ").map { Color(0xFF000000 or it.toLong(16)) }
+    return KuiColors(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9], c[10], c[11], c[12], c[13], c[14], c[15], c[16])
+}
+
+/** Runs a whole screen in [host] at its real size, in the theme from [setTheme]. */
+@JsExport
+fun mountThemed(host: Element, name: String, onReady: () -> Unit) = mountScreen(host, onReady) { motion ->
+    Box(Modifier.fillMaxSize().tabLeavesPreview(host), propagateMinConstraints = true) {
+        PreviewedScreen(screen(name), ScreenSize.Desktop, appearance, typography, motion, theme)
+    }
+}
+
+private fun screen(name: String) = ScreenPreviews.first { it.name == name }
+
+private fun mountScreen(host: Element, onReady: () -> Unit, content: @Composable (KuiMotion) -> Unit) {
     val motion = if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) KuiMotion(0, 0) else KuiMotion.Default
     ComposeViewport(host) {
         LaunchedEffect(Unit) {
@@ -112,13 +169,7 @@ fun mountScreen(host: Element, name: String, onReady: () -> Unit) {
             withFrameNanos { }
             onReady()
         }
-        BoxWithConstraints(Modifier.fillMaxSize().background(appearance.background).tabLeavesPreview(host)) {
-            // Smaller instead of narrower: the screen lays itself out for the whole width of its window.
-            val density = Density(constraints.maxWidth / screenSize.width.value, LocalDensity.current.fontScale)
-            CompositionLocalProvider(LocalDensity provides density) {
-                PreviewedScreen(screen, screenSize, appearance, typography, motion)
-            }
-        }
+        content(motion)
     }
 }
 
