@@ -33,6 +33,9 @@ import dev.kui.components.badge.KuiBadgeVariant
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.button.KuiButtonVariant
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
+import dev.kui.components.icon.X
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.components.input.KuiInput
@@ -42,8 +45,6 @@ import dev.kui.showcase.mobile.Avatar
 import dev.kui.showcase.mobile.BadgeText
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.Field
-import dev.kui.showcase.mobile.Icon
-import dev.kui.showcase.mobile.Icons
 import dev.kui.showcase.mobile.RowGroup
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.SectionTitle
@@ -165,7 +166,7 @@ private fun MemberRow(member: Member, onRemove: () -> Unit) {
         Box(Modifier.size(40.dp), Alignment.Center) {
             if (member.role != "Owner") {
                 KuiIconButton("Remove ${member.name}", onRemove, variant = KuiIconButtonVariant.Ghost) {
-                    Icon(Icons.Close, color = LocalKuiColors.current.mutedForeground)
+                    KuiIcon(KuiIcons.X, contentDescription = null, color = LocalKuiColors.current.mutedForeground)
                 }
             }
         }

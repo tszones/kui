@@ -44,6 +44,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kui.components.badge.LocalKuiBadgeContentColor
 import dev.kui.components.checkbox.KuiCheckbox
+import dev.kui.components.icon.Eye
+import dev.kui.components.icon.EyeOff
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
 import dev.kui.components.input.KuiPasswordInput
 import dev.kui.components.input.KuiPasswordKeyboardOptions
 import dev.kui.components.label.KuiLabel
@@ -212,7 +216,7 @@ internal fun FieldAction(name: String, icon: ImageVector, onClick: () -> Unit) {
             .semantics { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, color = LocalKuiColors.current.mutedForeground)
+        KuiIcon(icon, contentDescription = null)
     }
 }
 
@@ -241,7 +245,7 @@ internal fun RevealablePassword(
             trailingIcon = {
                 FieldAction(
                     name = if (visible) "Hide password" else "Show password",
-                    icon = if (visible) Icons.EyeOff else Icons.Eye,
+                    icon = if (visible) KuiIcons.EyeOff else KuiIcons.Eye,
                     onClick = { visible = !visible },
                 )
             },

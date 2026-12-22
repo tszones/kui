@@ -27,12 +27,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import dev.kui.components.icon.ChevronLeft
+import dev.kui.components.icon.ChevronRight
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonSize
 import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.showcase.mobile.ComponentPage
-import dev.kui.showcase.mobile.Icon
-import dev.kui.showcase.mobile.Icons
 import dev.kui.showcase.mobile.MaxContentWidth
 import dev.kui.showcase.mobile.Page
 import dev.kui.showcase.mobile.ShowcaseState
@@ -84,14 +86,14 @@ internal fun ComponentScreen(page: ComponentPage, state: ShowcaseState) {
                         variant = KuiIconButtonVariant.Outline,
                         size = KuiIconButtonSize.Large,
                         enabled = pager.currentPage > 0,
-                    ) { Icon(Icons.ChevronLeft) }
+                    ) { KuiIcon(KuiIcons.ChevronLeft, contentDescription = null) }
                     KuiIconButton(
                         contentDescription = "Next example",
                         onClick = { show(pager.currentPage + 1) },
                         variant = KuiIconButtonVariant.Outline,
                         size = KuiIconButtonSize.Large,
                         enabled = pager.currentPage < page.examples.lastIndex,
-                    ) { Icon(Icons.ChevronRight) }
+                    ) { KuiIcon(KuiIcons.ChevronRight, contentDescription = null) }
                 }
             }
         }

@@ -15,6 +15,9 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonSize
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.button.KuiButtonVariant
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
+import dev.kui.components.icon.Plus
 import kotlinx.coroutines.delay
 
 @Composable
@@ -50,7 +53,7 @@ fun ButtonSizes() {
         KuiButton(onClick = {}, size = KuiButtonSize.Small) { KuiButtonText("Small") }
         KuiButton(onClick = {}, size = KuiButtonSize.Medium) { KuiButtonText("Medium") }
         KuiButton(onClick = {}, size = KuiButtonSize.Large) { KuiButtonText("Large") }
-        KuiButton(onClick = {}, size = KuiButtonSize.Icon) { KuiButtonText("+") }
+        KuiButton(onClick = {}, size = KuiButtonSize.Icon) { KuiIcon(KuiIcons.Plus, contentDescription = "Add") }
     }
 }
 

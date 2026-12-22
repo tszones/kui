@@ -28,13 +28,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.kui.components.icon.ChevronRight
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
+import dev.kui.components.icon.Search
+import dev.kui.components.icon.X
 import dev.kui.components.input.KuiInput
 import dev.kui.components.text.KuiText
 import dev.kui.showcase.mobile.Components
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.FieldAction
-import dev.kui.showcase.mobile.Icon
-import dev.kui.showcase.mobile.Icons
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.RowGroup
 import dev.kui.showcase.mobile.Screens
@@ -65,9 +68,9 @@ internal fun HomeScreen(state: ShowcaseState) {
             onValueChange = { query = it },
             modifier = Modifier.named("Search"),
             placeholder = "Search",
-            leadingIcon = { Icon(Icons.Search, color = LocalKuiColors.current.mutedForeground) },
+            leadingIcon = { KuiIcon(KuiIcons.Search, contentDescription = null) },
             trailingIcon = if (query.isEmpty()) null else {
-                { FieldAction("Clear search", Icons.Close) { query = "" } }
+                { FieldAction("Clear search", KuiIcons.X) { query = "" } }
             },
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
             onKeyboardAction = { focusManager.clearFocus() },
@@ -114,6 +117,6 @@ private fun LinkRow(destination: Destination, onClick: () -> Unit) {
         ) {
             KuiText(destination.name, Modifier.weight(1f))
         }
-        Icon(Icons.ChevronRight, color = LocalKuiColors.current.mutedForeground)
+        KuiIcon(KuiIcons.ChevronRight, contentDescription = null, color = LocalKuiColors.current.mutedForeground)
     }
 }

@@ -43,6 +43,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import dev.kui.components.icon.ArrowLeft
+import dev.kui.components.icon.Check
+import dev.kui.components.icon.Contrast
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
+import dev.kui.components.icon.Moon
+import dev.kui.components.icon.Sun
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonSize
 import dev.kui.components.iconbutton.KuiIconButtonVariant
@@ -82,7 +89,7 @@ internal fun Page(
                     onClick = onBack,
                     variant = KuiIconButtonVariant.Ghost,
                     size = KuiIconButtonSize.Large,
-                ) { Icon(Icons.Back, size = 20.dp) }
+                ) { KuiIcon(KuiIcons.ArrowLeft, contentDescription = null) }
                 Spacer(Modifier.width(8.dp))
             } else {
                 Spacer(Modifier.width(8.dp))
@@ -135,9 +142,9 @@ internal fun ScrollingPage(
 
 internal val KuiAppearance.icon
     get() = when (this) {
-        KuiAppearance.System -> Icons.Contrast
-        KuiAppearance.Light -> Icons.Sun
-        KuiAppearance.Dark -> Icons.Moon
+        KuiAppearance.System -> KuiIcons.Contrast
+        KuiAppearance.Light -> KuiIcons.Sun
+        KuiAppearance.Dark -> KuiIcons.Moon
     }
 
 @Composable
@@ -149,7 +156,7 @@ private fun ThemeMenu(state: ShowcaseState) {
             onClick = { open = true },
             variant = KuiIconButtonVariant.Ghost,
             size = KuiIconButtonSize.Large,
-        ) { Icon(state.appearance.icon, size = 20.dp) }
+        ) { KuiIcon(state.appearance.icon, contentDescription = null) }
         if (open) {
             Popup(
                 alignment = Alignment.TopEnd,
@@ -191,8 +198,8 @@ private fun ThemeOption(option: KuiAppearance, selected: Boolean, onClick: () ->
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(option.icon)
+        KuiIcon(option.icon, contentDescription = null)
         KuiLabel(option.name, Modifier.weight(1f))
-        if (selected) Icon(Icons.Check)
+        if (selected) KuiIcon(KuiIcons.Check, contentDescription = null)
     }
 }

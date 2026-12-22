@@ -14,7 +14,8 @@ function rank(word: string, { name, tags }: Icon, oldNames: string[] | undefined
   const flat = name.replaceAll("-", "");
   if (name === word || flat === word) return 0;
   if (oldNames?.includes(word)) return 1;
-  if (`-${name}-`.includes(`-${word}-`)) return 2;
+  if (name.startsWith(`${word}-`)) return 2;
+  if (`-${name}-`.includes(`-${word}-`)) return 2.5;
   // Lucide lists the closest tags first.
   const tag = tags.indexOf(word);
   if (tag >= 0) return 3 + Math.min(tag, 9) / 10;
