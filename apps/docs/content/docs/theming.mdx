@@ -48,6 +48,14 @@ With a color of your own, the light theme uses exactly that color. In the other 
 
 The theme is saved in [`kui.json`](/docs/cli#kuijson), and `kui update` goes on from it. If you have edited `KuiThemeDefaults.kt`, `add` leaves the file alone and prints the command that merges the new theme with your changes.
 
+### Colors from tweakcn or shadcn/ui
+
+[Themes](/themes) also reads the CSS variables of a web app: open *Colors from CSS* and paste an export of [tweakcn](https://tweakcn.com), or the `:root` and `.dark` blocks of a shadcn/ui project. It takes over the colors and `--radius`, and lists what Kui has nothing for, such as chart colors and shadows. The two high contrast palettes are made from the others.
+
+The colors are then in the name of the theme, which starts with `css.`, so the command works without the CSS. This needs `kui-kt` 0.9.0 or later.
+
+Many themes for the web have less contrast than Kui asks for. The page names those pairs. *Adjust these colors* makes them lighter or darker until they can be read, and leaves the others alone.
+
 ### Change it yourself
 
 Edit `KuiThemeDefaults.kt`. `kui diff` shows what you changed, and `kui update` keeps it.

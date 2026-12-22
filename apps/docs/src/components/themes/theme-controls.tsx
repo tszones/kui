@@ -114,6 +114,8 @@ function OwnColor({ value, onChange }: { value: string | undefined; onChange: (c
 const optionsOf = (parts: Record<string, { title: string }>) => Object.entries(parts).map(([name, { title }]) => ({ name, title }));
 
 export function ThemeControls({ choice, onChange }: { choice: ThemeChoice; onChange: Set }) {
+  // Colors from CSS are none of these. Choosing one of these replaces them.
+  const own = <T,>(value: T) => (choice.packed === undefined ? value : "css");
   const named = choice.accent === undefined || Object.hasOwn(themes.accents, choice.accent);
   const [square, sharp, round] = optionsOf(themes.corners);
   const [compact, touch] = optionsOf(themes.sizes);
@@ -123,7 +125,7 @@ export function ThemeControls({ choice, onChange }: { choice: ThemeChoice; onCha
         part="accent"
         title="Color"
         columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-2"
-        value={named ? choice.accent : "own"}
+        value={own(named ? choice.accent : "own")}
         onChange={onChange}
         options={[{ name: undefined, title: "Default" }, ...optionsOf(themes.accents)].map((entry) => ({
           ...entry,
@@ -136,7 +138,7 @@ export function ThemeControls({ choice, onChange }: { choice: ThemeChoice; onCha
         part="base"
         title="Grays"
         columns="grid-cols-3 lg:grid-cols-1 xl:grid-cols-3"
-        value={choice.base}
+        value={own(choice.base)}
         onChange={onChange}
         options={optionsOf(themes.bases).map((entry) => ({ ...entry, mark: <GrayMark choice={{ base: entry.name }} /> }))}
       />
@@ -144,7 +146,7 @@ export function ThemeControls({ choice, onChange }: { choice: ThemeChoice; onCha
         part="corners"
         title="Corners"
         columns="grid-cols-2 sm:grid-cols-4 lg:grid-cols-2"
-        value={choice.corners}
+        value={own(choice.corners)}
         onChange={onChange}
         options={[square!, sharp!, { name: undefined, title: "Default" }, round!].map((entry) => ({
           ...entry,

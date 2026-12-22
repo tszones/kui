@@ -1,6 +1,6 @@
 import json from "@registry/theme/themes.json";
 import original from "@registry/theme/files/KuiThemeDefaults.kt?raw";
-import { defaultBase, parseThemeName, readTheme, resolveTheme, type Theme, type ThemeChoice, themeFile, themeName, type Themes } from "../../../../../tooling/cli/src/theme";
+import { defaultBase, parseThemeName, readTheme, resolveTheme, type Theme, type ThemeChoice, themeFile, themeName, type Themes, type Values } from "../../../../../tooling/cli/src/theme";
 import type { KotlinSource } from "@/lib/registry";
 
 // The same code as in the CLI, so what the page shows and copies is what the command writes.
@@ -10,12 +10,15 @@ export const defaultChoice: ThemeChoice = { base: defaultBase };
 
 const defaults = readTheme(original);
 
+/** What CSS that lacks a color gets instead. */
+export const defaultValues: Values = defaults;
+
 export const valuesOf = (choice: ThemeChoice): Theme => resolveTheme(defaults, choice, themes);
 export const kotlinOf = (choice: ThemeChoice): string => themeFile(original, choice, themes);
 
 /** The name in an address, or nothing when it is not a theme. */
 export function readName(name: unknown): string | undefined {
-  if (typeof name !== "string" || name.length > 60) return undefined;
+  if (typeof name !== "string" || name.length > 200) return undefined;
   try {
     const read = themeName(parseThemeName(name, themes));
     return read === defaultBase ? undefined : read;
@@ -27,7 +30,7 @@ export function readName(name: unknown): string | undefined {
 export const choiceOf = (name: string | undefined): ThemeChoice => (name === undefined ? defaultChoice : parseThemeName(name, themes));
 
 /** What differs between two versions of a line of `KuiThemeDefaults.kt`. */
-const values = [/0xFF[0-9A-F]{6}/, /\d+(?=\.dp)/, /(?<=KuiSpacing\.)\w+$/, /(?<=KuiControlSizes\.)\w+$/, /(?<=Theme: )[\w-]+$/];
+const values = [/0xFF[0-9A-F]{6}/, /\d+(?=\.dp)/, /(?<=KuiSpacing\.)\w+$/, /(?<=KuiControlSizes\.)\w+$/, /(?<=Theme: ).+$/];
 
 /**
  * The highlighted file of the registry with the values of a theme. The highlighter runs when the site is built, so this

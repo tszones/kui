@@ -24,7 +24,14 @@ export type Themes = {
 };
 
 /** What was chosen. `accent` is a name from `accents` or a color of six digits. What is not set is the default. */
-export type ThemeChoice = { base: string; accent?: string; corners?: string; sizes?: string };
+export type ThemeChoice = {
+  base: string;
+  accent?: string;
+  corners?: string;
+  sizes?: string;
+  /** Colors and corners from somewhere else, as `packValues` writes them. It takes the place of the first three. */
+  packed?: string;
+};
 
 /** All values of a theme, as they are in `KuiThemeDefaults.kt`. */
 export type Theme = Record<Palette, Colors> & {
@@ -80,7 +87,8 @@ const isColorCode = (value: string) => colorCode.test(value);
 // --- Names ----------------------------------------------------------------
 
 /** The name of a choice, such as `cool-blue-round`. Always in the same order, and without what is the default. */
-export function themeName({ base, accent, corners, sizes }: ThemeChoice): string {
+export function themeName({ base, accent, corners, sizes, packed }: ThemeChoice): string {
+  if (packed !== undefined) return [`${packedPrefix}${packed}`, ...(sizes === undefined ? [] : [sizes])].join("-");
   const parts = [base === defaultBase ? undefined : base, accent, corners, sizes].filter((part) => part !== undefined);
   return parts.length > 0 ? parts.join("-").toLowerCase() : defaultBase;
 }
@@ -99,7 +107,14 @@ export function parseThemeName(name: string, themes: Themes): ThemeChoice {
         `  Sizes    ${list(themes.sizes)}`,
     );
   };
-  for (const part of name.trim().toLowerCase().split("-")) {
+  for (const given of name.trim().split("-")) {
+    if (given.startsWith(packedPrefix)) {
+      if (choice.packed !== undefined) fail(`${JSON.stringify(name)} has colors from CSS twice.`);
+      choice.packed = given.slice(packedPrefix.length);
+      if (!unpackValues(choice.packed)) fail("The colors from CSS in this name are not complete. Copy it again.");
+      continue;
+    }
+    const part = given.toLowerCase();
     const kind = Object.hasOwn(themes.bases, part)
       ? "base"
       : Object.hasOwn(themes.accents, part) || isColorCode(part)
@@ -112,7 +127,37 @@ export function parseThemeName(name: string, themes: Themes): ThemeChoice {
     if (choice[kind] !== undefined) fail(`${JSON.stringify(name)} has both ${choice[kind]} and ${part}.`);
     choice[kind] = part;
   }
+  const other = choice.packed === undefined ? undefined : (choice.base ?? choice.accent ?? choice.corners);
+  if (other !== undefined) fail(`Colors and corners from CSS cannot be combined with ${other}.`);
   return { ...choice, base: choice.base ?? defaultBase };
+}
+
+// Colors and corners that have no name are in the name themselves: `css.` and 105 bytes as 140 characters. A command, an
+// address, and kui.json can therefore have any theme, and nothing has to be looked up. `-` keeps parts of a name apart, so
+// this is Base64 with `_` and `.`, which need no quotes in a shell and no escapes in an address.
+
+const packedPrefix = "css.";
+/** The colors of `KuiColors` in its order, which is also the order in the packed name. Never change it. */
+export const colorNames = [
+  "background", "foreground", "card", "cardForeground", "primary", "primaryForeground", "secondary", "secondaryForeground", "muted",
+  "mutedForeground", "accent", "accentForeground", "destructive", "destructiveForeground", "border", "input", "ring",
+] as const;
+
+/** What CSS has: the high contrast palettes are made from the other two. */
+export type Values = { light: Colors; dark: Colors; radius: { sm: number; md: number; lg: number } };
+
+export function packValues({ light, dark, radius }: Values): string {
+  const bytes = [light, dark].flatMap((colors) => colorNames.flatMap((name) => [0, 2, 4].map((at) => parseInt(colors[name]!.slice(at, at + 2), 16))));
+  return btoa(String.fromCharCode(...bytes, radius.sm, radius.md, radius.lg)).replaceAll("+", "_").replaceAll("/", ".");
+}
+
+export function unpackValues(packed: string): Values | undefined {
+  if (!/^[\w.]{140}$/.test(packed)) return undefined;
+  const bytes = [...atob(packed.replaceAll("_", "+").replaceAll(".", "/"))].map((character) => character.charCodeAt(0));
+  const colors = (start: number) =>
+    Object.fromEntries(colorNames.map((name, index) => [name, bytes.slice(start + index * 3, start + index * 3 + 3).map((byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase()]));
+  const [sm, md, lg] = bytes.slice(102) as [number, number, number];
+  return Math.max(sm, md, lg) > 100 ? undefined : { light: colors(0), dark: colors(51), radius: { sm, md, lg } };
 }
 
 // --- Colors ---------------------------------------------------------------
@@ -140,7 +185,7 @@ export function over(color: string, alpha: number, surface: string): string {
   return toCode(channels(color).map((value, at) => value * alpha + below[at]! * (1 - alpha)));
 }
 
-/** The same color with another lightness, in Oklab. A color that a screen cannot show loses some of its strength. */
+/** The same color with another lightness, in Oklab. */
 function withLightness(color: string, lightness: number): string {
   const [r, g, b] = channels(color).map(toLinear) as [number, number, number];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
@@ -149,18 +194,24 @@ function withLightness(color: string, lightness: number): string {
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const hue = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   for (let strength = 1; ; strength = Math.max(0, strength - 0.02)) {
-    const [x, y] = [a * strength, hue * strength];
-    const long = (lightness + 0.3963377774 * x + 0.2158037573 * y) ** 3;
-    const medium = (lightness - 0.1055613458 * x - 0.0638541728 * y) ** 3;
-    const short = (lightness - 0.0894841775 * x - 1.291485548 * y) ** 3;
-    const rgb = [
-      4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
-      -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
-      -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
-    ];
+    const rgb = oklabToLinear(lightness, a * strength, hue * strength);
     if (strength === 0 || rgb.every((value) => value >= -0.0005 && value <= 1.0005)) return toCode(rgb.map(fromLinear));
   }
 }
+
+function oklabToLinear(lightness: number, a: number, b: number): number[] {
+  const long = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const medium = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const short = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short,
+    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short,
+    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short,
+  ];
+}
+
+/** As browsers do it: what a screen cannot show is cut off in each channel. */
+export const fromOklab = (lightness: number, a: number, b: number): string => toCode(oklabToLinear(lightness, a, b).map(fromLinear));
 
 function lightnessOf(color: string): number {
   const [r, g, b] = channels(color).map(toLinear) as [number, number, number];
@@ -175,7 +226,8 @@ function lightnessOf(color: string): number {
 export function readable(color: string, surfaces: string[], minimum: number): string {
   const passes = (candidate: string) => surfaces.every((surface) => contrast(candidate, surface) >= minimum);
   if (passes(color)) return color.toUpperCase();
-  const step = surfaces.every((surface) => luminance(surface) > 0.18) ? -0.005 : 0.005;
+  const least = (extreme: string) => Math.min(...surfaces.map((surface) => contrast(extreme, surface)));
+  const step = least("000000") >= least("FFFFFF") ? -0.005 : 0.005;
   for (let lightness = lightnessOf(color) + step; lightness > 0 && lightness < 1; lightness += step) {
     const candidate = withLightness(color, lightness);
     if (passes(candidate)) return candidate;
@@ -200,6 +252,51 @@ function accentFrom(color: string, palette: Palette, colors: Colors): Colors {
   const primary = palette === "light" ? color.toUpperCase() : readable(color, surfaces, minimum);
   const ringIsVisible = surfaces.every((surface) => contrast(primary, surface) >= minimumOf(palette).line);
   return { primary, primaryForeground: labelOn(primary, minimum), ...(ringIsVisible ? { ring: primary } : {}) };
+}
+
+/** The palette with every color that is hard to see made as light or as dark as it has to be. The others stay. */
+export function readableColors(colors: Colors, palette: Palette): Colors {
+  const { text, line } = minimumOf(palette);
+  const result = { ...colors };
+  const settle = (name: string, towards: string, passes: (fill: string) => boolean) => {
+    for (let share = 0.95; share > -0.04 && !passes(result[name]!); share -= 0.05) result[name] = over(colors[name]!, Math.max(0, share), towards);
+  };
+  // Text is on the page, on cards, and on muted surfaces, so all three have to be light, or all three dark.
+  const [ink, paper] = contrast("000000", colors.background!) >= contrast("FFFFFF", colors.background!) ? ["000000", "FFFFFF"] : ["FFFFFF", "000000"];
+  // From half the luminance on, a destructive button takes the page for a light one.
+  settle("background", paper!, (fill) => contrast(ink!, fill) >= text && (ink === "FFFFFF" || luminance(fill) >= 0.5));
+  settle("card", result.background!, (fill) => contrast(ink!, fill) >= text);
+  settle("muted", result.background!, (fill) => contrast(ink!, fill) >= text);
+  const surfaces = surfacesOf(result);
+  settle("secondary", result.background!, (fill) => contrast(readable(colors.secondaryForeground!, [fill], text), fill) >= text);
+  settle("accent", result.background!, (fill) => {
+    const ring = readable(colors.ring!, [...surfaces, fill], line);
+    return contrast(readable(colors.accentForeground!, [fill], text), fill) >= text && [...surfaces, fill].every((surface) => contrast(ring, surface) >= line);
+  });
+  const adjust = (name: string, on: string[], minimum: number) => (result[name] = readable(colors[name]!, on, minimum));
+  adjust("foreground", surfaces, text);
+  adjust("cardForeground", [result.card!], text);
+  adjust("mutedForeground", surfaces, text);
+  adjust("secondaryForeground", [result.secondary!], text);
+  adjust("accentForeground", [result.accent!], text);
+  adjust("input", surfaces, line);
+  adjust("ring", [...surfaces, result.accent!], line);
+  if (palette.startsWith("highContrast")) adjust("border", surfaces, 3);
+  // These two are text on the page and also a fill with a label of its own, so they go on until both can be read.
+  const fill = (name: string, label: string, on: string[], labelContrast: (label: string) => number) => {
+    for (let minimum = text; minimum < 21; minimum += 0.25) {
+      adjust(name, on, minimum);
+      result[label] = colors[label]!;
+      if (labelContrast(result[label]!) >= text) return;
+      result[label] = labelContrast("FFFFFF") >= text || labelContrast("FFFFFF") >= labelContrast("000000") ? "FFFFFF" : "000000";
+      if (labelContrast(result[label]!) >= text) return;
+    }
+  };
+  fill("primary", "primaryForeground", surfaces, (label) => contrast(label, result.primary!));
+  fill("destructive", "destructiveForeground", [result.background!, result.card!], (label) =>
+    Math.min(...surfaces.map((surface) => contrast(label, destructiveFill({ ...result, destructiveForeground: label }, surface)))),
+  );
+  return result;
 }
 
 /** The color to choose instead of one that is too light to be seen on the light palette of this theme. */
@@ -239,6 +336,12 @@ export function readTheme(text: string): Theme {
 
 /** The values of a choice. `original` is the theme of the registry, which has everything the choice does not change. */
 export function resolveTheme(original: Theme, choice: ThemeChoice, themes: Themes): Theme {
+  const sizes = choice.sizes === undefined ? undefined : themes.sizes[choice.sizes]!;
+  const scales = { spacing: sizes?.spacing ?? original.spacing, controlSizes: sizes?.controlSizes ?? original.controlSizes };
+  if (choice.packed !== undefined) {
+    const { light, dark, radius } = unpackValues(choice.packed)!;
+    return { light, dark, highContrastLight: readableColors(light, "highContrastLight"), highContrastDark: readableColors(dark, "highContrastDark"), radius, ...scales };
+  }
   const base = themes.bases[choice.base]!;
   const accent = choice.accent;
   const colors = palettes.map((palette) => {
@@ -247,18 +350,16 @@ export function resolveTheme(original: Theme, choice: ThemeChoice, themes: Theme
     return [palette, { ...own, ...(Object.hasOwn(themes.accents, accent) ? themes.accents[accent]![palette] : accentFrom(accent, palette, own)) }];
   });
   const corners = choice.corners === undefined ? original.radius : themes.corners[choice.corners]!;
-  const sizes = choice.sizes === undefined ? undefined : themes.sizes[choice.sizes]!;
   return {
     ...(Object.fromEntries(colors) as Record<Palette, Colors>),
     radius: { sm: corners.sm, md: corners.md, lg: corners.lg },
-    spacing: sizes?.spacing ?? original.spacing,
-    controlSizes: sizes?.controlSizes ?? original.controlSizes,
+    ...scales,
   };
 }
 
 /** `KuiThemeDefaults.kt` with these values in place of its own. Everything else in the file stays. */
 export function writeTheme(text: string, name: string, theme: Theme): string {
-  let result = text.replace(nameLine, `// Theme: ${name}`);
+  let result = text.replace(nameLine, `// Theme: ${name.startsWith(packedPrefix) ? "from CSS" : name}`);
   for (const palette of palettes) {
     result = result.replace(block(palette), (_, start: string, lines: string, end: string) =>
       start + lines.replace(colorLine, (line, before: string, role: string, _color: string, after: string) => (theme[palette][role] ? before + theme[palette][role] + after : line)) + end,

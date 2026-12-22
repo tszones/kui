@@ -6,11 +6,12 @@ import { CopyButton, useCopy } from "@/components/docs/copy-button";
 import { KotlinCode } from "@/components/docs/kotlin-code";
 import { SiteFooter } from "@/components/site/site-footer";
 import { ThemeControls } from "@/components/themes/theme-controls";
+import { ThemeCss } from "@/components/themes/theme-css";
 import { ThemePreview } from "@/components/themes/theme-preview";
 import { choiceOf, defaultChoice, highlightedAs, kotlinOf, readName, valuesOf } from "@/components/themes/themes";
 import { type KotlinSource, loadSource } from "@/lib/registry";
 import { pageMeta, site } from "@/lib/site";
-import { type Check as ContrastCheck, checkContrast, readableAccent, type Theme, type ThemeChoice, themeName } from "../../../../tooling/cli/src/theme";
+import { type Check as ContrastCheck, checkContrast, packValues, readableAccent, readableColors, type Theme, type ThemeChoice, themeName } from "../../../../tooling/cli/src/theme";
 
 export const Route = createFileRoute("/themes")({
   validateSearch: (search: Record<string, unknown>): { theme?: string } => ({ theme: readName(search.theme) }),
@@ -49,43 +50,63 @@ function useChoice(): [ThemeChoice, (choice: ThemeChoice) => void] {
 const words = (role: string) => role.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
 const palettes = { light: "light", dark: "dark", highContrastLight: "high contrast light", highContrastDark: "high contrast dark" };
 
+/** One line for each color, with everything that it is hard to tell apart from. */
+function group(failed: ContrastCheck[]) {
+  const groups = new Map<string, ContrastCheck & { surfaces: string[] }>();
+  for (const check of failed) {
+    const key = `${check.palette} ${check.color}`;
+    const known = groups.get(key);
+    if (!known) groups.set(key, { ...check, surfaces: [check.on] });
+    else groups.set(key, { ...(check.ratio < known.ratio ? check : known), surfaces: [...known.surfaces, check.on] });
+  }
+  return [...groups.values()];
+}
+
+const listFormat = new Intl.ListFormat("en-US", { type: "conjunction" });
+
 /** The pairs of colors that are hard to tell apart, and the way out. */
 function Contrast({ failed, theme, choice, onChange }: { failed: ContrastCheck[]; theme: Theme; choice: ThemeChoice; onChange: (choice: ThemeChoice) => void }) {
   const better = choice.accent && readableAccent(choice.accent, theme).toLowerCase();
+  const button = "mt-3 flex h-8 items-center gap-2 rounded-md border px-2.5 text-sm transition-colors hover:bg-accent";
   return (
     <div role="status">
       {failed.length === 0 ? null : (
         <div className="rounded-lg border border-destructive p-3 text-sm">
           <p className="font-medium">Hard to read</p>
           <ul className="mt-2 flex flex-col gap-2">
-            {failed.map(({ palette, color, on, ratio, minimum }) => (
-              <li key={`${palette} ${color} ${on}`} className="flex items-center gap-2.5">
+            {group(failed).map(({ palette, color, on, surfaces, ratio, minimum }) => (
+              <li key={`${palette} ${color}`} className="flex gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="flex h-7 w-9 shrink-0 items-center justify-center rounded-md border text-[13px] font-medium"
+                  className="mt-0.5 flex h-7 w-9 shrink-0 items-center justify-center rounded-md border text-[13px] font-medium"
                   style={{ color: `#${theme[palette][color]}`, background: `#${theme[palette][on]}` }}
                 >
                   Aa
                 </span>
                 <span className="leading-5">
-                  {words(color)} on {words(on)}, {palettes[palette]}
+                  {words(color)} on {listFormat.format(surfaces.map(words))}
                   <span className="block text-muted-foreground tabular-nums">
-                    {(Math.floor(ratio * 10) / 10).toFixed(1)}:1, needs {minimum}:1
+                    {palettes[palette]}, {(Math.floor(ratio * 10) / 10).toFixed(1)}:1, needs {minimum}:1
                   </span>
                 </span>
               </li>
             ))}
           </ul>
           {better && better !== choice.accent ? (
-            <button
-              type="button"
-              onClick={() => onChange({ ...choice, accent: better })}
-              className="mt-3 flex h-8 items-center gap-2 rounded-md border px-2.5 text-sm transition-colors hover:bg-accent"
-            >
+            <button type="button" onClick={() => onChange({ ...choice, accent: better })} className={button}>
               <span aria-hidden="true" className="size-3.5 rounded-full" style={{ background: `#${better}` }} />
               Use <span className="font-mono text-[13px]">{better}</span>
             </button>
           ) : null}
+          {choice.packed === undefined ? null : (
+            <button
+              type="button"
+              onClick={() => onChange({ ...choice, packed: packValues({ light: readableColors(theme.light, "light"), dark: readableColors(theme.dark, "dark"), radius: theme.radius }) })}
+              className={button}
+            >
+              Adjust these colors
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -127,6 +148,7 @@ function Themes() {
   const theme = useMemo(() => valuesOf(choice), [choice]);
   const failed = useMemo(() => checkContrast(theme).filter(({ passes }) => !passes), [theme]);
   const name = themeName(choice);
+  const contrast = <Contrast failed={failed} theme={theme} choice={choice} onChange={setChoice} />;
   const isDefault = name === themeName(defaultChoice);
   return (
     <>
@@ -142,8 +164,13 @@ function Themes() {
         </div>
         <div className="grid gap-x-8 gap-y-8 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
           <div className="flex flex-col gap-6">
-            <ThemeControls choice={choice} onChange={(part, value) => setChoice({ ...choice, [part]: value })} />
-            <Contrast failed={failed} theme={theme} choice={choice} onChange={setChoice} />
+            <ThemeControls choice={choice} onChange={(part, value) => setChoice({ ...choice, ...(part === "sizes" ? {} : { packed: undefined }), [part]: value })} />
+            <div>
+              {choice.packed === undefined ? <div className="*:not-empty:mb-6">{contrast}</div> : null}
+              <ThemeCss choice={choice} onChange={setChoice}>
+                {choice.packed === undefined ? null : <div className="*:not-empty:mt-3">{contrast}</div>}
+              </ThemeCss>
+            </div>
             <div className="-ml-2 flex items-center gap-1">
               <CopyLink />
               {isDefault ? null : (
