@@ -26,10 +26,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.kui.components.label.KuiLabel
+import dev.kui.focusFromKeyboard
 import dev.kui.focusRingPixel
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
@@ -68,7 +68,7 @@ class KuiRadioGroupTest {
         onNodeWithTag("B").assertIsNotEnabled().performClick()
         assertEquals("A", selected)
 
-        onNodeWithTag("A").requestFocus()
+        onNodeWithTag("A").focusFromKeyboard()
         onNodeWithTag("A").performKeyInput { pressKey(Key.Tab) }
         onNodeWithTag("C").assertIsFocused()
         onNodeWithTag("C").performKeyInput { pressKey(Key.Spacebar) }
@@ -129,7 +129,7 @@ class KuiRadioGroupTest {
 
         val ring = neutralLightColors().ring
         assertFalse(onNodeWithTag("Free").focusRingPixel().isCloseTo(ring))
-        onNodeWithTag("Free").requestFocus()
+        onNodeWithTag("Free").focusFromKeyboard()
         waitForIdle()
         assertTrue(onNodeWithTag("Free").focusRingPixel().isCloseTo(ring))
         onNodeWithTag("Free").performKeyInput { pressKey(Key.Spacebar) }

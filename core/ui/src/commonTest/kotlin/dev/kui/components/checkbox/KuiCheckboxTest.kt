@@ -27,10 +27,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.kui.components.label.KuiLabel
+import dev.kui.focusFromKeyboard
 import dev.kui.focusRingPixel
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
@@ -57,7 +57,7 @@ class KuiCheckboxTest {
             .assertIsOff()
             .performClick()
         onNodeWithTag("control").assertIsOn()
-        onNodeWithTag("control").requestFocus()
+        onNodeWithTag("control").focusFromKeyboard()
         onNodeWithTag("control").performKeyInput { pressKey(Key.Spacebar) }
         onNodeWithTag("control").assertIsOff()
         assertFalse(checked)
@@ -94,7 +94,7 @@ class KuiCheckboxTest {
             }
         }
         onNodeWithTag("disabled").assertIsNotEnabled().assertIsOn().performClick()
-        onNodeWithTag("first").requestFocus()
+        onNodeWithTag("first").focusFromKeyboard()
         onNodeWithTag("first").performKeyInput { pressKey(Key.Tab) }
         onNodeWithTag("last").assertIsFocused()
     }
@@ -146,7 +146,7 @@ class KuiCheckboxTest {
             .performClick()
         onNodeWithText("Remember me").assertIsOn()
 
-        onNodeWithTag("row").requestFocus()
+        onNodeWithTag("row").focusFromKeyboard()
         waitForIdle()
         assertTrue(onNodeWithTag("row").focusRingPixel().isCloseTo(ring))
         onNodeWithTag("row").performKeyInput { pressKey(Key.Spacebar) }

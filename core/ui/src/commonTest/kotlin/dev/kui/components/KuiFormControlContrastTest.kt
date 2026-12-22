@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
 class KuiFormControlContrastTest {
 
     /**
-     * Colors on the horizontal line through the middle of the control, left to right, at 4x
+     * One color per dp on the horizontal line through the middle of the control, drawn at 4x
      * density so that antialiasing does not dilute the 1dp borders.
      */
     private fun middleLine(
@@ -80,7 +80,7 @@ class KuiFormControlContrastTest {
                 "switch" to { KuiSwitch(on, {}, enabled = enabled) },
             )
             controls.forEach { (control, content) ->
-                val edge = middleLine(appearance, surface, content)[8 * 4 + 1]
+                val edge = middleLine(appearance, surface, content)[8]
                 val state = "$control on=$on enabled=$enabled $appearance/$name"
                 val ratio = contrast(edge, surface)
                 // WCAG exempts disabled controls; they still have to be visible.
@@ -99,8 +99,8 @@ class KuiFormControlContrastTest {
         for (on in listOf(false, true)) {
             val line = middleLine(appearance, surface) { KuiSwitch(on, {}) }
             // 8dp padding + thumb center (10dp or 26dp) and the empty part of the track.
-            val thumb = line[(8 + if (on) 26 else 10) * 4]
-            val track = line[(8 + if (on) 10 else 26) * 4]
+            val thumb = line[8 + if (on) 26 else 10]
+            val track = line[8 + if (on) 10 else 26]
             report("switch thumb on=$on $appearance/$name", contrast(thumb, track))
         }
     }

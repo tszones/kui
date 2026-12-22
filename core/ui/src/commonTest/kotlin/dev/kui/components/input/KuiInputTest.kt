@@ -37,6 +37,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import dev.kui.shortcutKey
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
 import kotlin.test.Test
@@ -193,7 +194,7 @@ class KuiInputTest {
         controlledInput({ value }, { value = it })
         onNodeWithTag("input").performTextInput("draft")
         waitForIdle()
-        onNodeWithTag("input").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        onNodeWithTag("input").performKeyInput { withKeyDown(shortcutKey) { pressKey(Key.Z) } }
         waitForIdle()
         assertEquals("", value)
 
@@ -201,7 +202,7 @@ class KuiInputTest {
         waitForIdle()
         value = ""
         waitForIdle()
-        onNodeWithTag("input").performKeyInput { withKeyDown(Key.CtrlLeft) { pressKey(Key.Z) } }
+        onNodeWithTag("input").performKeyInput { withKeyDown(shortcutKey) { pressKey(Key.Z) } }
         waitForIdle()
         assertField("", cursor = 0)
         assertEquals("", value)

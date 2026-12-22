@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  # A running check is finished. Of the ones waiting behind it, only the newest is kept.
-  group: platforms-${{ github.ref }}
+  # On main a running check is finished, and of the ones waiting behind it only the newest is kept.
+  group: platforms-${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
 
 jobs:
   ios:

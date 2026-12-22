@@ -142,8 +142,9 @@ class KuiAlertTest {
         onNodeWithTag("alert").assertWidthIsEqualTo(320.dp)
         val icon = onNodeWithTag("icon", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val title = onNodeWithTag("title", useUnmergedTree = true).getUnclippedBoundsInRoot()
-        assertEquals(16.dp, icon.left)
-        assertEquals(12.dp, title.left - icon.right)
+        // Sizes are rounded to whole pixels, which is not a whole number of dp on every screen.
+        assertEquals(16f, icon.left.value, 0.5f)
+        assertEquals(12f, (title.left - icon.right).value, 0.5f)
     }
 
     /** The title is trimmed to the height of its font, so the line height alone says nothing about its center. */
