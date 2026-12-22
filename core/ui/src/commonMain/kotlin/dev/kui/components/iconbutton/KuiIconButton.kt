@@ -193,7 +193,8 @@ private fun iconButtonStyle(
             borderWidth = 1.dp,
         )
         KuiIconButtonVariant.Ghost -> IconButtonStyle(
-            background = transparent,
+            // Not Color.Transparent, which is black: the button would darken on its way to the accent.
+            background = colors.accent.copy(alpha = 0f),
             content = colors.foreground,
             border = transparent,
             borderWidth = 0.dp,
