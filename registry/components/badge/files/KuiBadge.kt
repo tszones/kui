@@ -2,7 +2,9 @@ package dev.kui.components.badge
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -28,7 +30,7 @@ val LocalKuiBadgeContentColor = compositionLocalOf { Color.Unspecified }
  * Supports [KuiBadgeVariant] (Default, Secondary, Outline, Destructive). It draws its own
  * background, optional border, radius, and content color from the active theme; there is
  * no click handler. Read [LocalKuiBadgeContentColor] inside the content slot so text
- * follows the variant foreground.
+ * follows the variant foreground. The content is laid out in a row.
  *
  * Only Compose Runtime, Foundation, and UI are used. No Material dependency.
  */
@@ -88,7 +90,12 @@ fun KuiBadge(
             LocalKuiBadgeContentColor provides contentColor,
             LocalKuiContentColor provides contentColor,
         ) {
-            content()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                content()
+            }
         }
     }
 }
