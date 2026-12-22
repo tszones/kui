@@ -11,13 +11,7 @@ description: Actions and options that open next to a button.
 
 ## Usage
 
-```kotlin
-import com.example.app.ui.components.dropdownmenu.KuiDropdownMenu
-import com.example.app.ui.components.dropdownmenu.KuiDropdownMenuContent
-import com.example.app.ui.components.menu.KuiMenuItem
-import com.example.app.ui.components.menu.KuiMenuSeparator
-import com.example.app.ui.components.overlay.kuiOpens
-```
+<ComponentUsage name="DropdownMenu" />
 
 `KuiDropdownMenu` holds the button and a `KuiDropdownMenuContent`. You own `open`. The mouse and the down arrow open the menu by themselves, through `onOpenChange(true)`. For a tap, Enter, and Space the button sets `open` in its `onClick`.
 
@@ -27,7 +21,7 @@ import com.example.app.ui.components.overlay.kuiOpens
 - `shortcut` is only a text. The app has to handle the keys.
 - The same items work in a [Context Menu](/docs/components/context-menu). To pick a value in a form, use a [Select](/docs/components/select).
 
-The examples on this page also use [Button](/docs/components/button).
+The code above and the examples on this page also use [Button](/docs/components/button).
 
 ## Examples
 

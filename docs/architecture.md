@@ -14,7 +14,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
 - `tooling/icons`: the pinned Lucide icons and what turns them into registry items. See [its README](../tooling/icons/README.md).
 - `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
-- `examples/`: one Kotlin file per component with the examples that everything below shows. See [Examples](#examples).
+- `examples/`: one Kotlin file per component with the examples that everything below shows. See [Examples](#examples). `usage/` next to them has the code of "Usage" on the pages of the site: compiled, but not run or drawn.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
 - `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page for each with the examples from `examples/`, and three complete screens.

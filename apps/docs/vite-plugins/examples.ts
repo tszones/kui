@@ -85,6 +85,14 @@ function exampleCode(directory: string, file: string, name: string): string {
   return `${imports.join("\n")}\n\n${code}`.replaceAll("import dev.kui.", `import ${PACKAGE}.`).trim();
 }
 
+/** The shortest code that uses a component, from `examples/`, where it is compiled. `name` is that of the file. */
+export function usageCode(repoRoot: string, name: string) {
+  const path = resolve(repoRoot, `examples/src/commonMain/kotlin/dev/kui/usage/${name}.kt`);
+  if (!existsSync(path)) throw new Error(`<ComponentUsage name="${name}" /> needs ${path}`);
+  const text = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
+  return { path, code: text.replace(/^package .*\n+/m, "").replaceAll("import dev.kui.", `import ${PACKAGE}.`).trim() };
+}
+
 export function kuiExamples(repoRoot: string) {
   const sources = resolve(repoRoot, "examples/src/commonMain/kotlin/dev/kui/examples");
   const output = resolve(repoRoot, "examples/build/web/pictures");
@@ -175,10 +183,21 @@ export function kuiExamples(repoRoot: string) {
    *
    * The Markdown version of a page is made from the text of the MDX file, and leaves out nodes without a position in it. So the
    * source gets the position of the tag, and its text.
+   *
+   * `<ComponentUsage name="Button" />` becomes a code block with `usage/Button.kt`.
    */
   const remark = () => (tree: { children: object[] }, file: SourceFile & { data: { _compiler?: { addDependency(path: string): void } } }) => {
     const names = new Set<string>();
     const visit = (node: MdxNode) => {
+      if (node.name === "ComponentUsage") {
+        const { path, code } = usageCode(repoRoot, String(node.attributes?.find((entry) => entry.name === "name")?.value));
+        file.data._compiler?.addDependency(path);
+        const source: SourceNode = { type: "code", lang: "kotlin", value: code, position: node.position };
+        for (const key of Object.keys(node)) delete node[key as keyof MdxNode];
+        Object.assign(node, source);
+        // The syntax tree keeps this very node, so its text belongs to it and not to `source`.
+        return replaceSource(file, node as SourceNode, `\`\`\`kotlin\n${code}\n\`\`\``, "markdown");
+      }
       if (node.name !== "ComponentPreview") return (node.children as MdxNode[] | undefined)?.forEach(visit);
       const attribute = node.attributes?.find((entry) => entry.name === "name");
       const name = attribute?.value;

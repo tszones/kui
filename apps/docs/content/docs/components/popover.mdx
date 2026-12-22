@@ -11,14 +11,7 @@ description: A card that opens next to a control, for example with a small form.
 
 ## Usage
 
-```kotlin
-import com.example.app.ui.components.overlay.kuiOpens
-import com.example.app.ui.components.popover.KuiPopover
-import com.example.app.ui.components.popover.KuiPopoverContent
-import com.example.app.ui.components.popover.KuiPopoverDescription
-import com.example.app.ui.components.popover.KuiPopoverHeader
-import com.example.app.ui.components.popover.KuiPopoverTitle
-```
+<ComponentUsage name="Popover" />
 
 `KuiPopover` holds the control and a `KuiPopoverContent`. You own `open`: the control sets it to `true`, and Escape, back, and a press outside call `onOpenChange(false)`.
 
@@ -26,7 +19,7 @@ import com.example.app.ui.components.popover.KuiPopoverTitle
 - `Modifier.kuiOpens(open) { open = it }` on the control tells screen readers that it opens something, and whether it is open.
 - For a question that has to be answered first, use a [Dialog](/docs/components/dialog).
 
-The examples on this page also use [Button](/docs/components/button), [Input](/docs/components/input), and [Label](/docs/components/label).
+The code above and the examples on this page also use [Button](/docs/components/button), [Input](/docs/components/input), and [Label](/docs/components/label).
 
 ## Examples
 

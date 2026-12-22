@@ -69,7 +69,9 @@ for (const item of registry.items) {
 // The examples use icons as a project does: one file for each, as `kui add icon/<name>` writes it.
 const examplesRoot = resolve(repoRoot, "examples/src/commonMain/kotlin/dev/kui");
 const iconRoot = resolve(examplesRoot, "components/icon");
-const examples = readdirSync(resolve(examplesRoot, "examples")).map((name) => readFileSync(resolve(examplesRoot, "examples", name), "utf8"));
+const examples = ["examples", "usage"].flatMap((directory) =>
+  readdirSync(resolve(examplesRoot, directory)).map((name) => readFileSync(resolve(examplesRoot, directory, name), "utf8")),
+);
 const iconFiles = new Map(buildIcons().icons.map(({ property, item }) => [property, item.files[0]!]));
 const wanted = new Map<string, string>();
 for (const property of new Set(examples.flatMap((code) => [...code.matchAll(/\bKuiIcons\.(\w+)/g)].map((match) => match[1]!)))) {

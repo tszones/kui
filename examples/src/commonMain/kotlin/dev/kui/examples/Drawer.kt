@@ -5,12 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -24,13 +26,24 @@ import dev.kui.components.drawer.KuiDrawerFooter
 import dev.kui.components.drawer.KuiDrawerHeader
 import dev.kui.components.drawer.KuiDrawerTitle
 import dev.kui.components.drawer.rememberKuiDrawerState
+import dev.kui.components.icon.Archive
+import dev.kui.components.icon.Check
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
+import dev.kui.components.icon.Lock
+import dev.kui.components.icon.Users
 import dev.kui.components.input.KuiInput
+import dev.kui.components.item.KuiItem
+import dev.kui.components.item.KuiItemGroup
+import dev.kui.components.item.KuiItemTitle
 import dev.kui.components.label.KuiLabel
 import dev.kui.components.text.KuiText
 import dev.kui.components.textarea.KuiTextarea
 
 @Composable
 fun DrawerExample() {
+    val places = listOf("Private" to KuiIcons.Lock, "Design team" to KuiIcons.Users, "Archive" to KuiIcons.Archive)
+    var place by remember { mutableStateOf("Private") }
     var open by remember { mutableStateOf(false) }
 
     KuiButton(onClick = { open = true }, variant = KuiButtonVariant.Outline) {
@@ -42,13 +55,20 @@ fun DrawerExample() {
             KuiDrawerDescription("The link to this page stays the same.")
         }
         KuiDrawerContent {
-            for (place in listOf("Private", "Design team", "Archive")) {
-                KuiButton(
-                    onClick = { open = false },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = KuiButtonVariant.Outline,
-                ) {
-                    KuiButtonText(place)
+            KuiItemGroup(Modifier.selectableGroup()) {
+                for ((name, icon) in places) {
+                    KuiItem(
+                        selected = place == name,
+                        onClick = {
+                            place = name
+                            open = false
+                        },
+                        role = Role.RadioButton,
+                        leading = { KuiIcon(icon, contentDescription = null) },
+                        trailing = { if (place == name) KuiIcon(KuiIcons.Check, contentDescription = null) },
+                    ) {
+                        KuiItemTitle(name)
+                    }
                 }
             }
         }

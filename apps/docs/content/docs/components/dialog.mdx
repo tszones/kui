@@ -11,14 +11,7 @@ description: A box over the page that has to be answered or closed first.
 
 ## Usage
 
-```kotlin
-import com.example.app.ui.components.dialog.KuiDialog
-import com.example.app.ui.components.dialog.KuiDialogContent
-import com.example.app.ui.components.dialog.KuiDialogDescription
-import com.example.app.ui.components.dialog.KuiDialogFooter
-import com.example.app.ui.components.dialog.KuiDialogHeader
-import com.example.app.ui.components.dialog.KuiDialogTitle
-```
+<ComponentUsage name="Dialog" />
 
 You own `open`. Escape, the back action, and a click on the scrim call `onDismissRequest`, and nothing closes until you set `open` to `false`.
 
@@ -26,7 +19,7 @@ You own `open`. Escape, the back action, and a click on the scrim call `onDismis
 - The content is still visible while the dialog fades out. Clear the data it shows when you open it the next time, not when you close it.
 - In a `Row` or `Column` with spacing, put it in a `Box` together with its button. On its own it counts as one empty child there and adds a gap.
 
-The examples on this page also use [Button](/docs/components/button), [Input](/docs/components/input), [Textarea](/docs/components/textarea), [Checkbox](/docs/components/checkbox), and [Label](/docs/components/label).
+The code above and the examples on this page also use [Button](/docs/components/button), [Input](/docs/components/input), [Textarea](/docs/components/textarea), [Checkbox](/docs/components/checkbox), and [Label](/docs/components/label).
 
 ## Examples
 

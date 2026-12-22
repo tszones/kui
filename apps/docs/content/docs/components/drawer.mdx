@@ -11,15 +11,7 @@ description: A panel at the bottom of the window that follows the finger.
 
 ## Usage
 
-```kotlin
-import com.example.app.ui.components.drawer.KuiDrawer
-import com.example.app.ui.components.drawer.KuiDrawerContent
-import com.example.app.ui.components.drawer.KuiDrawerDescription
-import com.example.app.ui.components.drawer.KuiDrawerFooter
-import com.example.app.ui.components.drawer.KuiDrawerHeader
-import com.example.app.ui.components.drawer.KuiDrawerTitle
-import com.example.app.ui.components.drawer.rememberKuiDrawerState
-```
+<ComponentUsage name="Drawer" />
 
 You own `open`. Pulling the drawer down, Escape, the back action, and a click on the scrim call `onDismissRequest`. If you do not set `open` to `false` there, the drawer returns to where it was.
 
@@ -28,6 +20,8 @@ You own `open`. Pulling the drawer down, Escape, the back action, and a click on
 - In a `Row` or `Column` with spacing, put it in a `Box` together with its button.
 
 Where the drawer goes when it is let go depends on its position and speed. A flick is enough from anywhere. A finger on a moving drawer stops it.
+
+The code above also uses [Button](/docs/components/button).
 
 ## Examples
 
