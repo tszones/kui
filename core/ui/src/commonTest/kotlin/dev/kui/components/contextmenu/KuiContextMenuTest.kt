@@ -1,6 +1,8 @@
 package dev.kui.components.contextmenu
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isPopup
@@ -233,5 +236,18 @@ class KuiContextMenuTest {
             onNodeWithText("Rename").assertIsDisplayed()
             onNodeWithText("New folder").assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun leavesNoSpaceBesideItInARow() = runComposeUiTest {
+        setContent {
+            KuiTheme {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    KuiContextMenu(items = {}) { Box(Modifier.size(100.dp)) }
+                    Box(Modifier.size(10.dp).testTag("next"))
+                }
+            }
+        }
+        onNodeWithTag("next").assertLeftPositionInRootIsEqualTo(120.dp)
     }
 }

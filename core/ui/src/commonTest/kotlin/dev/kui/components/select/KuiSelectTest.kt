@@ -1,9 +1,12 @@
 package dev.kui.components.select
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +29,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
@@ -410,5 +414,18 @@ class KuiSelectTest {
         }
         val select = onNodeWithContentDescription("Fruit").fetchSemanticsNode().config
         assertEquals("Pick one", select[SemanticsProperties.Error])
+    }
+
+    @Test
+    fun leavesNoSpaceBesideItInARow() = runComposeUiTest {
+        setContent {
+            KuiTheme {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    KuiSelect("rome", {}, Modifier.width(100.dp), content = cities)
+                    Box(Modifier.size(10.dp).testTag("next"))
+                }
+            }
+        }
+        onNodeWithTag("next").assertLeftPositionInRootIsEqualTo(120.dp)
     }
 }
