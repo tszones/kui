@@ -2,12 +2,10 @@ package dev.kui.showcase.mobile.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,7 +24,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.kui.components.badge.KuiBadge
 import dev.kui.components.badge.KuiBadgeVariant
@@ -39,13 +36,15 @@ import dev.kui.components.icon.X
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.components.input.KuiInput
+import dev.kui.components.item.KuiItem
+import dev.kui.components.item.KuiItemDescription
+import dev.kui.components.item.KuiItemGroup
+import dev.kui.components.item.KuiItemTitle
 import dev.kui.components.text.KuiText
-import dev.kui.components.text.KuiTextVariant
 import dev.kui.showcase.mobile.Avatar
 import dev.kui.showcase.mobile.BadgeText
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.Field
-import dev.kui.showcase.mobile.RowGroup
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.SectionTitle
 import dev.kui.showcase.mobile.ShowcaseState
@@ -111,10 +110,12 @@ internal fun MembersScreen(page: Destination, state: ShowcaseState) {
         }
 
         SectionTitle(if (members.size == 1) "1 member" else "${members.size} members")
-        RowGroup(members.toList()) { member ->
-            MemberRow(member) {
-                removed = members.indexOf(member) to member
-                members.remove(member)
+        KuiItemGroup {
+            members.forEach { member ->
+                MemberItem(member) {
+                    removed = members.indexOf(member) to member
+                    members.remove(member)
+                }
             }
         }
 
@@ -138,37 +139,28 @@ internal fun MembersScreen(page: Destination, state: ShowcaseState) {
 }
 
 @Composable
-private fun MemberRow(member: Member, onRemove: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Avatar(member.name)
-        Column(Modifier.weight(1f)) {
-            KuiText(member.name, variant = KuiTextVariant.Label)
-            KuiText(
-                text = member.email,
-                variant = KuiTextVariant.Caption,
-                color = LocalKuiColors.current.mutedForeground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        KuiBadge(
-            variant = when (member.role) {
-                "Owner" -> KuiBadgeVariant.Default
-                "Admin" -> KuiBadgeVariant.Secondary
-                else -> KuiBadgeVariant.Outline
-            },
-        ) { BadgeText(member.role) }
-        // An owner cannot be removed; the empty box keeps the badges in line.
-        Box(Modifier.size(40.dp), Alignment.Center) {
-            if (member.role != "Owner") {
-                KuiIconButton("Remove ${member.name}", onRemove, variant = KuiIconButtonVariant.Ghost) {
-                    KuiIcon(KuiIcons.X, contentDescription = null, color = LocalKuiColors.current.mutedForeground)
+private fun MemberItem(member: Member, onRemove: () -> Unit) {
+    KuiItem(
+        leading = { Avatar(member.name) },
+        trailing = {
+            KuiBadge(
+                variant = when (member.role) {
+                    "Owner" -> KuiBadgeVariant.Default
+                    "Admin" -> KuiBadgeVariant.Secondary
+                    else -> KuiBadgeVariant.Outline
+                },
+            ) { BadgeText(member.role) }
+            // An owner cannot be removed; the empty box keeps the badges in line.
+            Box(Modifier.size(40.dp), Alignment.Center) {
+                if (member.role != "Owner") {
+                    KuiIconButton("Remove ${member.name}", onRemove, variant = KuiIconButtonVariant.Ghost) {
+                        KuiIcon(KuiIcons.X, contentDescription = null, color = LocalKuiColors.current.mutedForeground)
+                    }
                 }
             }
-        }
+        },
+    ) {
+        KuiItemTitle(member.name)
+        KuiItemDescription(member.email, maxLines = 1)
     }
 }

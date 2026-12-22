@@ -12,7 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -68,8 +68,8 @@ class ShowcaseAppTest {
         Destinations.forEach { destination ->
             runOnUiThread { state.open(destination) }
             mainClock.advanceTimeBy(1_000)
-            // The example of the top bar has a back button too. The one of the app comes first.
-            val back = onAllNodesWithContentDescription("Back").onFirst()
+            // The example of the top bar has a back button too. The one of the app is drawn above the page.
+            val back = onAllNodesWithContentDescription("Back").onLast()
             back.assertExists("${destination.name} did not open")
             assertTrue(state.canGoBack)
             back.performClick()

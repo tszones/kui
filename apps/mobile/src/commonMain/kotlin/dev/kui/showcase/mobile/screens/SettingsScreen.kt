@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,18 +25,19 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.button.KuiButtonVariant
 import dev.kui.components.input.KuiInput
-import dev.kui.components.radiogroup.KuiRadioGroup
+import dev.kui.components.item.KuiItem
+import dev.kui.components.item.KuiItemGroup
+import dev.kui.components.item.KuiItemTitle
+import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
 import dev.kui.showcase.mobile.Avatar
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.Field
-import dev.kui.showcase.mobile.RadioRow
-import dev.kui.showcase.mobile.RowGroup
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.SectionTitle
 import dev.kui.showcase.mobile.ShowcaseState
-import dev.kui.showcase.mobile.SwitchRow
+import dev.kui.showcase.mobile.SwitchItem
 import dev.kui.showcase.mobile.named
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.LocalKuiColors
@@ -97,18 +100,23 @@ internal fun SettingsScreen(page: Destination, state: ShowcaseState) {
         }
 
         SectionTitle("Notifications")
-        RowGroup(
-            listOf(
-                Triple("Push notifications", push) { on: Boolean -> push = on },
-                Triple("Mentions", mentions) { on: Boolean -> mentions = on },
-                Triple("Weekly email summary", digest) { on: Boolean -> digest = on },
-            ),
-        ) { (label, checked, change) -> SwitchRow(label, checked, change) }
+        KuiItemGroup {
+            SwitchItem("Push notifications", push) { push = it }
+            SwitchItem("Mentions", mentions) { mentions = it }
+            SwitchItem("Weekly email summary", digest) { digest = it }
+        }
 
         SectionTitle("Theme")
-        KuiRadioGroup(Modifier.named("Theme")) {
+        KuiItemGroup(Modifier.selectableGroup().named("Theme")) {
             KuiAppearance.entries.forEach { option ->
-                RadioRow(option.name, state.appearance == option, { state.changeAppearance(option) }, Modifier.fillMaxWidth())
+                KuiItem(
+                    selected = state.appearance == option,
+                    onClick = { state.changeAppearance(option) },
+                    role = Role.RadioButton,
+                    trailing = { KuiRadioButton(state.appearance == option, onClick = null) },
+                ) {
+                    KuiItemTitle(option.name)
+                }
             }
         }
 

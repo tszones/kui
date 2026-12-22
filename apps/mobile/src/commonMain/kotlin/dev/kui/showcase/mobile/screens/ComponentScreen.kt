@@ -5,15 +5,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -47,8 +44,9 @@ internal fun ComponentScreen(page: ComponentPage, state: ShowcaseState) {
     val scope = rememberCoroutineScope()
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
-    Page(page.name, state, onBack = state::back, divider = false) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
+    Page(page.name, state, onBack = state::back) { padding ->
+        // Some examples keep clear of the system bars themselves, such as a tab bar. They have no bars here.
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             HorizontalPager(
                 state = pager,
                 modifier = Modifier.weight(1f).semantics {
