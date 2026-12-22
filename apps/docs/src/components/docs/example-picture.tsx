@@ -11,8 +11,21 @@ export type Picture = {
   dark: PerScale<string>;
 };
 type PerScale<T> = [T, T, T];
+/** In CSS pixels, with x counted from the middle of the picture. */
+export type Area = [x: number, y: number, width: number, height: number];
+/** A picture of a whole preview in which `control` has opened `card`, such as a menu or a dialog. */
+export type OpenPicture = {
+  /** How far the example is below the upper edge, or `null` in the middle. */
+  top: number | null;
+  /** Where `control` was clicked, and with which button, as in `MouseEvent.button`. */
+  click: [x: number, y: number, button: number];
+  control: Area;
+  card: Area;
+  /** The color around the picture, in light and in dark. */
+  backdrop: [light: string, dark: string];
+};
 /** Each picture is for previews at least `container` wide. */
-export type Example = { name: string; alt: string; pictures: (Picture & { container: number })[] };
+export type Example = { name: string; alt: string; pictures: (Picture & { container: number; open?: OpenPicture })[] };
 /** What the first example of a component opens, for example a dialog over a dimmed window, or else the example itself. */
 export type Tile = Picture & { dims?: boolean };
 
