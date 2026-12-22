@@ -667,6 +667,12 @@ describe("registry metadata", () => {
     }
   });
 
+  test("a function with a receiver is imported too", () => {
+    const row = item("row", undefined, { example: ["KuiRow { KuiCell() }"] });
+    const source = "package dev.kui.row\n\nfun KuiRow(content: RowScope.() -> Unit) {}\n\nfun RowScope.KuiCell() {}\n";
+    expect(usageExample([row], [source]).slice(0, 2)).toEqual(["import dev.kui.row.KuiCell", "import dev.kui.row.KuiRow"]);
+  });
+
   test("bad versions and examples are refused before they are printed", () => {
     const index = { name: "x", version: "1", items: [] };
     expect(() => validateIndex({ ...index, compose: { version: "1.0", kotlin: "1.0" } }, "i")).toThrow("androidxVersion");
