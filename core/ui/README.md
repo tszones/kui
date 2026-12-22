@@ -29,6 +29,7 @@ What is here now:
 - `components/overlay/`: `KuiSide`, `KuiAlign`, `Modifier.kuiOpens`, and internals shared by everything that floats next to a control.
 - `components/popover/`: `KuiPopover`, `KuiPopoverContent`, `KuiPopoverHeader`, `KuiPopoverTitle`, `KuiPopoverDescription`.
 - `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
+- `components/topbar/`: `KuiTopBar`, `KuiTopBarTitle`, `KuiTopBarBackButton`.
 
 Targets and verification:
 

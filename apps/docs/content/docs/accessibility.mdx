@@ -94,6 +94,7 @@ These texts are not on the screen, so they are easy to miss. Their defaults are 
 | --- | --- | --- |
 | Button, IconButton | `loadingDescription` | `"Loading"` |
 | Spinner | `contentDescription` | `"Loading"` |
+| TopBar: `KuiTopBarBackButton` | `contentDescription` | `"Back"` |
 | Input, PasswordInput, Textarea | `errorDescription` | `"Invalid input"` |
 
 ### Say when a switch changes
@@ -110,7 +111,7 @@ Checkboxes and radio buttons do not need it.
 
 ### Mark headings
 
-Screen reader users jump from heading to heading. Kui cannot know which text is one, so mark the titles of a screen and its sections:
+Screen reader users jump from heading to heading. The title of a [TopBar](/docs/components/top-bar) is one already. Kui cannot know which other text is, so mark the titles of sections:
 
 ```kotlin
 KuiText(
