@@ -1,5 +1,6 @@
 package dev.kui.components.button
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -111,6 +112,24 @@ class KuiButtonTest {
         onNodeWithText("Small").assertHeightIsEqualTo(32.dp)
         onNodeWithText("Medium").assertHeightIsEqualTo(36.dp)
         onNodeWithText("Large").assertHeightIsEqualTo(40.dp)
+    }
+
+    @Test
+    fun labelsOfAllVariantsShareABaseline() = runComposeUiTest {
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                Row {
+                    KuiButtonVariant.entries.forEach { variant ->
+                        KuiButton(onClick = {}, variant = variant) { KuiButtonText(variant.name) }
+                    }
+                }
+            }
+        }
+        val baselines = KuiButtonVariant.entries.map { variant ->
+            val top = onNodeWithText(variant.name, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+            top + labelLayout(variant.name).firstBaseline
+        }
+        assertEquals(1, baselines.toSet().size, "$baselines")
     }
 
     @Test

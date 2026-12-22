@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -451,17 +451,21 @@ fun KuiDialogContent(
     }
 }
 
-/** Action row at the bottom of a [KuiDialog]. */
+/**
+ * Action row at the bottom of a [KuiDialog]. Actions that do not fit next to each other, for
+ * example at a large system font size, continue on the next line.
+ */
 @Composable
 fun KuiDialogFooter(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val spacing = LocalKuiSpacing.current
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         content()
     }

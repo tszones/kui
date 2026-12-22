@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -99,5 +100,7 @@ class KuiSpinnerTest {
         onNodeWithText("Saving").assert(busy).assert(quiet)
         onNodeWithContentDescription("Sync").assert(busy).assert(quiet)
         onNodeWithContentDescription("Loading").assertDoesNotExist()
+        onNodeWithText("Saving").assertIsNotEnabled()
+        onNodeWithContentDescription("Sync").assertIsNotEnabled()
     }
 }

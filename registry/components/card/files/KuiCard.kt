@@ -3,7 +3,7 @@ package dev.kui.components.card
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -111,17 +111,21 @@ fun KuiCardContent(
     }
 }
 
-/** Action row at the bottom of a [KuiCard]. */
+/**
+ * Actions at the bottom of a [KuiCard], at the end of the row. Actions that do not fit next to
+ * each other, for example at a large system font size, continue on the next line.
+ */
 @Composable
 fun KuiCardFooter(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val spacing = LocalKuiSpacing.current
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         content()
     }

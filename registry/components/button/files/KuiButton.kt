@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +29,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -64,8 +64,9 @@ val LocalKuiButtonTextStyle = compositionLocalOf { TextStyle.Default }
  * Supports [KuiButtonVariant] (Default, Secondary, Outline, Ghost, Destructive, Link),
  * [KuiButtonSize] (Small, Medium, Large, Icon), disabled, and loading states.
  *
- * When [loading] is true the button does not accept clicks, shows a spinner, and marks
- * itself busy for accessibility services. [content] is rendered inside the button;
+ * When [loading] is true the button does not accept clicks and shows a spinner. It keeps
+ * keyboard focus, and accessibility services announce it as disabled with [loadingDescription];
+ * pass a localized text. [content] is rendered inside the button;
  * use [KuiButtonText] or read [LocalKuiButtonContentColor] / [LocalKuiButtonTextStyle]
  * so custom content follows the variant's foreground color.
  *
@@ -82,6 +83,7 @@ fun KuiButton(
     size: KuiButtonSize = KuiButtonSize.Medium,
     enabled: Boolean = true,
     loading: Boolean = false,
+    loadingDescription: String = "Loading",
     content: @Composable () -> Unit,
 ) {
     val colors = LocalKuiColors.current
@@ -139,9 +141,10 @@ fun KuiButton(
 
     Box(
         modifier = modifier
+            // Outside the opacity, which would clip it.
+            .kuiFocusRing(visible = focusVisible && enabled, color = colors.ring, cornerRadius = radius.md)
             .alpha(alpha)
             .then(metrics.sizeModifier)
-            .kuiFocusRing(visible = focusVisible && interactive, color = colors.ring, cornerRadius = radius.md)
             .clip(shape)
             .background(backgroundColor)
             .then(
@@ -154,13 +157,15 @@ fun KuiButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = interactive,
+                // Turning the button off would drop keyboard focus while it loads.
+                enabled = enabled,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = { if (!loading) onClick() },
             )
             .semantics {
                 if (loading) {
-                    stateDescription = "Loading"
+                    disabled()
+                    stateDescription = loadingDescription
                 }
             }
             .padding(horizontal = metrics.horizontalPadding, vertical = metrics.verticalPadding),
@@ -232,15 +237,7 @@ private fun sizeMetrics(
     controlSizes: KuiControlSizes,
 ): ButtonMetrics {
     val fontSize = if (size == KuiButtonSize.Small) 12.sp else 14.sp
-    if (variant == KuiButtonVariant.Link) {
-        return ButtonMetrics(
-            sizeModifier = Modifier.wrapContentHeight(),
-            horizontalPadding = 0.dp,
-            verticalPadding = 4.dp,
-            fontSize = fontSize,
-        )
-    }
-    return when (size) {
+    val metrics = when (size) {
         KuiButtonSize.Small -> ButtonMetrics(
             sizeModifier = Modifier.heightIn(min = controlSizes.small),
             horizontalPadding = 12.dp,
@@ -266,6 +263,8 @@ private fun sizeMetrics(
             fontSize = fontSize,
         )
     }
+    // A link has no fill, so its text lines up with what is above and below it.
+    return if (variant == KuiButtonVariant.Link) metrics.copy(horizontalPadding = 0.dp) else metrics
 }
 
 private fun buttonStyle(
@@ -291,7 +290,7 @@ private fun buttonStyle(
         KuiButtonVariant.Outline -> ButtonStyle(
             background = colors.background,
             content = colors.foreground,
-            border = colors.input,
+            border = colors.border,
             borderWidth = 1.dp,
         )
         KuiButtonVariant.Ghost -> ButtonStyle(

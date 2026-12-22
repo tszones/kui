@@ -41,7 +41,7 @@ Box(Modifier.background(colors.muted)) {
 
 Three roles draw lines:
 
-- `border` is decoration: around cards and between rows. It is faint on purpose.
+- `border` is decoration: around cards and outline buttons, and between rows. It is faint on purpose. An outline button is recognized by its label or icon.
 - `input` outlines controls you can only recognize by their outline, such as text fields. In both themes it has a contrast of at least 3:1 with `background`, `card`, and `muted`.
 - `ring` is the focus ring, with the same 3:1.
 
@@ -51,7 +51,7 @@ Keep `input` and `ring` at 3:1 in your own palette too. WCAG 2.2 asks for it in 
 
 ### Focus ring
 
-Every control draws the same ring: 2dp wide, 2dp away from the control. It takes no space in the layout. When a container clips its content, leave 4dp of padding inside it so the ring is not cut off.
+Every control draws the same ring: 2dp wide, 2dp away from the control. It takes no space in the layout. When a container clips its content, leave 4dp of padding inside it so the ring is not cut off. Scroll containers bring the whole ring into view when focus moves.
 
 Buttons, checkboxes, radio buttons, and switches show the ring when focus comes from the keyboard, not after a mouse click. Text fields always show it.
 
@@ -70,7 +70,7 @@ Box(
 
 ## High contrast
 
-Android 14 and iOS let people ask for more contrast. `highContrast` switches to a second pair of palettes, in which text has at least 7:1 and card borders are visible lines:
+Android 14 and iOS let people ask for more contrast. `highContrast` switches to a second pair of palettes, in which text has at least 7:1 and the borders of cards and outline buttons are visible lines. Only a hovered or pressed destructive button is lower, down to 5.7:1:
 
 ```kotlin
 KuiTheme(highContrast = true) {

@@ -30,6 +30,8 @@ import dev.kui.drawnColors
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
 import dev.kui.theme.neutralDarkColors
+import dev.kui.theme.neutralHighContrastDarkColors
+import dev.kui.theme.neutralHighContrastLightColors
 import dev.kui.theme.neutralLightColors
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -46,13 +48,14 @@ class KuiFormControlContrastTest {
     private fun middleLine(
         appearance: KuiAppearance,
         surface: Color,
+        highContrast: Boolean = false,
         control: @Composable () -> Unit,
     ): List<Color> {
         var line = emptyList<Color>()
         runComposeUiTest {
             setContent {
                 CompositionLocalProvider(LocalDensity provides Density(4f)) {
-                    KuiTheme(appearance = appearance) {
+                    KuiTheme(appearance = appearance, highContrast = highContrast) {
                         Box(Modifier.testTag("surface").background(surface).padding(8.dp)) {
                             control()
                         }
@@ -90,7 +93,7 @@ class KuiFormControlContrastTest {
                 "switch" to { KuiSwitch(on, {}, enabled = enabled) },
             )
             controls.forEach { (control, content) ->
-                val edge = middleLine(appearance, surface, content)[8]
+                val edge = middleLine(appearance, surface, control = content)[8]
                 val state = "$control on=$on enabled=$enabled $appearance/$name"
                 val ratio = contrast(edge, surface)
                 // WCAG exempts disabled controls; they still have to be visible.
@@ -113,7 +116,7 @@ class KuiFormControlContrastTest {
                 "textarea" to { KuiTextarea("", {}, Modifier.width(80.dp), isError = isError) },
             )
             fields.forEach { (field, content) ->
-                val line = middleLine(appearance, surface, content)
+                val line = middleLine(appearance, surface, control = content)
                 val edge = line[8]
                 report("$field error=$isError $appearance/$name", contrast(edge, surface))
                 // The field is filled with the background color, so the border has two sides.
@@ -122,16 +125,29 @@ class KuiFormControlContrastTest {
         }
     }
 
+    /**
+     * The label or icon identifies an outline button, so its border is as faint as that of a card
+     * in the normal themes. In the high contrast themes it has to be a visible line.
+     */
     @Test
-    fun outlineButtonBordersStandOutFromTheSurface() = forEachSurface { appearance, name, surface ->
-        val button = middleLine(appearance, surface) {
-            KuiButton({}, variant = KuiButtonVariant.Outline) { Box(Modifier.width(20.dp)) }
+    fun outlineButtonBordersStandOutInHighContrast() {
+        val palettes = mapOf(
+            KuiAppearance.Light to neutralHighContrastLightColors(),
+            KuiAppearance.Dark to neutralHighContrastDarkColors(),
+        )
+        for ((appearance, colors) in palettes) {
+            val surfaces = mapOf("background" to colors.background, "card" to colors.card, "muted" to colors.muted)
+            for ((name, surface) in surfaces) {
+                val button = middleLine(appearance, surface, highContrast = true) {
+                    KuiButton({}, variant = KuiButtonVariant.Outline) { Box(Modifier.width(20.dp)) }
+                }
+                report("high contrast outline button $appearance/$name", contrast(button[8], surface))
+                val iconButton = middleLine(appearance, surface, highContrast = true) {
+                    KuiIconButton("Name", {}, variant = KuiIconButtonVariant.Outline) {}
+                }
+                report("high contrast outline icon button $appearance/$name", contrast(iconButton[8], surface))
+            }
         }
-        report("outline button $appearance/$name", contrast(button[8], surface))
-        val iconButton = middleLine(appearance, surface) {
-            KuiIconButton("Name", {}, variant = KuiIconButtonVariant.Outline) {}
-        }
-        report("outline icon button $appearance/$name", contrast(iconButton[8], surface))
     }
 
     @Test

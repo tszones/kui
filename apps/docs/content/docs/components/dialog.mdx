@@ -212,7 +212,7 @@ On Android, open it from an ordinary screen. Inside another floating window, suc
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modifier` | `Modifier` | `Modifier` | Applied to the part. |
-| `content` | `@Composable () -> Unit` | Required | The header stacks title and description. The content stacks its children 16dp apart and scrolls. The footer is a row aligned to the end. |
+| `content` | `@Composable () -> Unit` | Required | The header stacks title and description. The content stacks its children 16dp apart and scrolls. The footer is a row aligned to the end; actions that do not fit continue on the next line. |
 
 Call all three directly in `KuiDialog`. Wrapped in another layout, the content cannot leave room for the footer.
 

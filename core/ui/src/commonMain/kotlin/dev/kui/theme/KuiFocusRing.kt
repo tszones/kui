@@ -10,14 +10,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.requireDensity
+import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -28,7 +37,8 @@ import kotlinx.coroutines.launch
  * [color] works around a black button, a red button, and a white text field.
  *
  * The ring takes no space in the layout. It reaches 4dp out of the control: put this modifier
- * before any `clip`, and leave that much room at the edge of a container that clips.
+ * before any `clip`, and leave that much room at the edge of a container that clips. When the
+ * ring appears, scroll containers bring all of it into view.
  *
  * @param visible whether to draw the ring. Buttons and toggles use [collectIsFocusVisibleAsState];
  *   text fields always show their focus.
@@ -36,10 +46,44 @@ import kotlinx.coroutines.launch
  * @param cornerRadius corner radius of the control itself. For a circle, half its size.
  */
 fun Modifier.kuiFocusRing(visible: Boolean, color: Color, cornerRadius: Dp): Modifier =
-    if (!visible) {
-        this
-    } else {
-        drawBehind {
+    this then KuiFocusRingElement(visible, color, cornerRadius)
+
+/** How far the ring reaches out of the control: 2dp of gap and 2dp of ring. */
+internal val KuiFocusRingReach: Dp = 4.dp
+
+private data class KuiFocusRingElement(
+    val visible: Boolean,
+    val color: Color,
+    val cornerRadius: Dp,
+) : ModifierNodeElement<KuiFocusRingNode>() {
+    override fun create() = KuiFocusRingNode(visible, color, cornerRadius)
+
+    override fun update(node: KuiFocusRingNode) {
+        val appears = visible && !node.visible
+        node.visible = visible
+        node.color = color
+        node.cornerRadius = cornerRadius
+        node.invalidateDraw()
+        if (appears) node.scrollIntoView()
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "kuiFocusRing"
+        properties["visible"] = visible
+        properties["color"] = color
+        properties["cornerRadius"] = cornerRadius
+    }
+}
+
+private class KuiFocusRingNode(
+    var visible: Boolean,
+    var color: Color,
+    var cornerRadius: Dp,
+) : Modifier.Node(),
+    DrawModifierNode {
+
+    override fun ContentDrawScope.draw() {
+        if (visible) {
             // The stroke is centered on its path: 2dp of gap and half of the 2dp ring.
             val outset = 3.dp.toPx()
             drawRoundRect(
@@ -50,7 +94,24 @@ fun Modifier.kuiFocusRing(visible: Boolean, color: Color, cornerRadius: Dp): Mod
                 style = Stroke(width = 2.dp.toPx()),
             )
         }
+        drawContent()
     }
+
+    /**
+     * Focus scrolls a control, or the row it is in, just into view, and the edge of the window
+     * would cut off the ring. A tall text area may not fit and follows its cursor instead.
+     */
+    fun scrollIntoView() {
+        val reach = with(requireDensity()) { KuiFocusRingReach.toPx() }
+        val tall = with(requireDensity()) { 200.dp.toPx() }
+        coroutineScope.launch {
+            bringIntoView {
+                requireLayoutCoordinates().takeIf { it.isAttached && it.size.height <= tall }
+                    ?.size?.toSize()?.toRect()?.inflate(reach)
+            }
+        }
+    }
+}
 
 /**
  * Whether a control has focus and should show it, like `:focus-visible` in CSS.

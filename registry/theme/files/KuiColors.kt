@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.luminance
  * The palette is intentionally semantic rather than a raw color scale so components can
  * work in both Light and Dark without branching on appearance.
  *
- * @property border decorative lines, for example around cards and between rows. Nothing depends
- *   on seeing them, so they may be faint.
+ * @property border decorative lines, for example around cards and outline buttons and between rows.
+ *   Nothing depends on seeing them, so they may be faint.
  * @property input outline of controls that are only recognizable by it, such as text fields. It
  *   needs a contrast of 3:1 with the surfaces it is used on.
  * @property ring focus ring. It also needs 3:1; see [kuiFocusRing].

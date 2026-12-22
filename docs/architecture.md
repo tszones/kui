@@ -26,8 +26,8 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Common code cannot read the contrast setting of the system, so the app passes `highContrast`. It picks a second pair of palettes; `apps/android` shows how to follow Android.
 - Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
-- `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
-- `Modifier.kuiFocusRing` draws the focus ring of every control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control.
+- `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. An outline button uses `border`, because its label or icon identifies it. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
+- `Modifier.kuiFocusRing` draws the focus ring of every control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control. When it appears it scrolls all of itself into view; otherwise Tab would scroll the control just to the edge of the window and cut the ring off.
 - `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, and the dialog.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
@@ -35,6 +35,9 @@ core/ui  →  registry  →  kui add  →  the user's project
 ## Components
 
 - `KuiButton` heights are minimums, so a label that wraps at a large system font size is not cut off. Only wrapped labels are centered: centering one line would move it by a fraction of a pixel.
+- A loading `KuiButton` or `KuiIconButton` reports itself as disabled and ignores clicks, but its `clickable` stays enabled. Disabling it would drop keyboard focus, and the next Tab would start at the top of the window.
+- `KuiCardFooter` and `KuiDialogFooter` are `FlowRow`s: at a large font size the actions continue on the next line.
+- `KuiSemanticsTest` pins what each component tells a screen reader. `KuiLargeTextTest` lays them out 320dp wide at a font scale of 2, from left to right and from right to left.
 - The font of a button label comes from `typography.label`. Its size comes from the button size.
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.

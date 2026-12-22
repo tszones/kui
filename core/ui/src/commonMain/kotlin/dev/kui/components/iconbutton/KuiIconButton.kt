@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
@@ -45,7 +46,9 @@ val LocalKuiIconButtonContentColor = compositionLocalOf { Color.Unspecified }
  * [contentDescription] is required and exposed to accessibility services. Supports
  * [KuiIconButtonVariant] (Default, Secondary, Outline, Ghost, Destructive),
  * [KuiIconButtonSize] (Small, Medium, Large), disabled, and loading states. When
- * [loading] is true the button ignores clicks, draws a spinner, and reports busy.
+ * [loading] is true the button ignores clicks and draws a spinner. It keeps keyboard focus, and
+ * accessibility services announce it as disabled with [loadingDescription]; pass a localized
+ * text.
  *
  * The content slot is a plain composable; Kui does not bundle an icon library.
  * Read [LocalKuiIconButtonContentColor] inside the slot to follow the variant color.
@@ -59,6 +62,7 @@ fun KuiIconButton(
     size: KuiIconButtonSize = KuiIconButtonSize.Medium,
     enabled: Boolean = true,
     loading: Boolean = false,
+    loadingDescription: String = "Loading",
     content: @Composable () -> Unit,
 ) {
     val colors = LocalKuiColors.current
@@ -111,9 +115,10 @@ fun KuiIconButton(
 
     Box(
         modifier = modifier
+            // Outside the opacity, which would clip it.
+            .kuiFocusRing(visible = focusVisible && enabled, color = colors.ring, cornerRadius = radius.md)
             .alpha(if (interactive) 1f else 0.5f)
             .size(dimension)
-            .kuiFocusRing(visible = focusVisible && interactive, color = colors.ring, cornerRadius = radius.md)
             .clip(shape)
             .background(backgroundColor)
             .then(
@@ -126,14 +131,16 @@ fun KuiIconButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                enabled = interactive,
+                // Turning the button off would drop keyboard focus while it loads.
+                enabled = enabled,
                 role = Role.Button,
-                onClick = onClick,
+                onClick = { if (!loading) onClick() },
             )
             .semantics {
                 this.contentDescription = contentDescription
                 if (loading) {
-                    stateDescription = "Loading"
+                    disabled()
+                    stateDescription = loadingDescription
                 }
             },
         contentAlignment = Alignment.Center,
@@ -178,7 +185,7 @@ private fun iconButtonStyle(
         KuiIconButtonVariant.Outline -> IconButtonStyle(
             background = colors.background,
             content = colors.foreground,
-            border = colors.input,
+            border = colors.border,
             borderWidth = 1.dp,
         )
         KuiIconButtonVariant.Ghost -> IconButtonStyle(

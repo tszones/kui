@@ -3,11 +3,16 @@ package dev.kui.theme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -22,13 +27,16 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.checkbox.KuiCheckbox
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.input.KuiInput
+import dev.kui.components.input.KuiPasswordInput
 import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.switch.KuiSwitch
+import dev.kui.components.textarea.KuiTextarea
 import dev.kui.drawnColors
 import dev.kui.focusFromKeyboard
 import dev.kui.isCloseTo
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class KuiFocusRingTest {
@@ -43,7 +51,7 @@ class KuiFocusRingTest {
         "Row" to {
             val source = remember { MutableInteractionSource() }
             Row(it.toggleable(false, source, null) {}) {
-                KuiCheckbox(false, null, interactionSource = source)
+                KuiCheckbox(false, null, Modifier.testTag("ring"), interactionSource = source)
                 Box(Modifier.size(width = 80.dp, height = 16.dp))
             }
         },
@@ -76,5 +84,39 @@ class KuiFocusRingTest {
         val field: @Composable (Modifier) -> Unit = { KuiInput("Text", {}, it.width(80.dp)) }
         check(field, "Input", byMouse = false, expected = true)
         check(field, "Input", byMouse = true, expected = true)
+    }
+
+    /** Tab scrolls a control just into view, at the edge of the window. */
+    @Test
+    fun scrollingToAControlShowsTheWholeRing() {
+        val controls = toggles + mapOf<String, @Composable (Modifier) -> Unit>(
+            "Input" to { KuiInput("Text", {}, it.width(80.dp)) },
+            "PasswordInput" to { KuiPasswordInput("Text", {}, it.width(80.dp)) },
+            "Textarea" to { KuiTextarea("Text", {}, it.width(80.dp)) },
+        )
+        controls.forEach { (name, control) ->
+            // Scrolls down to a control below the viewport, and up to one above it.
+            for (start in listOf(0, 10_000)) runComposeUiTest {
+                setContent {
+                    KuiTheme(appearance = KuiAppearance.Light) {
+                        Column(Modifier.size(200.dp).testTag("viewport").verticalScroll(rememberScrollState(start))) {
+                            Spacer(Modifier.height(600.dp))
+                            control(Modifier.testTag("control"))
+                            Spacer(Modifier.height(600.dp))
+                        }
+                    }
+                }
+                onNodeWithTag("control").focusFromKeyboard()
+                waitForIdle()
+                val viewport = onNodeWithTag("viewport").fetchSemanticsNode().boundsInRoot
+                val tag = if (name == "Row") "ring" else "control"
+                val node = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
+                val above = node.positionInRoot.y - viewport.top
+                val below = viewport.bottom - node.positionInRoot.y - node.size.height
+                // Scrolling rounds to whole pixels.
+                val ring = with(density) { 4.dp.toPx() } - 1
+                assertTrue(above >= ring && below >= ring, "$name from $start: $above above, $below below")
+            }
+        }
     }
 }

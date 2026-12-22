@@ -44,9 +44,11 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
+import dev.kui.theme.KuiFocusRingReach
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
@@ -229,17 +231,18 @@ private class KuiTextFieldIntoViewNode :
     }
 
     /**
-     * Extends the height of a cursor rectangle to the field. A field that may not fit above a
+     * Extends the height of a cursor rectangle to the field and its focus ring. A field that may not fit above a
      * keyboard only gets some space around the cursor, so that the cursor stays visible.
      */
     private fun Rect.toField(): Rect {
         val height = requireLayoutCoordinates().size.height.toFloat()
         return with(requireDensity()) {
+            val ring = KuiFocusRingReach.toPx()
             if (height <= WholeFieldMaxHeight.toPx()) {
-                Rect(left, 0f, right, height)
+                Rect(left, -ring, right, height + ring)
             } else {
                 val space = CursorSpace.toPx()
-                Rect(left, (top - space).coerceAtLeast(0f), right, (bottom + space).coerceAtMost(height))
+                Rect(left, (top - space).coerceAtLeast(-ring), right, (bottom + space).coerceAtMost(height + ring))
             }
         }
     }
@@ -289,7 +292,7 @@ internal fun KuiTextFieldFrame(
             .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = LocalKuiRadius.current.md)
             .background(colors.background, shape)
             .border(1.dp, borderColor, shape)
-            .padding(horizontal = spacing.md, vertical = if (singleLine) 0.dp else spacing.sm),
+            .padding(horizontal = spacing.md, vertical = if (singleLine) spacing.xs else spacing.sm),
         verticalAlignment = verticalAlignment,
     ) {
         if (leadingIcon != null) {
@@ -302,6 +305,7 @@ internal fun KuiTextFieldFrame(
                     text = placeholder,
                     style = kuiTextFieldTextStyle().copy(color = colors.mutedForeground),
                     maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             innerTextField()

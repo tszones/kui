@@ -24,7 +24,7 @@ const action =
 const actionVariants: Record<ActionVariant, string> = {
   default: "bg-primary bg-clip-border text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
   secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/70",
-  outline: "border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
+  outline: "border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
   ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
   destructive: "bg-(--destructive-fill) text-destructive-foreground hover:bg-(--destructive-fill)/90 active:bg-(--destructive-fill)/82",
 };
@@ -69,7 +69,6 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function KuiButton({ variant = "default", size = "medium", loading, disabled, className, children, ...props }: ButtonProps) {
-  const text = size === "small" ? "text-xs" : "text-sm";
   return (
     <button
       type="button"
@@ -79,7 +78,7 @@ export function KuiButton({ variant = "default", size = "medium", loading, disab
       className={cn(
         action,
         variant === "link"
-          ? cn("rounded-kui-md py-1 text-primary underline-offset-2 hover:underline", text)
+          ? cn(buttonSizes[size], "px-0 text-primary underline-offset-2 hover:underline")
           : cn(actionVariants[variant], buttonSizes[size]),
         loading && "gap-2",
         className,
@@ -168,7 +167,7 @@ export function KuiCardContent({ className, children }: { className?: string; ch
 }
 
 export function KuiCardFooter({ children }: { children: ReactNode }) {
-  return <div className="flex items-center justify-end gap-2">{children}</div>;
+  return <div className="flex flex-wrap items-center justify-end gap-2">{children}</div>;
 }
 
 export function KuiSeparator({ orientation = "horizontal", className, style }: { orientation?: "horizontal" | "vertical"; className?: string; style?: CSSProperties }) {
@@ -418,5 +417,5 @@ export function KuiDialogContent({ children }: { children: ReactNode }) {
 }
 
 export function KuiDialogFooter({ children }: { children: ReactNode }) {
-  return <div className="flex shrink-0 items-center justify-end gap-2">{children}</div>;
+  return <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">{children}</div>;
 }

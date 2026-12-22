@@ -69,7 +69,7 @@ KuiButton(onClick = {}, size = KuiButtonSize.Icon) { KuiButtonText("+") }
 
 ### States
 
-A loading button shows a [Spinner](/docs/components/spinner) and ignores clicks until it is done.
+A loading button shows a [Spinner](/docs/components/spinner) and ignores clicks until it is done. It keeps keyboard focus, and screen readers announce it as disabled with `loadingDescription`.
 
 <ComponentPreview name="button-states">
 ```kotlin
@@ -91,6 +91,7 @@ KuiButton(onClick = {}, variant = KuiButtonVariant.Outline, loading = true) { Ku
 | `size` | `KuiButtonSize` | `KuiButtonSize.Medium` | `Small`, `Medium`, `Large`, or `Icon`. |
 | `enabled` | `Boolean` | `true` | Dims the button and ignores clicks when false. |
 | `loading` | `Boolean` | `false` | Shows a spinner and ignores clicks. |
+| `loadingDescription` | `String` | `"Loading"` | Announced by screen readers while `loading` is true. Pass a localized text. |
 | `content` | `@Composable () -> Unit` | Required | The label or icon. |
 
 ### KuiButtonText

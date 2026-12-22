@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.sp
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonSize
 import dev.kui.components.button.KuiButtonText
+import dev.kui.components.button.KuiButtonVariant
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonSize
 import dev.kui.components.input.KuiInput
@@ -38,6 +39,7 @@ class KuiControlSizesTest {
             Column {
                 KuiButtonSize.entries.forEach {
                     KuiButton({}, Modifier.testTag("button-$it"), size = it) { KuiButtonText("A") }
+                    KuiButton({}, Modifier.testTag("link-$it"), KuiButtonVariant.Link, it) { KuiButtonText("A") }
                 }
                 KuiIconButtonSize.entries.forEach {
                     KuiIconButton("Add", {}, Modifier.testTag("icon-button-$it"), size = it) {}
@@ -53,9 +55,11 @@ class KuiControlSizesTest {
         val expected = mapOf("Small" to small, "Medium" to medium, "Large" to large)
         expected.forEach { (size, height) ->
             onNodeWithTag("button-$size").assertHeightIsEqualTo(height)
+            onNodeWithTag("link-$size").assertHeightIsEqualTo(height)
             onNodeWithTag("icon-button-$size").assertHeightIsEqualTo(height).assertWidthIsEqualTo(height)
         }
         onNodeWithTag("button-Icon").assertHeightIsEqualTo(medium).assertWidthIsEqualTo(medium)
+        onNodeWithTag("link-Icon").assertHeightIsEqualTo(medium).assertWidthIsEqualTo(medium)
         onNodeWithTag("input").assertHeightIsEqualTo(medium)
         onNodeWithTag("password").assertHeightIsEqualTo(medium)
     }
