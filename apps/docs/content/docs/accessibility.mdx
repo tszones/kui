@@ -30,6 +30,8 @@ For people who ask their system for more contrast there is a [high contrast them
 | Space | Toggles a checkbox or switch, or selects a radio button |
 | Left, Right | Moves between the tabs of a [Tab Bar](/docs/components/tab-bar) |
 | Up, Down, Home, End | Moves between the items of a [Sidebar](/docs/components/sidebar) |
+| Escape | Closes what is open over the page. An [Alert Dialog](/docs/components/alert-dialog) is cancelled. |
+| F8 | Goes to the button of the newest [Toast](/docs/components/toast) |
 | Enter | Runs `onKeyboardAction` in a single-line field, and starts a new line in a textarea |
 
 The [focus ring](/docs/theming#focus-ring) shows where you are, and moving to a control scrolls the whole ring into view. A button that starts loading keeps focus, so nobody is sent back to the start of the window after submitting a form.
@@ -54,6 +56,9 @@ This is what TalkBack on Android 15 says about the examples in the [Showcase app
 | Spinner | "In progress, Loading, Progress bar" |
 | Alert | Title and text together, as soon as it appears |
 | Dialog | Its title when it opens. TalkBack stays inside until it closes, then returns to the button that opened it |
+| Alert Dialog | "Alert", then its title and description |
+| Sheet, Drawer | Title and description when it opens |
+| Toast | Its text when it appears. TalkBack stays where it is |
 
 Separators, skeletons, and the box of a checkbox inside a clickable row are skipped. The components have not been tried with VoiceOver or with a screen reader on the desktop. Tests check the names, roles, and states that they pass on to the system.
 
@@ -99,6 +104,8 @@ These texts are not on the screen, so they are easy to miss. Their defaults are 
 | Top Bar: `KuiTopBarBackButton` | `contentDescription` | `"Back"` |
 | Sidebar: `KuiSidebarToggle` | `contentDescription` | `"Collapse sidebar"`, `"Expand sidebar"` |
 | Input, Password Input, Textarea | `errorDescription` | `"Invalid input"` |
+| Alert Dialog | `alertDescription` | `"Alert"` |
+| Drawer with heights | `handleDescription` | `"Resize"` |
 
 ### Say when a switch changes
 
