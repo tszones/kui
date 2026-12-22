@@ -66,7 +66,7 @@ internal fun ComponentScreen(page: ComponentPage, state: ShowcaseState) {
                             modifier = Modifier.widthIn(max = MaxContentWidth).padding(horizontal = 24.dp, vertical = 16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            page.examples[index]()
+                            page.examples[index].content()
                         }
                     }
                 }
