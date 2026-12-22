@@ -448,6 +448,26 @@ class KuiTabsTest {
     }
 
     @Test
+    fun quickTapsWithAFingerAllSelect() {
+        for (names in listOf(names, many)) runComposeUiTest {
+            var tab by mutableStateOf(names[0])
+            setTabs(motion = KuiMotion()) { Tabs(tab, { tab = it }, names) }
+            waitForIdle()
+            mainClock.autoAdvance = false
+            // The mark and the bar still move when the next tap comes.
+            for (at in listOf(2, 1, 0, 2, 1)) {
+                onNodeWithTag(names[at]).performTouchInput { down(center); advanceEventTime(20); up() }
+                repeat(2) { mainClock.advanceTimeByFrame() }
+                assertEquals(names[at], tab)
+            }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val bar = bounds("bar")
+            bounds(names[1]).let { assertTrue(it.left >= bar.left && it.right <= bar.right, "$it in $bar") }
+        }
+    }
+
+    @Test
     fun aRestoredScrollPositionIsKeptWhenTheSelectedTabIsInView() = runComposeUiTest {
         setTabs {
             KuiTabs(Modifier.testTag("bar"), scrollState = rememberScrollState(60)) {

@@ -1,10 +1,10 @@
 package dev.kui.components.tabs
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -327,10 +327,30 @@ private fun KeepSelectedInView(state: KuiTabsState, scrollState: ScrollState, du
                 if (first || durationMillis == 0) {
                     scrollState.scrollBy(by)
                 } else {
-                    scrollState.animateScrollBy(by, tween(durationMillis))
+                    scrollState.glideBy(by, durationMillis)
                 }
             }
             first = false
+        }
+    }
+}
+
+/**
+ * Moves like `animateScrollBy`, but not as a scroll. While something scrolls, Compose takes a touch as
+ * a wish to stop it, so a quick second tap would not select a tab.
+ */
+private suspend fun ScrollState.glideBy(distance: Float, durationMillis: Int) {
+    if (distance == 0f) return
+    // Ends a scroll that is under way, such as the one of the focus.
+    scrollBy(0f)
+    var moved = 0f
+    var stopped = false
+    animate(0f, distance, animationSpec = tween(durationMillis)) { value, _ ->
+        // Somebody scrolls the bar.
+        if (isScrollInProgress) stopped = true
+        if (!stopped) {
+            dispatchRawDelta(value - moved)
+            moved = value
         }
     }
 }
