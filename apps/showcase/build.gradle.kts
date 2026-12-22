@@ -25,6 +25,8 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "Kui Showcase"
             packageVersion = "0.1.0"
+            // macOS does not accept a version that starts with 0.
+            macOS { packageVersion = "1.0.0" }
         }
     }
 }

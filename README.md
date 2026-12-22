@@ -8,6 +8,8 @@ Components for Kotlin and Compose Multiplatform that you own. One command copies
 
 Documentation: https://kui.tszones.com
 
+To look at the components first, [download the Showcase app](https://github.com/tszones/kui/releases/latest) for Windows, macOS, Linux, or Android.
+
 ## Quick start
 
 You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of a Compose Multiplatform project, with your own package name:

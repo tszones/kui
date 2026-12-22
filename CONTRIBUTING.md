@@ -66,6 +66,17 @@ To try the CLI from source, run `bun <clone>/tooling/cli/src/index.ts` in anothe
 5. Add its documentation page. [apps/docs/README.md](apps/docs/README.md) has the steps.
 6. Run `bun run check`.
 
+## Release
+
+The site and the registry go live when a change reaches `main`. Only the CLI needs a release.
+
+1. Raise `version` in `tooling/cli/package.json` in a pull request.
+2. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
+
+It runs CI again, publishes `kui-kt` to npm, and creates the GitHub release `v<version>` with the Showcase app for Windows, macOS, Linux, and Android. Each desktop app has to start before it is uploaded. A version that is already on npm is not published again, and the files of an existing release are replaced, so the workflow can be run again after a failure. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
+
+npm accepts the workflow itself instead of a token ([trusted publishing](https://docs.npmjs.com/trusted-publishers)) and adds provenance. The package settings on npm name the repository and `release.yml`, so renaming that file breaks publishing.
+
 ## Rules
 
 - Components use Compose Runtime, Foundation, UI, and Animation. No Material or Material 3.
