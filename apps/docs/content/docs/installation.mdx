@@ -1,79 +1,41 @@
 ---
 title: Installation
-description: Set up the CLI, add a component, and wrap your app in the theme.
+description: Run one command in your project, then wrap your app in the theme.
 ---
 
-You need a Compose Multiplatform project. The components are built with these versions:
+You need a Gradle project that uses Compose: multiplatform, Android, or desktop. The components are built with these versions:
 
 <Versions />
 
-To build for Android, set `compileSdk` to 37.1 or later. Compose 1.13.0 requires it, and with an older one the build stops at the AAR metadata check. In AGP 9:
-
-```kotlin title="build.gradle.kts"
-android {
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
-}
-```
-
-`minSdk` and `targetSdk` do not have to change.
-
-## Get the CLI
-
 <CliSetup />
-
-## Initialize your project
-
-Run this in the root of your project, with your own package:
-
-<Kui>init --package com.example.app</Kui>
-
-It writes `kui.json`, which tells the CLI where source files go and which package they get. Change the paths if your module is laid out differently.
-
-```json title="kui.json"
-{
-  "style": "neutral",
-  "platform": "multiplatform",
-  "package": "com.example.app",
-  "sourceDir": "composeApp/src/commonMain/kotlin",
-  "componentsDir": "ui/components",
-  "themeDir": "ui/theme"
-}
-```
-
-### Android projects without Multiplatform
-
-The components also work in a plain Jetpack Compose app. Point `sourceDir` at the package folder of your app module and leave the rest as it is:
-
-```json title="kui.json"
-{
-  "style": "neutral",
-  "platform": "multiplatform",
-  "package": "com.example.app",
-  "sourceDir": "app/src/main/kotlin/com/example/app",
-  "componentsDir": "ui/components",
-  "themeDir": "ui/theme"
-}
-```
-
-If your sources are in `app/src/main/java`, use that instead.
-
-## Add the Compose modules
-
-Components use Compose itself and nothing else. Add these to `commonMain`:
-
-<GradleDependencies />
 
 ## Add a component
 
+Run this in the root of your project, the directory with `settings.gradle.kts`:
+
 <Kui>add button</Kui>
 
-The theme comes along with it, because the button needs it. Files land under the directories in `kui.json`.
+The first run reads your Gradle files to find the module and package, and saves both in `kui.json`. The theme comes along, because the button needs it.
+
+| Project | Where components go |
+| --- | --- |
+| Multiplatform | `src/commonMain/kotlin` of the module with your shared Compose code |
+| Android | `src/main/kotlin` or `src/main/java` of the app, wherever your Kotlin files are |
+| Desktop | `src/main/kotlin` |
+
+If several modules would fit, the command asks which one. Without a terminal to ask in, it stops and prints a command for each.
+
+## Check the Gradle setup
+
+The command ends with whatever your module still lacks. Most projects already have Compose Foundation and need nothing. Otherwise, paste the block at the end of the build script:
+
+<GradleSetup />
+
+<Requirements />
 
 ## Use it
 
-Wrap your app in `KuiTheme` and call the component:
+Wrap your app in `KuiTheme` and call the component. The command prints this with your own package:
 
 ```kotlin title="App.kt"
 import androidx.compose.runtime.Composable
@@ -91,7 +53,15 @@ fun App() {
 }
 ```
 
-Examples on this site use `com.example.app`. Replace it with the `package` in your `kui.json`. If you did not set one, imports start with `dev.kui.components` and `dev.kui.theme`.
+Examples on this site use `com.example.app`. Replace it with the `package` in your `kui.json`.
+
+## Choose the place yourself
+
+Name the directory and package on the first `add`, or run `init` to write `kui.json` without installing anything:
+
+<Kui>init --source-dir app/src/main/java --package com.example.app</Kui>
+
+After that, edit `kui.json` to change them.
 
 ## Next
 

@@ -5,7 +5,7 @@ import { CliSetup, CliStatus, Kui } from "./cli-setup";
 import { Command } from "./command";
 import { ComponentGrid } from "./component-grid";
 import { ComponentPreview } from "./component-preview";
-import { GradleDependencies, Versions } from "./gradle";
+import { Requirements, GradleSetup, Versions } from "./gradle";
 import { Installation } from "./installation";
 import { ScrollTable } from "./scroll-table";
 import { ComponentSource } from "./source-files";
@@ -30,6 +30,7 @@ function InlineCode({ children, ...props }: ComponentProps<"code">) {
 /** Everything MDX pages can use without importing it. */
 export const mdxComponents: MDXComponents = {
   ...defaultComponents,
+  Requirements,
   code: InlineCode,
   table: ScrollTable,
   CliSetup,
@@ -39,7 +40,7 @@ export const mdxComponents: MDXComponents = {
   ComponentGrid,
   ComponentPreview,
   ComponentSource,
-  GradleDependencies,
+  GradleSetup,
   Installation,
   Kui,
   MotionTokens,

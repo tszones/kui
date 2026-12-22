@@ -18,8 +18,11 @@ export const components = items.filter(({ type }) => type === "registry:ui").sor
 
 export const registryVersion: string = registryJson.version;
 
-/** Default `sourceDir` written by `kui init`. */
-export const SOURCE_DIR = "composeApp/src/commonMain/kotlin";
+/** The oldest Compose and Android setup the components compile with. The CLI checks projects against it. */
+export const compose = registryJson.compose;
+
+/** The `sourceDir` in examples: what the CLI finds in a new multiplatform project with the package com.example.app. */
+export const SOURCE_DIR = "shared/src/commonMain/kotlin/com/example/app";
 
 export function getItem(name: string): RegistryItem {
   const item = items.find((entry) => entry.name === name);

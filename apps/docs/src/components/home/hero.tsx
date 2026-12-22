@@ -24,7 +24,7 @@ export function Hero() {
           </h1>
           <p className="mt-2.5 text-[15px] leading-6 text-pretty text-muted-foreground md:text-base">The CLI copies the Kotlin source into your repo.</p>
           <div className="mt-4 flex gap-3 max-md:flex-col">
-            <Kui className="my-0 h-10 min-w-0 rounded-kui-md py-0 md:flex-1">init</Kui>
+            <Kui className="my-0 h-10 min-w-0 rounded-kui-md py-0 md:flex-1">add button</Kui>
             <Link to="/docs/$" params={{ _splat: "installation" }} className={buttonLink()}>Get started</Link>
           </div>
         </div>

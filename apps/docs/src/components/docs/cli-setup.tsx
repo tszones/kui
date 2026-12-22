@@ -18,11 +18,7 @@ export function CliSetup() {
     return (
       <>
         <p>
-          There is nothing to install. Run the CLI from npm with Node 20 or later, or replace <code>npx</code> with <code>bunx</code>:
-        </p>
-        <Kui>help</Kui>
-        <p>
-          Where these pages write <code>kui</code> in a sentence, they mean <code>{`npx ${CLI_PACKAGE}@latest`}</code>.
+          There is nothing to install: <code>npx</code> runs the CLI from npm. It needs Node 20 or later. <code>bunx</code> and <code>pnpm dlx</code> work too. Where these pages write <code>kui</code> in a sentence, they mean <code>{`npx ${CLI_PACKAGE}@latest`}</code>.
         </p>
       </>
     );

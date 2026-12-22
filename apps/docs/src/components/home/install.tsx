@@ -3,23 +3,30 @@ import { FileCode2, Folder } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { kui } from "@/lib/cli";
-import { SOURCE_DIR } from "@/lib/registry";
 
-type Status = "write" | "skip" | "conflict";
-const file = /^ {2}(write|skip|conflict) +(\S+)/;
+type Status = "write" | "same" | "conflict";
+const file = /^ {2}(write|conflict) +(\S+)/;
 const name = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
+const report = (lines: string[]) =>
+  new Map(
+    lines.flatMap((line) => {
+      const match = line.match(file);
+      return match ? [[match[2]!, match[1] as Status] as const] : [];
+    }),
+  );
+const added = report(run.add);
+const again = report(run.again);
+
 const views = [
-  { label: "Add it", lines: run.add },
-  { label: `Edit ${name(run.edited)}, add it again`, lines: run.again },
-].map(({ label, lines }) => ({
-  label,
-  lines,
-  files: lines.flatMap((line) => {
-    const match = line.match(file);
-    return match ? [{ status: match[1] as Status, path: match[2]!.replace(`${SOURCE_DIR}/`, "") }] : [];
-  }),
-}));
+  { label: "Add it", lines: run.add, files: [...added].map(([path, status]) => ({ path, status })) },
+  {
+    label: `Edit ${name(run.edited)}, add it again`,
+    lines: run.again,
+    // The CLI lists only what it wrote or kept; the rest is unchanged.
+    files: [...added.keys()].map((path) => ({ path, status: again.get(path) ?? "same" })),
+  },
+];
 
 /** The files the run reported, grouped by folder. */
 function folders(files: { status: Status; path: string }[]) {
@@ -31,7 +38,7 @@ function folders(files: { status: Status; path: string }[]) {
   return [...groups];
 }
 
-const marks: Record<Status, string> = { write: "new", skip: "same", conflict: "yours, kept" };
+const marks: Record<Status, string> = { write: "new", same: "same", conflict: "yours, kept" };
 
 /** Output of the real CLI, captured by `vite-plugins/cli-run.ts` when the site is built. */
 export function Install() {
@@ -69,7 +76,7 @@ export function Install() {
           ))}
         </pre>
         <div className="border-t p-4 font-mono text-[13px] leading-7 lg:border-t-0 lg:border-l lg:p-6">
-          <p className="truncate text-xs leading-7 text-muted-foreground">{SOURCE_DIR}</p>
+          <p className="truncate text-xs leading-7 text-muted-foreground">{run.sourceDir}</p>
           {folders(files).map(([folder, entries]) => (
             <div key={folder}>
               <p className="flex items-center gap-2">
@@ -78,7 +85,7 @@ export function Install() {
               </p>
               <ul>
                 {entries.map(({ path, status }) => (
-                  <li key={path} className={cn("ml-5 flex items-center gap-2 rounded-md", status === "conflict" && "-mr-2 bg-foreground pr-2 pl-1 text-background", status === "skip" && "text-muted-foreground")}>
+                  <li key={path} className={cn("ml-5 flex items-center gap-2 rounded-md", status === "conflict" && "-mr-2 bg-foreground pr-2 pl-1 text-background", status === "same" && "text-muted-foreground")}>
                     <FileCode2 aria-hidden="true" className="size-3.5 shrink-0 opacity-60" />
                     {name(path)}
                     <span className={cn("ml-auto text-xs", status !== "conflict" && "text-muted-foreground")}>{marks[status]}</span>

@@ -21,7 +21,7 @@ export function Installation({ name }: { name: string }) {
               </p>
               <GradleDependencies modules={gradleModules(name)} version={project.compose} />
               <p>
-                Copy these files into <code>{SOURCE_DIR}</code>:
+                Copy these files into your source directory, such as <code>{SOURCE_DIR}</code>:
               </p>
               <InstallFiles name={name} />
               <p>

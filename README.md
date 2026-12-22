@@ -12,11 +12,10 @@ To look at the components first, [download the Showcase app](https://github.com/
 
 ## Quick start
 
-You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of a Compose Multiplatform project, with your own package name:
+You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of a multiplatform, Android, or desktop project that uses Compose:
 
 ```bash
-npx kui-kt@latest init --package com.example.app
-npx kui-kt@latest add button card
+npx kui-kt@latest add button
 ```
 
 ```kotlin
@@ -34,7 +33,7 @@ fun App() {
 }
 ```
 
-`add` brings in everything a component needs, prints the Gradle modules to add, and never overwrites a file you have changed. [Installation](https://kui.tszones.com/docs/installation) has the full setup.
+`add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. [Installation](https://kui.tszones.com/docs/installation) has the full setup.
 
 ## Components
 
@@ -42,7 +41,7 @@ Button, IconButton, Badge, Card, Surface, Separator, Text, Label, Input, Passwor
 
 ## Status
 
-This is v0.1, and the API can still change.
+This is v0.2, and the API can still change.
 
 | Area | State |
 | --- | --- |

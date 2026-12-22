@@ -7,35 +7,54 @@ description: Every command and option, and the fields of kui.json.
 
 | Command | What it does |
 | --- | --- |
-| `kui init` | Writes `kui.json` in the current directory. Leaves an existing one alone. |
-| `kui add <item...>` | Copies one or more items and everything they need. |
+| `kui add <item...>` | Copies one or more items and everything they need. The first time, it also does what `init` does. |
+| `kui init` | Finds your module and package and writes `kui.json`. Leaves an existing one alone. |
 | `kui list` | Lists the items in the registry. |
 | `kui help` | Prints usage. |
 
-Run them in the directory that has, or should get, `kui.json`. [Installation](/docs/installation) covers how to get `kui`.
+Run them in the root of your Gradle project, where `kui.json` is or will be. [Installation](/docs/installation) covers how to get `kui`.
 
 | Option | Commands | Effect |
 | --- | --- | --- |
-| `--package <name>` | `init` | Saves your Kotlin package in `kui.json`. |
+| `--source-dir <dir>` | `init`, `add` | Where Kotlin sources go, such as `app/src/main/java`. Saved in `kui.json`. |
+| `--package <name>` | `init`, `add` | Your Kotlin package. Saved in `kui.json`. |
 | `--registry <url-or-dir>` | all | Reads from this registry. `init` also saves it. |
 | `--allow-http` | all | Accepts a plain `http://` registry on another machine. |
 | `--dry-run` | `add` | Prints the plan and writes nothing. |
 
 Options go after the command.
 
-### init
-
-<Kui>init --package com.example.app</Kui>
-
 ### add
 
 <Kui>add card input</Kui>
 
-Dependencies are written first, each file once. The command ends with the Gradle modules the installed items need. It does not check your Android `compileSdk`, which has to be [37.1 or later](/docs/installation).
+Dependencies are written first, each file once. The command ends with what is left for you to do: Gradle settings your project lacks, and code that uses the new components.
+
+### init
+
+<Kui>init</Kui>
+
+Use it to see or change where components will go before you install any.
 
 ### list
 
 <Kui>list</Kui>
+
+## How it finds your module
+
+The CLI reads `settings.gradle(.kts)`, the build scripts, and `gradle/libs.versions.toml`. It does not run Gradle and never changes those files.
+
+1. Modules that use Compose win over modules that do not.
+2. Among those, multiplatform modules with common code win over the Android and desktop apps built on them.
+3. If one module is left, it is used. If several are, the CLI asks. Under CI, in a pipe, or from an agent it exits with `1` and prints a command for each.
+
+The package comes from the Android `namespace` if your sources use it, and otherwise from what your sources have in common. If your files sit in directories that match their package, so do the new ones.
+
+When a guess is wrong, pass `--source-dir` and `--package`, or edit `kui.json`:
+
+<Kui>add button --source-dir app/src/main/java --package com.example.app</Kui>
+
+If `sourceDir` is not in any module of the build, `add` still copies the files and warns that Gradle will not compile them.
 
 ## Preview an install
 
@@ -64,7 +83,7 @@ If writing fails halfway, the files from that run are removed again.
   "style": "neutral",
   "platform": "multiplatform",
   "package": "com.example.app",
-  "sourceDir": "composeApp/src/commonMain/kotlin",
+  "sourceDir": "shared/src/commonMain/kotlin/com/example/app",
   "componentsDir": "ui/components",
   "themeDir": "ui/theme"
 }
@@ -73,9 +92,9 @@ If writing fails halfway, the files from that run are removed again.
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `style` | Yes | The visual style. `neutral` is the only one. |
-| `platform` | Yes | `multiplatform`. |
+| `platform` | Yes | `multiplatform`, also in Android and desktop projects. |
 | `package` | No | Your Kotlin package. See below. |
-| `sourceDir` | Yes | The Kotlin source root, relative to the project. |
+| `sourceDir` | Yes | The directory for Kui files, relative to the project. |
 | `componentsDir` | Yes | Where components go, inside `sourceDir`. |
 | `themeDir` | Yes | Where the theme goes, inside `sourceDir`. |
 | `registry` | No | A registry URL or directory, saved by `init --registry`. |
@@ -91,8 +110,7 @@ In the registry, sources use the `dev.kui` package. With `package` set, `add` re
 | Without `package` | Unchanged | `dev.kui.components.card.KuiCard` |
 
 - The last part of a component package has no hyphens: `icon-button` is imported from `components.iconbutton`, and `radio-group` from `components.radiogroup`.
-- Files still go to `sourceDir` plus `componentsDir`. To have the package in the path as well, add it to `sourceDir`, for example `composeApp/src/commonMain/kotlin/com/example/app`.
-- In an Android project without Multiplatform, `sourceDir` is `app/src/main/kotlin/com/example/app`, or the same under `java`. `platform` stays `multiplatform`.
+- Files go to `sourceDir` plus `componentsDir`. `package` does not change that, so the package directories are part of `sourceDir`, as above. Kotlin also allows leaving them out.
 - Set `package` before the first `add`. If you change it later, the files you already have are reported as conflicts.
 
 ## Registries
