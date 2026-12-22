@@ -51,6 +51,7 @@ import dev.kui.theme.LocalKuiTypography
 import dev.kui.theme.destructiveFill
 import dev.kui.theme.collectIsFocusVisibleAsState
 import dev.kui.theme.kuiFocusRing
+import dev.kui.theme.stateFill
 
 /** Content color supplied to [content] inside [KuiButton]. */
 val LocalKuiButtonContentColor = compositionLocalOf { Color.Unspecified }
@@ -311,19 +312,19 @@ private fun buttonStyle(
 
     return when (variant) {
         KuiButtonVariant.Default -> when {
-            pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.8f))
-            hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
+            pressed -> base.copy(background = colors.stateFill(base.background, base.content, fade = 0.2f))
+            hovered -> base.copy(background = colors.stateFill(base.background, base.content, fade = 0.1f))
             else -> base
         }
         KuiButtonVariant.Destructive -> when {
             // At 80% the label falls just below 4.5:1 on a white background.
-            pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.82f))
-            hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
+            pressed -> base.copy(background = colors.stateFill(base.background, base.content, fade = 0.18f))
+            hovered -> base.copy(background = colors.stateFill(base.background, base.content, fade = 0.1f))
             else -> base
         }
         KuiButtonVariant.Secondary -> when {
-            pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.7f))
-            hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.8f))
+            pressed -> base.copy(background = colors.stateFill(base.background, base.content, fade = 0.3f))
+            hovered -> base.copy(background = colors.stateFill(base.background, base.content, fade = 0.2f))
             else -> base
         }
         KuiButtonVariant.Outline,
