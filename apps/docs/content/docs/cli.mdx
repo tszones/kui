@@ -8,6 +8,8 @@ description: Every command and option, and the fields of kui.json.
 | Command | What it does |
 | --- | --- |
 | `kui add <item...>` | Copies one or more items and everything they need. An item is a component, `icon/<name>`, or the path of an SVG file. The first time, it also does what `init` does. |
+| `kui diff [item...]` | Shows which installed components have updates and which you changed. With names, shows the changes line by line. |
+| `kui update [item...]` | Installs new versions of all components or the named ones, and keeps your changes. |
 | `kui init` | Finds your module and package and writes `kui.json`. Leaves an existing one alone. |
 | `kui list` | Lists the items in the registry. |
 | `kui help` | Prints usage. |
@@ -20,7 +22,9 @@ Run them in the root of your Gradle project, where `kui.json` is or will be. [In
 | `--package <name>` | `init`, `add` | Your Kotlin package. Saved in `kui.json`. |
 | `--registry <url-or-dir>` | all | Reads from this registry. `init` also saves it. |
 | `--allow-http` | all | Accepts a plain `http://` registry on another machine. |
-| `--dry-run` | `add` | Prints the plan and writes nothing. |
+| `--dry-run` | `add`, `update` | Prints the plan and writes nothing. |
+| `--yes` | `update` | Writes without asking first. Outside a terminal it never asks. |
+| `--json` | `diff` | Prints the result as JSON. |
 
 Options go after the command.
 
@@ -35,6 +39,20 @@ Dependencies are written first, each file once. The command ends with what is le
 <Kui>add button icon/search icon/chevron-down ./logo.svg</Kui>
 
 Icons need `kui-kt` 0.3.0 or later. After a wrong name, the command prints the closest ones.
+
+### diff
+
+<Kui>diff</Kui>
+
+Changes nothing and always exits with `0`, unless something is wrong. In a pipe, the output has no colors. With names, it prints unified diffs, from what was installed to your file and to the new version.
+
+With `--json`, each item has a `status`: `same`, `changed`, `update`, `both`, `missing`, `conflict`, `unknown`, or `gone` when the registry no longer has it. The same goes for each of its `files`, which can also be `new` or `removed`.
+
+### update
+
+<Kui>update</Kui>
+
+[Updating components](/docs/updating) explains it step by step. It exits with `1` when lines are left for you to resolve, or a file could not be updated.
 
 ### init
 
@@ -80,7 +98,7 @@ This prints every file as a write, a skip, or a conflict, along with the package
 | Identical, or only the line endings differ | Skipped |
 | Changed | Left as it is and reported as a conflict |
 
-After a conflict, the other missing files are still written and the command exits with `1`, so scripts notice. To take the registry version of a file, delete yours and run `add` again.
+After a conflict, the other missing files are still written and the command exits with `1`, so scripts notice. To get a new version and keep your changes, use [`kui update`](/docs/updating). To take the registry version of a file, delete yours and run `add` again.
 
 If writing fails halfway, the files from that run are removed again.
 
@@ -89,7 +107,6 @@ If writing fails halfway, the files from that run are removed again.
 ```json title="kui.json"
 {
   "style": "neutral",
-  "platform": "multiplatform",
   "package": "com.example.app",
   "sourceDir": "shared/src/commonMain/kotlin/com/example/app",
   "componentsDir": "ui/components",
@@ -100,12 +117,13 @@ If writing fails halfway, the files from that run are removed again.
 | Field | Required | Meaning |
 | --- | --- | --- |
 | `style` | Yes | The visual style. `neutral` is the only one. |
-| `platform` | Yes | `multiplatform`, also in Android and desktop projects. |
 | `package` | No | Your Kotlin package. See below. |
 | `sourceDir` | Yes | The directory for Kui files, relative to the project. |
 | `componentsDir` | Yes | Where components go, inside `sourceDir`. |
 | `themeDir` | Yes | Where the theme goes, inside `sourceDir`. |
 | `registry` | No | A registry URL or directory, saved by `init --registry`. |
+
+Files from before 0.5.0 also have `platform`. Nothing reads it any more, and you can delete it. Keep it if somebody on your team still uses an older version of the command, which refuses a file without it.
 
 ### Package and imports
 

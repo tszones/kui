@@ -37,3 +37,8 @@ export async function askText(question: string, problem: (answer: string) => str
     console.log(reason);
   }
 }
+
+/** Only an explicit yes counts. */
+export async function confirm(question: string): Promise<boolean> {
+  return /^y(es)?$/i.test(await ask(`${question} (y/N) `));
+}

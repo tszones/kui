@@ -5,7 +5,6 @@ import { createPackageMapping } from "./rewrite";
 
 export type KuiConfig = {
   style: string;
-  platform: string;
   package?: string;
   sourceDir: string;
   componentsDir: string;
@@ -17,7 +16,6 @@ export const configFileName = "kui.json";
 
 export const defaultConfig: KuiConfig = {
   style: "neutral",
-  platform: "multiplatform",
   sourceDir: "composeApp/src/commonMain/kotlin",
   componentsDir: "ui/components",
   themeDir: "ui/theme",
@@ -56,7 +54,7 @@ export function readConfiguredRegistry(projectRoot: string): string | undefined 
 export function readConfig(projectRoot: string): KuiConfig | null {
   const record = readConfigObject(projectRoot);
   if (!record) return null;
-  for (const key of ["style", "platform", "sourceDir", "componentsDir", "themeDir"] as const) {
+  for (const key of ["style", "sourceDir", "componentsDir", "themeDir"] as const) {
     const value = record[key];
     if (typeof value !== "string" || value.trim() === "") {
       throw new Error(`${configFileName} is missing a non-empty "${key}" string.`);

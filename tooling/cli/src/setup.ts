@@ -69,10 +69,9 @@ export async function resolveSetup(request: SetupRequest): Promise<Setup> {
 }
 
 function toConfig(request: SetupRequest, sourceDir: string, name?: string): KuiConfig {
-  const { style, platform, componentsDir, themeDir } = defaultConfig;
+  const { style, componentsDir, themeDir } = defaultConfig;
   return {
     style,
-    platform,
     ...(name !== undefined ? { package: name } : {}),
     sourceDir,
     componentsDir,

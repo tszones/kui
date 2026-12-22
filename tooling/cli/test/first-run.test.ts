@@ -180,7 +180,6 @@ describe("add without kui.json", () => {
       expect(result.exitCode).toBe(0);
       expect(readConfig(root)).toEqual({
         style: "neutral",
-        platform: "multiplatform",
         package: packageName,
         sourceDir,
         componentsDir: "ui/components",

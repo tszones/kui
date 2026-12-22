@@ -29,13 +29,15 @@ Remote registries are static directories built by `bun run registry:build` and s
 - `kui add icon/<name>` adds a single Lucide icon as one Kotlin file, together with `KuiIcon`. An old Lucide name installs the icon that replaced it. A name that does not exist is an error with the closest ones, found by name and by tag.
 - `kui add ./logo.svg` converts an SVG file of the project the same way. The icon is named after the file. See [Your own SVG files](#your-own-svg-files).
 - `kui add <item...> --dry-run` prints what would be written, skipped, or treated as a conflict, including the package mapping, without changing disk.
+- `kui diff [item...] [--registry <url-or-dir>] [--allow-http] [--json]` compares every installed file with what was installed and with what the registry has now. It never writes. With names it prints the changes of the user and those of the update as two unified diffs per file.
+- `kui update [item...] [--registry <url-or-dir>] [--allow-http] [--dry-run] [--yes]` installs the newest version of the named items, or of all, with their dependencies. See [Updates](#updates).
 - `kui init [--source-dir <dir>] [--package <name>] [--registry <url-or-dir>] [--allow-http]` writes `kui.json` in the current directory and never overwrites an existing file or link. It does not use the network. `--registry` is saved in the file.
 - `kui list [--registry <url-or-dir>] [--allow-http]` prints the items in the registry index, and one line for all icons.
 - `kui help`, `--help`, `-h` (also after a command) print usage.
 
 Options go after the command. Unknown commands, options, and extra arguments are errors.
 
-Exit codes: `0` on success, `1` on any error or conflict (including `--dry-run` with conflicts).
+Exit codes: `0` on success, `1` on any error or conflict (including `--dry-run` with conflicts). `diff` exits with `0` whatever it finds.
 
 ## Finding the module and package
 
@@ -67,7 +69,6 @@ In a new multiplatform project, `kui init` writes:
 ```json
 {
   "style": "neutral",
-  "platform": "multiplatform",
   "package": "com.example.app",
   "sourceDir": "shared/src/commonMain/kotlin/com/example/app",
   "componentsDir": "ui/components",
@@ -75,7 +76,7 @@ In a new multiplatform project, `kui init` writes:
 }
 ```
 
-`package` and `registry` are optional strings; the other five fields must be non-empty strings. The three directories are project-relative and use `/`. Absolute paths, `..`, empty segments, backslashes, and `:` are refused.
+`package` and `registry` are optional strings; the other four fields must be non-empty strings. Files written before 0.5 also have `platform`, which nothing used. It is ignored, but the CLI before 0.5 refuses a file without it. The three directories are project-relative and use `/`. Absolute paths, `..`, empty segments, backslashes, and `:` are refused.
 
 ## Package rewriting
 
@@ -90,7 +91,7 @@ With `package` set, `add` rewrites every reference in the copied source: package
 - Every segment of `package`, `componentsDir`, and `themeDir` must be a plain Kotlin identifier. Hyphens, leading digits, and hard keywords such as `in` or `object` are refused.
 - A `dev.kui` reference outside `components` and `theme` has no destination, so the install stops before writing anything.
 - Without `package`, files are copied unchanged and keep `dev.kui.*`.
-- Skip and conflict detection compare rewritten content. Adding or changing `package` after installing therefore reports the old files as conflicts. Delete the ones you have not edited and run `add` again, or update them by hand.
+- Skip and conflict detection compare rewritten content. Adding or changing `package` after installing therefore reports the old files as conflicts. Delete the ones you have not edited and run `add` again, or change the package in them.
 
 ## Target path mapping and safety
 
@@ -111,11 +112,42 @@ This limits where and what kind of file is written. It does not vouch for the Ko
 
 All targets are checked before the first write. New files are staged as `.kui-<uuid>.tmp` next to their target and then renamed. If any step fails, everything written by that run, including a new `kui.json`, is removed and the error says so; anything that could not be removed is listed. A killed process cannot clean up: `.kui-*.tmp` files may remain and can be deleted, and running `add` again completes the install.
 
-Existing files are never overwritten:
+`add` never overwrites an existing file:
 
 - Missing target: written.
 - Same content: skipped, and only counted in the output. CRLF and LF line endings count as the same, because Git for Windows checks files out with CRLF by default.
 - Different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
+
+## Updates
+
+Three texts decide what happens to a file: what was installed, what is in the project, and what the registry has now. `state.ts` finds them and gives each file a status, `merge.ts` merges, and `update.ts` holds the two commands.
+
+**The record** is `.kui/<item>.json`, written by `add` and `update` (`record.ts`):
+
+```json
+{
+  "version": "0.5.0",
+  "files": {
+    "ui/components/button/KuiButton.kt": "b356060ae700..."
+  }
+}
+```
+
+- The keys are registry targets, so the record stays right when `sourceDir`, `componentsDir`, or `themeDir` change. `version` is that of the registry, for people who read the file.
+- The value is the SHA-256 of the file in the registry, with LF line endings and before the package was rewritten. It is also the name under which the registry keeps that version (`docs/registry.md`), so nothing else has to be stored. To see whether a file was edited, the package is changed back and the hash compared.
+- An unedited file whose version this registry never had came from another registry, and is left alone.
+- There is one file per item, so branches that add different items never touch the same one. A single lock file would conflict whenever two items are neighbors in it.
+- A copy of the installed files in the project was the alternative to the registry. It would work offline, but double the source in every repository, show up in searches, and still not help projects that have no record.
+
+**Without a record**, which is any project from before 0.5, or one that is damaged, the file is compared with all its versions in `history/`. An exact match is found by its hash. Otherwise the version with the most lines in common is the base, and of two that are equally close the older one, because a base that is too old can only ask too much. Below half of the lines in common, nothing is assumed and the file is left alone. Items are found by the files they would install. Single icons are not, because an icon the user drew looks the same.
+
+**The merge** works on lines, like `git merge-file`. Changes in the same or neighboring lines are a conflict, and both versions stay in the file between `<<<<<<<`, `=======`, and `>>>>>>>`. Until those are gone, `update` refuses to touch the item. Line endings and a byte order mark stay as they are in the project. A file that is not UTF-8 is left alone.
+
+**What `update` never does**: write over an edit without a merge, delete a file, bring back a file that was in the record and is gone, or write a file that exists somewhere else in the project under the same name.
+
+**Interruptions.** Files are written like those of `add`: all are staged, checked once more against what was read, and renamed. A failure restores the old contents. Before the first rename, `.kui/unfinished_update.json` lists what is about to happen. If the process is killed, every file is either old or new, and the next command reads that list to know which. `update` removes it and the staged files, and running it again finishes the update.
+
+**Git** is only asked which of the files have changes that are not committed, to say so. It works without.
 
 ## Your own SVG files
 
@@ -125,7 +157,7 @@ An icon with colors of its own keeps them with `KuiIcon(..., color = Color.Unspe
 
 ## Network behavior
 
-- Only `<base>/index.json` and `<base>/<name>.json` for the needed items are requested, and `<base>/icon/index.json` when a name is not in the index. No telemetry.
+- Only `<base>/index.json` and `<base>/<name>.json` for the needed items are requested, and `<base>/icon/index.json` when a name is not in the index. `diff` and `update` also request `<base>/history/index.json` and the versions they need from `<base>/history/`. No telemetry.
 - `https://` is expected. Plain `http://` is accepted only for this machine (`localhost`, `127.0.0.0/8`, `[::1]`); any other host needs `--allow-http` on each command. URLs with credentials, a query, or a fragment are refused.
 - Redirects are followed up to 5 times and only on the same origin, or from `http` to `https` on the same host.
 - Each request, including its redirects and body, has 10 seconds in total.
@@ -148,7 +180,7 @@ The build runs `bun build ./src/index.ts --target=node --outfile=./dist/index.js
 bun test tooling/cli
 ```
 
-`first-run.test.ts` covers detection, the question (in a pseudo-terminal, not on Windows), and the advice after an install.
+`update.test.ts` covers `diff` and `update`. It kills the process, and makes the disk fail, at each write. `merge.test.ts` checks what holds for any three files on thousands of random ones. `first-run.test.ts` covers detection, the question (in a pseudo-terminal, not on Windows), and the advice after an install.
 
 Tests use temporary directories, fixture registries, and local servers on random ports. They need `node` and `npm` on `PATH` (the bundle, the network limits, and the tarball contents are checked with them) and are part of `bun run check`. `package-rewrite.test.ts` reads every `item.json` in `registry`, so new items are covered automatically.
 

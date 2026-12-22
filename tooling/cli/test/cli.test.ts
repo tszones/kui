@@ -91,7 +91,6 @@ describe("kui init", () => {
     expect(result.exitCode).toBe(0);
     expect(readConfig()).toEqual({
       style: "neutral",
-      platform: "multiplatform",
       sourceDir: "composeApp/src/commonMain/kotlin",
       componentsDir: "ui/components",
       themeDir: "ui/theme",

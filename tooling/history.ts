@@ -11,7 +11,8 @@ type Item = { name: string; files: { path: string; target: string }[] };
 export const sha256 = (content: string | Buffer) => createHash("sha256").update(content).digest("hex");
 
 function git(cwd: string, args: string[], input?: string): Buffer {
-  const result = spawnSync("git", args, { cwd, input, maxBuffer: 1024 * 1024 * 1024 });
+  // Dates in UTC, so that they can be compared and do not depend on this machine.
+  const result = spawnSync("git", args, { cwd, input, env: { ...process.env, TZ: "UTC0" }, maxBuffer: 1024 * 1024 * 1024 });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`git ${args[0]} failed: ${result.stderr.toString().trim()}`);
   return result.stdout;
@@ -42,7 +43,7 @@ export function readHistory(sourceRoot: string): { history: History; contents: M
     throw new Error("this clone has only the newest commits, and older versions come from the others. Run: git fetch --unshallow");
   }
   const prefix = git(sourceRoot, ["rev-parse", "--show-prefix"]).toString().trim().replace(/\/$/, "");
-  const commits = git(top, ["log", "--topo-order", "--reverse", "--no-merges", "--format=%H%x09%cs%x09%s", "HEAD", "--", prefix || "."])
+  const commits = git(top, ["log", "--topo-order", "--reverse", "--no-merges", "--date=format-local:%Y-%m-%dT%H:%M:%SZ", "--format=%H%x09%cd%x09%s", "HEAD", "--", prefix || "."])
     .toString().split("\n").filter(Boolean)
     .map((line) => {
       const [id, date, ...subject] = line.split("\t");

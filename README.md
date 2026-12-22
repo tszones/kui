@@ -35,7 +35,7 @@ fun App() {
 
 You do not need the newest Compose: almost all components work with 1.8.0 or later, and on Android with `compileSdk` 35.
 
-`add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. [Installation](https://kui.tszones.com/docs/installation) has the full setup.
+`add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. Later, `npx kui-kt@latest update` brings in new versions and [keeps your changes](https://kui.tszones.com/docs/updating). [Installation](https://kui.tszones.com/docs/installation) has the full setup.
 
 ## Components
 

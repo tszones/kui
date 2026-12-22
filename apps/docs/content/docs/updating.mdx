@@ -1,0 +1,89 @@
+---
+title: Updating components
+description: Bring in fixes and new features, and keep the changes you made.
+---
+
+Components are files in your project, so nothing changes until you ask for it. Two commands do that: `kui diff` shows what is new, and `kui update` brings it in. They need `kui-kt` 0.5.0 or later. Run them where your `kui.json` is.
+
+## See what is new
+
+<Kui>diff</Kui>
+
+```txt
+button   update available, changed by you
+         KuiButton.kt: update available, changed by you
+         2026-12-22  fix(button): keep ghost buttons from flashing dark on hover
+input    update available
+         2026-12-22  fix(input): keep the cursor above the keyboard in landscape
+spinner  up to date
+theme    up to date
+
+4 items installed, 2 with updates, 1 changed by you.
+```
+
+This changes nothing. Add a name to read the changes line by line, yours and the new ones apart:
+
+<Kui>diff button</Kui>
+
+## Update
+
+1. Commit your work, so that you can look through the update on its own and go back if you do not like it. Git is not required, but it helps here.
+2. Update everything, or name what you want. What a component needs is updated with it.
+
+   <Kui>update</Kui>
+
+   The command lists what it is going to do and asks before it writes. To see only the list, add `--dry-run`.
+3. Build your project and look at the changes. The command ends with what to run for that.
+
+What happens to a file depends on whether you have changed it:
+
+| Your file | What `update` does |
+| --- | --- |
+| Not changed | Replaces it with the new version |
+| Changed | Merges: your changes stay, and the new ones are added |
+| Changed in the same lines as the new version | Merges the rest, and [asks you about those lines](#resolve-a-conflict) |
+| New in this version | Adds it |
+| No longer part of the component | Leaves it and tells you |
+| Moved or deleted by you | Leaves it and tells you |
+
+Your changes are never dropped without a word. If something goes wrong on the way, such as a full disk, every file is put back. If the command is killed, run it again.
+
+## Resolve a conflict
+
+Say you made the corners rounder, and the new version changed the same line. Nobody but you can know which one is right, so both are in the file:
+
+```kotlin title="KuiButton.kt"
+    val interactive = enabled && !loading
+<<<<<<< yours
+    val shape = RoundedCornerShape(radius.lg)
+=======
+    val shape = RoundedCornerShape(radius.sm)
+>>>>>>> update from Kui
+```
+
+The command names the file and line, and exits with `1`. Open the file, keep the line you want, or write a new one, and delete the three marker lines. Then build. These are the markers Git uses, so many editors highlight them.
+
+The next `kui update` does not ask about that line again.
+
+## Projects from before 0.5.0
+
+There is nothing to prepare. Earlier versions of the command did not write down what they installed, so the first `kui diff` or `kui update` compares your files with every version a component has had and takes the closest one. If a file looks like none of them, it stays as it is and is listed.
+
+## The .kui folder
+
+`add` and `update` keep a small file for each component in `.kui/`, with a checksum of every file they installed. That is how `update` knows what you changed. Commit the folder with your code.
+
+- Each component has a file of its own, so two branches that add different components do not conflict.
+- If a file in it is damaged or missing, the versions are found by comparing, as for an older project.
+- If you undo an update with Git, undo it in `.kui/` too.
+- When you delete a component for good, delete its file in `.kui/` too.
+
+## Files you moved
+
+`update` only reaches files in the place where `add` puts them. If you moved a single file, it says where it found it and leaves it alone; `kui diff` with the name of the component shows what to change by hand. If you moved all of them, set `sourceDir`, `componentsDir`, or `themeDir` in [`kui.json`](/docs/cli#kuijson) to the new place.
+
+## Other registries
+
+To merge, the command needs the version you started from, and gets it from the registry. [kui.tszones.com](https://kui.tszones.com) keeps every version. A registry of your own has them if you [build it](https://github.com/tszones/kui/blob/main/docs/registry.md) in a complete clone of its git repository. Without them, files you have not changed are still updated, and changed ones are left as they are.
+
+Single [icons](/icons) have no earlier versions either, so an icon you edited is not updated.

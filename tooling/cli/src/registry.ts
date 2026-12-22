@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { hasControlCharacter, isInside, parseTarget } from "./paths";
@@ -51,7 +52,7 @@ export type RegistryIndex = {
 /** `icon/index.json`: every icon with the words it can be found by, and the old names of icons. */
 export type IconIndex = { icons: Map<string, string[]>; aliases: Map<string, string> };
 
-/** One content that a file of the registry has had, with the day and the title of the commit that brought it. */
+/** One content that a file of the registry has had, with the time in UTC and the title of the commit that brought it. */
 export type FileVersion = { sha256: string; date?: string; change?: string };
 
 /** `history/index.json`: item name -> target of a file -> its versions, oldest first. */
@@ -187,10 +188,17 @@ async function readLimited(response: Response, url: string, maxBytes: number): P
   }
 }
 
-export async function fetchJson(
-  address: string,
-  options: { allowHttp?: boolean; timeoutMs?: number; maxBytes?: number } = {},
-): Promise<unknown> {
+/** The registry answered, and has no such file. */
+export class NotFoundError extends Error {}
+
+type FetchOptions = { allowHttp?: boolean; timeoutMs?: number; maxBytes?: number };
+
+export async function fetchJson(address: string, options: FetchOptions = {}): Promise<unknown> {
+  const { text, url } = await fetchText(address, options);
+  return parseJson(text, url);
+}
+
+async function fetchText(address: string, options: FetchOptions = {}): Promise<{ text: string; url: string }> {
   const { allowHttp = false, timeoutMs = limits.timeoutMs, maxBytes = limits.responseBytes } =
     options;
   // One deadline for the whole exchange: redirects, headers, and body.
@@ -227,14 +235,10 @@ export async function fetchJson(
     }
     if (!response.ok) {
       void response.body?.cancel().catch(() => {});
-      throw new Error(
-        response.status === 404
-          ? `Registry file not found (404): ${url.href}`
-          : `Registry request failed (${response.status}) for ${url.href}`,
-      );
+      if (response.status === 404) throw new NotFoundError(`Registry file not found (404): ${url.href}`);
+      throw new Error(`Registry request failed (${response.status}) for ${url.href}`);
     }
-    const text = await attempt(url, () => readLimited(response, url.href, maxBytes));
-    return parseJson(text, url.href);
+    return { text: await attempt(url, () => readLimited(response, url.href, maxBytes)), url: url.href };
   }
 }
 
@@ -518,7 +522,45 @@ export async function openRegistry(base: string, allowHttp: boolean): Promise<Re
   throw new Error(`No index.json or registry.json found in registry directory ${base}`);
 }
 
-async function loadIconIndex(source: RegistrySource): Promise<IconIndex> {
+/** What the files of the registry were before, or null when it does not say. */
+export async function loadHistory(source: RegistrySource): Promise<RegistryHistory | null> {
+  if (source.kind === "remote") {
+    const url = `${source.root}/history/index.json`;
+    try {
+      return validateHistory(await fetchJson(url, { allowHttp: source.allowHttp }), url);
+    } catch (error) {
+      if (error instanceof NotFoundError) return null;
+      throw error;
+    }
+  }
+  const path = resolve(source.root, "history/index.json");
+  return existsSync(path) ? validateHistory(readLocalJson(path), path) : null;
+}
+
+/** One earlier content of a file, or null when the registry does not have it. */
+export async function loadVersion(source: RegistrySource, digest: string): Promise<string | null> {
+  if (!sha256Hex.test(digest)) throw new Error(`Not a SHA-256: ${digest}`);
+  let text: string;
+  let from: string;
+  if (source.kind === "remote") {
+    from = `${source.root}/history/${digest}.kt`;
+    try {
+      ({ text } = await fetchText(from, { allowHttp: source.allowHttp, maxBytes: limits.fileBytes }));
+    } catch (error) {
+      if (error instanceof NotFoundError) return null;
+      throw error;
+    }
+  } else {
+    from = resolve(source.root, `history/${digest}.kt`);
+    if (!existsSync(from)) return null;
+    text = readLocal(from, limits.fileBytes);
+  }
+  // Merging with anything but the version that was installed could undo changes.
+  if (createHash("sha256").update(text).digest("hex") !== digest) throw new Error(`${from} is not the file its name says.`);
+  return text;
+}
+
+export async function loadIconIndex(source: RegistrySource): Promise<IconIndex> {
   if (source.kind === "remote") {
     const url = `${source.root}/icon/index.json`;
     return validateIconIndex(await fetchJson(url, { allowHttp: source.allowHttp }), url);
@@ -589,7 +631,7 @@ export async function resolveNames(
   return { names: [...new Set(resolved)], renamed };
 }
 
-async function loadItem(source: RegistrySource, name: string, listed?: RegistryIndexItem): Promise<RegistryItem> {
+export async function loadItem(source: RegistrySource, name: string, listed?: RegistryIndexItem): Promise<RegistryItem> {
   if (source.kind === "remote") {
     const url = `${source.root}/${name}.json`;
     return validateItem(await fetchJson(url, { allowHttp: source.allowHttp }), name, url);

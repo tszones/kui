@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  chmodSync,
   lstatSync,
   mkdirSync,
   readFileSync,
@@ -13,9 +14,14 @@ import type { KuiConfig } from "./config";
 import { inspectDestination, parentIsUnchanged, parseConfigDir, parseTarget } from "./paths";
 import type { RegistryItem } from "./registry";
 import { type PackageMapping, rewritePackage } from "./rewrite";
+import { sha256 } from "./text";
 
 export type InstallEntry = {
   item: string;
+  /** Path in the registry, such as `ui/components/card/KuiCard.kt`. */
+  target: string;
+  /** SHA-256 of the file in the registry, which `kui update` looks up. */
+  sha256: string;
   /** Final bytes, after any package rewrite. */
   content: Buffer;
   /** Project-relative path with forward slashes, for display. */
@@ -24,6 +30,16 @@ export type InstallEntry = {
   status: "write" | "skip" | "conflict";
 };
 
+/** Where the file of a registry goes, as segments below the project directory. */
+export function destinationOf(config: KuiConfig, target: string): string[] {
+  const { root, rest } = parseTarget(target);
+  return [
+    ...parseConfigDir(config.sourceDir, "sourceDir"),
+    ...parseConfigDir(root === "theme" ? config.themeDir : config.componentsDir, root === "theme" ? "themeDir" : "componentsDir"),
+    ...rest,
+  ];
+}
+
 /** Decides what would happen to every file. Never writes. */
 export function planInstall(
   projectRoot: string,
@@ -31,18 +47,12 @@ export function planInstall(
   mapping: PackageMapping | null,
   items: RegistryItem[],
 ): InstallEntry[] {
-  const sourceDir = parseConfigDir(config.sourceDir, "sourceDir");
-  const roots = {
-    theme: parseConfigDir(config.themeDir, "themeDir"),
-    components: parseConfigDir(config.componentsDir, "componentsDir"),
-  };
   const owners = new Map<string, string>();
   const entries: InstallEntry[] = [];
 
   for (const item of items) {
     for (const file of item.files) {
-      const target = parseTarget(file.target);
-      const segments = [...sourceDir, ...roots[target.root], ...target.rest];
+      const segments = destinationOf(config, file.target);
       const displayPath = segments.join("/");
       const { physicalPath, existing } = inspectDestination(projectRoot, segments);
 
@@ -59,7 +69,7 @@ export function planInstall(
       const text = mapping ? rewritePackage(file.content, mapping, file.target) : file.content;
       const content = Buffer.from(text, "utf8");
       const status = existing === null ? "write" : isUnchanged(existing, content) ? "skip" : "conflict";
-      entries.push({ item: item.name, content, displayPath, physicalPath, status });
+      entries.push({ item: item.name, target: file.target, sha256: sha256(file.content.replaceAll("\r\n", "\n")), content, displayPath, physicalPath, status });
     }
   }
   return entries;
@@ -73,46 +83,69 @@ function isUnchanged(existing: Buffer, content: Buffer): boolean {
   return lf(existing) === lf(content);
 }
 
+/** Writes the planned files that are missing, and `others`, such as the record of what was installed. */
+export function commitInstall(entries: InstallEntry[], others: FileChange[] = []): void {
+  const missing = entries.filter(({ status }) => status === "write").map((entry) => ({ ...entry, before: null }));
+  commitChanges([...missing, ...others]);
+}
+
+/** A file to write. `before` is what it replaces, or null when nothing may be there. */
+export type FileChange = {
+  /** Project-relative path with forward slashes, for display. */
+  displayPath: string;
+  physicalPath: string;
+  before: Buffer | null;
+  content: Buffer;
+  /** Name of the staged file, which is in the same directory. */
+  temp?: string;
+};
+
+export const tempName = () => `.kui-${randomUUID()}.tmp`;
+
 /**
- * Writes all planned files or none. Every file is staged next to its target
- * first and only then renamed into place; a failure undoes the whole run.
+ * Writes all files or none. Every file is staged next to its target first and only then renamed into place, so nobody
+ * ever sees half a file. A failure undoes the whole run, and so does a file that is not what it was when the run was
+ * planned.
  */
-export function commitInstall(entries: InstallEntry[]): void {
-  const pending = entries.filter((entry) => entry.status === "write");
+export function commitChanges(changes: FileChange[], action = "Install"): void {
   const createdDirs: string[] = [];
-  const staged: { entry: InstallEntry; temp: string }[] = [];
-  const installed: InstallEntry[] = [];
+  const temps: { change: FileChange; temp: string }[] = [];
+  const written: FileChange[] = [];
 
   try {
-    for (const entry of pending) {
-      ensureDirectory(dirname(entry.physicalPath), createdDirs);
-      if (!parentIsUnchanged(entry.physicalPath)) {
-        throw new Error(`${entry.displayPath}: its directory changed during the install`);
+    for (const change of changes) {
+      ensureDirectory(dirname(change.physicalPath), createdDirs);
+      if (!parentIsUnchanged(change.physicalPath)) {
+        throw new Error(`${change.displayPath}: its directory changed during the ${action.toLowerCase()}`);
       }
-      const temp = join(dirname(entry.physicalPath), `.kui-${randomUUID()}.tmp`);
-      staged.push({ entry, temp });
-      writeFileSync(temp, entry.content, { flag: "wx" });
+      const temp = join(dirname(change.physicalPath), change.temp ?? tempName());
+      temps.push({ change, temp });
+      const mode = change.before && lstatSync(change.physicalPath, { throwIfNoEntry: false })?.mode;
+      writeFileSync(temp, change.content, { flag: "wx" });
+      if (mode) chmodSync(temp, mode & 0o777);
     }
-    for (const { entry, temp } of staged) {
-      if (
-        !parentIsUnchanged(entry.physicalPath) ||
-        lstatSync(entry.physicalPath, { throwIfNoEntry: false })
-      ) {
-        throw new Error(`${entry.displayPath}: the path changed during the install`);
+    for (const { change, temp } of temps) {
+      if (!parentIsUnchanged(change.physicalPath) || !isStill(change.physicalPath, change.before)) {
+        throw new Error(`${change.displayPath}: the path changed during the ${action.toLowerCase()}`);
       }
-      renameSync(temp, entry.physicalPath);
-      installed.push(entry);
+      renameSync(temp, change.physicalPath);
+      written.push(change);
     }
   } catch (error) {
-    const leftovers = rollBack(staged.map(({ temp }) => temp), installed, createdDirs);
+    const leftovers = rollBack(temps.map(({ temp }) => temp), written, createdDirs);
     const reason = (error as Error).message;
     throw new Error(
       leftovers.length === 0
-        ? `Install failed, no files were changed: ${reason}`
-        : `Install failed: ${reason}\nThese files could not be cleaned up:\n` +
+        ? `${action} failed, no files were changed: ${reason}`
+        : `${action} failed: ${reason}\nThese files could not be ${written.some(({ before }) => before) ? "restored" : "cleaned up"}:\n` +
           leftovers.map((path) => `  ${path}`).join("\n"),
     );
   }
+}
+
+function isStill(path: string, before: Buffer | null): boolean {
+  const stats = lstatSync(path, { throwIfNoEntry: false });
+  return before === null ? !stats : stats !== undefined && stats.isFile() && readFileSync(path).equals(before);
 }
 
 function ensureDirectory(path: string, created: string[]): void {
@@ -122,20 +155,29 @@ function ensureDirectory(path: string, created: string[]): void {
   created.push(path);
 }
 
-function rollBack(temps: string[], installed: InstallEntry[], createdDirs: string[]): string[] {
+function rollBack(temps: string[], written: FileChange[], createdDirs: string[]): string[] {
   const leftovers: string[] = [];
-  const remove = (path: string, expected?: Buffer) => {
+  const undo = (path: string, action: () => void) => {
     try {
-      // Only remove what this run wrote, never something saved over it since.
-      if (expected && !readFileSync(path).equals(expected)) leftovers.push(path);
-      else unlinkSync(path);
+      action();
     } catch (error) {
       // ENOTDIR: a parent is a file by now, so there is nothing at this path either.
       if (!["ENOENT", "ENOTDIR"].includes((error as NodeJS.ErrnoException).code ?? "")) leftovers.push(path);
     }
   };
-  for (const temp of temps) remove(temp);
-  for (const entry of installed) remove(entry.physicalPath, entry.content);
+  for (const temp of temps) undo(temp, () => unlinkSync(temp));
+  for (const { physicalPath, before, content } of written) {
+    undo(physicalPath, () => {
+      // Only undo what this run wrote, never something saved over it since.
+      if (!readFileSync(physicalPath).equals(content)) leftovers.push(physicalPath);
+      else if (before === null) unlinkSync(physicalPath);
+      else {
+        const temp = join(dirname(physicalPath), tempName());
+        writeFileSync(temp, before, { flag: "wx", mode: lstatSync(physicalPath).mode & 0o777 });
+        renameSync(temp, physicalPath);
+      }
+    });
+  }
   for (const directory of createdDirs.reverse()) {
     try {
       rmdirSync(directory);

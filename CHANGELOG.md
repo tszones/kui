@@ -4,6 +4,14 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.5.0
+
+- `npx kui-kt@latest update` brings installed components up to date and keeps your changes. Files you did not touch are replaced. Files you edited are merged with the new version, and if you and Kui changed the same lines, both stay in the file between conflict markers for you to choose. It shows what it is going to do and asks first. See [Updating components](https://kui.tszones.com/docs/updating).
+- `npx kui-kt@latest diff` shows which components have updates and which files you changed. Add a name to see the changes line by line, or `--json` for a script.
+- This also works for components that an earlier version installed: the version you have is found by comparing your files.
+- `add` now writes what it installed to `.kui/`. Commit that folder with your code.
+- New `kui.json` files no longer have `platform`, which nothing used. A file that has it still works. If somebody on your team runs an older version of the command on a new file, add `"platform": "multiplatform"`.
+
 ## 0.4.2
 
 - The code that `add` prints for Select has the import of `KuiSelect`. Imports of functions with a type parameter were missing.

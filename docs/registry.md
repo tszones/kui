@@ -28,7 +28,7 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "style": "neutral",
   "description": "...",
   "compose": { "version": "...", "kotlin": "...", "...": "..." },
@@ -134,7 +134,7 @@ adds every content that a file has ever had:
 - `history/<sha256>.kt` is one content, exactly as in `registry/`. The name is the
   SHA-256 of the content with LF line endings, so the file never changes and can be
   cached forever, and the CLI can check what it got.
-- `history/index.json` lists the versions of each file, oldest first, with the day
+- `history/index.json` lists the versions of each file, oldest first, with the time
   and title of the commit that brought them. The CLI reads it for projects without a
   record of what was installed, and to say what an update changes.
 
@@ -144,7 +144,7 @@ adds every content that a file has ever had:
   "items": {
     "button": {
       "ui/components/button/KuiButton.kt": [
-        { "sha256": "fd611c52...", "date": "2026-12-22", "change": "feat: Kui v0.1" }
+        { "sha256": "fd611c52...", "date": "2026-12-22T08:18:24Z", "change": "feat: Kui v0.1" }
       ]
     }
   }

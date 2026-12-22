@@ -88,3 +88,18 @@ export function rewritePackage(source: string, mapping: PackageMapping, label: s
     },
   );
 }
+
+/**
+ * Turns the package of the project back into `dev.kui`. It is a guess, because the project can use its own package in
+ * a file too, so compare the result with a known SHA-256.
+ */
+export function restorePackage(source: string, mapping: PackageMapping): string {
+  const names = new Map([
+    [mapping.components, "dev.kui.components"],
+    [mapping.theme, "dev.kui.theme"],
+  ]);
+  // The longer name first: one can be the start of the other.
+  const alternatives = [...names.keys()].sort((a, b) => b.length - a.length).map((name) => name.replaceAll(".", "\\."));
+  const reference = new RegExp(`(?<![\\p{L}\\p{N}_$.\`])(?:${alternatives.join("|")})(?![\\p{L}\\p{N}_])`, "gu");
+  return source.replace(reference, (match) => names.get(match)!);
+}

@@ -18,6 +18,16 @@ npx kui-kt@latest add ./logo.svg          # an icon from your own SVG file
 npx kui-kt@latest add button --dry-run    # show the plan, write nothing
 ```
 
+Later, get fixes without losing what you changed:
+
+```bash
+npx kui-kt@latest diff                    # what has updates, what you changed
+npx kui-kt@latest diff button             # the changes, line by line
+npx kui-kt@latest update                  # new versions, merged with your changes
+```
+
+If you and the new version changed the same lines, both stay in the file between conflict markers for you to choose. See https://kui.tszones.com/docs/updating.
+
 To choose the place yourself, add both options to the first command:
 
 ```bash

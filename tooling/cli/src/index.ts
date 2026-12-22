@@ -14,14 +14,16 @@ import {
 import { kindNames, moduleForSourceDir } from "./detect";
 import { type GradleModule, type GradleProject, readGradleProject } from "./gradle";
 import { adviseGradle, usageExample } from "./guide";
-import { commitInstall, planInstall } from "./install";
+import { commitInstall, type InstallEntry, planInstall } from "./install";
 import { parseConfigDir } from "./paths";
 import { isInteractive } from "./prompt";
+import { type ItemRecord, readRecords, recordChanges, recordDirectory, type Records } from "./record";
 import { isLocalSvg, readLocalSvg } from "./local-svg";
 import { openRegistry, resolveInstallOrder, resolveNames, resolveRegistryBase } from "./registry";
 import { createPackageMapping } from "./rewrite";
 import { detectRunner, quote } from "./runner";
 import { resolveSetup, type Setup } from "./setup";
+import { runDiff, runUpdate, type UpdateContext } from "./update";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const isRepoSource = scriptPath.endsWith(`${sep}tooling${sep}cli${sep}src${sep}index.ts`);
@@ -43,6 +45,8 @@ type Options = {
   sourceDir?: string;
   allowHttp: boolean;
   dryRun: boolean;
+  json: boolean;
+  yes: boolean;
 };
 
 const valueOptions = {
@@ -54,13 +58,18 @@ const valueOptions = {
 const commandOptions: Record<string, string[]> = {
   init: ["--source-dir", "--package", "--registry", "--allow-http"],
   add: ["--source-dir", "--package", "--registry", "--allow-http", "--dry-run"],
+  diff: ["--registry", "--allow-http", "--json"],
+  update: ["--registry", "--allow-http", "--dry-run", "--yes"],
   list: ["--registry", "--allow-http"],
 };
+const flags = { "--allow-http": "allowHttp", "--dry-run": "dryRun", "--json": "json", "--yes": "yes" } as const;
 
 const help = `Kui CLI ${version}
 
 Usage:
   ${runner} add <item...> [--source-dir <dir>] [--package <name>] [--dry-run]
+  ${runner} diff [item...] [--json]
+  ${runner} update [item...] [--dry-run] [--yes]
   ${runner} init [--source-dir <dir>] [--package <name>]
   ${runner} list
 
@@ -71,6 +80,12 @@ Commands:
                     as conflicts (non-zero exit).
                     icon/<name> adds a single icon, for example icon/search.
                     ./logo.svg turns an SVG file of yours into an icon.
+  diff [item...]    Show which installed items have updates and which you have
+                    changed. With names, show the changes line by line.
+  update [item...]  Install new versions, all or by name, with what they need.
+                    Your changes are kept: they are merged with the new version,
+                    and lines that you both changed are marked for you to choose
+                    (non-zero exit). Asks before it writes in a terminal.
   init              Write kui.json in the current directory. Never overwrites.
                     Finds the module and package in the Gradle files. With
                     several modules to choose from it asks, or fails with the
@@ -87,8 +102,9 @@ Options:
   --registry <url-or-dir>
                     Registry to use. init saves it in kui.json.
   --allow-http      Allow a plain http:// registry that is not on this machine.
-  --dry-run         Print planned writes, skips, and conflicts without touching
-                    disk.
+  --dry-run         Print what add or update would do without touching disk.
+  --json            Print the result of diff as JSON.
+  --yes             Let update write without asking.
 
 Registry source priority: --registry > KUI_REGISTRY > kui.json registry >
 default (${defaultRegistry}).
@@ -99,11 +115,11 @@ No telemetry and no network requests other than registry fetches.
 
 function parseOptions(command: string, args: string[]): Options {
   const allowed = commandOptions[command];
-  const options: Options = { names: [], allowHttp: false, dryRun: false };
+  const options: Options = { names: [], allowHttp: false, dryRun: false, json: false, yes: false };
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (!arg.startsWith("-")) {
-      if (command !== "add") throw new Error(`Unexpected argument for kui ${command}: ${arg}`);
+      if (!["add", "diff", "update"].includes(command)) throw new Error(`Unexpected argument for kui ${command}: ${arg}`);
       options.names.push(arg);
       continue;
     }
@@ -118,7 +134,7 @@ function parseOptions(command: string, args: string[]): Options {
       options[valueOptions[flag as keyof typeof valueOptions]] = value.trim();
     } else {
       if (equals >= 0) throw new Error(`${flag} does not take a value`);
-      options[flag === "--dry-run" ? "dryRun" : "allowHttp"] = true;
+      options[flags[flag as keyof typeof flags]] = true;
     }
   }
   return options;
@@ -275,6 +291,10 @@ async function runAdd(options: Options): Promise<void> {
   const items = [...(await resolveInstallOrder(source, needed, `${runner} list`)), ...ownIcons];
   const names = [...listed, ...ownIcons.map(({ name }) => name)];
   const entries = planInstall(projectRoot, config, mapping, items);
+  const records = readRecords(projectRoot);
+  // An SVG file of the user has no newer version to look for.
+  const recorded = entries.filter(({ item }) => !ownIcons.some(({ name }) => name === item));
+  const newRecords = recordChanges(projectRoot, recordsAfterAdd(records, recorded, source.index.version));
 
   if (!dryRun) {
     // kui.json goes first, so a repeated run finds the same place. It is part of the install: undo both or none.
@@ -282,7 +302,7 @@ async function runAdd(options: Options): Promise<void> {
       throw new Error(`${configFileName} appeared during the install. Nothing was written. Run the command again.`);
     }
     try {
-      commitInstall(entries);
+      commitInstall(entries, newRecords);
     } catch (error) {
       if (setup) unlinkSync(resolve(projectRoot, configFileName));
       throw error;
@@ -347,10 +367,14 @@ async function runAdd(options: Options): Promise<void> {
   if (counts.conflict > 0) {
     throw new Error(
       `\nConflict: ${counts.conflict} existing file(s) differ from what would be installed and were not overwritten.\n` +
-        `To take the new version of a file, delete yours and run this again:\n  ${rerun("add", options)}`,
+        `To get new versions and keep your changes:\n  ${[runner, "update", ...new Set(entries.filter(({ status }) => status === "conflict").map(({ item }) => item)), ...sharedOptions(options).map(quote)].join(" ")}\n` +
+        `To take the version of the registry instead, delete your file and run this again:\n  ${rerun("add", options)}`,
     );
   }
   if (dryRun) return;
+  if (newRecords.length > 0 && !records.exists) {
+    console.log(`\nThe installed versions are in ${recordDirectory}/. Commit it with your code, so that \`update\` can keep your changes.`);
+  }
   const requested = items.filter((item) => names.includes(item.name));
   const usage = usageExample(requested, entries.map(({ content }) => content.toString("utf8")));
   if (usage.length > 0) {
@@ -362,6 +386,57 @@ async function runAdd(options: Options): Promise<void> {
       `\nDocs: ${requested.length === 1 ? `${componentDocs}/${requested[0].name}` : componentDocs}`,
     );
   }
+}
+
+/** What the records say once `entries` are there. A file that is left alone keeps the version it had, if there is one. */
+function recordsAfterAdd(records: Records, entries: InstallEntry[], version: string): Map<string, ItemRecord> {
+  const after = new Map<string, ItemRecord>();
+  for (const { item, target, status, sha256 } of entries) {
+    const before = records.items.get(item);
+    if (!after.has(item)) after.set(item, { version: before?.version || version, files: new Map(before?.files) });
+    if (status === "conflict") continue;
+    const { files } = after.get(item)!;
+    if (files.get(target) !== sha256) after.set(item, { version, files: files.set(target, sha256) });
+  }
+  return after;
+}
+
+/** Options that every command about the same registry needs. */
+function sharedOptions(options: Options): string[] {
+  return [...(options.registry !== undefined ? ["--registry", options.registry] : []), ...(options.allowHttp ? ["--allow-http"] : [])];
+}
+
+async function openInstalled(options: Options): Promise<{ context: UpdateContext; names: string[] }> {
+  const projectRoot = process.cwd();
+  const config = readConfig(projectRoot);
+  if (!config) {
+    throw new Error(
+      `There is no ${configFileName} in ${projectRoot}, so nothing says where the components are.\n` +
+        `Run this in the directory where you ran \`kui add\`. To start here:\n  ${runner} add button`,
+    );
+  }
+  const base = selectRegistry(options, config.registry);
+  if (base !== defaultRegistry && !options.json) console.log(`Registry: ${base}\n`);
+  const source = await openRegistry(base, options.allowHttp);
+  const records = readRecords(projectRoot);
+  // Something that the registry no longer has can still be installed.
+  const known = options.names.filter((name) => records.items.has(name) || records.damaged.has(name));
+  const { names } = await resolveNames(source, options.names.filter((name) => !known.includes(name)), `${runner} list`);
+  const project = readGradleProject(projectRoot);
+  return {
+    names: [...new Set([...known, ...names])],
+    context: {
+      projectRoot,
+      config,
+      mapping: config.package === undefined ? null : createPackageMapping({ ...config, package: config.package }),
+      source,
+      records,
+      runner,
+      sharedOptions: sharedOptions(options),
+      project,
+      module: project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")),
+    },
+  };
 }
 
 async function main([command = "help", ...args]: string[]): Promise<void> {
@@ -380,6 +455,11 @@ async function main([command = "help", ...args]: string[]): Promise<void> {
   const options = parseOptions(command, args);
   if (command === "init") await runInit(options);
   else if (command === "list") await runList(options);
+  else if (command === "diff" || command === "update") {
+    const { context, names } = await openInstalled(options);
+    if (command === "diff") await runDiff(context, names, options.json);
+    else await runUpdate(context, names, { ...options, interactive: isInteractive() });
+  }
   else await runAdd(options);
 }
 
