@@ -32,6 +32,7 @@ What is here now:
 - `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
 - `components/scrollarea/`: `KuiScrollArea`, `KuiScrollbar`.
 - `components/table/`: `KuiTable`.
+- `components/datatable/`: `KuiDataTable`.
 - `components/topbar/`: `KuiTopBar`, `KuiTopBarTitle`, `KuiTopBarBackButton`.
 - `components/tabbar/`: `KuiTabBar`, `KuiTabBarItem`.
 - `components/sidebar/`: `KuiSidebar`, `KuiSidebarGroup`, `KuiSidebarItem`, `KuiSidebarToggle`.

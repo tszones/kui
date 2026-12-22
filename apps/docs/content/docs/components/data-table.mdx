@@ -1,0 +1,144 @@
+---
+title: Data Table
+description: A table for thousands of rows, with sorting, columns that can be resized, and arrow keys.
+---
+
+<ComponentPreview name="DataTableExample" />
+
+Only the rows and columns on the screen exist, so ten thousand rows scroll like twenty. For a handful of rows that should simply be as tall as their content, use the [Table](/docs/components/table).
+
+## Installation
+
+<Installation name="data-table" />
+
+The previews on this page also use [Surface](/docs/components/surface).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.datatable.KuiDataTable
+import com.example.app.ui.components.datatable.KuiDataTableColumn
+import com.example.app.ui.components.datatable.KuiDataTableSort
+```
+
+```kotlin
+var sort by remember { mutableStateOf<KuiDataTableSort?>(null) }
+val columns = remember {
+    listOf(
+        KuiDataTableColumn<Order>("number", "Order", sortable = true) { it.number },
+        KuiDataTableColumn<Order>("total", "Total", align = Alignment.End, sortable = true) { it.total.toString() },
+    )
+}
+val sorted = remember(orders, sort) {
+    val by: Comparator<Order> = if (sort?.column == "total") compareBy { it.total } else compareBy { it.number }
+    orders.sortedWith(if (sort?.descending == true) by.reversed() else by)
+}
+
+KuiDataTable(
+    rows = sorted,
+    columns = columns,
+    rowKey = { it.number },
+    modifier = Modifier.height(400.dp).semantics { contentDescription = "Orders" },
+    sort = sort,
+    onSortChange = { sort = it },
+    onOpen = { openOrder(it) },
+)
+```
+
+The table never changes your data. It says what someone asked for, and draws `rows` in the order they are in. That is why the same table works with a list in memory, a database query, or a server that sorts.
+
+Two things keep it fast: keep `columns` in a `remember`, and do not sort in the composable without one.
+
+The table needs a limited height, such as `Modifier.height` or `Modifier.weight(1f)` in a `Column`.
+
+### Columns
+
+A column says what a cell reads as with `text`. To draw something else, pass `cell`:
+
+```kotlin
+KuiDataTableColumn<Order>("status", "Status", cell = { order -> KuiBadge { KuiText(order.status.label) } }) { it.status.label }
+```
+
+Accessibility services still get `text`.
+
+When the columns are narrower than the table, all of them grow by the same factor. When someone drags the end of a header, the other columns stay as wide as they are. A double click on that end goes back to the first width.
+
+`state.widths` holds the chosen widths by the key of the column. Read it to save them, and write it to restore them.
+
+### Keyboard
+
+The table is one stop for <kbd>Tab</kbd>. Inside it:
+
+| Key | What it does |
+| --- | --- |
+| Arrow keys | Move to the next cell, also up into the header |
+| <kbd>Home</kbd>, <kbd>End</kbd> | First or last cell of the row |
+| <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> with <kbd>Home</kbd>, <kbd>End</kbd> | First or last row |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | One screen up or down |
+| <kbd>Enter</kbd> | Opens the row with `onOpen`, or sorts in the header |
+| <kbd>Space</kbd> | Sorts in the header |
+| <kbd>Shift</kbd> with left or right, in the header | Makes the column narrower or wider |
+
+### Screen readers
+
+- Android and browsers get the row and column of every cell and the size of the whole table, not only of the part on the screen.
+- Compose 1.13.0 passes no table structure on to screen readers on iOS and on the desktop. They read the cells one by one.
+- A header says whether the rows are sorted by it, and in which direction. Pass `labels` for apps in other languages.
+- Give the table a name with `contentDescription`.
+
+## Examples
+
+### Ten thousand rows
+
+Twenty columns, with the first one pinned. `pinFirstColumn` has no effect when it would leave less than 96dp for the other columns.
+
+<ComponentPreview name="DataTableManyRows" />
+
+## Performance
+
+MEASURED
+
+## API Reference
+
+### KuiDataTable
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `rows` | `List<T>` | Required | The rows in the order to draw them. |
+| `columns` | `List<KuiDataTableColumn<T>>` | Required | The columns. |
+| `rowKey` | `(T) -> K` | Required | Identifies a row. On Android it has to be something a `Bundle` can hold, such as a string or a number. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the table. |
+| `state` | `KuiDataTableState` | `rememberKuiDataTableState()` | Scroll position and widths of the columns. |
+| `sort` | `KuiDataTableSort?` | `null` | The order that `rows` are in, shown in the header. |
+| `onSortChange` | `((KuiDataTableSort?) -> Unit)?` | `null` | Called when a header is clicked: ascending, then descending, then `null` for no order. |
+| `onOpen` | `((T) -> Unit)?` | `null` | Called when a row is clicked, or with Enter. |
+| `pinFirstColumn` | `Boolean` | `false` | Keeps the first column in place while the others scroll. |
+| `striped` | `Boolean` | `false` | Shades every second row. |
+| `color` | `Color` | Theme `background` | Background of the table. Set it to that of the card around it. |
+| `labels` | `KuiDataTableLabels` | English | Words for accessibility services. |
+
+### KuiDataTableColumn
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | Required | Identifies the column in `KuiDataTableSort` and `widths`. |
+| `title` | `String` | Required | Name of the column. |
+| `width` | `Dp` | `160.dp` | How wide it is at first. |
+| `minWidth` | `Dp` | `56.dp` | How narrow it can be made. |
+| `align` | `Alignment.Horizontal` | `Alignment.Start` | Where the header and the cells go. |
+| `sortable` | `Boolean` | `false` | Whether a click on the header sorts. |
+| `resizable` | `Boolean` | `true` | Whether the end of the header can be dragged. |
+| `cell` | `(@Composable (T) -> Unit)?` | `null` | Draws the cell. Without it, `text` is drawn on one line. |
+| `text` | `(T) -> String` | Required | What the cell says. |
+
+### KuiDataTableState
+
+| Member | Description |
+| --- | --- |
+| `widths` | Widths that differ from those of the columns, by key. |
+| `firstVisibleRow` | The first row on the screen. |
+| `scrollToRow(row)` | Scrolls so that this row is the first one. |
+
+## Source
+
+<ComponentSource name="data-table" />

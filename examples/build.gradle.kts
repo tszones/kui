@@ -118,6 +118,14 @@ val renderPictures = tasks.register<JavaExec>("renderPictures") {
     doFirst { output.get().asFile.deleteRecursively() }
 }
 
+tasks.register<JavaExec>("measureDataTable") {
+    group = "verification"
+    description = "Prints how fast a data table with 10,000 rows opens and scrolls, and its memory."
+    mainClass = "dev.kui.examples.MeasureDataTableKt"
+    maxHeapSize = "1g"
+    classpath(jvmTestCompilation.output.allOutputs, jvmTestCompilation.runtimeDependencyFiles)
+}
+
 tasks.register<Sync>("web") {
     group = "build"
     description = "Builds what the documentation site needs: the pictures and the live version of every example."
