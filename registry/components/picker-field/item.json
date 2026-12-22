@@ -1,0 +1,31 @@
+{
+  "name": "picker-field",
+  "title": "Picker Field",
+  "description": "Shared base of the date and time pickers: a text field to type in, and what opens next to it or, on a phone, at the bottom.",
+  "type": "registry:lib",
+  "minCompose": "1.10.0",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input",
+    "drawer",
+    "modal",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "files": [
+    {
+      "path": "components/picker-field/files/KuiPickerField.kt",
+      "target": "ui/components/pickerfield/KuiPickerField.kt",
+      "type": "registry:file"
+    }
+  ]
+}
