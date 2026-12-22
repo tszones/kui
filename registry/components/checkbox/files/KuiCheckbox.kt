@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
@@ -70,51 +72,122 @@ fun KuiCheckbox(
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource? = null,
 ) {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    CheckboxBox(
+        state = ToggleableState(checked),
+        interaction = if (onCheckedChange != null) {
+            Modifier.toggleable(
+                value = checked,
+                interactionSource = source,
+                indication = null,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            )
+        } else {
+            Modifier
+        },
+        source = source,
+        enabled = enabled,
+        modifier = modifier,
+    )
+}
+
+/**
+ * A checkbox with a third state for "some of them", drawn as a line. It is for a checkbox that
+ * stands for several others, such as "select all" above a list:
+ *
+ * ```
+ * KuiCheckbox(
+ *     state = when {
+ *         selected.isEmpty() -> ToggleableState.Off
+ *         selected.size == files.size -> ToggleableState.On
+ *         else -> ToggleableState.Indeterminate
+ *     },
+ *     onClick = { selected = if (selected.size == files.size) emptySet() else files.toSet() },
+ *     modifier = Modifier.semantics { contentDescription = "Select all files" },
+ * )
+ * ```
+ *
+ * A click cannot lead to the third state, so [onClick] has no value: the caller decides what the
+ * next state is. For a whole row that is clickable, use `triStateToggleable` on the row and pass
+ * `onClick = null` here.
+ *
+ * @param state checked, unchecked, or [ToggleableState.Indeterminate] for some of them.
+ * @param onClick called on click or Space. When null, the checkbox only draws its state.
+ */
+@Composable
+fun KuiCheckbox(
+    state: ToggleableState,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+) {
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    CheckboxBox(
+        state = state,
+        interaction = if (onClick != null) {
+            Modifier.triStateToggleable(
+                state = state,
+                interactionSource = source,
+                indication = null,
+                enabled = enabled,
+                role = Role.Checkbox,
+                onClick = onClick,
+            )
+        } else {
+            Modifier
+        },
+        source = source,
+        enabled = enabled,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun CheckboxBox(
+    state: ToggleableState,
+    interaction: Modifier,
+    source: MutableInteractionSource,
+    enabled: Boolean,
+    modifier: Modifier,
+) {
     val colors = LocalKuiColors.current
     val motion = LocalKuiMotion.current
 
-    val fallbackSource = remember { MutableInteractionSource() }
-    val resolvedSource = interactionSource ?: fallbackSource
-    val focusVisible by resolvedSource.collectIsFocusVisibleAsState()
+    val focusVisible by source.collectIsFocusVisibleAsState()
     val showFocus = focusVisible && enabled
 
     // The full theme radius would turn a 16dp box into a circle that looks like a radio button.
     val cornerRadius = minOf(LocalKuiRadius.current.sm, 4.dp)
     val shape = RoundedCornerShape(cornerRadius)
     val backgroundColor by animateColorAsState(
-        targetValue = if (checked) colors.primary else colors.background,
+        targetValue = if (state == ToggleableState.Off) colors.background else colors.primary,
         animationSpec = tween(durationMillis = if (enabled) motion.fastMillis else 0),
         label = "kui-checkbox-background",
     )
 
     Box(
         modifier = modifier
-            .then(
-                if (onCheckedChange != null) {
-                    Modifier.toggleable(
-                        value = checked,
-                        interactionSource = resolvedSource,
-                        indication = null,
-                        enabled = enabled,
-                        role = Role.Checkbox,
-                        onValueChange = onCheckedChange,
-                    )
-                } else {
-                    Modifier
-                },
-            )
+            .then(interaction)
             .size(16.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = cornerRadius)
             .background(backgroundColor, shape)
             .border(1.dp, colors.primary, shape),
     ) {
-        if (checked) {
+        if (state != ToggleableState.Off) {
             Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
                 val path = Path().apply {
-                    moveTo(size.width * 0.14f, size.height * 0.52f)
-                    lineTo(size.width * 0.4f, size.height * 0.78f)
-                    lineTo(size.width * 0.88f, size.height * 0.24f)
+                    if (state == ToggleableState.On) {
+                        moveTo(size.width * 0.14f, size.height * 0.52f)
+                        lineTo(size.width * 0.4f, size.height * 0.78f)
+                        lineTo(size.width * 0.88f, size.height * 0.24f)
+                    } else {
+                        moveTo(size.width * 0.14f, size.height * 0.5f)
+                        lineTo(size.width * 0.86f, size.height * 0.5f)
+                    }
                 }
                 drawPath(
                     path = path,

@@ -63,6 +63,14 @@ fun CheckboxRow(
 
 <ComponentPreview name="CheckboxStates" />
 
+### Some of them
+
+A checkbox that stands for several others has a third state, for when only some of them are checked. Pass a `ToggleableState` instead of a `Boolean`. The third state is never the result of a click, so `onClick` has no value: you decide what comes next.
+
+<ComponentPreview name="CheckboxSelectAll" />
+
+Android and browsers call the state "partially checked" or "mixed", in the language of the system. Compose 1.13.0 passes nothing on to VoiceOver on iOS, so say it there with `Modifier.semantics { stateDescription = "Some selected" }`.
+
 ### Without a label
 
 In a table row there may be no text beside the box. Pass `onCheckedChange` and describe the checkbox:
@@ -80,6 +88,13 @@ In a table row there may be no text beside the box. Pass `onCheckedChange` and d
 | `modifier` | `Modifier` | `Modifier` | Applied to the checkbox. |
 | `enabled` | `Boolean` | `true` | Dims the checkbox and ignores input when false. |
 | `interactionSource` | `MutableInteractionSource?` | `null` | Where focus is observed. Pass the row's source when the row owns the toggle. |
+
+With a third state, the first two are different:
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `state` | `ToggleableState` | Required | `On`, `Off`, or `Indeterminate` for some of them. |
+| `onClick` | `(() -> Unit)?` | Required | Called on click or Space. With `null`, the checkbox only draws its state. |
 
 ## Source
 

@@ -14,6 +14,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.kui.components.label.KuiLabel
+import dev.kui.drawnColors
 import dev.kui.focusFromKeyboard
 import dev.kui.focusRingPixel
 import dev.kui.isCloseTo
@@ -151,5 +153,57 @@ class KuiCheckboxTest {
         waitForIdle()
         onNodeWithText("Remember me").assertIsOn().performClick()
         onNodeWithText("Remember me").assertIsOff()
+    }
+
+    @Test
+    fun someOfThemIsAThirdState() = runComposeUiTest {
+        var state by mutableStateOf(ToggleableState.Indeterminate)
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                KuiCheckbox(state, { state = ToggleableState.On }, Modifier.testTag("control"))
+            }
+        }
+        fun looks() = onNodeWithTag("control").drawnColors()
+        val primary = neutralLightColors().primary
+        fun light() = looks().sumOf { row -> row.count { !it.isCloseTo(primary) } }
+        fun assertState(expected: ToggleableState) = onNodeWithTag("control")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, expected))
+
+        // A line through the middle, and nothing above or below it.
+        assertState(ToggleableState.Indeterminate)
+        waitForIdle()
+        assertTrue(looks()[4].subList(2, 14).all { it.isCloseTo(primary) })
+        assertFalse(looks()[8][8].isCloseTo(primary))
+        assertTrue(looks()[12].subList(2, 14).all { it.isCloseTo(primary) })
+
+        onNodeWithTag("control").performClick()
+        assertState(ToggleableState.On)
+        onNodeWithTag("control").focusFromKeyboard()
+        state = ToggleableState.Off
+        waitForIdle()
+        assertState(ToggleableState.Off)
+        assertTrue(light() > 150)
+        onNodeWithTag("control").performKeyInput { pressKey(Key.Spacebar) }
+        assertState(ToggleableState.On)
+    }
+
+    @Test
+    fun thirdStateWithoutAClickOrDisabled() = runComposeUiTest {
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                Column {
+                    KuiCheckbox(ToggleableState.Indeterminate, null, Modifier.testTag("drawn"))
+                    KuiCheckbox(ToggleableState.Indeterminate, { error("must not be called") }, Modifier.testTag("disabled"), enabled = false)
+                }
+            }
+        }
+        onNodeWithTag("drawn")
+            .assertHasNoClickAction()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.ToggleableState))
+        onNodeWithTag("disabled")
+            .assertIsNotEnabled()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Indeterminate))
+            .performClick()
     }
 }
