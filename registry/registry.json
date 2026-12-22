@@ -869,6 +869,50 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "drawer",
+      "title": "Drawer",
+      "description": "Panel at the bottom that follows the finger. Closes with a pull or a flick, stops at several heights, and lets a list inside scroll first.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text",
+        "modal"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var drawerOpen by remember { mutableStateOf(true) }",
+        "KuiDrawer(open = drawerOpen, onDismissRequest = { drawerOpen = false }) {",
+        "    KuiDrawerHeader {",
+        "        KuiDrawerTitle(\"Share\")",
+        "    }",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "components/drawer/files/KuiDrawer.kt",
+          "target": "ui/components/drawer/KuiDrawer.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/drawer/files/KuiDrawerState.kt",
+          "target": "ui/components/drawer/KuiDrawerState.kt",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }
