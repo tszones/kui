@@ -105,16 +105,15 @@ jobs:
         include:
           - { name: linux-x64, os: ubuntu-latest }
           - { name: windows-x64, os: windows-latest }
-          - { name: macos-arm64, os: macos-26 }
           - { name: macos-x64, os: macos-26-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    defaults:
+    defaults: &desktop-defaults
       run:
         shell: bash
-    env:
+    env: &desktop-env
       ARCHIVE: kui-showcase-${{ needs.version.outputs.version }}-${{ matrix.name }}
-    steps:
+    steps: &desktop-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -179,6 +178,38 @@ jobs:
           name: ${{ matrix.name }}
           path: dist
           if-no-files-found: error
+      - id: packed
+        run: echo "done=true" >> "$GITHUB_OUTPUT"
+
+  # GitHub often has no Apple silicon to spare. It then drops the job after about 20 minutes, and the jobs that need it
+  # are not told. So this one is apart, and gets a second chance with the machines of another macOS version.
+  desktop-arm64:
+    name: Desktop app, ${{ matrix.name }}
+    needs: version
+    if: inputs.github
+    strategy:
+      matrix:
+        include: [{ name: macos-arm64, os: macos-26 }]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    outputs:
+      done: ${{ steps.packed.outputs.done }}
+    defaults: *desktop-defaults
+    env: *desktop-env
+    steps: *desktop-steps
+
+  desktop-arm64-again:
+    name: Desktop app, ${{ matrix.name }}, second try
+    needs: [version, desktop-arm64]
+    if: ${{ !cancelled() && !failure() && inputs.github && needs.desktop-arm64.outputs.done != 'true' }}
+    strategy:
+      matrix:
+        include: [{ name: macos-arm64, os: macos-15 }]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults: *desktop-defaults
+    env: *desktop-env
+    steps: *desktop-steps
 
   android:
     name: Android app
@@ -260,9 +291,10 @@ jobs:
 
   github:
     name: GitHub release
-    needs: [check, version, npm, desktop, android]
-    # The check and npm may be skipped, but nothing may fail or be left out.
-    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && inputs.github && github.ref == 'refs/heads/main' }}
+    needs: [check, version, npm, desktop, desktop-arm64, desktop-arm64-again, android]
+    # Some jobs may be skipped, but none may fail. A job that got no machine does not count as failed or cancelled here,
+    # so the first step looks at the files. On a branch it is the only one.
+    if: ${{ !cancelled() && !failure() && inputs.github }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -278,7 +310,20 @@ jobs:
           pattern: "{android,*-x64,*-arm64}"
           path: dist
           merge-multiple: true
-      - run: |
+      - name: Check that no platform is missing
+        run: |
+          missing=
+          for file in android.apk linux-x64.tar.gz macos-arm64.zip macos-x64.zip windows-x64.zip; do
+            if [ ! -s "dist/kui-showcase-$VERSION-$file" ]; then
+              echo "::error::$file is missing, so nothing is published. Run its job again: this one follows by itself."
+              missing=true
+            fi
+          done
+          ls -l dist
+          [ -z "$missing" ]
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        run: |
           cd dist
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
