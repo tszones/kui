@@ -29,7 +29,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
 - `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. An outline button uses `border`, because its label or icon identifies it. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
-- `Modifier.kuiFocusRing` draws the focus ring of every control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control. When it appears it scrolls all of itself into view; otherwise Tab would scroll the control just to the edge of the window and cut the ring off.
+- `Modifier.kuiFocusRing` draws the focus ring of a control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control. When it appears it scrolls all of itself into view; otherwise Tab would scroll the control just to the edge of the window and cut the ring off. Rows and tabs, which have no space around them, draw it inside instead.
 - `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, and the dialog.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
@@ -39,7 +39,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - An icon is an `ImageVector`, so it also works with `Image` and with the `Icon` of Material.
 - Each icon is a file with an extension property of `KuiIcons`. What is not installed is not in the project, and therefore neither in code completion nor in the app.
 - The file keeps the shapes and numbers of the SVG instead of one long path, so it can be read and edited. `kuiIcon` builds the vector the first time the icon is used.
-- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, and the icon slots of text fields set it, and `KuiIcon` reads it.
+- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, Item, and the icon slots of text fields set it, and `KuiIcon` reads it.
 - The size comes from `KuiControlSizes.icon`: 16dp, and 20dp with `Touch`. It does not grow with the system font size, like the icons of Android and of Material.
 - `strokeWidth` copies the vector with other lines. Lucide lines are 2 units wide on a grid of 24, so at 16dp they are 1.33dp.
 - `autoMirror` flips arrows, lists, and layout parts in right-to-left layouts. The list is in `tooling/icons/mirrored.ts`.
@@ -64,6 +64,9 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
 - Checkbox, Switch, and RadioButton: with a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.
+- `KuiItem` measures its slots without intrinsic sizes, so lazy lists work in them. The trailing slot moves below the text when it is wider than half of the row, or a quarter with large type, and the two do not fit side by side.
+- A row in a `KuiItemGroup` has the only click and focus, and its control gets `null` as callback. The focus ring is drawn inside the row, because the group clips what is outside.
+- Backgrounds that fade in start from `accent` with an alpha of 0, not from `Color.Transparent`. That is black, and Compose mixes colors before it applies the alpha, so the row would darken on the way.
 
 ### Text fields with `value` and `onValueChange`
 

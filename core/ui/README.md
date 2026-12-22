@@ -26,6 +26,7 @@ What is here now:
 - `components/alert/`: `KuiAlert`, `KuiAlertTitle`, `KuiAlertDescription`, `KuiAlertVariant`.
 - `components/dialog/`: `KuiDialog`, `KuiDialogHeader`, `KuiDialogTitle`, `KuiDialogDescription`, `KuiDialogContent`, `KuiDialogFooter`.
 - `components/modal/`: internals shared by `KuiDialog` and other modal components.
+- `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
 
 Targets and verification:
 

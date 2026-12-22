@@ -32,6 +32,7 @@ import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.components.iconbutton.LocalKuiIconButtonContentColor
 import dev.kui.components.input.KuiInput
 import dev.kui.components.input.KuiPasswordInput
+import dev.kui.components.item.KuiItem
 import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.switch.KuiSwitch
 import dev.kui.components.textarea.KuiTextarea
@@ -177,6 +178,25 @@ class KuiStateContrastTest {
             assertTrue(line[5].isCloseTo(case.colors.ring), "No ring: ${case.name}")
             assertTrue(line[7].isCloseTo(case.surface), "No gap inside the ring: ${case.name}")
             check("focus ring of ${case.name}", 3f, line[5], case.surface)
+        }
+    }
+
+    /** Rows and tabs touch their neighbors, so they draw the ring at their own edge, on their own background. */
+    @Test
+    fun focusRingIsVisibleInsideControlsWithoutSpaceAround() {
+        val controls = buildMap<String, @Composable (Modifier) -> Unit> {
+            for (state in listOf("off", "selected")) {
+                val selected = state == "selected"
+                put("Item $state") { KuiItem(selected = selected, onClick = {}, modifier = it.width(160.dp)) {} }
+            }
+        }
+        forEachCase(cases(controls)) { case ->
+            fun line() = onNodeWithTag("control").drawnColors().let { it[it.size / 2] }
+            assertTrue(!line()[1].isCloseTo(case.colors.ring), "Ring without focus: ${case.name}")
+            onNodeWithTag("control").focusFromKeyboard()
+            waitForIdle()
+            assertTrue(line()[1].isCloseTo(case.colors.ring), "No ring: ${case.name}")
+            check("focus ring inside ${case.name}", 3f, line()[1], line()[4])
         }
     }
 }

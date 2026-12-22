@@ -1,0 +1,152 @@
+---
+title: Item
+description: One row of a list or a settings page.
+---
+
+<ComponentPreview name="ItemExample" />
+
+## Installation
+
+<Installation name="item" />
+
+The preview above also uses [Icon](/docs/components/icon) and [Switch](/docs/components/switch).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.item.KuiItem
+import com.example.app.ui.components.item.KuiItemChevron
+import com.example.app.ui.components.item.KuiItemDescription
+import com.example.app.ui.components.item.KuiItemGroup
+import com.example.app.ui.components.item.KuiItemTitle
+import com.example.app.ui.components.item.KuiItemValue
+```
+
+```kotlin
+KuiItemGroup {
+    KuiItem(
+        onClick = { open(Language) },
+        trailing = {
+            KuiItemValue("English")
+            KuiItemChevron()
+        },
+    ) {
+        KuiItemTitle("Language")
+    }
+}
+```
+
+What you pass decides what the row does:
+
+| Parameters | The row is |
+| --- | --- |
+| none | Text only. |
+| `onClick` | A button that opens or runs something. |
+| `selected` and `onClick` | The current one of several rows. With `Role.RadioButton`, a choice. |
+| `checked` and `onCheckedChange` | A switch, or a checkbox with `Role.Checkbox`. |
+
+You keep `selected` and `checked`, and the row draws what you pass.
+
+### Rows with a control
+
+When the row has `checked` or `selected`, draw the control with a `null` callback. The row then has the only click and focus, and a screen reader reads it once, as "Sync, on, switch". Dimming a disabled row also dims the control, so leave `enabled` of the control alone.
+
+On Android 15, TalkBack does not say the new state after a double tap. Add it to the row, in the language of your app, with `Modifier.semantics { stateDescription = if (sync) "On" else "Off" }`.
+
+A button in `trailing` is different: it keeps its own click, focus, and name.
+
+### Long lists
+
+`KuiItemGroup` composes all of its rows. For a list that can grow, put `KuiItem` in a `LazyColumn` and draw the lines with a [Separator](/docs/components/separator).
+
+## Examples
+
+### Variants
+
+<ComponentPreview name="ItemVariants" />
+
+### Choice
+
+Put `Modifier.selectableGroup()` on the group, so that a screen reader knows the rows belong together.
+
+<ComponentPreview name="ItemChoice" />
+
+### Selected
+
+Set `maxLines` when all rows should have the same height.
+
+<ComponentPreview name="ItemSelected" />
+
+### Actions
+
+When the buttons and the text do not fit side by side, the buttons move below the text.
+
+<ComponentPreview name="ItemActions" />
+
+### Disabled
+
+<ComponentPreview name="ItemDisabled" />
+
+## Keyboard
+
+| Key | Result |
+| --- | --- |
+| Tab, Shift+Tab | Moves to the next or previous row, and to buttons inside a row. Text-only rows are skipped. |
+| Enter, Space | Clicks the row. |
+
+Arrow keys do not move between rows.
+
+## API Reference
+
+### KuiItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `() -> Unit` | | Called on click, Enter, or Space. |
+| `selected` | `Boolean` | | Whether the row is the selected one. Needs `onClick`. |
+| `checked` | `Boolean` | | Whether the switch or checkbox is on. Needs `onCheckedChange`. |
+| `onCheckedChange` | `(Boolean) -> Unit` | | Called with the new value on click, Enter, or Space. |
+| `role` | `Role` | `null`, or `Role.Switch` with `checked` | What a screen reader calls the row. |
+| `enabled` | `Boolean` | `true` | Dims the row and ignores input when false. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the row. |
+| `variant` | `KuiItemVariant` | `Default` | `Default`, `Outline`, or `Muted`. A group ignores it. |
+| `leading` | `(@Composable () -> Unit)?` | `null` | Icon or avatar at the start. |
+| `trailing` | `(@Composable RowScope.() -> Unit)?` | `null` | Value, control, or arrow at the end. |
+| `content` | `@Composable () -> Unit` | Required | Title and description, stacked. |
+
+### KuiItemGroup
+
+A frame around rows, with a line between them.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the group. |
+| `content` | `@Composable () -> Unit` | Required | The rows. |
+
+### KuiItemTitle, KuiItemDescription, KuiItemValue
+
+`KuiItemValue` can only be used in `trailing`.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The text. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | Follows the row | Text color. |
+| `maxLines` | `Int` | `Int.MAX_VALUE` | Longer text ends with an ellipsis. |
+
+### KuiItemChevron
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the arrow. |
+| `color` | `Color` | Follows the row | Line color. |
+
+An [Icon](/docs/components/icon) in a slot has the color of the row, also when the row is selected.
+
+## Platforms
+
+A row is at least 44dp high, and 48dp with [touch sizes](/docs/theming). Hover only exists with a mouse. A right-to-left layout mirrors the row and the arrow.
+
+## Source
+
+<ComponentSource name="item" />
