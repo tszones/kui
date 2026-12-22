@@ -12,6 +12,7 @@ Compose Multiplatform components that are copied into the user's project as sour
 
 - After changing `core/ui`, run `bun run registry:sync`. Before committing, run `bun run check`.
 - Use Bun, not npm, pnpm, or yarn. Do not add Material dependencies.
-- Do not deploy, publish packages, or add CI workflows unless asked.
+- Do not deploy or publish packages unless asked.
+- CI (`.github/workflows/ci.yml`) must pass before a change reaches `main`. Pin actions to a commit, keep permissions at `contents: read`, and use no secrets.
 - Never report a check as passed if you did not run it.
 - Keep `README.md` and `docs/` in step with the code.

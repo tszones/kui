@@ -20,12 +20,18 @@ bun run check:kotlin     # JVM tests, and the Showcase compiles
 bun run check:cli        # CLI tests; these need node and npm on PATH
 ```
 
-Other targets, which `check` does not cover:
+Other targets, which `check` does not cover. CI compiles the Android one:
 
 ```bash
 ./gradlew :core:ui:compileAndroidMain
 ./gradlew :core:ui:compileKotlinIosArm64
 ```
+
+### CI
+
+Every pull request to `main` runs these checks on Linux, and `CI passed` is the result to look at. The Kotlin and documentation site jobs are skipped when a change cannot affect them. On `main` everything runs. When you add a Gradle target or a check, add it to [ci.yml](.github/workflows/ci.yml) too.
+
+`main` moves only by fast-forward, so rebase on it before your change goes in.
 
 To try the CLI from source, run `bun <clone>/tooling/cli/src/index.ts` in another project. It installs from the `registry/` of the clone. [docs/cli.md](docs/cli.md) has the details.
 
