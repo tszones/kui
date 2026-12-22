@@ -35,7 +35,7 @@ Other targets, which `check` does not cover. CI builds the Android ones:
 | [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android app on Linux; the JVM and CLI tests on Windows |
 | [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on an iOS simulator and on Android emulators (API 24 and 36) |
 
-In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. It runs in a pull request only for these changes:
+In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. It runs in a pull request that is not a draft, and only for these changes:
 
 - `core/ui/src`: the emulator with API 24
 - the CLI, Gradle files, or code for one platform: macOS

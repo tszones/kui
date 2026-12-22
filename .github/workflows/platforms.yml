@@ -4,7 +4,7 @@ name: Platforms
 # commit on main, or by hand on a branch:
 #   gh workflow run platforms.yml --ref <branch> -f run=macos
 # A pull request gets an emulator when it changes the components, and macOS when it changes the CLI
-# or code for one platform. It need not wait for either.
+# or code for one platform, once it is no draft. It need not wait for either.
 on:
   push:
     branches: [main]
@@ -12,7 +12,7 @@ on:
   pull_request:
     branches: [main]
     # `closed` runs no job. It is here to cancel what is still running for the pull request.
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, ready_for_review, closed]
     paths: [core/ui/src/**, "**/*.gradle.kts", gradle/**, tooling/**, .github/workflows/desktop.yml, .github/workflows/platforms.yml]
   workflow_dispatch:
     inputs:
@@ -36,7 +36,8 @@ concurrency:
 jobs:
   changes:
     name: Changes
-    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    # An emulator is busy for ten minutes, so a draft waits until it is ready for review.
+    if: github.event_name == 'pull_request' && github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
