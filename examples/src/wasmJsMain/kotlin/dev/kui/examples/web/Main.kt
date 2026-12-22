@@ -43,10 +43,10 @@ fun setDark(dark: Boolean) {
 
 /**
  * Runs an example in [host] until [host] leaves the page. [top] is how far below the upper edge it is, or -1 for the middle.
- * If [x] is not -1, it is clicked at [x] and [y] first, to open something. Calls [onReady] when it is on screen.
+ * If [x] is not -1, it is clicked at [x] and [y] with [button] first, to open something. Calls [onReady] when it is on screen.
  */
 @JsExport
-fun mount(host: Element, name: String, top: Int, x: Int, y: Int, onReady: () -> Unit) {
+fun mount(host: Element, name: String, top: Int, x: Int, y: Int, button: Int, onReady: () -> Unit) {
     val example = ExampleGroups.firstNotNullOf { group -> group.examples.find { it.name == name } }
     val motion = if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) KuiMotion(0, 0) else KuiMotion.Default
     ComposeViewport(host) {
@@ -56,7 +56,7 @@ fun mount(host: Element, name: String, top: Int, x: Int, y: Int, onReady: () -> 
             typeAfterLastLineBreak(host)
             repeat(2) { withFrameNanos { } }
             if (opening) {
-                host.clickCanvas(x, y, "mouse")
+                host.clickCanvas(x, y, button, "mouse")
                 repeat(8) { withFrameNanos { } }
                 opening = false
             }
@@ -73,11 +73,14 @@ fun mount(host: Element, name: String, top: Int, x: Int, y: Int, onReady: () -> 
     }
 }
 
-/** Clicks at a point of the preview, counted from its upper left corner. [pointer] is `mouse`, `touch`, or `pen`. */
+/**
+ * Clicks at a point of the preview, counted from its upper left corner, with the left (0) or the right (2) [button]. [pointer] is
+ * `mouse`, `touch`, or `pen`.
+ */
 @JsExport
-fun click(host: Element, x: Int, y: Int, pointer: String) {
+fun click(host: Element, x: Int, y: Int, button: Int, pointer: String) {
     host.focusCanvas(quietly = true)
-    host.clickCanvas(x, y, pointer)
+    host.clickCanvas(x, y, button, pointer)
 }
 
 /** Moves the keyboard into a preview: to its first control, or to what is [open] over it, which knows itself where it starts. */

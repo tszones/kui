@@ -111,17 +111,17 @@ private fun focusCanvasOf(host: Element, quietly: Boolean): Unit = js(
     }""",
 )
 
-/** What the browser tells the canvas about a click at [x] and [y]. The page does not hear of it. */
-internal fun Element.clickCanvas(x: Int, y: Int, pointer: String): Unit = clickCanvasOf(this, x, y, pointer)
+/** What the browser tells the canvas about a click at [x] and [y] with the left (0) or the right (2) [button]. The page does not hear of it. */
+internal fun Element.clickCanvas(x: Int, y: Int, button: Int, pointer: String): Unit = clickCanvasOf(this, x, y, button, pointer)
 
 // language=JavaScript
-private fun clickCanvasOf(host: Element, x: Int, y: Int, pointer: String): Unit = js(
+private fun clickCanvasOf(host: Element, x: Int, y: Int, button: Int, pointer: String): Unit = js(
     """{
         const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
         const corner = canvas.getBoundingClientRect();
         const event = { clientX: corner.left + x, clientY: corner.top + y, pointerId: 1, pointerType: pointer, isPrimary: true, cancelable: true };
-        for (const [type, button, buttons] of [['pointerenter', -1, 0], ['pointerdown', 0, 1], ['pointerup', 0, 0], ['pointerleave', -1, 0]]) {
-            canvas.dispatchEvent(new PointerEvent(type, { ...event, button, buttons }));
+        for (const [type, changed, buttons] of [['pointerenter', -1, 0], ['pointerdown', button, button === 2 ? 2 : 1], ['pointerup', button, 0], ['pointerleave', -1, 0]]) {
+            canvas.dispatchEvent(new PointerEvent(type, { ...event, button: changed, buttons }));
         }
     }""",
 )

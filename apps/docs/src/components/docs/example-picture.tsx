@@ -16,8 +16,8 @@ export type Area = [x: number, y: number, width: number, height: number];
 export type OpenPicture = {
   /** How far the example is below the upper edge, or `null` in the middle. */
   top: number | null;
-  /** Where `control` was clicked. */
-  click: [x: number, y: number];
+  /** Where `control` was clicked, and with which button, as in `MouseEvent.button`. */
+  click: [x: number, y: number, button: number];
   control: Area;
   card: Area;
   /** The color around the picture, in light and in dark. */

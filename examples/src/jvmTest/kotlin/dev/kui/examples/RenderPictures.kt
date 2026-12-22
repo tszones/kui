@@ -1,5 +1,6 @@
 package dev.kui.examples
 
+import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
@@ -74,7 +75,8 @@ private val WindowStep = 16.dp
 
 /**
  * Pictures of whole previews in which the first control has opened something. The page opens it too before the live version
- * takes over, by clicking at `click`. The areas are x, y, width, and height. Every x is counted from the middle.
+ * takes over, by clicking at `click`: x, y, and the button as browsers count them. The areas are x, y, width, and height. Every
+ * x is counted from the middle.
  */
 private fun drawOpen(example: Example, output: File): String {
     var previous: List<ByteArray>? = null
@@ -96,7 +98,7 @@ private fun drawOpen(example: Example, output: File): String {
         fun area(rect: IntRect) = "[${rect.left - middle},${rect.top},${rect.width},${rect.height}]"
         val open = json(
             "top" to "${preview.top?.value?.roundToInt()}",
-            "click" to "[${first.click.x - middle},${first.click.y}]",
+            "click" to "[${first.click.at.x - middle},${first.click.at.y},${if (first.click.button == PointerButton.Secondary) 2 else 0}]",
             "control" to area(first.control),
             "card" to area(first.card),
             "backdrop" to list(listOf(first, renderings.last()).map { json("#%06x".format(it.backdrop and 0xFFFFFF)) }),

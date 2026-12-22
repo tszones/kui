@@ -83,7 +83,7 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
   const button = useRef<HTMLButtonElement>(null);
   const removed = useRef(false);
   const gone = useRef(false);
-  const click = useRef<{ x: number; y: number; pointer: string }>(null);
+  const click = useRef<{ x: number; y: number; button: number; pointer: string }>(null);
   const release = useRef<Promise<void>>(null);
 
   useEffect(() => {
@@ -109,8 +109,8 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
       const width = host.current.parentElement!.clientWidth;
       const { open } = example.pictures.filter(({ container }, index) => index === 0 || container <= width).at(-1)!;
       const middle = host.current.clientWidth / 2;
-      const [x, y] = open ? [middle + open.click[0], open.click[1]] : [-1, -1];
-      app.mount(host.current, example.name, open?.top ?? -1, x, y, async () => {
+      const [x, y, mouseButton] = open?.click ?? [0, 0, 0];
+      app.mount(host.current, example.name, open?.top ?? -1, open ? middle + x : -1, y, mouseButton, async () => {
         // The button that goes away now would take a click with it that is not over yet.
         await release.current;
         if (!host.current) return;
@@ -119,8 +119,10 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
         if (button.current?.matches(":focus-visible")) app.focus(host.current, open !== undefined);
         setState("live");
         const at = click.current;
-        // Next to what is open, it was only meant to start the example.
-        if (at && (!open || [open.control, open.card].some((area) => covers(area, at.x, at.y)))) app.click(host.current, middle + at.x, at.y, at.pointer);
+        if (!at) return;
+        // Next to what is open, it was only meant to start the example. So was a left click on something with a context menu.
+        const areas = open && (at.button === open.click[2] ? [open.control, open.card] : [open.card]);
+        if (areas?.some((area) => covers(area, at.x, at.y)) ?? true) app.click(host.current, middle + at.x, at.y, at.button, at.pointer);
       });
     } catch (error) {
       console.error(error);
@@ -141,13 +143,23 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
   function onClick(event: MouseEvent<HTMLButtonElement>) {
     if (gone.current) return location.reload();
     // Enter and Space also click, but at no point.
-    if (event.detail > 0) {
-      const { left, top, width } = event.currentTarget.getBoundingClientRect();
-      const { pointerType } = event.nativeEvent as PointerEvent;
-      // With x counted from the middle, as in the areas of the picture.
-      click.current = { x: Math.round(event.clientX - left - width / 2), y: Math.round(event.clientY - top), pointer: pointerType || "mouse" };
-    }
+    if (event.detail > 0) remember(event);
     void run();
+  }
+
+  function onContextMenu(event: MouseEvent<HTMLButtonElement>) {
+    // The menu of the example, not that of the browser, which is about the picture.
+    if (event.button !== 2 || example.pictures[0]?.open?.click[2] !== 2) return;
+    event.preventDefault();
+    remember(event);
+    void run();
+  }
+
+  function remember(event: MouseEvent<HTMLButtonElement>) {
+    const { left, top, width } = event.currentTarget.getBoundingClientRect();
+    const { pointerType } = event.nativeEvent as PointerEvent;
+    // With x counted from the middle, as in the areas of the picture.
+    click.current = { x: Math.round(event.clientX - left - width / 2), y: Math.round(event.clientY - top), button: event.button, pointer: pointerType || "mouse" };
   }
 
   const live = state === "live";
@@ -183,6 +195,7 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
           onFocus={() => void run()}
           onPointerDown={onPointerDown}
           onClick={onClick}
+          onContextMenu={onContextMenu}
           className="absolute inset-0 rounded-[inherit] -outline-offset-2"
         >
           <Status state={state} />

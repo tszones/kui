@@ -121,11 +121,13 @@ class OpenPreviewRendering(
     val description: String,
     val example: IntRect,
     val control: IntRect,
-    /** Where [control] was clicked. */
-    val click: IntOffset,
+    val click: Click,
     val card: IntRect,
     val backdrop: Int,
 )
+
+/** Where the mouse opened something, and with which button. */
+class Click(val at: IntOffset, val button: PointerButton)
 
 private val OpenPreviewMargin = 48.dp
 private val MaxOpenPreviewHeight = 480.dp
@@ -171,7 +173,7 @@ fun renderOpenPreview(
 }
 
 /** What the first control of an example has opened. [card] is null when it fills the window. */
-private data class Opened(val control: IntRect, val click: IntOffset, val card: IntRect?, val image: Image)
+private data class Opened(val control: IntRect, val click: Click, val card: IntRect?, val image: Image)
 
 /**
  * Runs effects after each frame, as an app does. The scene would run them at once, when the control that a dialog wants to give
@@ -189,16 +191,23 @@ private class Effects : CoroutineDispatcher() {
     }
 }
 
-/** Clicks the first control and draws [frames], in which everything stops moving. Returns null when nothing opens. */
+/**
+ * Clicks the first control and draws [frames], in which everything stops moving. Without a control, it clicks the first thing
+ * that can be held with the right mouse button, which opens a context menu. Returns null when nothing opens.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 private fun ImageComposeScene.open(effects: Effects? = null, frames: Int = 60): Opened? {
     var drawn = 0
     fun frame() = render(drawn++ * 16_000_000L).also { effects?.run() }
     repeat(4) { frame().close() }
     val page = semanticsOwners.single()
-    val control = page.rootSemanticsNode.all().firstOrNull { SemanticsActions.OnClick in it.config && SemanticsProperties.Disabled !in it.config }
-    val area = control?.boundsInRoot?.roundToIntRect() ?: return null
-    click(area.center)
+    val enabled = page.rootSemanticsNode.all().filter { SemanticsProperties.Disabled !in it.config }
+    val control = enabled.firstOrNull { SemanticsActions.OnClick in it.config }
+    val area = (control ?: enabled.firstOrNull { SemanticsActions.OnLongClick in it.config } ?: return null).boundsInRoot.roundToIntRect()
+    // A context menu opens at the mouse, and must not cover what is in the middle.
+    val below = IntOffset(area.center.x, (area.center.y + area.bottom) / 2)
+    val click = if (control != null) Click(area.center, PointerButton.Primary) else Click(below, PointerButton.Secondary)
+    click(click)
     repeat(4) { frame().close() }
     if (semanticsOwners.size == 1) return null
 
@@ -206,15 +215,16 @@ private fun ImageComposeScene.open(effects: Effects? = null, frames: Int = 60): 
     // The popup may fill the window, and so may what only arranges its content.
     val card = (semanticsOwners - page).flatMap { it.rootSemanticsNode.all() }.filter { node -> node.config.any { it.key !in Arranging } }
         .map { it.boundsInRoot.roundToIntRect() }.reduceOrNull(IntRect::union)
-    return Opened(area, area.center, card, frame())
+    return Opened(area, click, card, frame())
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
-private fun ImageComposeScene.click(at: IntOffset) {
-    val position = at.toOffset()
+private fun ImageComposeScene.click(click: Click) {
+    val position = click.at.toOffset()
+    val pressed = PointerButtons(isPrimaryPressed = click.button == PointerButton.Primary, isSecondaryPressed = click.button == PointerButton.Secondary)
     sendPointerEvent(PointerEventType.Enter, position)
-    sendPointerEvent(PointerEventType.Press, position, buttons = PointerButtons(isPrimaryPressed = true), button = PointerButton.Primary)
-    sendPointerEvent(PointerEventType.Release, position, buttons = PointerButtons(), button = PointerButton.Primary)
+    sendPointerEvent(PointerEventType.Press, position, buttons = pressed, button = click.button)
+    sendPointerEvent(PointerEventType.Release, position, buttons = PointerButtons(), button = click.button)
     sendPointerEvent(PointerEventType.Exit, position)
 }
 
