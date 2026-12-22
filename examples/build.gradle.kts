@@ -16,6 +16,11 @@ abstract class GenerateCatalog : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NAME_ONLY)
     abstract val sources: ConfigurableFileCollection
 
+    /** One file for each screen, with the function that shows it: `Login01.kt` has `Login01()`. */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val screens: ConfigurableFileCollection
+
     @get:OutputDirectory
     abstract val output: DirectoryProperty
 
@@ -32,11 +37,19 @@ abstract class GenerateCatalog : DefaultTask() {
         output.file("dev/kui/examples/ExampleGroups.kt").get().asFile.apply { parentFile.mkdirs() }.writeText(
             groups.joinToString("\n", "package dev.kui.examples\n\nval ExampleGroups: List<ExampleGroup> = listOf(\n", "\n)\n"),
         )
+        // Login01.kt shows the item login-01.
+        val previews = screens.files.map { it.nameWithoutExtension }.sorted().map { name ->
+            "    Example(\"${name.replace(Regex("(?<=[a-z])(?=[A-Z0-9])"), "-").lowercase()}\") { dev.kui.previews.$name() },"
+        }
+        output.file("dev/kui/examples/ScreenPreviews.kt").get().asFile.writeText(
+            previews.joinToString("\n", "package dev.kui.examples\n\n/** Every screen of the registry with something in it, by its name there. */\nval ScreenPreviews: List<Example> = listOf(\n", "\n)\n"),
+        )
     }
 }
 
 val generateCatalog = tasks.register<GenerateCatalog>("generateCatalog") {
     sources.from(fileTree("src/commonMain/kotlin/dev/kui/examples") { include("*.kt"); exclude("Example.kt") })
+    screens.from(fileTree("src/commonMain/kotlin/dev/kui/previews") { include("*.kt") })
     output = layout.buildDirectory.dir("generated/catalog")
 }
 
@@ -84,6 +97,7 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.compose.ui.test)
         }
     }
 }
@@ -116,6 +130,15 @@ val renderPictures = tasks.register<JavaExec>("renderPictures") {
     outputs.dir(output)
     outputs.cacheIf { true }
     doFirst { output.get().asFile.deleteRecursively() }
+}
+
+tasks.register<JavaExec>("renderScreens") {
+    group = "verification"
+    description = "Draws every state of every screen into build/screens, or of one: --args=\"build/screens login-01\"."
+    mainClass = "dev.kui.examples.RenderScreensKt"
+    args("build/screens")
+    maxHeapSize = "1g"
+    classpath(jvmTestCompilation.output.allOutputs, jvmTestCompilation.runtimeDependencyFiles)
 }
 
 tasks.register<JavaExec>("measureDataTable") {
