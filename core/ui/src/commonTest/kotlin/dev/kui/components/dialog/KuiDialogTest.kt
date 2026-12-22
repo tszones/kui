@@ -23,6 +23,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -48,6 +50,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
@@ -454,6 +458,35 @@ class KuiDialogTest {
         val before = onNodeWithTag("below").getUnclippedBoundsInRoot()
         show()
         assertEquals(before, onNodeWithTag("below").getUnclippedBoundsInRoot())
+    }
+
+    @Test
+    fun followsTheDirectionAndTextSizeOfThePage() = runComposeUiTest {
+        // An app may set these itself. On Android a popup takes them from the system.
+        var direction: LayoutDirection? = null
+        var fontScale = 0f
+        setContent {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.7f),
+            ) {
+                KuiTheme(motion = still) {
+                    KuiDialog(open = open, onDismissRequest = {}) {
+                        direction = LocalLayoutDirection.current
+                        fontScale = LocalDensity.current.fontScale
+                        KuiDialogFooter {
+                            Box(Modifier.size(20.dp).testTag("start"))
+                            Box(Modifier.size(20.dp).testTag("end"))
+                        }
+                    }
+                }
+            }
+        }
+        show()
+        assertEquals(LayoutDirection.Rtl, direction)
+        assertEquals(1.7f, fontScale)
+        val start = onNodeWithTag("start").getUnclippedBoundsInRoot()
+        assertTrue(start.left >= onNodeWithTag("end").getUnclippedBoundsInRoot().right)
     }
 
     // Look
