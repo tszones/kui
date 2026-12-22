@@ -1,5 +1,10 @@
 package dev.kui.components.datatable
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.drag
@@ -7,10 +12,14 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,15 +44,18 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collectionItemInfo
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.kui.components.table.KuiTableCellPlace
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiSpacing
 import dev.kui.theme.LocalKuiTypography
 
@@ -61,6 +73,7 @@ internal fun <T> DataTableHeader(
     actions: DataTableActions<T>,
     touch: Boolean,
     labels: KuiDataTableLabels,
+    allSelected: ToggleableState,
 ) {
     val colors = LocalKuiColors.current
     val spacing = LocalKuiSpacing.current
@@ -82,6 +95,10 @@ internal fun <T> DataTableHeader(
             },
     ) { at ->
         val column = columns[at]
+        if (column.isSelect) {
+            SelectCell(style, row = -1, state = allSelected, name = labels.selectAll, tint = null, line = true, onClick = { actions.header(at) })
+            return@RowLayout
+        }
         val sortable = column.sortable && actions.sortable
         val order = sort?.takeIf { it.column == column.key }
         val place = remember(at) { KuiTableCellPlace(at, 1) }
@@ -93,7 +110,7 @@ internal fun <T> DataTableHeader(
                     if (sortable) {
                         role = Role.Button
                         if (order != null) stateDescription = if (order.descending) labels.descending else labels.ascending
-                        onClick { actions.sort(at); true }
+                        onClick { actions.header(at); true }
                     }
                 }
                 .cellBackground(style, place, row = -1, tint = null, line = true)
@@ -105,6 +122,29 @@ internal fun <T> DataTableHeader(
                 if (sortable) SortArrow(order, colors.foreground, colors.mutedForeground)
             }
         }
+    }
+}
+
+/** A line that runs below the header while rows are on their way and older ones are still shown. */
+@Composable
+internal fun LoadingLine(description: String, modifier: Modifier = Modifier) {
+    val color = LocalKuiColors.current.primary
+    val position by if (LocalKuiMotion.current.baseMillis > 0) {
+        rememberInfiniteTransition(label = "kui-data-table-loading").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 1200, easing = LinearEasing)),
+            label = "kui-data-table-loading-position",
+        )
+    } else {
+        remember { mutableFloatStateOf(0.5f) }
+    }
+    Canvas(modifier.fillMaxWidth().height(2.dp).semantics { contentDescription = description }.progressSemantics()) {
+        val length = size.width * 0.3f
+        val start = (size.width + length) * position - length
+        val from = start.coerceAtLeast(0f)
+        val width = (start + length).coerceAtMost(size.width) - from
+        drawRect(color, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - from - width else from, 0f), Size(width, size.height))
     }
 }
 
@@ -173,7 +213,7 @@ private suspend fun PointerInputScope.headerInput(
                     up.consume()
                     val clicked = grid.columnAt(along(up.position))
                     actions.press(-1, clicked)
-                    actions.sort(clicked)
+                    actions.header(clicked)
                     return@awaitEachGesture
                 }
                 change.consume()

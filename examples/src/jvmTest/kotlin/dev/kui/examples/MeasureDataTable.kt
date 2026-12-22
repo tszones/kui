@@ -11,6 +11,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import dev.kui.components.button.KuiButton
+import dev.kui.components.button.KuiButtonText
 import dev.kui.components.datatable.KuiDataTable
 import dev.kui.components.datatable.KuiDataTableColumn
 import dev.kui.theme.KuiAppearance
@@ -37,9 +39,15 @@ private const val Columns = 20
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val records = List(Rows) { Record(it) }
+    val few = records.take(30)
+
+    // Without this, the first table would also pay for loading Compose, Skia, and the fonts.
+    val start = measureTime {
+        ImageComposeScene(1280, 800, Density(1f)) { KuiTheme { KuiButton({}) { KuiButtonText("Open") } } }.run { render(0).close(); close() }
+    }
 
     /** Opens a table, runs [use], and closes it. The time is for everything up to the end of the first frame. */
-    fun open(use: (frame: (Offset) -> Duration) -> Unit = {}): Duration {
+    fun open(records: List<Record>, use: (frame: (Offset) -> Duration) -> Unit = {}): Duration {
         val scene: ImageComposeScene
         val time = measureTime {
             scene = ImageComposeScene(1280, 800, Density(1f)) {
@@ -65,15 +73,16 @@ fun main() {
         return time
     }
 
-    val cold = open()
-    repeat(20) { open() }
-    val warm = List(20) { open() }.sorted()
+    val cold = open(records)
+    repeat(20) { open(records) }
+    val warm = List(20) { open(records) }.sorted()
     println("$Rows rows, $Columns columns, ${System.getProperty("os.name")}, Java ${System.getProperty("java.version")}, ${Runtime.getRuntime().availableProcessors()} threads")
-    println("open, first time in the process: $cold")
-    println("open, after that: median ${warm[10]}, slowest ${warm.last()}")
+    println("first frame of a button, which loads Compose: $start")
+    println("open the first table after that: $cold")
+    println("open the next ones: median ${warm[10]}, slowest ${warm.last()}")
 
     /** One notch of a wheel on every frame, down and up again, so that it never stops at an end. */
-    fun scroll(name: String, notch: Offset) = open { frame ->
+    fun scroll(name: String, notch: Offset) = open(records) { frame ->
         repeat(600) { frame(if (it % 200 < 100) notch else notch * -1f) }
         val times = List(1200) { frame(if (it % 200 < 100) notch else notch * -1f) }.sorted()
         fun at(share: Double) = times[(times.size * share).toInt()].inWholeMicroseconds / 1000.0
@@ -84,14 +93,19 @@ fun main() {
     scroll("scroll by ten notches per frame", Offset(0f, 10f))
     scroll("scroll sideways", Offset(1f, 0f))
 
-    fun used(): Long {
-        repeat(4) { System.gc(); Thread.sleep(50) }
-        return Runtime.getRuntime().run { totalMemory() - freeMemory() }
+    /** What is left after collecting, with a table open that has been scrolled for 300 frames. */
+    fun memory(records: List<Record>): Long {
+        var used = 0L
+        open(records) { frame ->
+            repeat(300) { frame(if (it % 100 < 50) Offset(0f, 10f) else Offset(0f, -10f)) }
+            used = List(5) {
+                System.gc()
+                Thread.sleep(100)
+                Runtime.getRuntime().run { totalMemory() - freeMemory() }
+            }.min()
+        }
+        return used / 1024
     }
-    val before = used()
-    open { frame ->
-        println("Java memory of an open table, without the data: ${(used() - before) / 1024} KB")
-        repeat(1000) { frame(Offset(0f, 10f)) }
-        println("after 1000 frames of scrolling: ${(used() - before) / 1024} KB")
-    }
+    memory(records)
+    println("Java memory with a table of ${few.size} rows open: ${memory(few)} KB, with $Rows rows: ${memory(records)} KB. Both include the data.")
 }

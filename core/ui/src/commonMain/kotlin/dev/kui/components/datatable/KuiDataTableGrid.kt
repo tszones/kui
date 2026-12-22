@@ -30,21 +30,27 @@ internal class DataTableGrid(private val state: KuiDataTableState) : KuiTableGri
 
     override val starts: IntArray by derivedStateOf {
         val own = columns.map { with(density) { (state.widths[it.key] ?: it.width).coerceAtLeast(it.minWidth).toPx() } }
-        val sum = own.sum()
+        // The checkboxes do not grow.
+        val fixed = if (hasSelect) own[0] else 0f
+        val sum = own.sum() - fixed
         // Until someone has chosen a width, the columns fill the table.
-        val factor = if (state.widths.isEmpty() && sum > 0f && sum < available) available / sum else 1f
+        val factor = if (state.widths.isEmpty() && sum > 0f && sum + fixed < available) (available - fixed) / sum else 1f
         var end = 0f
         var before = 0
         IntArray(own.size) { i ->
-            end += own[i] * factor
+            end += if (columns[i].isSelect) own[i] else own[i] * factor
             val next = end.roundToInt()
             (next - before).also { before = next }
         }.toStarts()
     }
 
+    private val hasSelect get() = columns.firstOrNull()?.isSelect == true
+
     override val pinned: Int by derivedStateOf {
+        // The checkboxes stay beside the first column.
+        val count = if (hasSelect) 2 else 1
         // On a narrow screen a wide first column would leave no room for the others.
-        if (pinFirst && columns.isNotEmpty() && available - starts[1] >= with(density) { 96.dp.roundToPx() }) 1 else 0
+        if (pinFirst && columns.size >= count && available - starts[count] >= with(density) { 96.dp.roundToPx() }) count else 0
     }
 
     /** Width of the rows. */
@@ -95,7 +101,7 @@ internal class DataTableGrid(private val state: KuiDataTableState) : KuiTableGri
     private fun freeze() = with(density) {
         val now = starts
         columns.forEachIndexed { i, column ->
-            if (column.key !in state.widths) state.widths[column.key] = (now[i + 1] - now[i]).toDp()
+            if (!column.isSelect && column.key !in state.widths) state.widths[column.key] = (now[i + 1] - now[i]).toDp()
         }
     }
 

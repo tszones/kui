@@ -20,8 +20,8 @@ import androidx.compose.ui.unit.dp
  * @property resizable whether the end of the header can be dragged.
  * @property cell draws the cell. Without it, [text] is drawn on one line. Rows are easier to scan and
  *   faster to scroll when all of them have the same height.
- * @property text what the cell says: it is drawn without [cell], and read by accessibility services.
- *   Keep it cheap, it runs while scrolling.
+ * @property text what the cell says: it is drawn without [cell], read by accessibility services, and
+ *   copied. Keep it cheap, it runs while scrolling.
  */
 @Immutable
 class KuiDataTableColumn<T>(
@@ -36,6 +36,13 @@ class KuiDataTableColumn<T>(
     val text: (T) -> String,
 )
 
+/** The column with the checkboxes, which the table adds by itself. */
+internal fun <T> selectColumn() = KuiDataTableColumn<T>(SelectKey, "", 40.dp, minWidth = 40.dp, resizable = false, text = { "" })
+
+internal val KuiDataTableColumn<*>.isSelect: Boolean get() = key == SelectKey
+
+private const val SelectKey = "kui:select"
+
 /**
  * The order of the rows in a [KuiDataTable].
  *
@@ -46,13 +53,34 @@ class KuiDataTableColumn<T>(
 data class KuiDataTableSort(val column: String, val descending: Boolean = false)
 
 /**
+ * What a spreadsheet understands when it is pasted: one line for each row, and a tab between the cells.
+ * The table copies this with Ctrl+C or Cmd+C. Use it for a "Copy" button, which phones need.
+ */
+fun <T> kuiDataTableText(rows: List<T>, columns: List<KuiDataTableColumn<T>>): String =
+    rows.joinToString("\n") { row ->
+        columns.joinToString("\t") { column ->
+            val text = column.text(row)
+            // Otherwise a line break in a cell would start a new row.
+            if (text.any { it == '\t' || it == '\n' || it == '\r' || it == '"' }) "\"" + text.replace("\"", "\"\"") + "\"" else text
+        }
+    }
+
+/**
  * Words that only accessibility services say, for apps in other languages.
  *
  * @property ascending state of a header when its smallest value is first.
  * @property descending state of a header when its largest value is first.
+ * @property selectAll name of the checkbox in the header.
+ * @property selectRow name of the checkbox in a row, before the text of the first column.
+ * @property selected said for the cell of the arrow keys when its row is selected.
+ * @property loading what the table is while it waits for rows.
  */
 @Immutable
 data class KuiDataTableLabels(
     val ascending: String = "Sorted ascending",
     val descending: String = "Sorted descending",
+    val selectAll: String = "Select all rows",
+    val selectRow: String = "Select row",
+    val selected: String = "Selected",
+    val loading: String = "Loading rows",
 )

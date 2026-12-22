@@ -51,6 +51,9 @@ class KuiDataTableState internal constructor(
     internal var active by mutableStateOf(CellAddress(0, 0))
     internal var headerHeight by mutableIntStateOf(0)
 
+    /** Key of the row that Shift selects from. */
+    internal var anchor: Any? = null
+
     /** Scrolls by as little as possible to show a row, below the header and above the horizontal scrollbar. */
     internal suspend fun showRow(row: Int, coveredBottom: Int) {
         if (row < 0) return

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -16,25 +17,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.ClipboardManager
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -381,6 +392,189 @@ class KuiDataTableTest {
         // The list would otherwise follow row 20 to its new place.
         assertEquals(20, runOnIdle { state.firstVisibleRow })
         assertTrue(isShown("a79"))
+    }
+
+    @Test
+    fun checkboxesSelectRows() = runComposeUiTest {
+        var selected by mutableStateOf(emptySet<Int>())
+        val opened = mutableListOf<Int>()
+        show { KuiDataTable(List(100) { it }, columns(3), { it }, size, state, onOpen = { opened += it }, selected = selected, onSelectedChange = { selected = it }) }
+        fun click(y: Float, shift: Boolean = false) {
+            if (shift) table().performKeyInput { keyDown(Key.ShiftLeft) }
+            table().performMouseInput { moveTo(Offset(40f, y)); press(); release() }
+            if (shift) table().performKeyInput { keyUp(Key.ShiftLeft) }
+            waitForIdle()
+        }
+        val all = onNodeWithContentDescription("Select all rows")
+        all.assertIsOff()
+        click(120f)
+        assertEquals(setOf(0), selected)
+        onNodeWithContentDescription("Select row: a0").assertIsOn()
+        assertEquals(ToggleableState.Indeterminate, all.fetchSemanticsNode().config[SemanticsProperties.ToggleableState])
+        // All rows in between.
+        click(120f + 3 * 80f, shift = true)
+        assertEquals(setOf(0, 1, 2, 3), selected)
+        click(200f)
+        assertEquals(setOf(0, 2, 3), selected)
+        assertEquals(emptyList(), opened)
+        // In the header: first all, then none.
+        click(40f)
+        assertEquals(100, selected.size)
+        all.assertIsOn()
+        click(40f)
+        assertEquals(emptySet(), selected)
+        // The way that accessibility services take.
+        onNodeWithContentDescription("Select row: a1").performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(setOf(1), selected)
+    }
+
+    @Test
+    fun rowsThatAreFilteredOutStaySelected() = runComposeUiTest {
+        var selected by mutableStateOf(setOf(1, 50))
+        show { KuiDataTable(List(3) { it }, columns(3), { it }, size, state, selected = selected, onSelectedChange = { selected = it }) }
+        val all = onNodeWithContentDescription("Select all rows")
+        all.performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(setOf(0, 1, 2, 50), selected)
+        all.assertIsOn()
+        all.performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(setOf(50), selected)
+        all.assertIsOff()
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun keysSelectAndCopy() = runComposeUiTest {
+        var selected by mutableStateOf(emptySet<Int>())
+        // Not the one of the system: a machine without a screen has none, and on others it belongs to someone.
+        val clipboard = object : ClipboardManager {
+            var copied: AnnotatedString? = null
+            override fun getText() = copied
+            override fun setText(annotatedString: AnnotatedString) {
+                copied = annotatedString
+            }
+        }
+        show {
+            CompositionLocalProvider(LocalClipboardManager provides clipboard) {
+                KuiDataTable(List(10) { it }, columns(3), { it }, size, state, selected = selected, onSelectedChange = { selected = it })
+            }
+        }
+        table().focusFromKeyboard()
+        waitForIdle()
+        fun withKey(modifier: Key, key: Key) {
+            table().performKeyInput { withKeyDown(modifier) { pressKey(key) } }
+            waitForIdle()
+        }
+        assertEquals("Select row: a0", active())
+        press(Key.DirectionRight)
+        press(Key.Spacebar)
+        assertEquals("A: a0, Selected", active())
+        press(Key.DirectionDown, 2)
+        withKey(Key.ShiftLeft, Key.Spacebar)
+        assertEquals(setOf(0, 1, 2), selected)
+        withKey(Key.CtrlLeft, Key.C)
+        assertEquals("a0\tb0\tc0\na1\tb1\tc1\na2\tb2\tc2", clipboard.copied?.text)
+        withKey(Key.CtrlLeft, Key.A)
+        assertEquals(10, selected.size)
+        selected = emptySet()
+        waitForIdle()
+        // Without a selection, the row of the arrow keys.
+        withKey(Key.CtrlLeft, Key.C)
+        assertEquals("a2\tb2\tc2", clipboard.copied?.text)
+    }
+
+    @Test
+    fun copiedTextSurvivesTabsAndLineBreaks() {
+        val columns = listOf(KuiDataTableColumn<String>("a", "A") { it }, KuiDataTableColumn<String>("b", "B") { "end" })
+        assertEquals(
+            "\"two\nlines\"\tend\n\"a\ttab\"\tend\n\"5\"\" screen\"\tend\nplain, with a comma\tend",
+            kuiDataTableText(listOf("two\nlines", "a\ttab", "5\" screen", "plain, with a comma"), columns),
+        )
+    }
+
+    @Test
+    fun checkboxesStayBesideThePinnedColumn() = runComposeUiTest {
+        show {
+            KuiDataTable(List(10) { it }, columns(8), { it }, size, state, selected = emptySet(), onSelectedChange = {}, pinFirstColumn = true)
+        }
+        runOnIdle { scope.launch { state.horizontal.scrollTo(400) } }
+        waitForIdle()
+        val left = table().boundsOnScreen().left
+        near(left, onNodeWithContentDescription("Select row: a0").boundsOnScreen().left)
+        near(left + 40.dp, onNodeWithText("a0").boundsOnScreen().left)
+    }
+
+    @Test
+    fun checkboxesDoNotGrowWithTheTable() = runComposeUiTest {
+        show { KuiDataTable(List(3) { it }, columns(2), { it }, size, state, selected = emptySet(), onSelectedChange = {}) }
+        val left = table().boundsOnScreen().left
+        near(left + 40.dp, onNodeWithText("A").boundsOnScreen().left)
+        near(left + 170.dp, onNodeWithText("A").boundsOnScreen().right)
+        table().performMouseInput { moveTo(Offset(338f, 40f)); press(); moveBy(Offset(20f, 0f)); release() }
+        waitForIdle()
+        // Only the columns of the caller are in there.
+        assertEquals(mapOf("a" to 140.dp, "b" to 130.dp), runOnIdle { state.widths.toMap() })
+    }
+
+    @Test
+    fun saysWhatItWaitsFor() = runComposeUiTest {
+        var rows by mutableStateOf(emptyList<Int>())
+        var loading by mutableStateOf(true)
+        var failed by mutableStateOf(false)
+        show {
+            KuiDataTable(
+                rows, columns(3), { it }, size, state,
+                loading = loading,
+                empty = { BasicText("Nothing here") },
+                error = if (failed) ({ BasicText("No connection") }) else null,
+            )
+        }
+        onNodeWithContentDescription("Loading rows").assertExists()
+        assertFalse(isShown("Nothing here"))
+        loading = false
+        waitForIdle()
+        onNodeWithContentDescription("Loading rows").assertDoesNotExist()
+        assertTrue(isShown("Nothing here"))
+        // In the middle of the space below the header.
+        val message = onNodeWithText("Nothing here").boundsOnScreen()
+        near(table().boundsOnScreen().left + 150.dp, (message.left + message.right) / 2)
+        near(table().boundsOnScreen().top + 160.dp, (message.top + message.bottom) / 2)
+        rows = List(5) { it }
+        loading = true
+        waitForIdle()
+        // Older rows stay while new ones are on their way.
+        assertTrue(isShown("a0"))
+        assertFalse(isShown("Nothing here"))
+        onNodeWithContentDescription("Loading rows").assertExists()
+        loading = false
+        failed = true
+        waitForIdle()
+        assertTrue(isShown("No connection"))
+        assertFalse(isShown("a0"))
+    }
+
+    @Test
+    fun pagesHaveAFirstAndALastOne() = runComposeUiTest {
+        var page by mutableStateOf(0)
+        show { KuiDataTablePagination(page, 3, { page = it }) }
+        fun go(name: String) {
+            onNodeWithContentDescription(name).performClick()
+            waitForIdle()
+        }
+        onNodeWithContentDescription("Previous page").assertIsNotEnabled()
+        onNodeWithContentDescription("First page").assertIsNotEnabled()
+        go("Next page")
+        onNodeWithText("Page 2 of 3").assertExists()
+        go("Last page")
+        assertEquals(2, page)
+        onNodeWithContentDescription("Next page").assertIsNotEnabled()
+        go("Previous page")
+        assertEquals(1, page)
+        go("First page")
+        assertEquals(0, page)
+        page = 0
     }
 
     @Test

@@ -1,8 +1,9 @@
 {
   "name": "data-table",
   "title": "Data Table",
-  "description": "Table for thousands of rows that draws only those on the screen. Sorting, columns that can be dragged to another width, a header that stays in place, and arrow keys that move from cell to cell. The caller keeps the data.",
+  "description": "Table for thousands of rows that draws only those on the screen. Sorting, checkboxes, columns that can be dragged to another width, a header that stays in place, arrow keys that move from cell to cell, copying for spreadsheets, and pages. The caller keeps the data.",
   "type": "registry:ui",
+  "minCompose": "1.8.0",
   "category": "display",
   "dependencies": [
     "org.jetbrains.compose.runtime:runtime",
@@ -12,7 +13,10 @@
   ],
   "registryDependencies": [
     "theme",
+    "checkbox",
+    "icon-button",
     "scroll-area",
+    "skeleton",
     "table"
   ],
   "platforms": [
@@ -57,6 +61,11 @@
     {
       "path": "components/data-table/files/KuiDataTableGrid.kt",
       "target": "ui/components/datatable/KuiDataTableGrid.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/data-table/files/KuiDataTablePagination.kt",
+      "target": "ui/components/datatable/KuiDataTablePagination.kt",
       "type": "registry:file"
     },
     {

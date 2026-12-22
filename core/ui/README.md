@@ -41,6 +41,9 @@ What is here now:
 - `components/tabbar/`: `KuiTabBar`, `KuiTabBarItem`.
 - `components/sidebar/`: `KuiSidebar`, `KuiSidebarGroup`, `KuiSidebarItem`, `KuiSidebarToggle`.
 - `components/scaffold/`: `KuiScaffold`, `KuiNavigationItem`, `KuiScaffoldBreakpoints`, `KuiScaffoldLayout`, `LocalKuiScaffoldLayout`.
+- `components/scrollarea/`: `KuiScrollArea`, `KuiScrollbar`.
+- `components/table/`: `KuiTable`, `KuiTableColumn`, `KuiTableWidth`.
+- `components/datatable/`: `KuiDataTable`, `KuiDataTableColumn`, `KuiDataTableState`, `KuiDataTablePagination`.
 
 Targets and verification:
 

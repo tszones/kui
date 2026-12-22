@@ -9,20 +9,26 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -34,12 +40,16 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -82,6 +92,12 @@ import kotlinx.coroutines.launch
  * The table changes nothing in your data. It says what someone asked for, and draws the [rows] in the
  * order they are in, so they can come from memory, a database, or a server.
  *
+ * With [onSelectedChange], every row has a checkbox. Shift with a click or Space selects all rows in
+ * between, Ctrl+A or Cmd+A selects all, and Ctrl+C or Cmd+C copies the selected rows for a spreadsheet.
+ *
+ * To filter, pass fewer [rows]. For pages, pass the rows of one page and put a [KuiDataTablePagination]
+ * below the table.
+ *
  * It needs a limited height. The whole table is one stop for the Tab key.
  *
  * @param rows the rows in the order to draw them.
@@ -94,6 +110,13 @@ import kotlinx.coroutines.launch
  * @param onSortChange called when a header is clicked, first for ascending, then for descending, and
  *   then with null for no order.
  * @param onOpen called when a row is clicked, or with Enter.
+ * @param selected keys of the selected rows. Keys of rows that are not in [rows], because they are
+ *   filtered out or on another page, stay selected.
+ * @param onSelectedChange called with the new keys. Without it, there are no checkboxes.
+ * @param loading whether rows are on their way. Placeholders are shown while there are no rows, and a
+ *   line below the header while there are some.
+ * @param empty shown below the header when there are no rows, such as "No orders yet".
+ * @param error shown instead of the rows when it is not null, for what went wrong and a button to try again.
  * @param pinFirstColumn keeps the first column in place while the others scroll sideways, unless that
  *   would leave less than 96dp for them.
  * @param striped shades every second row.
@@ -102,6 +125,8 @@ import kotlinx.coroutines.launch
  * @param labels words for accessibility services.
  */
 @OptIn(ExperimentalFoundationApi::class)
+// Clipboard, which replaces ClipboardManager, takes an entry that only platform code can create.
+@Suppress("DEPRECATION")
 @Composable
 fun <T, K : Any> KuiDataTable(
     rows: List<T>,
@@ -112,11 +137,23 @@ fun <T, K : Any> KuiDataTable(
     sort: KuiDataTableSort? = null,
     onSortChange: ((KuiDataTableSort?) -> Unit)? = null,
     onOpen: ((T) -> Unit)? = null,
+    selected: Set<K> = emptySet(),
+    onSelectedChange: ((Set<K>) -> Unit)? = null,
+    loading: Boolean = false,
+    empty: (@Composable () -> Unit)? = null,
+    error: (@Composable () -> Unit)? = null,
     pinFirstColumn: Boolean = false,
     striped: Boolean = false,
     color: Color = LocalKuiColors.current.background,
     labels: KuiDataTableLabels = KuiDataTableLabels(),
 ) {
+    val own = columns
+    val selectable = onSelectedChange != null
+    @Suppress("NAME_SHADOWING")
+    val columns = remember(own, selectable) { if (selectable) listOf(selectColumn<T>()) + own else own }
+    @Suppress("NAME_SHADOWING")
+    val rows = if (error == null) rows else emptyList()
+
     val grid = remember(state) { DataTableGrid(state) }
     grid.columns = columns
     grid.pinFirst = pinFirstColumn
@@ -130,6 +167,7 @@ fun <T, K : Any> KuiDataTable(
     val focused by source.collectIsFocusedAsState()
     // Someone who clicks knows where they are, so the ring waits for a key.
     var byKeyboard by remember { mutableStateOf(true) }
+    val clipboard = LocalClipboardManager.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     fun requestSort(column: Int) {
@@ -143,9 +181,54 @@ fun <T, K : Any> KuiDataTable(
         )
     }
 
+    val rowsNow by rememberUpdatedState(rows)
+    val selectedNow by rememberUpdatedState(selected)
+    val rowKeyNow by rememberUpdatedState(rowKey)
+    // Looks at every row, so it only runs again when the rows or the selection change.
+    val allSelected by remember {
+        derivedStateOf {
+            val count = if (selectedNow.isEmpty()) 0 else rowsNow.count { rowKeyNow(it) in selectedNow }
+            when (count) {
+                0 -> ToggleableState.Off
+                rowsNow.size -> ToggleableState.On
+                else -> ToggleableState.Indeterminate
+            }
+        }
+    }
+
+    fun selectAll(on: Boolean) {
+        val keys = rows.map(rowKey).toSet()
+        onSelectedChange?.invoke(if (on) selected + keys else selected - keys)
+    }
+
+    fun select(row: Int, range: Boolean) {
+        val key = rowKey(rows.getOrNull(row) ?: return)
+        val from = if (range && state.anchor != null) rows.indexOfFirst { rowKey(it) == state.anchor } else -1
+        if (from >= 0) {
+            onSelectedChange?.invoke(selected + (minOf(from, row)..maxOf(from, row)).map { rowKey(rows[it]) })
+        } else {
+            state.anchor = key
+            onSelectedChange?.invoke(if (key in selected) selected.minusElement(key) else selected.plusElement(key))
+        }
+    }
+
+    /** What Enter and Space do in the header. */
+    fun onHeader(column: Int) {
+        if (columns.getOrNull(column)?.isSelect == true) selectAll(on = allSelected != ToggleableState.On) else requestSort(column)
+    }
+
+    /** The selected rows, or the one of the arrow keys. */
+    fun copy(row: Int): Boolean {
+        val chosen = rows.filter { rowKey(it) in selected }.ifEmpty { listOfNotNull(rows.getOrNull(row)) }
+        if (chosen.isEmpty()) return false
+        clipboard.setText(AnnotatedString(kuiDataTableText(chosen, own)))
+        return true
+    }
+
     val style = remember(state, grid, color, striped) { DataTableStyle(state, grid, color, striped) }
     val actions = remember(state) { DataTableActions<T>() }
-    actions.sort = ::requestSort
+    actions.header = ::onHeader
+    actions.select = ::select
     actions.sortable = onSortChange != null
     actions.open = onOpen
     actions.press = { row, column ->
@@ -154,8 +237,10 @@ fun <T, K : Any> KuiDataTable(
         focus.requestFocus()
     }
 
+    var hasFocus by remember { mutableStateOf(false) }
     fun onKey(event: KeyEvent): Boolean {
-        if (event.type != KeyEventType.KeyDown || columns.isEmpty()) return false
+        // Not for a key pressed in a field or a button inside a cell.
+        if (!hasFocus || event.type != KeyEventType.KeyDown || columns.isEmpty()) return false
         val from = CellAddress(state.active.row.coerceIn(-1, rows.lastIndex), state.active.column.coerceIn(columns.indices))
         val page = (state.vertical.layoutInfo.visibleItemsInfo.size - 2).coerceAtLeast(1)
         val command = event.isCtrlPressed || event.isMetaPressed
@@ -164,6 +249,11 @@ fun <T, K : Any> KuiDataTable(
             if (columns[from.column].resizable) grid.resizeBy(from.column, if ((event.key == Key.DirectionRight) != rtl) 16.dp else (-16).dp)
             byKeyboard = true
             return true
+        }
+        if (command && event.key == Key.C) return copy(from.row)
+        if (command && event.key == Key.A) {
+            if (selectable) selectAll(on = true)
+            return selectable
         }
         val to = when (event.key) {
             Key.DirectionUp -> from.copy(row = from.row - 1)
@@ -175,12 +265,11 @@ fun <T, K : Any> KuiDataTable(
             Key.MoveHome -> CellAddress(if (command) 0 else from.row, 0)
             Key.MoveEnd -> CellAddress(if (command) rows.lastIndex else from.row, columns.lastIndex)
             Key.Enter, Key.NumPadEnter -> {
-                if (from.row == -1) requestSort(from.column) else (onOpen ?: return false).invoke(rows[from.row])
+                if (from.row == -1) onHeader(from.column) else (onOpen ?: return false).invoke(rows[from.row])
                 return true
             }
             Key.Spacebar -> {
-                if (from.row != -1) return false
-                requestSort(from.column)
+                if (from.row == -1) onHeader(from.column) else if (selectable) select(from.row, event.isShiftPressed) else return false
                 return true
             }
             else -> return false
@@ -198,16 +287,20 @@ fun <T, K : Any> KuiDataTable(
             .fillMaxWidth()
             .semantics {
                 // The words come from the table, so there is nothing to translate.
-                if (focused) stateDescription = describe(rows, columns, state.active)
+                if (focused) stateDescription = describe(rows, columns, state.active, labels) { rowKey(it) in selected }
             }
             .kuiScrollPointer(pointer)
             .onKeyEvent { actions.key(it) }
+            .onFocusChanged { hasFocus = it.isFocused }
             .focusRequester(focus)
             .focusable(interactionSource = source)
             .background(color),
     ) {
+        val waiting = loading && rows.isEmpty() && error == null
+        val message = error ?: empty.takeIf { rows.isEmpty() && !loading }
         LazyColumn(
             state = state.vertical,
+            userScrollEnabled = rows.isNotEmpty(),
             modifier = Modifier
                 .layout { measurable, constraints ->
                     grid.available = constraints.maxWidth
@@ -224,13 +317,24 @@ fun <T, K : Any> KuiDataTable(
                 .semantics { collectionInfo = CollectionInfo(rowCount = rows.size + 1, columnCount = columns.size) },
             contentPadding = PaddingValues(bottom = if (grid.overflows) KuiScrollbarThickness else 0.dp),
         ) {
-            stickyHeader(contentType = HeaderType) { DataTableHeader(style, columns, sort, actions, touch, labels) }
+            stickyHeader(contentType = HeaderType) { DataTableHeader(style, columns, sort, actions, touch, labels, allSelected) }
             items(count = rows.size, key = { rowKey(rows[it]) }, contentType = { RowType }) { index ->
-                DataTableRow(style, rows[index], index, columns, actions, isLast = index == rows.lastIndex)
+                val row = rows[index]
+                DataTableRow(style, row, index, columns, actions, isLast = index == rows.lastIndex, selected = selectable && rowKey(row) in selected, labels)
             }
+            if (waiting) items(count = PlaceholderCount, contentType = { PlaceholderType }) { PlaceholderRow(style, columns, it) }
+            // Room for the message in a table that is only as tall as its rows.
+            if (message != null) item(contentType = MessageType) { Spacer(Modifier.height(160.dp)) }
+        }
+        // Covers the rows and is not one of them, so it does not scroll sideways.
+        val body = Modifier.matchParentSize().belowHeader(state)
+        when {
+            message != null -> Box(body, contentAlignment = Alignment.Center) { message() }
+            waiting -> Box(body.semantics { contentDescription = labels.loading }.progressSemantics())
+            loading -> Box(body) { LoadingLine(labels.loading) }
         }
         Box(Modifier.matchParentSize()) {
-            KuiScrollbar(
+            if (rows.isNotEmpty()) KuiScrollbar(
                 state = state.vertical,
                 orientation = Orientation.Vertical,
                 modifier = Modifier
@@ -272,6 +376,15 @@ fun <T, K : Any> KuiDataTable(
 
 private const val HeaderType = "header"
 private const val RowType = "row"
+private const val PlaceholderType = "placeholder"
+private const val MessageType = "message"
+private const val PlaceholderCount = 8
+
+private fun Modifier.belowHeader(state: KuiDataTableState) = layout { measurable, constraints ->
+    val top = state.headerHeight
+    val placeable = measurable.measure(constraints.offset(vertical = -top))
+    layout(placeable.width, (placeable.height + top).coerceIn(constraints.minHeight, constraints.maxHeight)) { placeable.place(0, top) }
+}
 
 /** Undispatched, so that the list has moved before the next frame, however fast a key repeats. */
 private fun CoroutineScope.show(state: KuiDataTableState, grid: DataTableGrid) {
@@ -282,8 +395,15 @@ private fun CoroutineScope.show(state: KuiDataTableState, grid: DataTableGrid) {
     }
 }
 
-private fun <T> describe(rows: List<T>, columns: List<KuiDataTableColumn<T>>, active: CellAddress): String {
+private fun <T> describe(
+    rows: List<T>,
+    columns: List<KuiDataTableColumn<T>>,
+    active: CellAddress,
+    labels: KuiDataTableLabels,
+    isSelected: (T) -> Boolean,
+): String {
     val column = columns.getOrNull(active.column) ?: return ""
-    val row = rows.getOrNull(active.row) ?: return column.title
-    return "${column.title}: ${column.text(row)}"
+    val row = rows.getOrNull(active.row) ?: return if (column.isSelect) labels.selectAll else column.title
+    val cell = if (column.isSelect) "${labels.selectRow}: ${columns.getOrNull(1)?.text?.invoke(row).orEmpty()}" else "${column.title}: ${column.text(row)}"
+    return if (isSelected(row)) "$cell, ${labels.selected}" else cell
 }

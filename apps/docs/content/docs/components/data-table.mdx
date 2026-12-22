@@ -1,9 +1,11 @@
 ---
 title: Data Table
-description: A table for thousands of rows, with sorting, columns that can be resized, and arrow keys.
+description: A table for thousands of rows, with sorting, selection, columns that can be resized, and arrow keys.
 ---
 
-<ComponentPreview name="DataTableExample" />
+<ComponentPreview name="DataTableMembers" height={520} />
+
+Sort by a column, filter by name, select a few members, and change them together.
 
 Only the rows and columns on the screen exist, so ten thousand rows scroll like twenty. For a handful of rows that should simply be as tall as their content, use the [Table](/docs/components/table).
 
@@ -11,7 +13,7 @@ Only the rows and columns on the screen exist, so ten thousand rows scroll like 
 
 <Installation name="data-table" />
 
-The previews on this page also use [Surface](/docs/components/surface).
+The previews on this page also use [Badge](/docs/components/badge), [Button](/docs/components/button), [Input](/docs/components/input), [Separator](/docs/components/separator), [Surface](/docs/components/surface), and [Text](/docs/components/text).
 
 ## Usage
 
@@ -56,7 +58,7 @@ The table needs a limited height, such as `Modifier.height` or `Modifier.weight(
 A column says what a cell reads as with `text`. To draw something else, pass `cell`:
 
 ```kotlin
-KuiDataTableColumn<Order>("status", "Status", cell = { order -> KuiBadge { KuiText(order.status.label) } }) { it.status.label }
+KuiDataTableColumn<Order>("status", "Status", cell = { order -> KuiBadge(variant = KuiBadgeVariant.Outline) { KuiText(order.status.label) } }) { it.status.label }
 ```
 
 Accessibility services still get `text`.
@@ -64,6 +66,38 @@ Accessibility services still get `text`.
 When the columns are narrower than the table, all of them grow by the same factor. When someone drags the end of a header, the other columns stay as wide as they are. A double click on that end goes back to the first width.
 
 `state.widths` holds the chosen widths by the key of the column. Read it to save them, and write it to restore them.
+
+### Selection
+
+With `onSelectedChange`, every row has a checkbox, and the header has one for all of them. It shows a line when only [some of them](/docs/components/checkbox#some-of-them) are selected.
+
+```kotlin
+var selected by remember { mutableStateOf(emptySet<String>()) }
+
+KuiDataTable(
+    rows = orders,
+    columns = columns,
+    rowKey = { it.number },
+    selected = selected,
+    onSelectedChange = { selected = it },
+)
+```
+
+`selected` holds keys, not rows. The checkbox in the header selects the rows that are in `rows`: a row that is filtered out or on another page keeps its state. A click with <kbd>Shift</kbd> selects all rows since the last click.
+
+### Copy
+
+<kbd>Ctrl</kbd>+<kbd>C</kbd>, or <kbd>Cmd</kbd>+<kbd>C</kbd>, copies the `text` of the selected rows, or of the current row when none is selected. The cells are separated by tabs, so they land in the cells of a spreadsheet. Cells with a tab, a line break, or a quote are quoted the way Excel expects it.
+
+Phones have no such keys. `kuiDataTableText(rows, columns)` returns the same text for a button.
+
+### Filter
+
+There is nothing to set: pass the rows that match.
+
+```kotlin
+val shown = remember(orders, search) { orders.filter { search in it.number } }
+```
 
 ### Keyboard
 
@@ -76,7 +110,9 @@ The table is one stop for <kbd>Tab</kbd>. Inside it:
 | <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> with <kbd>Home</kbd>, <kbd>End</kbd> | First or last row |
 | <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | One screen up or down |
 | <kbd>Enter</kbd> | Opens the row with `onOpen`, or sorts in the header |
-| <kbd>Space</kbd> | Sorts in the header |
+| <kbd>Space</kbd> | Selects the row, or sorts in the header |
+| <kbd>Shift</kbd>+<kbd>Space</kbd> | Selects all rows since the last one |
+| <kbd>Ctrl</kbd> or <kbd>Cmd</kbd> with <kbd>A</kbd>, <kbd>C</kbd> | Selects all rows, copies the selected ones |
 | <kbd>Shift</kbd> with left or right, in the header | Makes the column narrower or wider |
 
 ### Screen readers
@@ -88,6 +124,22 @@ The table is one stop for <kbd>Tab</kbd>. Inside it:
 
 ## Examples
 
+### Sorting only
+
+<ComponentPreview name="DataTableExample" />
+
+### Loading, empty, and error
+
+While there are no rows, `loading` shows placeholders. When there are some, they stay, and a line below the header moves. `empty` is for a table without rows, and `error` replaces them.
+
+<ComponentPreview name="DataTableStates" height={320} />
+
+### Pages
+
+Use pages when a server sends the rows that way. Rows that are already there are easier to scroll, and the table draws only those on the screen anyway.
+
+<ComponentPreview name="DataTablePages" height={340} />
+
 ### Ten thousand rows
 
 Twenty columns, with the first one pinned. `pinFirstColumn` has no effect when it would leave less than 96dp for the other columns.
@@ -96,7 +148,22 @@ Twenty columns, with the first one pinned. `pinFirstColumn` has no effect when i
 
 ## Performance
 
-MEASURED
+Measured with 10,000 rows and 20 columns in a table of 1280 by 800, on Windows 11 with 16 threads and other work running on the machine:
+
+| | |
+| --- | --- |
+| Open the first table, after Compose has started | 1.1 s |
+| Open the next ones | 99 ms |
+| One frame while the wheel turns by one step per frame | 9 ms on average, 99% below 18 ms |
+| One frame while scrolling sideways | 5 ms on average, 99% below 17 ms |
+| One frame when every frame shows a whole new screen, as when dragging the scrollbar fast | 32 ms on average, 99% below 49 ms |
+| Java memory with 30 rows and with 10,000 | 20.4 MB and 21.0 MB |
+
+A display with 60 frames per second leaves 16.7 ms for each. Scrolling with the wheel or sideways stays within that, except for about one frame in a hundred that can take slightly longer. Dragging the scrollbar fast through the whole table does not stay within it.
+
+A frame is composed, laid out, and drawn on the processor into a picture. A window draws with the graphics card. Nothing was measured on a phone.
+
+To repeat it, clone the [repository](https://github.com/tszones/kui) and run `./gradlew :examples:measureDataTable`.
 
 ## API Reference
 
@@ -112,6 +179,11 @@ MEASURED
 | `sort` | `KuiDataTableSort?` | `null` | The order that `rows` are in, shown in the header. |
 | `onSortChange` | `((KuiDataTableSort?) -> Unit)?` | `null` | Called when a header is clicked: ascending, then descending, then `null` for no order. |
 | `onOpen` | `((T) -> Unit)?` | `null` | Called when a row is clicked, or with Enter. |
+| `selected` | `Set<K>` | `emptySet()` | Keys of the selected rows. |
+| `onSelectedChange` | `((Set<K>) -> Unit)?` | `null` | Called with the new keys. Without it, there are no checkboxes. |
+| `loading` | `Boolean` | `false` | Whether rows are on their way. |
+| `empty` | `(@Composable () -> Unit)?` | `null` | Shown when there are no rows. |
+| `error` | `(@Composable () -> Unit)?` | `null` | Shown instead of the rows when it is not null. |
 | `pinFirstColumn` | `Boolean` | `false` | Keeps the first column in place while the others scroll. |
 | `striped` | `Boolean` | `false` | Shades every second row. |
 | `color` | `Color` | Theme `background` | Background of the table. Set it to that of the card around it. |
@@ -130,6 +202,16 @@ MEASURED
 | `resizable` | `Boolean` | `true` | Whether the end of the header can be dragged. |
 | `cell` | `(@Composable (T) -> Unit)?` | `null` | Draws the cell. Without it, `text` is drawn on one line. |
 | `text` | `(T) -> String` | Required | What the cell says. |
+
+### KuiDataTablePagination
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `page` | `Int` | Required | The page that is shown. The first one is 0. |
+| `pageCount` | `Int` | Required | How many pages there are. |
+| `onPageChange` | `(Int) -> Unit` | Required | Called with the page to show. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the row with the buttons. |
+| `labels` | `KuiDataTablePaginationLabels` | English | Words on the screen and for accessibility services. |
 
 ### KuiDataTableState
 
