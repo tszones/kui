@@ -2,36 +2,22 @@
 
 package dev.kui.examples.web
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
 import dev.kui.examples.ExampleGroups
-import dev.kui.examples.preview.PreviewPadding
-import dev.kui.examples.preview.PreviewWidths
-import dev.kui.examples.preview.PreviewedExample
-import dev.kui.examples.preview.background
+import dev.kui.examples.preview.PreviewWindow
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsExport
-import kotlin.math.roundToInt
 import kotlinx.browser.window
 import org.khronos.webgl.Int8Array
 import org.khronos.webgl.toByteArray
@@ -55,37 +41,45 @@ fun setDark(dark: Boolean) {
     appearance = if (dark) KuiAppearance.Dark else KuiAppearance.Light
 }
 
-/** Runs an example in [host] until [host] leaves the page. Calls [onReady] when its first frame is on screen. */
+/**
+ * Runs an example in [host] until [host] leaves the page. [top] is how far below the upper edge it is, or -1 for the middle.
+ * If [x] is not -1, it is clicked at [x] and [y] first, to open something. Calls [onReady] when it is on screen.
+ */
 @JsExport
-fun mount(host: Element, name: String, onReady: () -> Unit) {
+fun mount(host: Element, name: String, top: Int, x: Int, y: Int, onReady: () -> Unit) {
     val example = ExampleGroups.firstNotNullOf { group -> group.examples.find { it.name == name } }
     val motion = if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) KuiMotion(0, 0) else KuiMotion.Default
     ComposeViewport(host) {
+        // The picture on the page already shows it open, so it opens without moving.
+        var opening by remember { mutableStateOf(x != -1) }
         LaunchedEffect(Unit) {
             typeAfterLastLineBreak(host)
-            withFrameNanos { }
-            withFrameNanos { }
+            repeat(2) { withFrameNanos { } }
+            if (opening) {
+                host.clickCanvas(x, y, "mouse")
+                repeat(8) { withFrameNanos { } }
+                opening = false
+            }
             onReady()
         }
-        BoxWithConstraints(Modifier.fillMaxSize().background(appearance.background).tabLeavesPreview(host)) {
-            // The page counts in whole CSS pixels, which are not whole pixels on every screen.
-            val space = maxWidth.value.roundToInt().dp - PreviewPadding * 2
-            val density = LocalDensity.current
-            Box(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
-                contentAlignment = Alignment { size, available, _ ->
-                    // Where the browser puts the picture.
-                    fun Int.css() = with(density) { toDp().value.roundToInt() }
-                    fun center(size: Int, available: Int) = with(density) { ((available.css() - size.css()) / 2).dp.roundToPx() }
-                    IntOffset(center(size.width, available.width), center(size.height, available.height))
-                },
-            ) {
-                PreviewedExample(example, appearance, PreviewWidths.lastOrNull { it <= space } ?: space, typography, motion = motion)
-            }
-        }
+        PreviewWindow(
+            example,
+            appearance,
+            typography,
+            Modifier.tabLeavesPreview(host),
+            top = if (top == -1) null else top.dp,
+            motion = if (opening) KuiMotion(0, 0) else motion,
+        )
     }
 }
 
-/** Moves the keyboard to the first control of a preview. */
+/** Clicks at a point of the preview, counted from its upper left corner. [pointer] is `mouse`, `touch`, or `pen`. */
 @JsExport
-fun focus(host: Element) = host.focusCanvas()
+fun click(host: Element, x: Int, y: Int, pointer: String) {
+    host.focusCanvas(quietly = true)
+    host.clickCanvas(x, y, pointer)
+}
+
+/** Moves the keyboard into a preview: to its first control, or to what is [open] over it, which knows itself where it starts. */
+@JsExport
+fun focus(host: Element, open: Boolean) = host.focusCanvas(quietly = open)

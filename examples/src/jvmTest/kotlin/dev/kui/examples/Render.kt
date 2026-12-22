@@ -7,6 +7,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerButtons
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.SemanticsActions
@@ -16,17 +19,25 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
+import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.use
 import dev.kui.examples.preview.PreviewPadding
+import dev.kui.examples.preview.PreviewWindow
 import dev.kui.examples.preview.PreviewedExample
 import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
+import dev.kui.theme.KuiMotion
 import java.io.File
+import java.util.concurrent.ConcurrentLinkedQueue
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
 
@@ -60,8 +71,7 @@ fun render(
         repeat(4) { frame(it).close() }
         check(bounds.height < height) { "${example.name} is too tall for the picture" }
         val picture = frame(4).use { it.cut(bounds) }
-        val nodes = scene.semanticsOwners.flatMap { it.rootSemanticsNode.children }
-        return Rendering(picture, nodes.flatMap(::describe).distinct().joinToString(", "))
+        return Rendering(picture, scene.describe())
     }
 }
 
@@ -88,25 +98,124 @@ fun renderOpened(
             PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
         }
     }.use { scene ->
-        var drawn = 0
-        fun frame() = scene.render(drawn++ * 16_000_000L)
-        repeat(4) { frame().close() }
-        val page = scene.semanticsOwners.single()
-        val control = page.rootSemanticsNode.all().firstOrNull { SemanticsActions.OnClick in it.config && SemanticsProperties.Disabled !in it.config }
-        control?.config?.get(SemanticsActions.OnClick)?.action?.invoke() ?: return null
-        repeat(4) { frame().close() }
-        if (scene.semanticsOwners.size == 1) return null
-
-        repeat(60) { frame().close() }
-        // The popup may fill the window, and so may what only arranges its content.
-        val opened = (scene.semanticsOwners - page).flatMap { it.rootSemanticsNode.all() }.filter { node -> node.config.any { it.key !in Arranging } }
-            .map { it.boundsInRoot.roundToIntRect() }.reduceOrNull(IntRect::union) ?: window
-        return frame().use { image ->
-            val dims = image.cut(IntRect(0, 0, 1, 1)).use { corner -> Bitmap.makeFromImage(corner).use { it.getColor(0, 0) } } != appearance.background.toArgb()
+        val (_, _, card, image) = scene.open() ?: return null
+        val opened = card ?: window
+        return image.use {
+            val dims = image.corner() != appearance.background.toArgb()
             val shown = if (dims) IntRect(0, opened.top - padding, window.right, opened.bottom + padding) else opened.inflate(padding).union(bounds)
             OpenedRendering(image.cut(shown.intersect(window)), dims)
         }
     }
+}
+
+/** A preview on the page that shows its example with something open. */
+class OpenPreview(
+    val height: Dp,
+    /** How far the example is below the upper edge. Null in the middle, which is where a dialog covers it. */
+    val top: Dp?,
+)
+
+/** All of an [OpenPreview]. The areas are in pixels of [image], and [backdrop] is the color around everything. */
+class OpenPreviewRendering(
+    val image: Image,
+    val description: String,
+    val example: IntRect,
+    val control: IntRect,
+    /** Where [control] was clicked. */
+    val click: IntOffset,
+    val card: IntRect,
+    val backdrop: Int,
+)
+
+private val OpenPreviewMargin = 48.dp
+private val MaxOpenPreviewHeight = 480.dp
+
+/**
+ * Finds the window that shows an example together with what its first control opens, with the same space above and below.
+ * Returns null when it opens nothing. [width] is that of the window.
+ */
+fun openPreview(example: Example, width: Dp): OpenPreview? {
+    // With room on every side, so that a menu opens on the one it prefers.
+    val drawn = renderOpenPreview(example, width, OpenPreview(MaxOpenPreviewHeight * 2, top = null)) ?: return null
+    drawn.image.close()
+    val dims = drawn.backdrop != KuiAppearance.Light.background.toArgb()
+    val shown = if (dims) drawn.card else drawn.card.union(drawn.example)
+    return OpenPreview(
+        height = minOf(shown.height.dp + OpenPreviewMargin * 2, MaxOpenPreviewHeight),
+        top = if (dims) null else OpenPreviewMargin + (drawn.example.top - shown.top).dp - PreviewPadding,
+    )
+}
+
+/** Draws a preview as the page shows it once its example runs and has opened something. Returns null when it opens nothing. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun renderOpenPreview(
+    example: Example,
+    width: Dp,
+    preview: OpenPreview,
+    appearance: KuiAppearance = KuiAppearance.Light,
+    density: Density = Density(1f),
+): OpenPreviewRendering? {
+    val padding = with(density) { PreviewPadding.roundToPx() }
+    val window = with(density) { IntRect(0, 0, width.roundToPx(), preview.height.roundToPx()) }
+    var bounds = IntRect.Zero
+    val effects = Effects()
+    ImageComposeScene(window.width, window.height, density, coroutineContext = effects) {
+        val measured = Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }
+        PreviewWindow(example, appearance, typography, exampleModifier = measured, top = preview.top, motion = KuiMotion(0, 0))
+    }.use { scene ->
+        val (control, click, card, image) = scene.open(effects, frames = 8) ?: return null
+        return image.use {
+            OpenPreviewRendering(image.cut(window), scene.describe(), bounds.deflate(padding), control, click, card ?: window, image.corner())
+        }
+    }
+}
+
+/** What the first control of an example has opened. [card] is null when it fills the window. */
+private data class Opened(val control: IntRect, val click: IntOffset, val card: IntRect?, val image: Image)
+
+/**
+ * Runs effects after each frame, as an app does. The scene would run them at once, when the control that a dialog wants to give
+ * the focus to is not there yet.
+ */
+private class Effects : CoroutineDispatcher() {
+    private val waiting = ConcurrentLinkedQueue<Runnable>()
+
+    override fun dispatch(context: CoroutineContext, block: Runnable) {
+        waiting += block
+    }
+
+    fun run() {
+        while (true) (waiting.poll() ?: return).run()
+    }
+}
+
+/** Clicks the first control and draws [frames], in which everything stops moving. Returns null when nothing opens. */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun ImageComposeScene.open(effects: Effects? = null, frames: Int = 60): Opened? {
+    var drawn = 0
+    fun frame() = render(drawn++ * 16_000_000L).also { effects?.run() }
+    repeat(4) { frame().close() }
+    val page = semanticsOwners.single()
+    val control = page.rootSemanticsNode.all().firstOrNull { SemanticsActions.OnClick in it.config && SemanticsProperties.Disabled !in it.config }
+    val area = control?.boundsInRoot?.roundToIntRect() ?: return null
+    click(area.center)
+    repeat(4) { frame().close() }
+    if (semanticsOwners.size == 1) return null
+
+    repeat(frames) { frame().close() }
+    // The popup may fill the window, and so may what only arranges its content.
+    val card = (semanticsOwners - page).flatMap { it.rootSemanticsNode.all() }.filter { node -> node.config.any { it.key !in Arranging } }
+        .map { it.boundsInRoot.roundToIntRect() }.reduceOrNull(IntRect::union)
+    return Opened(area, area.center, card, frame())
+}
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun ImageComposeScene.click(at: IntOffset) {
+    val position = at.toOffset()
+    sendPointerEvent(PointerEventType.Enter, position)
+    sendPointerEvent(PointerEventType.Press, position, buttons = PointerButtons(isPrimaryPressed = true), button = PointerButton.Primary)
+    sendPointerEvent(PointerEventType.Release, position, buttons = PointerButtons(), button = PointerButton.Primary)
+    sendPointerEvent(PointerEventType.Exit, position)
 }
 
 private val Arranging = setOf(SemanticsProperties.IsPopup, SemanticsProperties.IsTraversalGroup)
@@ -115,11 +224,17 @@ private fun SemanticsNode.all(): List<SemanticsNode> = listOf(this) + children.f
 
 private fun IntRect.union(other: IntRect) = IntRect(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
 
+private fun Image.corner(): Int = cut(IntRect(0, 0, 1, 1)).use { pixel -> Bitmap.makeFromImage(pixel).use { it.getColor(0, 0) } }
+
 private fun Image.cut(area: IntRect): Image = Bitmap().use { bitmap ->
     bitmap.allocN32Pixels(area.width, area.height)
     check(readPixels(bitmap, area.left, area.top))
     Image.makeFromBitmap(bitmap.setImmutable())
 }
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun ImageComposeScene.describe() =
+    semanticsOwners.flatMap { it.rootSemanticsNode.children }.flatMap(::describe).distinct().joinToString(", ")
 
 /** "Save changes button", "Email text field", "Remember me checkbox, checked". */
 private fun describe(node: SemanticsNode): List<String> {

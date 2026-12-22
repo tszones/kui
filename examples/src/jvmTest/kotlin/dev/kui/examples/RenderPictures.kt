@@ -1,6 +1,8 @@
 package dev.kui.examples
 
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.dp
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewWidths
 import dev.kui.theme.KuiAppearance
@@ -8,6 +10,8 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.HexFormat
 import kotlin.math.roundToInt
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 
@@ -40,6 +44,8 @@ private val Scales = 1..3
 
 /** A picture for every width at which the example looks different from the narrower one. */
 private fun draw(example: Example, title: String, output: File): String {
+    if (openPreview(example, OpenWindows.first()) != null) return drawOpen(example, output)
+
     var previous: List<ByteArray>? = null
     var description = ""
     val pictures = PreviewWidths.mapNotNull { width ->
@@ -56,6 +62,57 @@ private fun draw(example: Example, title: String, output: File): String {
     }
     // A skeleton, for one, says nothing to a screen reader.
     return json("alt" to json(description.ifEmpty { title }), "pictures" to list(pictures))
+}
+
+/**
+ * How wide the windows are in the pictures of previews with something open. A dialog is as wide as its window lets it, up to a
+ * window of 544dp. To need few pictures, the page rounds the width of the window up to [WindowStep] and lets the preview cut off
+ * the rest. These are the widths that phones get, and then the ones where an example or the dialog stops growing.
+ */
+private val OpenWindows = listOf(320.dp, 336.dp, 352.dp, 368.dp, 384.dp, 400.dp, 448.dp, 544.dp, 672.dp)
+private val WindowStep = 16.dp
+
+/**
+ * Pictures of whole previews in which the first control has opened something. The page opens it too before the live version
+ * takes over, by clicking at `click`. The areas are x, y, width, and height. Every x is counted from the middle.
+ */
+private fun drawOpen(example: Example, output: File): String {
+    var previous: List<ByteArray>? = null
+    var description = ""
+    val pictures = OpenWindows.mapNotNull { width ->
+        val preview = checkNotNull(openPreview(example, width))
+        val renderings = listOf(KuiAppearance.Light, KuiAppearance.Dark).flatMap { appearance ->
+            Scales.map { scale -> checkNotNull(renderOpenPreview(example, width, preview, appearance, Density(scale.toFloat()))) }
+        }
+        val first = renderings.first()
+        description = first.description
+        val sizes = sizes(renderings.map { it.image })
+        val same = previous?.zip(renderings)?.all { (narrower, wider) -> encode(widen(Image.makeFromEncoded(narrower), wider)).contentEquals(encode(wider.image)) }
+        if (same == true) return@mapNotNull null
+        val middle = first.image.width / 2
+        val files = renderings.map { it.image.use(::encode) }
+        previous = files
+
+        fun area(rect: IntRect) = "[${rect.left - middle},${rect.top},${rect.width},${rect.height}]"
+        val open = json(
+            "top" to "${preview.top?.value?.roundToInt()}",
+            "click" to "[${first.click.x - middle},${first.click.y}]",
+            "control" to area(first.control),
+            "card" to area(first.card),
+            "backdrop" to list(listOf(first, renderings.last()).map { json("#%06x".format(it.backdrop and 0xFFFFFF)) }),
+        )
+        // The narrowest preview that gets this window. The width of a preview is even.
+        val container = width - WindowStep + 2.dp
+        json("container" to "${container.value.roundToInt()}", "open" to open, *write("${example.name}-open-${width.value.roundToInt()}", sizes, files, output))
+    }
+    return json("alt" to json(description), "pictures" to list(pictures))
+}
+
+/** What the page shows of a narrower picture in a wider preview. */
+private fun widen(narrower: Image, wider: OpenPreviewRendering): Image = Bitmap().use { bitmap ->
+    bitmap.allocN32Pixels(wider.image.width, wider.image.height)
+    Canvas(bitmap).clear(wider.backdrop).drawImage(narrower, (wider.image.width - narrower.width) / 2f, 0f)
+    Image.makeFromBitmap(bitmap.setImmutable())
 }
 
 /** What the tile of a component shows when its first example opens something, such as a dialog. */

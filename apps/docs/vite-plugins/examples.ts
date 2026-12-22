@@ -9,7 +9,8 @@ import type { Plugin } from "vite";
 type Group = {
   file: string;
   sha256: string;
-  examples: Record<string, { alt: string; pictures: (Picture & { container: number })[] }>;
+  /** `open`: the picture is a whole preview in which the first control has opened something. `OpenPicture` says what is in it. */
+  examples: Record<string, { alt: string; pictures: (Picture & { container: number; open?: object })[] }>;
   /** What the first example opens, if it does. `dims`: the rest of the window is darker, as behind a dialog. */
   opened: (Picture & { dims: boolean }) | null;
 };

@@ -41,7 +41,8 @@ internal fun Modifier.tabLeavesPreview(host: Element): Modifier = composed {
     }.focusGroup()
 }
 
-internal fun Element.focusCanvas(): Unit = focusCanvasOf(this)
+/** Gives the preview the focus of the browser and moves to the first control in it, or [quietly] leaves the focus in it as it is. */
+internal fun Element.focusCanvas(quietly: Boolean): Unit = focusCanvasOf(this, quietly)
 
 // language=JavaScript
 private fun connectFocus(host: Element, onEnter: (backwards: Boolean) -> Unit, onLeave: () -> Unit): JsAny = js(
@@ -64,7 +65,7 @@ private fun connectFocus(host: Element, onEnter: (backwards: Boolean) -> Unit, o
         canvas.addEventListener('pointerdown', () => { pointer = true; setTimeout(() => { pointer = false; }); }, options);
         canvas.addEventListener('focus', (event) => {
             const previous = event.relatedTarget;
-            if (pointer || inside(previous)) return;
+            if (pointer || canvas.focusedQuietly || inside(previous)) return;
             onEnter(previous !== null && (host.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
         }, options);
         host.addEventListener('focusout', (event) => {
@@ -101,9 +102,26 @@ private fun leaveTextField(host: Element, backwards: Boolean): Unit = js(
 )
 
 // language=JavaScript
-private fun focusCanvasOf(host: Element): Unit = js(
+private fun focusCanvasOf(host: Element, quietly: Boolean): Unit = js(
     """{
         const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        canvas.focusedQuietly = quietly;
         HTMLElement.prototype.focus.call(canvas, { preventScroll: true });
+        canvas.focusedQuietly = false;
+    }""",
+)
+
+/** What the browser tells the canvas about a click at [x] and [y]. The page does not hear of it. */
+internal fun Element.clickCanvas(x: Int, y: Int, pointer: String): Unit = clickCanvasOf(this, x, y, pointer)
+
+// language=JavaScript
+private fun clickCanvasOf(host: Element, x: Int, y: Int, pointer: String): Unit = js(
+    """{
+        const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        const corner = canvas.getBoundingClientRect();
+        const event = { clientX: corner.left + x, clientY: corner.top + y, pointerId: 1, pointerType: pointer, isPrimary: true, cancelable: true };
+        for (const [type, button, buttons] of [['pointerenter', -1, 0], ['pointerdown', 0, 1], ['pointerup', 0, 0], ['pointerleave', -1, 0]]) {
+            canvas.dispatchEvent(new PointerEvent(type, { ...event, button, buttons }));
+        }
     }""",
 )

@@ -3,7 +3,7 @@ title: Dialog
 description: A box over the page that has to be answered or closed first.
 ---
 
-<ComponentPreview name="DialogExample" height={320} />
+<ComponentPreview name="DialogExample" />
 
 ## Installation
 
@@ -32,7 +32,7 @@ The examples on this page also use [Button](/docs/components/button), [Input](/d
 
 ### With a form
 
-<ComponentPreview name="DialogForm" height={480} />
+<ComponentPreview name="DialogForm" />
 
 Focus starts on the dialog, which keeps the keyboard of a phone closed. To start in the first field, ask for it:
 
@@ -48,13 +48,13 @@ KuiDialogContent {
 
 For a plain question, use [Alert Dialog](/docs/components/alert-dialog). To build your own, `dismissOnClickOutside = false` keeps a stray click from answering the question. Escape and back still cancel.
 
-<ComponentPreview name="DialogConfirm" height={320} />
+<ComponentPreview name="DialogConfirm" />
 
 ### Long content
 
 `KuiDialogContent` scrolls between the header and the footer. If less than 96dp is left for it, as on a phone on its side with the keyboard open, the whole dialog scrolls instead.
 
-<ComponentPreview name="DialogLong" height={420} />
+<ComponentPreview name="DialogLong" />
 
 ## Keyboard
 

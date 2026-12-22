@@ -1,17 +1,42 @@
 import { useTheme } from "fumadocs-ui/provider/base";
 import { LoaderCircle, Play } from "lucide-react";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { ExamplesGone, loadExamples } from "@/lib/live-examples";
-import { type Example, ExamplePicture, type Picture } from "./example-picture";
+import { type Area, type Example, ExamplePicture, type Picture } from "./example-picture";
 
 const MIN_HEIGHT = 176;
 /** Leaves the bottom right corner free for `Status`, which would otherwise cover the example. */
 const EXTRA_HEIGHT = 56;
 
-/** Which preview widths show a picture. The widths are `PreviewWidths` in `examples/`, plus the padding around them. */
-const from: Record<number, string> = { 320: "", 448: "@max-[448px]:hidden", 672: "@max-[672px]:hidden" };
-const until: Record<number, string> = { 448: "@min-[448px]:hidden", 672: "@min-[672px]:hidden" };
+/**
+ * Which preview widths show a picture. The first two are `PreviewWidths` in `examples/`, plus the padding around them. The others
+ * are for pictures with something open, in windows of the widths `OpenWindows`.
+ */
+const from: Record<number, string> = {
+  448: "@max-[448px]:hidden",
+  672: "@max-[672px]:hidden",
+  322: "@max-[322px]:hidden",
+  338: "@max-[338px]:hidden",
+  354: "@max-[354px]:hidden",
+  370: "@max-[370px]:hidden",
+  386: "@max-[386px]:hidden",
+  434: "@max-[434px]:hidden",
+  530: "@max-[530px]:hidden",
+  658: "@max-[658px]:hidden",
+};
+const until: Record<number, string> = {
+  448: "@min-[448px]:hidden",
+  672: "@min-[672px]:hidden",
+  322: "@min-[322px]:hidden",
+  338: "@min-[338px]:hidden",
+  354: "@min-[354px]:hidden",
+  370: "@min-[370px]:hidden",
+  386: "@min-[386px]:hidden",
+  434: "@min-[434px]:hidden",
+  530: "@min-[530px]:hidden",
+  658: "@min-[658px]:hidden",
+};
 
 function classFor(classes: Record<number, string>, container: number) {
   const value = classes[container];
@@ -42,9 +67,14 @@ function Status({ state }: { state: "still" | "loading" | "failed" }) {
   );
 }
 
+const covers = ([left, top, width, height]: Area, x: number, y: number) => x >= left && x < left + width && y >= top && y < top + height;
+
 /**
  * A picture of the example, drawn by Compose when the site is built. Pointing at it, focusing it, or tapping it loads the
- * example itself, compiled to WebAssembly, and puts it in the same place.
+ * example itself, compiled to WebAssembly, and puts it in the same place. A click in the meantime is done when it is there.
+ *
+ * When the first control of the example opens something, such as a menu, the picture shows it open, and the example opens it
+ * too before it takes over.
  */
 export function LivePreview({ example, height }: { example: Example; height?: number }) {
   const { resolvedTheme } = useTheme();
@@ -53,6 +83,8 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
   const button = useRef<HTMLButtonElement>(null);
   const removed = useRef(false);
   const gone = useRef(false);
+  const click = useRef<{ x: number; y: number; pointer: string }>(null);
+  const release = useRef<Promise<void>>(null);
 
   useEffect(() => {
     removed.current = false;
@@ -74,11 +106,21 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
       const app = await loadExamples();
       if (removed.current || !host.current) return;
       app.setDark(document.documentElement.classList.contains("dark"));
-      app.mount(host.current, example.name, () => {
+      const width = host.current.parentElement!.clientWidth;
+      const { open } = example.pictures.filter(({ container }, index) => index === 0 || container <= width).at(-1)!;
+      const middle = host.current.clientWidth / 2;
+      const [x, y] = open ? [middle + open.click[0], open.click[1]] : [-1, -1];
+      app.mount(host.current, example.name, open?.top ?? -1, x, y, async () => {
+        // The button that goes away now would take a click with it that is not over yet.
+        await release.current;
+        if (!host.current) return;
         // Keyboard users pressed Tab once to get here; the example takes over from the button. After a click or a tap it does not,
         // because its first control would get a focus ring that nobody asked for.
-        if (host.current && button.current?.matches(":focus-visible")) app.focus(host.current);
+        if (button.current?.matches(":focus-visible")) app.focus(host.current, open !== undefined);
         setState("live");
+        const at = click.current;
+        // Next to what is open, it was only meant to start the example.
+        if (at && (!open || [open.control, open.card].some((area) => covers(area, at.x, at.y)))) app.click(host.current, middle + at.x, at.y, at.pointer);
       });
     } catch (error) {
       console.error(error);
@@ -87,18 +129,46 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
     }
   }
 
+  function onPointerDown() {
+    release.current = new Promise((resolve) => {
+      // The click comes right after the pointer is up.
+      const done = () => setTimeout(resolve);
+      window.addEventListener("pointerup", done, { once: true });
+      window.addEventListener("pointercancel", done, { once: true });
+    });
+  }
+
+  function onClick(event: MouseEvent<HTMLButtonElement>) {
+    if (gone.current) return location.reload();
+    // Enter and Space also click, but at no point.
+    if (event.detail > 0) {
+      const { left, top, width } = event.currentTarget.getBoundingClientRect();
+      const { pointerType } = event.nativeEvent as PointerEvent;
+      // With x counted from the middle, as in the areas of the picture.
+      click.current = { x: Math.round(event.clientX - left - width / 2), y: Math.round(event.clientY - top), pointer: pointerType || "mouse" };
+    }
+    void run();
+  }
+
   const live = state === "live";
   return (
-    <div data-preview={example.name} data-state={state} className="not-prose @container relative isolate overflow-hidden rounded-xl border bg-background">
-      <div ref={host} className="absolute inset-0" />
+    // An even width, because half a pixel beside a dialog in the middle would be rounded in different ways.
+    <div data-preview={example.name} data-state={state} className="not-prose @container relative isolate w-[round(down,100%,2px)] overflow-hidden rounded-xl border bg-background">
+      {/* What opens can depend on the width of the window, so that has to be one that there is a picture of. */}
+      <div
+        ref={host}
+        className={cn("absolute inset-0", example.pictures[0]?.open && "supports-[width:round(up,1px,1px)]:inset-x-[calc((100%-round(up,100%,16px))/2)]")}
+      />
       {example.pictures.map((picture, index) => {
         const next = example.pictures[index + 1];
+        const { open } = picture;
+        const backdrop = open && { "--backdrop": open.backdrop[0], "--backdrop-dark": open.backdrop[1] };
         return (
           <div
             key={picture.container}
             aria-hidden={live || undefined}
-            className={cn("relative bg-background", index > 0 && classFor(from, picture.container), next && classFor(until, next.container), live && "invisible")}
-            style={{ height: Math.max(height ?? MIN_HEIGHT, picture.sizes[0][1] + EXTRA_HEIGHT) }}
+            className={cn("relative", open ? "bg-(--backdrop) dark:bg-(--backdrop-dark)" : "bg-background", index > 0 && classFor(from, picture.container), next && classFor(until, next.container), live && "invisible")}
+            style={{ height: open ? picture.sizes[0][1] : Math.max(height ?? MIN_HEIGHT, picture.sizes[0][1] + EXTRA_HEIGHT), ...backdrop } as CSSProperties}
           >
             <ExamplePicture picture={picture} alt={example.alt} className="kui-still" style={sizes(picture)} />
           </div>
@@ -111,7 +181,8 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
           aria-label="Run this example"
           onPointerEnter={(event) => event.pointerType === "mouse" && void run()}
           onFocus={() => void run()}
-          onClick={() => (gone.current ? location.reload() : void run())}
+          onPointerDown={onPointerDown}
+          onClick={onClick}
           className="absolute inset-0 rounded-[inherit] -outline-offset-2"
         >
           <Status state={state} />
