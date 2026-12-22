@@ -63,11 +63,6 @@ jobs:
     name: macOS
     needs: changes
     if: ${{ !cancelled() && (github.event_name == 'pull_request' && (needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true') || github.event_name != 'pull_request' && contains('all macos', inputs.run || 'all')) }}
-    # GitHub gives a free account five Macs at a time. main uses at most two and all branches together one,
-    # which leaves two for a release.
-    concurrency:
-      group: ${{ github.ref == 'refs/heads/main' && 'mac-main-macos' || 'mac-branches' }}
-      queue: max
     uses: ./.github/workflows/desktop.yml
     with:
       name: macOS
@@ -80,9 +75,6 @@ jobs:
   ios:
     name: iOS simulator
     if: github.event_name != 'pull_request' && contains('all ios', inputs.run || 'all')
-    concurrency:
-      group: ${{ github.ref == 'refs/heads/main' && 'mac-main-ios' || 'mac-branches' }}
-      queue: max
     runs-on: macos-26
     timeout-minutes: 60
     steps:

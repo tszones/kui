@@ -106,10 +106,6 @@ jobs:
           - { name: windows-x64, os: windows-latest }
           - { name: macos-arm64, os: macos-26 }
           - { name: macos-x64, os: macos-26-intel }
-    # A trial on a branch shares the one Mac that branches get. See platforms.yml.
-    concurrency:
-      group: ${{ github.ref != 'refs/heads/main' && startsWith(matrix.name, 'macos') && 'mac-branches' || format('app-{0}-{1}', matrix.name, github.run_id) }}
-      queue: max
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
