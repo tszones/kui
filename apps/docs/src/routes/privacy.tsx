@@ -53,7 +53,7 @@ function Privacy() {
           </Section>
 
           <Section title="What is not">
-            <p>Your IP address, what you search for, and what you copy. Everything after the <code className="font-mono text-[0.9em]">?</code> or <code className="font-mono text-[0.9em]">#</code> of an address is removed in your browser before it is sent. To tell visitors apart, the server turns the IP address and browser details into an anonymous number and stores only that number.</p>
+            <p>Your IP address, what you search for, and what you copy. Everything after the <code className="font-mono text-[0.9em] whitespace-nowrap">?</code> or <code className="font-mono text-[0.9em] whitespace-nowrap">#</code> of an address is removed in your browser before it is sent. To tell visitors apart, the server turns the IP address and browser details into an anonymous number and stores only that number.</p>
           </Section>
 
           <Section title="Where it is kept">
@@ -62,7 +62,7 @@ function Privacy() {
           </Section>
 
           <Section title="How to be left out">
-            <p>Add <code className="font-mono text-[0.9em]">?stats=off</code> to the address of any page and open it once. This is remembered in this browser until you clear its data for this site. <code className="font-mono text-[0.9em]">?stats=on</code> undoes it. What Cloudflare measures is not affected.</p>
+            <p>Add <code className="font-mono text-[0.9em] whitespace-nowrap">?stats=off</code> to the address of any page and open it once. This is remembered in this browser until you clear its data for this site. <code className="font-mono text-[0.9em] whitespace-nowrap">?stats=on</code> undoes it. What Cloudflare measures is not affected.</p>
             <Choice />
           </Section>
         </div>
