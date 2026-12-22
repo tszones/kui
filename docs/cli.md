@@ -117,7 +117,8 @@ All targets are checked before the first write. New files are staged as `.kui-<u
 
 - Missing target: written.
 - Same content: skipped, and only counted in the output. CRLF and LF line endings count as the same, because Git for Windows checks files out with CRLF by default.
-- Different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
+- Edited by the user, in an item that only comes along with the requested ones, and the registry has no newer version (`.kui/` says which one it was made from): left untouched, listed as `keep`.
+- Any other different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
 
 ## Updates
 
@@ -127,7 +128,7 @@ Three texts decide what happens to a file: what was installed, what is in the pr
 
 ```json
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "files": {
     "ui/components/button/KuiButton.kt": "b356060ae700..."
   }

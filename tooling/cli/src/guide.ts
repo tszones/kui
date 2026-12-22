@@ -108,13 +108,13 @@ function readNeeds({ compose, composeVersions = [], items }: ComposeNeeds) {
     /** The entry for the Compose that a project has now. */
     rowOf: (column: Column, value: string) => table.findLast((row) => compareVersions(row[column], value) <= 0),
     /** Names the items that a requirement comes from, without what they brought along: the user has not asked for that. */
-    because(needsMore: (row: ComposeRequirement) => boolean): string {
+    because(needsMore: (row: ComposeRequirement) => boolean, requested: string[] = []): string {
       // Without versions for each item there is nothing to tell apart.
       if (versioned.length === 0) return "";
       const names = needs.filter(({ row }) => row && needsMore(row)).map(({ name }) => name);
       if (names.length === needs.length) return " Every component needs it.";
       const brought = new Set(items.filter(({ name }) => names.includes(name)).flatMap((item) => item.registryDependencies ?? []));
-      const asked = names.filter((name) => !brought.has(name));
+      const asked = names.filter((name) => requested.includes(name) || !brought.has(name));
       return ` Needed by ${asked.length > 1 ? `${asked.slice(0, -1).join(", ")} and ` : ""}${asked.at(-1)}.`;
     },
   };
@@ -127,6 +127,7 @@ export type GradleAdvice = {
   snippet: string[];
   /** Other things that have to change before the components compile. */
   requirements: string[];
+  usesMaterial3: boolean;
 };
 
 export function adviseGradle(
@@ -137,6 +138,8 @@ export function adviseGradle(
   composeNeeds: ComposeNeeds,
   /** Whether something is installed that only exists for the desktop. */
   desktop = false,
+  /** What the user asked for, as opposed to what came along with it. */
+  requested?: string[],
 ): GradleAdvice {
   const requirements: string[] = [];
   const { table, required, newer, rowOf, because } = readNeeds(composeNeeds);
@@ -204,19 +207,26 @@ export function adviseGradle(
     if (bom?.version && compareVersions(bom.version, required.androidxBom) < 0) {
       requirements.push(
         `Update the Compose BOM from ${bom.version} to ${required.androidxBom} or later.` +
-          because((row) => compareVersions(bom.version!, row.androidxBom) < 0),
+          because((row) => compareVersions(bom.version!, row.androidxBom) < 0, requested),
       );
     } else if (outdated) {
       requirements.push(
         `Update Compose from ${projectVersion} to ${requiredVersion} or later.` +
-          because((row) => compareVersions(projectVersion, row[column]) < 0),
+          because((row) => compareVersions(projectVersion, row[column]) < 0, requested),
       );
     }
     if (kotlin && compareVersions(kotlin, required.kotlin) < 0) {
       requirements.push(
         `Update Kotlin from ${kotlin} to ${required.kotlin} or later.` +
-          because((row) => compareVersions(kotlin, row.kotlin) < 0),
+          because((row) => compareVersions(kotlin, row.kotlin) < 0, requested),
       );
+      // Before 2.3.0, each KSP was made for one version of Kotlin and carries it in front: 2.1.21-2.0.2.
+      const ksp = project?.pluginVersions.get("com.google.devtools.ksp");
+      if (ksp?.startsWith(`${kotlin}-`)) {
+        requirements.push(
+          `Update KSP from ${ksp} together with Kotlin. Its version starts with the version of Kotlin that it is for.`,
+        );
+      }
     }
     // Compose is what asks for these. A project can already have a newer one than the components need.
     const current = projectVersion ? rowOf(column, projectVersion) : bom?.version ? rowOf("androidxBom", bom.version) : undefined;
@@ -261,6 +271,7 @@ export function adviseGradle(
     buildFile: module ? relative(projectRoot, module.buildFile).split(sep).join("/") : "the build script of your module",
     snippet,
     requirements,
+    usesMaterial3: declared.some((entry) => composeName(entry.module) === "material3:material3"),
   };
 }
 
@@ -306,10 +317,11 @@ function androidRequirements({ agp, modules }: AndroidSetup, required: ComposeRe
 // --- Usage ----------------------------------------------------------------
 
 /**
- * Code that uses the requested items: their registry examples inside
- * `KuiTheme`, with imports for wherever this project put them.
+ * Code that uses the requested items: their registry examples, with imports for wherever this
+ * project put them. Around them goes a `KuiTheme` when `withTheme` is true. An app that already has
+ * one must not nest a second: without arguments, it would put the default colors back.
  */
-export function usageExample(requested: RegistryItem[], installed: string[]): string[] {
+export function usageExample(requested: RegistryItem[], installed: string[], withTheme = true): string[] {
   const examples = requested.filter(({ example }) => example);
   if (examples.length === 0) return [];
   const imports = new Set<string>();
@@ -327,7 +339,7 @@ export function usageExample(requested: RegistryItem[], installed: string[]): st
     ...(others.length === 0 ? [] : [stacked ? ["Column {", ...body.map((line) => `    ${line}`), "}"] : body]),
   ];
   const code = blocks.flat().join("\n");
-  const used = new Set(["KuiTheme", ...(code.match(/\b(?:(?:Local)?Kui|kui[A-Z])\w+/g) ?? [])]);
+  const used = new Set([...(withTheme ? ["KuiTheme"] : []), ...(code.match(/\b(?:(?:Local)?Kui|kui[A-Z])\w+/g) ?? [])]);
   // An icon is an extension property, which needs an import of its own.
   for (const [, icon] of code.matchAll(/\bKuiIcons\.(\w+)/g)) used.add(icon);
   for (const name of used) {
@@ -335,5 +347,6 @@ export function usageExample(requested: RegistryItem[], installed: string[]): st
     const packageName = installed.find((source) => declaration.test(source))?.match(/^package (\S+)/m)?.[1];
     if (packageName) imports.add(`import ${packageName}.${name}`);
   }
-  return [...[...imports].sort(), ...blocks.flatMap((block) => ["", "KuiTheme {", ...block.map((line) => `    ${line}`), "}"])];
+  const themed = (block: string[]) => (withTheme ? ["KuiTheme {", ...block.map((line) => `    ${line}`), "}"] : block);
+  return [...[...imports].sort(), ...blocks.flatMap((block) => ["", ...themed(block)])];
 }

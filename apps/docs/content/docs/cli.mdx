@@ -88,7 +88,7 @@ If `sourceDir` is not in any module of the build, `add` still copies the files a
 
 <Kui>add card --dry-run</Kui>
 
-This prints every file as a write, a skip, or a conflict, along with the package mapping.
+This prints every file as a write, a skip, a file of yours to keep, or a conflict, along with the package mapping.
 
 ## Files that already exist
 
@@ -98,7 +98,8 @@ This prints every file as a write, a skip, or a conflict, along with the package
 | --- | --- |
 | Missing | Written |
 | Identical, or only the line endings differ | Skipped |
-| Changed | Left as it is and reported as a conflict |
+| Changed by you, needed by what you add, and without a newer version | Left as it is |
+| Changed otherwise | Left as it is and reported as a conflict |
 
 After a conflict, the other missing files are still written and the command exits with `1`, so scripts notice. To get a new version and keep your changes, use [`kui update`](/docs/updating). To take the registry version of a file, delete yours and run `add` again.
 

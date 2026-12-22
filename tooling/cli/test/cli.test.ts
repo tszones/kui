@@ -198,6 +198,33 @@ describe("kui add", () => {
     expect(readFileSync(target, "utf8")).toBe(edited);
   });
 
+  test("a component you edited stays as it is when another one needs it", () => {
+    run(["init"]);
+    run(["add", "text"]);
+    const target = join(workdir, "composeApp/src/commonMain/kotlin/ui/components/text/KuiText.kt");
+    const edited = `${readFileSync(target, "utf8")}\n// local edit`;
+    writeFileSync(target, edited);
+
+    const plan = run(["add", "label", "--dry-run"]);
+    expect(plan.exitCode).toBe(0);
+    expect(plan.stdout).toMatch(/keep {9}\S+KuiText\.kt {2}\[text\] \(changed by you, no newer version\)/);
+
+    const result = run(["add", "label"]);
+    expect(result.stderr).not.toContain("Conflict");
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("KuiText.kt (changed by you, no newer version)");
+    expect(result.stdout).toContain("1 kept, 0 conflict(s)");
+    expect(readFileSync(target, "utf8")).toBe(edited);
+
+    // An unfinished merge, and an edit of a version that is no longer the newest, still need attention.
+    writeFileSync(target, `<<<<<<< yours\n=======\n>>>>>>> update from Kui\n${edited}`);
+    expect(run(["add", "label"]).exitCode).toBe(1);
+    writeFileSync(target, edited);
+    const record = join(workdir, ".kui/text.json");
+    writeFileSync(record, readFileSync(record, "utf8").replace(/("[^"]*KuiText\.kt": ")[0-9a-f]{64}/, `$1${"0".repeat(64)}`));
+    expect(run(["add", "label"]).exitCode).toBe(1);
+  });
+
   test("a file that only has other line endings is not a conflict", () => {
     run(["init"]);
     run(["add", "button"]);

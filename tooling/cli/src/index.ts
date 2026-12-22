@@ -32,6 +32,7 @@ const defaultRegistry = isRepoSource
   ? resolve(dirname(scriptPath), "../../../registry")
   : "https://kui.tszones.com/r";
 const componentDocs = "https://kui.tszones.com/docs/components";
+const materialDocs = "https://kui.tszones.com/docs/material";
 const runner = detectRunner(
   isRepoSource ? scriptPath : (process.argv[1] ?? ""),
   process.env,
@@ -298,8 +299,10 @@ async function runAdd(options: Options): Promise<void> {
     (project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")));
   const desktopItems = items.filter((item) => item.sourceSet === "desktop");
   const desktopDir = desktopItems.length > 0 ? desktopSourceDir(config, module, desktopItems) : undefined;
-  const entries = planInstall(projectRoot, config, mapping, items, desktopDir);
   const records = readRecords(projectRoot);
+  const entries = planInstall(projectRoot, config, mapping, items, desktopDir, (item, target) =>
+    names.includes(item) ? undefined : records.items.get(item)?.files.get(target),
+  );
   // An SVG file of the user has no newer version to look for.
   const recorded = entries.filter(({ item }) => !ownIcons.some(({ name }) => name === item));
   const newRecords = recordChanges(projectRoot, recordsAfterAdd(records, recorded, source.index.version));
@@ -329,40 +332,45 @@ async function runAdd(options: Options): Promise<void> {
   console.log(
     `${dryRun ? "Dry run: " : ""}Installing ${names.join(", ")} (${items.map((item) => item.name).join(" -> ")})`,
   );
-  const counts = { write: 0, skip: 0, conflict: 0 };
+  const counts = { write: 0, skip: 0, kept: 0, conflict: 0 };
   for (const { status } of entries) counts[status] += 1;
   if (dryRun) {
     if (mapping) {
       console.log(`Package: dev.kui.components -> ${mapping.components}`);
       console.log(`Package: dev.kui.theme -> ${mapping.theme}`);
     }
-    const labels = { write: "would write", skip: "skip       ", conflict: "conflict   " };
-    const notes = { write: "", skip: " (identical)", conflict: " (differs; left unchanged)" };
+    const labels = { write: "would write", skip: "skip       ", kept: "keep       ", conflict: "conflict   " };
+    const notes = { write: "", skip: " (identical)", kept: " (changed by you, no newer version)", conflict: " (differs; left unchanged)" };
     for (const { status, displayPath, item } of entries) {
       console.log(`  ${labels[status]}  ${displayPath}  [${item}]${notes[status]}`);
     }
-  } else if (counts.write + counts.conflict > 0) {
+  } else if (counts.write + counts.kept + counts.conflict > 0) {
     // Identical files only show up in the count.
+    const lines = {
+      write: (path: string) => `  write     ${path}`,
+      kept: (path: string) => `  keep      ${path} (changed by you, no newer version)`,
+      conflict: (path: string) => `  conflict  ${path} (differs; left unchanged)`,
+    };
     const prefixes = new Set([parseConfigDir(config.sourceDir, "sourceDir").join("/"), ...(desktopDir ? [desktopDir] : [])]);
     for (const prefix of prefixes) {
       const changed = entries.filter(({ status, displayPath }) => status !== "skip" && (prefix === "" || displayPath.startsWith(`${prefix}/`)));
       if (changed.length > 0) console.log(`Into ${prefix}:`);
       for (const { status, displayPath } of changed) {
         const path = prefix === "" ? displayPath : displayPath.slice(prefix.length + 1);
-        console.log(status === "write" ? `  write     ${path}` : `  conflict  ${path} (differs; left unchanged)`);
+        if (status !== "skip") console.log(lines[status](path));
       }
     }
   }
   console.log(
     `${dryRun ? "Dry run complete" : "Done"}: ${counts.write} ${dryRun ? "to write" : "written"}, ` +
-      `${counts.skip} identical, ${counts.conflict} conflict(s).${dryRun ? " No files changed." : ""}`,
+      `${counts.skip} identical, ${counts.kept > 0 ? `${counts.kept} kept, ` : ""}${counts.conflict} conflict(s).${dryRun ? " No files changed." : ""}`,
   );
 
   const warning = sourceDirWarning(project, config);
   if (warning) console.log(`\n${warning}`);
 
   const dependencies = [...new Set(items.flatMap((item) => item.dependencies))];
-  const advice = adviseGradle(projectRoot, project, module, dependencies, { ...source.index, items }, desktopItems.length > 0);
+  const advice = adviseGradle(projectRoot, project, module, dependencies, { ...source.index, items }, desktopItems.length > 0, listed);
   if (advice.requirements.length > 0) {
     console.log("\nChange these first:");
     for (const line of advice.requirements) console.log(`  - ${line}`);
@@ -383,10 +391,16 @@ async function runAdd(options: Options): Promise<void> {
     console.log(`\nThe installed versions are in ${recordDirectory}/. Commit it with your code, so that \`update\` can keep your changes.`);
   }
   const requested = items.filter((item) => names.includes(item.name));
-  const usage = usageExample(requested, entries.map(({ content }) => content.toString("utf8")));
+  const newTheme = entries.some(({ item, status }) => item === "theme" && status === "write");
+  const usage = usageExample(requested, entries.map(({ content }) => content.toString("utf8")), newTheme);
   if (usage.length > 0) {
     console.log("\nUse it:\n");
     for (const line of usage) console.log(line ? `  ${line}` : "");
+  }
+  if (newTheme && advice.usesMaterial3) {
+    console.log(
+      `\nThis module uses Material 3. Keep MaterialTheme and put KuiTheme inside it, with your Material colors:\n  ${materialDocs}`,
+    );
   }
   if (base === defaultRegistry && requested.some((item) => item.type === "registry:ui")) {
     console.log(
@@ -401,7 +415,7 @@ function recordsAfterAdd(records: Records, entries: InstallEntry[], version: str
   for (const { item, target, status, sha256 } of entries) {
     const before = records.items.get(item);
     if (!after.has(item)) after.set(item, { version: before?.version || version, files: new Map(before?.files) });
-    if (status === "conflict") continue;
+    if (status === "conflict" || status === "kept") continue;
     const { files } = after.get(item)!;
     if (files.get(target) !== sha256) after.set(item, { version, files: files.set(target, sha256) });
   }

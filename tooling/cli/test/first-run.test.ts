@@ -200,6 +200,23 @@ describe("add without kui.json", () => {
     });
   }
 
+  test("a Material app is told where KuiTheme goes, once", async () => {
+    const files = {
+      ...android,
+      "app/build.gradle.kts": `${android["app/build.gradle.kts"]}\ndependencies { implementation("androidx.compose.material3:material3:1.4.0") }\n`,
+    };
+    const root = project(files);
+    const first = await kui(["add", "button"], root);
+    expect(first.stdout).toContain("Keep MaterialTheme and put KuiTheme inside it");
+    expect(first.stdout).toContain("  KuiTheme {\n");
+    // Pasted into the app, another KuiTheme would put the default colors back.
+    const second = await kui(["add", "badge"], root);
+    expect(second.stdout).not.toContain("MaterialTheme");
+    expect(second.stdout).not.toContain("KuiTheme");
+    expect(second.stdout).toContain("  KuiBadge");
+    expect((await kui(["add", "button"], project(android))).stdout).not.toContain("MaterialTheme");
+  });
+
   test("several modules: fails without a terminal and prints commands that work", async () => {
     const root = project(twoModules);
     const before = snapshot(root);
@@ -523,13 +540,19 @@ describe("Gradle advice", () => {
     "org.jetbrains.compose.animation:animation",
   ];
   /** Without `items`, a registry that has one requirement for everything, as before version 0.4. */
-  function advise(files: Record<string, string>, path: string, items?: Record<string, string | undefined>, brings: Record<string, string[]> = {}) {
+  function advise(
+    files: Record<string, string>,
+    path: string,
+    items?: Record<string, string | undefined>,
+    brings: Record<string, string[]> = {},
+    requested?: string[],
+  ) {
     const root = project(files);
     const read = readGradleProject(root)!;
     const needs = items
       ? { compose: required, composeVersions, items: Object.entries(items).map(([name, minCompose]) => ({ name, minCompose, registryDependencies: brings[name] })) }
       : { compose: required, items: [{ name: "button" }] };
-    return adviseGradle(root, read, read.modules.find((module) => module.path === path)!, dependencies, needs);
+    return adviseGradle(root, read, read.modules.find((module) => module.path === path)!, dependencies, needs, false, requested);
   }
   const app = (dependency: string, compileSdk = "compileSdk { version = release(37) { minorApiLevel = 1 } }") => ({
     "settings.gradle.kts": `include(":app")`,
@@ -547,7 +570,14 @@ dependencies {
       requirements: [
         "Raise compileSdk in :androidApp from 37 to 37.1 or later, because Compose 1.13.0 requires it: compileSdk { version = release(37) { minorApiLevel = 1 } }",
       ],
+      usesMaterial3: false,
     });
+  });
+
+  test("says whether the module has Material 3", () => {
+    expect(advise(app(`implementation("androidx.compose.material3:material3:1.4.0")`), ":app").usesMaterial3).toBe(true);
+    expect(advise(app(`implementation("androidx.compose.foundation:foundation:1.13.0")`), ":app").usesMaterial3).toBe(false);
+    expect(advise(app(`androidTestImplementation("androidx.compose.material3:material3:1.4.0")`), ":app").usesMaterial3).toBe(false);
   });
 
   test("multiplatform: a block to paste, with the version the project already uses", () => {
@@ -665,6 +695,33 @@ dependencies {
       );
     });
 
+    test("names everything that was asked for, also when another item brings it along", () => {
+      const items = { theme: "1.8.0", dialog: "1.11.0", "alert-dialog": "1.11.0" };
+      const brings = { "alert-dialog": ["dialog"] };
+      expect(advise(old(foundation("1.8.3")), ":app", items, brings, ["dialog", "alert-dialog"]).requirements[0]).toBe(
+        "Update Compose from 1.8.3 to 1.11.0 or later. Needed by dialog and alert-dialog.",
+      );
+    });
+
+    test("a KSP that belongs to the old Kotlin has to follow", () => {
+      const withKsp = (ksp: string) => {
+        const files = old(foundation("1.8.3"));
+        return {
+          ...files,
+          "build.gradle.kts": `plugins { id("com.google.devtools.ksp") version "${ksp}" apply false }`,
+        };
+      };
+      const items = { theme: "1.8.0", select: "1.11.0" };
+      expect(advise(withKsp("2.1.0-1.0.29"), ":app", items).requirements).toEqual([
+        "Update Compose from 1.8.3 to 1.11.0 or later. Needed by select.",
+        "Update Kotlin from 2.1.0 to 2.2.0 or later. Needed by select.",
+        "Update KSP from 2.1.0-1.0.29 together with Kotlin. Its version starts with the version of Kotlin that it is for.",
+      ]);
+      // From 2.3.0 on, KSP has a version of its own.
+      expect(advise(withKsp("2.3.4"), ":app", items).requirements).toHaveLength(2);
+      expect(advise(withKsp("2.1.0-1.0.29"), ":app", { theme: "1.8.0" }).requirements).toEqual([]);
+    });
+
     test("a single icon needs what the icon component needs", () => {
       const items = { theme: "1.8.0", icon: "1.8.0", "icon/search": undefined };
       expect(advise(old(foundation("1.8.3")), ":app", items, { "icon/search": ["icon"] }).requirements).toEqual([]);
@@ -752,6 +809,12 @@ describe("registry metadata", () => {
     const row = item("row", undefined, { example: ["KuiRow { KuiCell() }"] });
     const source = "package dev.kui.row\n\nfun KuiRow(content: RowScope.() -> Unit) {}\n\nfun RowScope.KuiCell() {}\n";
     expect(usageExample([row], [source]).slice(0, 2)).toEqual(["import dev.kui.row.KuiCell", "import dev.kui.row.KuiRow"]);
+  });
+
+  test("a second example does not bring a second theme", () => {
+    const row = item("row", undefined, { example: ["KuiRow()"] });
+    const source = "package dev.kui.row\n\nfun KuiRow() {}\n";
+    expect(usageExample([row], [source], false)).toEqual(["import dev.kui.row.KuiRow", "", "KuiRow()"]);
   });
 
   test("bad versions and examples are refused before they are printed", () => {

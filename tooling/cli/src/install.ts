@@ -11,10 +11,11 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import type { KuiConfig } from "./config";
+import { hasConflictMarkers } from "./merge";
 import { inspectDestination, parentIsUnchanged, parseConfigDir, parseTarget } from "./paths";
 import type { RegistryItem } from "./registry";
 import { type PackageMapping, rewritePackage } from "./rewrite";
-import { sha256 } from "./text";
+import { readSource, sha256 } from "./text";
 
 export type InstallEntry = {
   item: string;
@@ -27,7 +28,8 @@ export type InstallEntry = {
   /** Project-relative path with forward slashes, for display. */
   displayPath: string;
   physicalPath: string;
-  status: "write" | "skip" | "conflict";
+  /** `kept` is a file that the user edited and that has no newer version. */
+  status: "write" | "skip" | "kept" | "conflict";
 };
 
 /** Where the file of a registry goes, as segments below the project directory. */
@@ -48,6 +50,8 @@ export function planInstall(
   items: RegistryItem[],
   /** Replaces `sourceDir` for items that only exist for the desktop. */
   desktopDir?: string,
+  /** The version that a file was made from, for items that only come along with what the user asked for. */
+  installedAs: (item: string, target: string) => string | undefined = () => undefined,
 ): InstallEntry[] {
   const owners = new Map<string, string>();
   const entries: InstallEntry[] = [];
@@ -70,11 +74,26 @@ export function planInstall(
 
       const text = mapping ? rewritePackage(file.content, mapping, file.target) : file.content;
       const content = Buffer.from(text, "utf8");
-      const status = existing === null ? "write" : isUnchanged(existing, content) ? "skip" : "conflict";
-      entries.push({ item: item.name, target: file.target, sha256: sha256(file.content.replaceAll("\r\n", "\n")), content, displayPath, physicalPath, status });
+      const version = sha256(file.content.replaceAll("\r\n", "\n"));
+      const status =
+        existing === null
+          ? "write"
+          : isUnchanged(existing, content)
+            ? "skip"
+            : installedAs(item.name, file.target) === version && isEditOf(existing, text)
+              ? "kept"
+              : "conflict";
+      entries.push({ item: item.name, target: file.target, sha256: version, content, displayPath, physicalPath, status });
     }
   }
   return entries;
+}
+
+/** Whether a file that was made from `text` can stay as it is: in the same package, and without an unfinished merge. */
+function isEditOf(existing: Buffer, text: string): boolean {
+  const source = readSource(existing);
+  const packageOf = (code: string) => code.match(/^package .*$/m)?.[0].trim();
+  return source !== null && !hasConflictMarkers(source.text) && packageOf(source.text) === packageOf(text);
 }
 
 /** Line endings do not count: Git for Windows checks files out with CRLF by default. */
