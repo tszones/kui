@@ -1,0 +1,78 @@
+{
+  "name": "data-table",
+  "title": "Data Table",
+  "description": "Table for thousands of rows that draws only those on the screen. Sorting, columns that can be dragged to another width, a header that stays in place, and arrow keys that move from cell to cell. The caller keeps the data.",
+  "type": "registry:ui",
+  "category": "display",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "scroll-area",
+    "table"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.height",
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Alignment",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.unit.dp",
+    "var sort by remember { mutableStateOf<KuiDataTableSort?>(null) }",
+    "val columns = remember {",
+    "    listOf(",
+    "        KuiDataTableColumn<Int>(\"number\", \"Number\", align = Alignment.End, sortable = true) { \"$it\" },",
+    "        KuiDataTableColumn<Int>(\"square\", \"Square\", align = Alignment.End) { \"${it * it}\" },",
+    "    )",
+    "}",
+    "val numbers = remember(sort) { List(10_000) { if (sort?.descending == true) 9_999 - it else it } }",
+    "KuiDataTable(",
+    "    rows = numbers,",
+    "    columns = columns,",
+    "    rowKey = { it },",
+    "    modifier = Modifier.height(320.dp),",
+    "    sort = sort,",
+    "    onSortChange = { sort = it },",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/data-table/files/KuiDataTable.kt",
+      "target": "ui/components/datatable/KuiDataTable.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/data-table/files/KuiDataTableColumn.kt",
+      "target": "ui/components/datatable/KuiDataTableColumn.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/data-table/files/KuiDataTableGrid.kt",
+      "target": "ui/components/datatable/KuiDataTableGrid.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/data-table/files/KuiDataTableHeader.kt",
+      "target": "ui/components/datatable/KuiDataTableHeader.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/data-table/files/KuiDataTableRow.kt",
+      "target": "ui/components/datatable/KuiDataTableRow.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/data-table/files/KuiDataTableState.kt",
+      "target": "ui/components/datatable/KuiDataTableState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
