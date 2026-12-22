@@ -11,6 +11,15 @@ expect fun SemanticsNodeInteraction.captureImage(): ImageBitmap
 /** `requestFocus` for someone who uses a keyboard. In touch mode, Android controls other than text fields refuse focus. */
 expect fun SemanticsNodeInteraction.focusFromKeyboard()
 
+/**
+ * Whether to measure the colors of every theme and surface. They are the same on every system, so only
+ * the desktop does. An Android emulator needs a second for each picture, which took it seven minutes.
+ */
+expect val measuresEveryColor: Boolean
+
+/** The themes or surfaces to measure on this system. Elsewhere than on the desktop, one shows that colors are drawn and read correctly. */
+fun <T> Collection<T>.toMeasure(): Collection<T> = if (measuresEveryColor) this else take(1)
+
 /** The key for undo, copy, and paste: Command on Apple systems, Control elsewhere. */
 expect val shortcutKey: Key
 

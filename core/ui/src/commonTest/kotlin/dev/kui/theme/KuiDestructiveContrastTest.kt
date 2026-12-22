@@ -23,6 +23,7 @@ import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.contrast
 import dev.kui.drawnColors
 import dev.kui.isCloseTo
+import dev.kui.toMeasure
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -99,8 +100,8 @@ class KuiDestructiveContrastTest {
         val hover: MouseInjectionScope.() -> Unit = { moveTo(center) }
         val press: MouseInjectionScope.() -> Unit = { moveTo(center); press() }
 
-        palettes.forEach { (theme, colors) ->
-            colors.surfaces().forEach { (surface, color) ->
+        palettes.entries.toMeasure().forEach { (theme, colors) ->
+            colors.surfaces().entries.toMeasure().forEach { (surface, color) ->
                 for ((name, control) in mapOf("Button" to button, "IconButton" to iconButton)) {
                     val fills = mapOf("default" to null, "hovered" to hover, "pressed" to press)
                         .mapValues { (_, input) -> drawnFill(colors, color, input, control) }

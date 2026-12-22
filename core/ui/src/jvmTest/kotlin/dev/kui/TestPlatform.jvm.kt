@@ -15,6 +15,8 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
     requestFocus()
 }
 
+actual val measuresEveryColor: Boolean = true
+
 actual val shortcutKey: Key =
     if (System.getProperty("os.name").startsWith("Mac")) Key.MetaLeft else Key.CtrlLeft
 
