@@ -19,7 +19,7 @@ export function SiteHeader({ tree }: { tree: Root }) {
 
   return (
     <header className="sticky top-0 z-30 h-(--fd-banner-height) border-b bg-background">
-      <div className={cn("mx-auto flex h-full items-center px-4 md:px-6", pathname === "/" ? "max-w-324" : "max-w-(--fd-layout-width)")}>
+      <div className={cn("mx-auto flex h-full items-center px-4 md:px-6", pathname === "/" ? "max-w-332 lg:px-10" : "max-w-(--fd-layout-width)")}>
         <Link to="/" className="flex items-center gap-2.5 rounded-md text-[15px] font-semibold tracking-tight">
           <Logo />
           {site.name}

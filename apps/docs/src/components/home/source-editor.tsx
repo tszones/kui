@@ -92,12 +92,12 @@ function Line({ line, mode, edits }: { line: EditableLine; mode?: Mode; edits: E
     <>
       {line.folded > 0 ? (
         <div aria-hidden="true" className="flex h-3.5 items-center text-muted-foreground select-none">
-          <span className="w-6 shrink-0 max-lg:hidden" />
+          <span className="w-10 shrink-0 max-lg:hidden" />
           <span className="pl-4 text-[10px] leading-none tracking-widest">···</span>
         </div>
       ) : null}
       <div className={cn("flex h-[1.375rem] items-center", key === edits.active && "bg-foreground/5")}>
-        <span aria-hidden="true" className={cn("w-6 shrink-0 pr-2 text-right text-xs select-none max-lg:hidden", key === edits.active ? "text-foreground" : "text-muted-foreground")}>{line.number}</span>
+        <span aria-hidden="true" className={cn("w-10 shrink-0 pr-2 text-right text-xs select-none max-lg:hidden", key === edits.active ? "text-foreground" : "text-muted-foreground")}>{line.number}</span>
         <code className="whitespace-pre">
           <span dangerouslySetInnerHTML={{ __html: line.html }} />
           {key && line.edit ? (
@@ -143,7 +143,7 @@ function Files({ edits }: { edits: Edits }) {
           >
             <a
               href={`${site.repo}/blob/main/registry/${file}`}
-              className="mb-0.5 inline-block rounded-sm pl-6 text-xs leading-6 text-muted-foreground hover:text-foreground max-lg:hidden"
+              className="mb-0.5 inline-block rounded-sm pl-10 text-xs leading-6 text-muted-foreground hover:text-foreground max-lg:hidden"
             >
               {target}
             </a>
@@ -203,7 +203,7 @@ export function SourceEditor({ edits, className }: { edits: Edits; className?: s
   return (
     <div role="group" aria-label="Edit the source" className={className}>
       <Files edits={edits} />
-      <div className="sticky bottom-0 mt-auto z-2 flex h-12 items-center gap-2 border-t bg-background pr-1.5 pl-4 md:pl-6">
+      <div className="sticky bottom-0 mt-auto z-2 flex h-12 items-center gap-2 border-t bg-background pr-1.5 pl-4 md:pl-6 lg:pl-10">
         <span aria-hidden="true" className="w-24 shrink-0 truncate font-mono text-xs text-muted-foreground max-[25rem]:hidden md:w-32">{names[edits.active]}</span>
         <div className="flex min-w-0 flex-1 items-center">
           <Control edits={edits} />

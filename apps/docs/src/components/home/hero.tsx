@@ -15,11 +15,11 @@ export function Hero() {
     <section
       ref={root}
       {...edits.regionProps}
-      className="grid border-b lg:grid-cols-[minmax(0,1fr)_minmax(0,34.5rem)_minmax(0,46.5rem)_minmax(0,1fr)]"
+      className="grid border-b lg:max-xl:grid-cols-[minmax(28rem,1fr)_minmax(0,47.5rem)] xl:grid-cols-[minmax(0,1fr)_minmax(0,35.5rem)_minmax(0,47.5rem)_minmax(0,1fr)]"
     >
-      <div className="flex min-w-0 flex-col lg:col-start-2">
-        <div className="px-4 pt-6 pb-5 md:px-6 md:pt-8 md:pb-6">
-          <h1 className="overflow-x-clip text-[clamp(1.75rem,8.2vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.045em]">
+      <div className="flex min-w-0 flex-col xl:col-start-2">
+        <div className="px-4 pt-6 pb-5 md:px-6 md:pt-8 md:pb-6 lg:pl-10">
+          <h1 className="overflow-x-clip text-[clamp(1.75rem,8.2vw,2.75rem)] lg:max-xl:text-4xl leading-[1.06] font-semibold tracking-[-0.045em]">
             {/* Two lines in any font, so nothing below moves when Geist arrives. */}
             <span className="block whitespace-nowrap">Compose Multiplatform</span> <span className="block whitespace-nowrap">components you own.</span>
           </h1>
@@ -31,7 +31,7 @@ export function Hero() {
         </div>
         <SourceEditor edits={edits} className="flex flex-1 flex-col border-t" />
       </div>
-      <div className="kui-edited flex bg-subtle max-lg:border-t lg:col-span-2 lg:border-l" style={edits.style}>
+      <div className="kui-edited flex bg-subtle max-lg:border-t lg:border-l xl:col-span-2" style={edits.style}>
         <Order className="w-full" />
       </div>
     </section>

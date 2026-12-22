@@ -30,7 +30,7 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer className="border-t">
-      <div className="mx-auto flex max-w-324 flex-col justify-between gap-10 px-4 py-12 sm:flex-row md:px-6">
+      <div className="mx-auto flex max-w-332 flex-col justify-between gap-10 px-4 py-12 sm:flex-row md:px-6 lg:px-10">
         <div>
           <p className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
             <Logo /> {site.name}
@@ -57,7 +57,7 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
-      <p className="mx-auto max-w-324 px-4 pb-10 text-xs leading-5 text-pretty text-muted-foreground md:px-6">
+      <p className="mx-auto max-w-332 px-4 pb-10 text-xs leading-5 text-pretty text-muted-foreground md:px-6 lg:px-10">
         Kotlin is a trademark of the Kotlin Foundation. {site.name} is not affiliated with or endorsed by the Kotlin Foundation, JetBrains, or Google.
       </p>
     </footer>

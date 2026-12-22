@@ -29,14 +29,18 @@ const sizes = [
   ["Large", 4.8],
 ] as const;
 const drinks = [
-  ["Flat white", "Double shot, steamed milk.", 0],
-  ["Cappuccino", "Double shot, thick foam.", 0.2],
-  ["Filter", "Kenya, brewed to order.", -0.8],
+  ["Flat white", "Double shot and milk.", 0],
+  ["Cappuccino", "Double shot and foam.", 0.2],
+  ["Filter", "Kenya, by the cup.", -0.8],
 ] as const;
 const extras = [
   ["Oat milk", 0.6],
   ["Extra shot", 0.8],
 ] as const;
+const favorites = [
+  { name: "Chai latte", note: "Large, oat milk", price: 5.4 },
+  { name: "Croissant", note: "Butter, warm", price: 3.2 },
+];
 const money = (value: number) => `$${value.toFixed(2)}`;
 
 /** `KuiCard` draws its border over the content, so a wider one must not move anything. */
@@ -56,15 +60,25 @@ export const Order = memo(function Order({ className }: { className?: string }) 
   ]);
   const [saved, setSaved] = useState(false);
   const [stage, setStage] = useState<"open" | "sending" | "placed">("open");
+  const list = useRef<HTMLDivElement>(null);
+  // The list keeps its height beside the menu, so show the newest item.
+  // The braces matter: newer browsers return a promise from scrollTo, which React would call as a cleanup.
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight });
+  }, [items]);
   const timer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const [drinkName, about, base] = drinks[drink]!;
   const unit = sizes[size]![1] + base + extras.reduce((sum, [, price], index) => sum + (picked[index] ? price : 0), 0);
   const subtotal = items.reduce((sum, item) => sum + item.price * item.count, 0);
 
+  function put(item: { name: string; note: string; price: number }, amount: number) {
+    setItems((now) => [...now.filter(({ name }) => name !== item.name), { ...item, count: amount }]);
+  }
+
   function add() {
     const note = [sizes[size]![0], ...extras.filter((_, index) => picked[index]).map(([name]) => name.toLowerCase())].join(", ");
-    setItems((now) => [...now.filter((item) => item.name !== drinkName), { name: drinkName, note, price: unit, count }]);
+    put({ name: drinkName, note, price: unit }, count);
   }
 
   function place() {
@@ -79,8 +93,8 @@ export const Order = memo(function Order({ className }: { className?: string }) 
 
   return (
     <div className={cn("@container flex flex-col", className)}>
-      <div className="border-b px-4 md:px-6">
-        <div className="flex h-14 max-w-[43.5rem] items-center gap-3">
+      <div className="border-b px-4 md:px-6 lg:pr-10">
+        <div className="flex h-14 lg:max-w-[43.5rem] items-center gap-3">
           <KuiText variant="title">Corner Coffee</KuiText>
           <KuiBadge variant="secondary">Open until 6</KuiBadge>
           <KuiIconButton label={saved ? "Saved shop" : "Save shop"} aria-pressed={saved} variant="ghost" className="ml-auto" onClick={() => setSaved(!saved)}>
@@ -88,7 +102,7 @@ export const Order = memo(function Order({ className }: { className?: string }) 
           </KuiIconButton>
         </div>
       </div>
-      <div className="grid max-w-[46.5rem] items-start gap-4 p-4 md:p-6 lg:mt-14 @lg:grid-cols-2">
+      <div className="grid items-start gap-4 p-4 md:p-6 lg:max-w-[47.5rem] lg:pr-10 @lg:grid-cols-2">
         <div role="group" aria-label="Drink" className="flex gap-2 @lg:col-span-2">
           {drinks.map(([name], index) => (
             <KuiButton key={name} variant={index === drink ? "default" : "outline"} aria-pressed={index === drink} onClick={() => setDrink(index)}>
@@ -129,7 +143,7 @@ export const Order = memo(function Order({ className }: { className?: string }) 
             <KuiIconButton label="Fewer" variant="outline" disabled={count === 1} onClick={() => setCount(count - 1)}><Minus /></KuiIconButton>
             <KuiText variant="label" className="w-5 text-center tabular-nums">{count}</KuiText>
             <KuiIconButton label="More" variant="outline" disabled={count === 9} onClick={() => setCount(count + 1)}><Plus /></KuiIconButton>
-            <KuiButton className="flex-1 tabular-nums" onClick={add}>Add {money(unit * count)}</KuiButton>
+            <KuiButton className="flex-1 tabular-nums" onClick={add}>Add <span className="hidden pl-1 @min-[36rem]:inline @max-lg:inline">{money(unit * count)}</span></KuiButton>
           </div>
         </KuiCard>
 
@@ -141,7 +155,13 @@ export const Order = memo(function Order({ className }: { className?: string }) 
             </KuiCardHeader>
             <KuiBadge variant={stage === "placed" ? "default" : "outline"}>{stage === "placed" ? "Paid" : "Draft"}</KuiBadge>
           </div>
-          <KuiCardContent className="gap-3">
+          <div
+            ref={list}
+            role="group"
+            aria-label="Items"
+            tabIndex={items.length > 3 ? 0 : undefined}
+            className="flex flex-col gap-3 @lg:h-[8.625rem] @lg:overflow-y-auto @lg:[scrollbar-width:thin]"
+          >
             {items.length === 0 ? <KuiText muted>Nothing here yet.</KuiText> : null}
             {items.map((item) => (
               <div key={item.name} className="flex justify-between gap-3">
@@ -152,7 +172,7 @@ export const Order = memo(function Order({ className }: { className?: string }) 
                 <KuiText className="tabular-nums">{money(item.price * item.count)}</KuiText>
               </div>
             ))}
-          </KuiCardContent>
+          </div>
           <KuiSeparator />
           <div className="flex flex-col gap-2">
             <KuiLabel htmlFor={`${id}-name`}>Name on the cup</KuiLabel>
@@ -171,7 +191,21 @@ export const Order = memo(function Order({ className }: { className?: string }) 
 
         <KuiCard className={cn(card, "gap-2")}>
           <KuiLabel htmlFor={`${id}-note`}>Note for the barista</KuiLabel>
-          <KuiTextarea id={`${id}-note`} minLines={3} maxLines={3} placeholder="Extra hot, please" />
+          <KuiTextarea id={`${id}-note`} minLines={2} maxLines={2} placeholder="Extra hot, please" />
+        </KuiCard>
+
+        <KuiCard className={cn(card, "gap-3 max-md:hidden @lg:col-span-2")}>
+          <KuiText variant="label">Order again</KuiText>
+          {favorites.map((item) => (
+            <div key={item.name} className="flex items-center gap-4">
+              <div className="min-w-0 flex-1">
+                <KuiText variant="label">{item.name}</KuiText>
+                <KuiText variant="caption" muted>{item.note}</KuiText>
+              </div>
+              <KuiText muted className="tabular-nums">{money(item.price)}</KuiText>
+              <KuiButton size="small" variant="secondary" aria-label={`Add ${item.name}`} onClick={() => put(item, 1)}>Add</KuiButton>
+            </div>
+          ))}
         </KuiCard>
       </div>
     </div>

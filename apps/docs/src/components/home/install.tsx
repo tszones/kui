@@ -1,6 +1,6 @@
 import run from "virtual:kui-cli-run";
 import { FileCode2, Folder } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { kui } from "@/lib/cli";
 import { SOURCE_DIR } from "@/lib/registry";
@@ -36,34 +36,10 @@ const marks: Record<Status, string> = { write: "new", skip: "same", conflict: "y
 /** Output of the real CLI, captured by `vite-plugins/cli-run.ts` when the site is built. */
 export function Install() {
   const [index, setIndex] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
   const { lines, files } = views[index]!;
 
-  // The files slide into place the first time the section is seen and on every switch. They are readable from the start.
-  useEffect(() => {
-    const element = root.current!;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry!.isIntersecting) return;
-        observer.disconnect();
-        element.querySelectorAll("[data-row]").forEach((row, order) =>
-          row.animate([{ transform: "translateX(-1.25rem)", opacity: 0.4 }, { transform: "none", opacity: 1 }], {
-            duration: 420,
-            delay: order * 28,
-            easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-            fill: "backwards",
-          }),
-        );
-      },
-      { threshold: 0.4 },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [index]);
-
   return (
-    <div ref={root} className="overflow-hidden rounded-xl border">
+    <div className="overflow-hidden rounded-xl border">
       <div role="group" aria-label="Run" className="flex gap-1 overflow-x-auto border-b p-1.5">
         {views.map(({ label }, at) => (
           <button
@@ -96,13 +72,13 @@ export function Install() {
           <p className="truncate text-xs leading-7 text-muted-foreground">{SOURCE_DIR}</p>
           {folders(files).map(([folder, entries]) => (
             <div key={folder}>
-              <p data-row className="flex items-center gap-2">
+              <p className="flex items-center gap-2">
                 <Folder aria-hidden="true" className="size-3.5 text-muted-foreground" />
                 {folder}
               </p>
               <ul>
                 {entries.map(({ path, status }) => (
-                  <li key={path} data-row className={cn("ml-5 flex items-center gap-2 rounded-md", status === "conflict" && "-mr-2 bg-foreground pr-2 pl-1 text-background", status === "skip" && "text-muted-foreground")}>
+                  <li key={path} className={cn("ml-5 flex items-center gap-2 rounded-md", status === "conflict" && "-mr-2 bg-foreground pr-2 pl-1 text-background", status === "skip" && "text-muted-foreground")}>
                     <FileCode2 aria-hidden="true" className="size-3.5 shrink-0 opacity-60" />
                     {name(path)}
                     <span className={cn("ml-auto text-xs", status !== "conflict" && "text-muted-foreground")}>{marks[status]}</span>
