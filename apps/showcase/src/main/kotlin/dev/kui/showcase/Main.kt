@@ -50,7 +50,7 @@ fun main() {
         // property of that window, and handling the error can keep the process from ending.
         fun exit() {
             saveWindow()
-            exitProcess(0)
+            if (System.getProperty("old") != null) exitApplication() else exitProcess(0)
         }
 
         val theme = settings.theme
