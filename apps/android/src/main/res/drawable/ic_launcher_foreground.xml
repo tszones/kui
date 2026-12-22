@@ -11,9 +11,10 @@
         android:translateX="17.4"
         android:translateY="15.6">
         <path
-            android:pathData="M11,8v16M11,16l9,-8M11,16l9,8"
+            android:pathData="M11,8v16M20,8l-9,8l9,8"
             android:strokeColor="#FAFAFA"
             android:strokeLineCap="square"
+            android:strokeLineJoin="round"
             android:strokeWidth="2.4" />
     </group>
 </vector>

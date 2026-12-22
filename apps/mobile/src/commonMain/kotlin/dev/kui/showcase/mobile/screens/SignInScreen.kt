@@ -2,8 +2,8 @@ package dev.kui.showcase.mobile.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -107,12 +107,17 @@ internal fun SignInScreen(page: Destination, state: ShowcaseState) {
                 value = password,
                 onValueChange = { password = it },
                 placeholder = "Your password",
+                enabled = !loading,
                 error = passwordError,
                 onSubmit = { submit() },
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CheckboxRow("Remember me", rememberMe, { rememberMe = it })
-                Spacer(Modifier.weight(1f))
+            // Wraps when a large font leaves no room for both.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                CheckboxRow("Remember me", rememberMe, { rememberMe = it }, Modifier.padding(end = 16.dp))
                 KuiButton(onClick = {}, variant = KuiButtonVariant.Link) { KuiButtonText("Forgot password?") }
             }
             KuiButton(::submit, Modifier.fillMaxWidth(), size = KuiButtonSize.Large, loading = loading) {
@@ -130,10 +135,10 @@ internal fun SignInScreen(page: Destination, state: ShowcaseState) {
                 KuiButtonText("Email me a sign-in link")
             }
         }
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             KuiText("New to Acme?", color = LocalKuiColors.current.mutedForeground)
             KuiButton(onClick = {}, variant = KuiButtonVariant.Link) { KuiButtonText("Create an account") }

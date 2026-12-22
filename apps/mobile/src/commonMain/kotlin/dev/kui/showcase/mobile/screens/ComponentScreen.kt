@@ -35,6 +35,7 @@ import dev.kui.showcase.mobile.Icon
 import dev.kui.showcase.mobile.Icons
 import dev.kui.showcase.mobile.MaxContentWidth
 import dev.kui.showcase.mobile.Page
+import dev.kui.showcase.mobile.ScrollFieldsClearOfKeyboard
 import dev.kui.showcase.mobile.ShowcaseState
 import kotlinx.coroutines.launch
 
@@ -54,19 +55,21 @@ internal fun ComponentScreen(page: ComponentPage, state: ShowcaseState) {
                 },
             ) { index ->
                 BoxWithConstraints(Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .heightIn(min = maxHeight),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
+                    ScrollFieldsClearOfKeyboard {
                         Column(
-                            modifier = Modifier.widthIn(max = MaxContentWidth).padding(horizontal = 24.dp, vertical = 16.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .heightIn(min = maxHeight),
+                            verticalArrangement = Arrangement.Center,
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            page.examples[index]()
+                            Column(
+                                modifier = Modifier.widthIn(max = MaxContentWidth).padding(horizontal = 24.dp, vertical = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                page.examples[index]()
+                            }
                         }
                     }
                 }

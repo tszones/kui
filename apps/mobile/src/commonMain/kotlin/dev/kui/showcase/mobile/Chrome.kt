@@ -129,7 +129,7 @@ internal fun ScrollingPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Page(title, state, onBack, divider = scroll.value > 0) {
-        ScrollingContent(scroll, content)
+        ScrollFieldsClearOfKeyboard { ScrollingContent(scroll, content) }
     }
 }
 

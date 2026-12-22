@@ -145,7 +145,7 @@ private fun MemberRow(member: Member, onRemove: () -> Unit) {
     ) {
         Avatar(member.name)
         Column(Modifier.weight(1f)) {
-            KuiText(member.name, variant = KuiTextVariant.Label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            KuiText(member.name, variant = KuiTextVariant.Label)
             KuiText(
                 text = member.email,
                 variant = KuiTextVariant.Caption,
