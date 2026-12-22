@@ -3,7 +3,9 @@ package com.tszones.kui
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -17,6 +19,9 @@ import dev.kui.theme.KuiAppearance
 import dev.kui.theme.neutralDarkColors
 import dev.kui.theme.neutralLightColors
 import androidx.compose.ui.graphics.toArgb
+
+/** Android 7 always draws white navigation icons, so they need something dark behind them. */
+private val NavigationBarScrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,7 +44,7 @@ class MainActivity : ComponentActivity() {
                 val bars = if (dark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
-                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    SystemBarStyle.light(Color.TRANSPARENT, NavigationBarScrim)
                 }
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
                 val colors = if (dark) neutralDarkColors() else neutralLightColors()
@@ -47,6 +52,10 @@ class MainActivity : ComponentActivity() {
             }
             BackHandler(enabled = state.canGoBack) { state.back() }
             ShowcaseApp(state)
+        }
+        // Before Android 9 a new window focuses its first text field, which opens the keyboard.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            findViewById<View>(android.R.id.content).isFocusableInTouchMode = true
         }
     }
 }

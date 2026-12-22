@@ -46,7 +46,7 @@ This is v0.1, and the API can still change.
 | --- | --- |
 | Components | Covered by JVM tests |
 | Desktop | Runs in the Showcase app, checked on Linux |
-| Android | Runs in the Android showcase app, checked on an Android 15 (API 35) emulator, not on a physical device |
+| Android | Runs in the Android showcase app, checked on Android 7 (API 24) and Android 15 (API 35) emulators, not on a physical device |
 | iOS | Compiled only, not yet run on a device or simulator |
 | CLI | Tested on Linux with Node 20, 22, and 24 and Bun, not on macOS or Windows |
 
