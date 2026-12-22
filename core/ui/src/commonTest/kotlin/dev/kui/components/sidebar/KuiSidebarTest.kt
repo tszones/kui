@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
@@ -35,7 +37,10 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -49,6 +54,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import dev.kui.TestBack
 import dev.kui.TestWindow
 import dev.kui.components.badge.KuiCountBadge
 import dev.kui.components.button.KuiButton
@@ -56,6 +62,7 @@ import dev.kui.components.button.KuiButtonText
 import dev.kui.drawnColors
 import dev.kui.focusFromKeyboard
 import dev.kui.isCloseTo
+import dev.kui.popupsAreInTheSameWindow
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
@@ -159,6 +166,82 @@ class KuiSidebarTest {
         onNodeWithTag("Inbox").assertContentDescriptionEquals("Inbox", "3 unread").assertIsSelected()
         onNodeWithTag("user").assertContentDescriptionEquals("Maya Chen, maya@example.com")
         onNodeWithTag("header").assertContentDescriptionEquals("Acme")
+    }
+
+    private fun ComposeUiTest.assertTooltip(text: String?) {
+        for (page in pages + "Maya Chen") {
+            onAllNodes(hasText(page) and hasAnyAncestor(isPopup())).assertCountEquals(if (page == text) 1 else 0)
+        }
+    }
+
+    @Test
+    fun aCollapsedItemShowsItsNameToTheMouseAndTheKeyboard() = runComposeUiTest {
+        var collapsed by mutableStateOf(true)
+        setSidebar { Mail(collapsed = collapsed, disabled = "Sent") }
+        assertTooltip(null)
+        onNodeWithTag("Drafts").performMouseInput { moveTo(center) }
+        mainClock.advanceTimeBy(600)
+        assertTooltip("Drafts")
+        if (popupsAreInTheSameWindow) {
+            val tooltip = onNode(hasText("Drafts") and hasAnyAncestor(isPopup())).getUnclippedBoundsInRoot()
+            assertTrue(tooltip.left >= bounds("Drafts").right)
+        }
+        onNodeWithTag("Sent").performMouseInput { moveTo(center) }
+        mainClock.advanceTimeBy(600)
+        assertTooltip("Sent")
+        onNodeWithTag("Sent").performMouseInput { moveTo(Offset(400f, 0f)) }
+        mainClock.advanceTimeBy(600)
+        assertTooltip(null)
+
+        onNodeWithTag("Inbox").focusFromKeyboard()
+        assertTooltip("Inbox")
+        press(Key.DirectionDown)
+        assertTooltip("Drafts")
+
+        collapsed = false
+        waitForIdle()
+        assertTooltip(null)
+        press(Key.DirectionUp)
+        onNodeWithTag("Inbox").assertIsFocused()
+        assertTooltip(null)
+    }
+
+    @Test
+    fun aSheetSlidesTheSidebarInFromTheStart() = runComposeUiTest {
+        val back = TestBack()
+        var open by mutableStateOf(false)
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        setContent {
+            back.Provide {
+                TestWindow(direction = direction) {
+                    KuiTheme(KuiAppearance.Light, motion = KuiMotion(0, 0)) {
+                        Box(Modifier.testTag("page").fillMaxSize()) {
+                            KuiSidebarToggle(!open, { open = !it }, Modifier.testTag("toggle"))
+                            KuiSidebarSheet(open, { open = false }, Modifier.testTag("sheet"), title = "Pages") { Mail() }
+                        }
+                    }
+                }
+            }
+        }
+        val page = bounds("page")
+        onNodeWithTag("sidebar").assertDoesNotExist()
+        onNodeWithTag("toggle").focusFromKeyboard()
+        press(Key.Enter)
+        assertEquals(0.dp, bounds("sidebar").left)
+        assertEquals(256.dp, bounds("sidebar").right)
+        onNodeWithTag("sheet")
+            .assertContentDescriptionEquals("Pages")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Pages"))
+        back.press(this)
+        onNodeWithTag("sidebar").assertDoesNotExist()
+        onNodeWithTag("toggle").assertIsFocused()
+
+        direction = LayoutDirection.Rtl
+        open = true
+        waitForIdle()
+        assertEquals(page.right, bounds("sidebar").right)
+        back.press(this)
+        onNodeWithTag("sidebar").assertDoesNotExist()
     }
 
     @Test

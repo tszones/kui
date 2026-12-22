@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
@@ -59,6 +60,7 @@ import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.components.iconbutton.LocalKuiIconButtonContentColor
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
+import dev.kui.theme.KuiColors
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
@@ -102,8 +104,11 @@ internal val LocalSidebarLayout = compositionLocalOf<SidebarLayout?> { null }
  * }
  * ```
  *
- * [collapsed] leaves only the icons. They stay where they are while the width changes. Labels
- * are still read by accessibility services.
+ * [collapsed] leaves only the icons. They stay where they are while the width changes. A tooltip
+ * shows the label of the item under the mouse, with keyboard focus, or under a finger that rests on
+ * it. Accessibility services still read all labels.
+ *
+ * In a window that has no space for it, put it in a [KuiSidebarSheet].
  *
  * Fills the height. [header] and [footer] stay in place, and [content] scrolls between them. The
  * background reaches behind the system bars and a camera cutout, and the content stays clear of
@@ -147,7 +152,7 @@ fun KuiSidebar(
         Column(
             modifier = modifier
                 .semantics { isTraversalGroup = true }
-                .background(colors.muted.copy(alpha = colors.muted.alpha * 0.5f).compositeOver(colors.background))
+                .background(colors.sidebar)
                 .drawWithContent {
                     drawContent()
                     val line = 1.dp.roundToPx().toFloat()
@@ -190,6 +195,10 @@ fun KuiSidebar(
         }
     }
 }
+
+/** The background, also behind the system bars. */
+internal val KuiColors.sidebar: Color
+    get() = muted.copy(alpha = muted.alpha * 0.5f).compositeOver(background)
 
 private val FocusDirection.isVertical: Boolean
     get() = this == FocusDirection.Up || this == FocusDirection.Down

@@ -35,6 +35,7 @@ import dev.kui.components.icon.Settings
 import dev.kui.components.sidebar.KuiSidebar
 import dev.kui.components.sidebar.KuiSidebarGroup
 import dev.kui.components.sidebar.KuiSidebarItem
+import dev.kui.components.sidebar.KuiSidebarSheet
 import dev.kui.components.sidebar.KuiSidebarToggle
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
@@ -112,6 +113,40 @@ fun SidebarCollapsed() {
                 }
                 KuiSidebarItem(selected = false, onClick = {}, label = "Settings", enabled = false) {
                     KuiIcon(KuiIcons.Settings, contentDescription = null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SidebarInSheet() {
+    var open by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf("Inbox") }
+
+    Box(Modifier.fillMaxWidth().height(320.dp).windowFrame()) {
+        KuiTopBar(leading = { KuiSidebarToggle(collapsed = !open, onCollapsedChange = { open = !it }) }) {
+            KuiTopBarTitle(page)
+        }
+        KuiSidebarSheet(open = open, onDismissRequest = { open = false }) {
+            KuiSidebar(header = { KuiSidebarItem("Postbox", description = "Team plan") { Avatar("Postbox") } }) {
+                KuiSidebarGroup {
+                    listOf(
+                        "Inbox" to KuiIcons.Inbox,
+                        "Drafts" to KuiIcons.Pencil,
+                        "Archive" to KuiIcons.Archive,
+                    ).forEach { (name, icon) ->
+                        KuiSidebarItem(
+                            selected = page == name,
+                            onClick = {
+                                page = name
+                                open = false
+                            },
+                            label = name,
+                        ) {
+                            KuiIcon(icon, contentDescription = null)
+                        }
+                    }
                 }
             }
         }

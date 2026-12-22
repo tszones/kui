@@ -57,19 +57,33 @@ For an app that also runs on phones, use a [Scaffold](/docs/components/scaffold)
 
 ### Collapsed
 
-A collapsed sidebar shows icons only. They stay in place while the width changes, and a badge moves to the corner of its icon. A screen reader still reads the labels. There are no tooltips yet, so choose icons that can be told apart.
+A collapsed sidebar shows icons only. They stay in place while the width changes, and a badge moves to the corner of its icon. A [tooltip](/docs/components/tooltip) shows the label of an item when the mouse rests on it, the keyboard reaches it, or a finger holds it. A screen reader still reads all labels.
 
 `KuiSidebarToggle` is a button for the state. It can be anywhere, for example in a [Top Bar](/docs/components/top-bar).
 
-### In a drawer
+### In a narrow window
 
-There is no drawer. To slide the sidebar in over a narrow window, put `KuiSidebar` in a panel of your own.
+`KuiSidebarSheet` slides the sidebar in from the start of the window, over a scrim. Escape, the back action, and a click beside it call `onDismissRequest`. A click on a page does not close it, so set `open` to `false` there too.
+
+```kotlin
+KuiSidebarSheet(open = open, onDismissRequest = { open = false }) {
+    KuiSidebar { … }
+}
+```
+
+`KuiSidebarToggle` works as the button for it: pass `collapsed = !open`.
 
 ## Examples
 
 ### Icons only
 
 <ComponentPreview name="SidebarCollapsed" />
+
+### Sliding in
+
+Click the button in the top bar.
+
+<ComponentPreview name="SidebarInSheet" />
 
 ## Keyboard
 
@@ -79,6 +93,8 @@ There is no drawer. To slide the sidebar in over a narrow window, put `KuiSideba
 | Home, End | Moves to the first or the last item. |
 | Tab, Shift+Tab | Moves to the next or previous item, and out of the sidebar. |
 | Enter, Space | Opens the focused item. |
+
+A slid-in sidebar keeps the focus until it closes, and Escape closes it.
 
 Moving the focus does not open a page. There is no shortcut for collapsing, because it could clash with one of your app. shadcn/ui uses Ctrl+B.
 
@@ -117,6 +133,16 @@ Moving the focus does not open a page. There is no shortcut for collapsing, beca
 | `badge` | `(@Composable () -> Unit)?` | `null` | Usually a `KuiCountBadge`. |
 | `icon` | `@Composable () -> Unit` | Required | 16 to 20dp, or an avatar of up to 32dp. |
 
+### KuiSidebarSheet
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the sidebar is shown. |
+| `onDismissRequest` | `() -> Unit` | Required | Called when it should close. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the panel. |
+| `title` | `String` | `"Navigation"` | What a screen reader says when it opens. Translate it with your app. |
+| `content` | `@Composable () -> Unit` | Required | A `KuiSidebar`. |
+
 ### KuiSidebarToggle
 
 | Parameter | Type | Default | Description |
@@ -129,6 +155,10 @@ Moving the focus does not open a page. There is no shortcut for collapsing, beca
 ## Platforms
 
 On a tablet, the background reaches behind the system bars and a camera cutout, and the items stay clear of them. Items are 36dp high, and 40dp with [touch sizes](/docs/theming#touch-sizes).
+
+## Known limitations
+
+- A slid-in sidebar does not follow a finger. Close it with a click beside it, the back action, or Escape.
 
 ## Source
 

@@ -1,9 +1,9 @@
 {
   "name": "sidebar",
   "title": "Sidebar",
-  "description": "Side navigation for tablets and desktop with groups, header, and footer. Collapses to icons.",
+  "description": "Side navigation for tablets and desktop with groups, header, and footer. Collapses to icons with tooltips, or slides in over a narrow window.",
   "type": "registry:ui",
-  "minCompose": "1.8.0",
+  "minCompose": "1.10.0",
   "category": "navigation",
   "dependencies": [
     "org.jetbrains.compose.runtime:runtime",
@@ -15,7 +15,11 @@
     "theme",
     "text",
     "icon-button",
-    "badge"
+    "badge",
+    "modal",
+    "overlay",
+    "sheet",
+    "tooltip"
   ],
   "platforms": [
     "android",
@@ -44,6 +48,11 @@
     {
       "path": "components/sidebar/files/KuiSidebarItem.kt",
       "target": "ui/components/sidebar/KuiSidebarItem.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/sidebar/files/KuiSidebarSheet.kt",
+      "target": "ui/components/sidebar/KuiSidebarSheet.kt",
       "type": "registry:file"
     }
   ]
