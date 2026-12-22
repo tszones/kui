@@ -42,6 +42,8 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
     requestFocus()
 }
 
+actual val measuresEveryColor: Boolean = false
+
 actual val shortcutKey: Key = Key.CtrlLeft
 
 actual val popupsAreInTheSameWindow: Boolean = false

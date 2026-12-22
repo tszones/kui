@@ -55,6 +55,7 @@ import dev.kui.theme.neutralDarkColors
 import dev.kui.theme.neutralHighContrastDarkColors
 import dev.kui.theme.neutralHighContrastLightColors
 import dev.kui.theme.neutralLightColors
+import dev.kui.toMeasure
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -72,11 +73,11 @@ class KuiStateContrastTest {
 
     private class Case(val name: String, val colors: KuiColors, val surface: Color, val control: @Composable (Modifier) -> Unit)
 
-    /** Every control on every surface of every palette. */
+    /** Every control on every surface of every palette. On a device, every control on one surface. */
     private fun cases(controls: Map<String, @Composable (Modifier) -> Unit>): List<Case> =
-        palettes.flatMap { (palette, colors) ->
+        palettes.entries.toMeasure().flatMap { (palette, colors) ->
             val surfaces = mapOf("background" to colors.background, "card" to colors.card, "muted" to colors.muted)
-            surfaces.flatMap { (surface, color) ->
+            surfaces.entries.toMeasure().flatMap { (surface, color) ->
                 controls.map { (control, content) -> Case("$control on $palette/$surface", colors, color, content) }
             }
         }

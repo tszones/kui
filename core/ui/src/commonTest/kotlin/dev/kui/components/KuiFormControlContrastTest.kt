@@ -6,10 +6,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -33,6 +38,7 @@ import dev.kui.theme.neutralDarkColors
 import dev.kui.theme.neutralHighContrastDarkColors
 import dev.kui.theme.neutralHighContrastLightColors
 import dev.kui.theme.neutralLightColors
+import dev.kui.toMeasure
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -41,42 +47,56 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiFormControlContrastTest {
 
-    /**
-     * One color per dp on the horizontal line through the middle of the control, drawn at 4x
-     * density so that antialiasing does not dilute the 1dp borders.
-     */
-    private fun middleLine(
-        appearance: KuiAppearance,
-        surface: Color,
-        highContrast: Boolean = false,
-        control: @Composable () -> Unit,
-    ): List<Color> {
-        var line = emptyList<Color>()
-        runComposeUiTest {
-            setContent {
+    /** Shows one control after the other in one window. A window for each would take minutes on a device. */
+    private class Window(private val test: ComposeUiTest) {
+        private var shown by mutableStateOf<@Composable () -> Unit>({})
+
+        init {
+            test.setContent {
                 CompositionLocalProvider(LocalDensity provides Density(4f)) {
-                    KuiTheme(appearance = appearance, highContrast = highContrast) {
-                        Box(Modifier.testTag("surface").background(surface).padding(8.dp)) {
-                            control()
-                        }
+                    key(shown) { shown() }
+                }
+            }
+        }
+
+        /**
+         * One color per dp on the horizontal line through the middle of the control, drawn at 4x
+         * density so that antialiasing does not dilute the 1dp borders.
+         */
+        fun middleLine(
+            appearance: KuiAppearance,
+            surface: Color,
+            highContrast: Boolean = false,
+            control: @Composable () -> Unit,
+        ): List<Color> {
+            shown = {
+                KuiTheme(appearance = appearance, highContrast = highContrast) {
+                    Box(Modifier.testTag("surface").background(surface).padding(8.dp)) {
+                        control()
                     }
                 }
             }
-            val rows = onNodeWithTag("surface").drawnColors()
-            line = rows[rows.size / 2]
+            test.waitForIdle()
+            val rows = test.onNodeWithTag("surface").drawnColors()
+            return rows[rows.size / 2]
         }
-        return line
     }
 
-    private fun forEachSurface(check: (KuiAppearance, String, Color) -> Unit) {
-        val light = neutralLightColors()
-        val dark = neutralDarkColors()
-        check(KuiAppearance.Light, "background", light.background)
-        check(KuiAppearance.Light, "card", light.card)
-        check(KuiAppearance.Light, "muted", light.muted)
-        check(KuiAppearance.Dark, "background", dark.background)
-        check(KuiAppearance.Dark, "card", dark.card)
-        check(KuiAppearance.Dark, "muted", dark.muted)
+    private class Surface(val appearance: KuiAppearance, val name: String, val color: Color)
+
+    private fun forEachSurface(check: Window.(KuiAppearance, String, Color) -> Unit) {
+        val surfaces = mapOf(KuiAppearance.Light to neutralLightColors(), KuiAppearance.Dark to neutralDarkColors())
+            .flatMap { (appearance, colors) ->
+                listOf(
+                    Surface(appearance, "background", colors.background),
+                    Surface(appearance, "card", colors.card),
+                    Surface(appearance, "muted", colors.muted),
+                )
+            }
+        runComposeUiTest {
+            val window = Window(this)
+            surfaces.toMeasure().forEach { window.check(it.appearance, it.name, it.color) }
+        }
     }
 
     private fun report(name: String, ratio: Float) {
@@ -130,19 +150,20 @@ class KuiFormControlContrastTest {
      * in the normal themes. In the high contrast themes it has to be a visible line.
      */
     @Test
-    fun outlineButtonBordersStandOutInHighContrast() {
+    fun outlineButtonBordersStandOutInHighContrast() = runComposeUiTest {
+        val window = Window(this)
         val palettes = mapOf(
             KuiAppearance.Light to neutralHighContrastLightColors(),
             KuiAppearance.Dark to neutralHighContrastDarkColors(),
         )
-        for ((appearance, colors) in palettes) {
+        for ((appearance, colors) in palettes.entries.toMeasure()) {
             val surfaces = mapOf("background" to colors.background, "card" to colors.card, "muted" to colors.muted)
-            for ((name, surface) in surfaces) {
-                val button = middleLine(appearance, surface, highContrast = true) {
+            for ((name, surface) in surfaces.entries.toMeasure()) {
+                val button = window.middleLine(appearance, surface, highContrast = true) {
                     KuiButton({}, variant = KuiButtonVariant.Outline) { Box(Modifier.width(20.dp)) }
                 }
                 report("high contrast outline button $appearance/$name", contrast(button[8], surface))
-                val iconButton = middleLine(appearance, surface, highContrast = true) {
+                val iconButton = window.middleLine(appearance, surface, highContrast = true) {
                     KuiIconButton("Name", {}, variant = KuiIconButtonVariant.Outline) {}
                 }
                 report("high contrast outline icon button $appearance/$name", contrast(iconButton[8], surface))
