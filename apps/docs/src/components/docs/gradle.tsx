@@ -105,7 +105,7 @@ export function SupportedVersions() {
         )}{" "}
         On Android, Compose itself decides which <code>compileSdk</code> and Android Gradle Plugin you need:
       </p>
-      <ScrollTable>
+      <ScrollTable className="kui-table-facts">
         <thead>
           <tr>
             <th>Compose</th>

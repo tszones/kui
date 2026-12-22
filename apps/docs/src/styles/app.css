@@ -322,7 +322,11 @@
   width: 100%;
   margin: 0;
   border: 0;
-  border-collapse: collapse;
+  /* Collapsed borders would not move with the first column. */
+  border-collapse: separate;
+  border-spacing: 0;
+  /* Nothing sticks inside a table that clips. The frame around it cuts the corners. */
+  overflow: visible;
   background: transparent;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -341,31 +345,56 @@
     color: var(--muted-foreground);
   }
 
-  & tbody tr {
+  & tbody :where(th, td) {
     border-top: 1px solid var(--border);
+  }
+
+  /* The first column says what a row is about, so it stays in view while the others scroll. */
+  & :where(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+
+  & td:first-child {
+    background: var(--background);
+  }
+
+  [data-scrolled] > & :where(th, td):first-child {
+    box-shadow: 1px 0 0 var(--border);
+  }
+
+  /* Many columns need the space between them. */
+  &:has(th:nth-child(6)) {
+    & :where(th, td):not(:first-child) {
+      padding-left: 0.5rem;
+    }
+
+    & :where(th, td):not(:last-child) {
+      padding-right: 0.5rem;
+    }
   }
 
   & code {
     background: none !important;
     padding: 0 !important;
     font-size: 0.8125rem !important;
-    white-space: nowrap;
     overflow-wrap: normal;
   }
 
-  /* Long defaults wrap at spaces, dots, and parentheses so the description stays in view. */
-  & td:nth-child(3):not(:last-child) code {
-    white-space: normal;
-  }
-
-  /* So do long types, once there is room for a readable description beside them. */
+  /* Long code wraps between its parts, so that the description stays in view. The names in the first column do so only on a phone. */
   @media (width >= 48rem) {
-    & td:nth-child(2):not(:last-child) code {
-      white-space: normal;
+    & td:first-child code {
+      white-space: nowrap;
+    }
+
+    & td:first-child wbr {
+      display: none;
     }
   }
 
-  & td:last-child {
+  /* The last column is a description, except where a table holds only short facts or has many columns. */
+  &:not(.kui-table-facts, :has(th:nth-child(6))) td:last-child {
     min-width: 10.5rem;
   }
 }

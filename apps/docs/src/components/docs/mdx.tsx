@@ -1,6 +1,6 @@
 import defaultComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import { type ComponentProps, Fragment } from "react";
+import { type ComponentProps, Fragment, use } from "react";
 import { CliSetup, CliStatus, Kui } from "./cli-setup";
 import { CodeBlock, Pre } from "./code-block";
 import { Command } from "./command";
@@ -8,24 +8,42 @@ import { ComponentGrid } from "./component-grid";
 import { ComponentPreview } from "./component-preview";
 import { GradleSetup, SupportedVersions, Versions } from "./gradle";
 import { Installation } from "./installation";
-import { ScrollTable } from "./scroll-table";
+import { InTable, ScrollTable } from "./scroll-table";
 import { ComponentSource } from "./source-files";
 import { ColorTokens, MotionTokens, RadiusTokens, SpacingTokens, TypographyTokens } from "./tokens";
 
 /** Lets names over 24 characters such as `LocalKuiColors.current.card` wrap after a dot or parenthesis, never inside a word. */
 function InlineCode({ children, ...props }: ComponentProps<"code">) {
+  const inTable = use(InTable);
+  if (typeof children !== "string") return <code {...props}>{children}</code>;
+  const parts = inTable ? partsForTable(children) : children.length > 24 ? children.split(/(?<=[.(])(?=\w)/) : [children];
   return (
     <code {...props}>
-      {typeof children === "string" && children.length > 24
-        ? children.split(/(?<=[.(])(?=\w)/).map((part, index) => (
-            <Fragment key={index}>
-              {index > 0 && <wbr />}
-              {part}
-            </Fragment>
-          ))
-        : children}
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && <wbr />}
+          {inTable ? <span className="whitespace-nowrap">{part}</span> : part}
+        </Fragment>
+      ))}
     </code>
   );
+}
+
+const BOUNDARIES = [/(?<= )(?=\S)/, /(?<=[.(/])(?=\w{3})/, /(?<=[a-z\d])(?=[A-Z])/];
+
+/**
+ * A column of a table is as narrow as its longest part, so names over 16 characters are cut: at spaces, or else after dots,
+ * or else before capitals, as in `output` and `Transformation`.
+ */
+function partsForTable(code: string, [boundary, ...weaker] = BOUNDARIES): string[] {
+  if (code.trimEnd().length <= 16 || !boundary) return [code];
+  const parts: string[] = [];
+  for (const part of code.split(boundary).flatMap((piece) => partsForTable(piece, weaker))) {
+    const joined = (parts.at(-1) ?? "") + part;
+    if (parts.length > 0 && joined.trimEnd().length <= 16) parts[parts.length - 1] = joined;
+    else parts.push(part);
+  }
+  return parts;
 }
 
 /** Everything MDX pages can use without importing it. */
