@@ -28,7 +28,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.kui.captureImage
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.dialog.KuiDialog
@@ -509,7 +509,7 @@ class KuiToasterTest {
         toaster.show("Shadow", durationMillis = Int.MAX_VALUE)
         fun shadow(): Float {
             val toast = bounds("Shadow")
-            val page = onNodeWithTag("page").captureToImage().toPixelMap()
+            val page = onNodeWithTag("page").captureImage().toPixelMap()
             val y = with(density) { (toast.bottom + 3.dp).roundToPx() }
             return 1f - page[with(density) { ((toast.left + toast.right) / 2).roundToPx() }, y].red
         }
