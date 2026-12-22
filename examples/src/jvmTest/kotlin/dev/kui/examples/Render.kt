@@ -32,6 +32,8 @@ import dev.kui.components.toast.KuiToaster
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewWindow
 import dev.kui.examples.preview.PreviewedExample
+import dev.kui.examples.preview.PreviewedScreen
+import dev.kui.examples.preview.ScreenSize
 import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
@@ -82,6 +84,24 @@ fun render(
         check(bounds.height < height) { "${example.name} is too tall for the picture" }
         val picture = frame(4).use { it.cut(bounds) }
         return Rendering(picture, scene.describe())
+    }
+}
+
+/** Draws a screen in a window of its own, once it has stopped moving. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun renderScreen(
+    screen: Example,
+    size: ScreenSize,
+    appearance: KuiAppearance = KuiAppearance.Light,
+    density: Density = Density(1f),
+    layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+): Image {
+    val (width, height) = with(density) { size.width.roundToPx() to size.height.roundToPx() }
+    return ImageComposeScene(width, height, density, layoutDirection) {
+        PreviewedScreen(screen, size, appearance, typography)
+    }.use { scene ->
+        repeat(40) { scene.render(it * 16_000_000L).close() }
+        scene.render(40 * 16_000_000L)
     }
 }
 

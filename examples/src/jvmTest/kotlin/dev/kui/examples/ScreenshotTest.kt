@@ -3,6 +3,7 @@ package dev.kui.examples
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.kui.examples.preview.ScreenSize
 import dev.kui.theme.KuiAppearance
 import java.io.File
 import kotlin.math.abs
@@ -21,6 +22,9 @@ import org.jetbrains.skia.Image
  * bottom. An example whose first control opens something is drawn with that open. `./gradlew :examples:recordScreenshots`
  * replaces the sheets.
  *
+ * The sheet of a screen has the phone from left to right in the same four, then the tablet and the desktop, and then
+ * its other states on the phone.
+ *
  * Text comes out slightly different on macOS and Windows, so this runs on Linux only.
  */
 class ScreenshotTest {
@@ -30,7 +34,8 @@ class ScreenshotTest {
     @Test
     fun examplesLookLikeTheirScreenshots() {
         if (System.getProperty("os.name") != "Linux") return println("Skipped: the screenshots were taken on Linux")
-        val sheets = ExampleGroups.flatMap { it.examples }.associate { "${it.name}.png" to sheet(it) }
+        val sheets = ExampleGroups.flatMap { it.examples }.associate { "${it.name}.png" to sheet(it) } +
+            ScreenPreviews.associate { "${it.name}.png" to screenSheet(it) }
         if (System.getProperty("kui.record") == "true") {
             recorded.deleteRecursively()
             sheets.forEach { (name, sheet) -> recorded.resolve(name).write(sheet) }
@@ -59,6 +64,14 @@ class ScreenshotTest {
             return renderOpened(example, Width, appearance, density, direction)?.image ?: render(example, Width, appearance, density, direction).image
         }
         return arrange(listOf(draw(), draw(KuiAppearance.Dark), draw(fontScale = 2f), draw(direction = LayoutDirection.Rtl)), vertically = true)
+    }
+
+    private fun screenSheet(screen: Example): Image {
+        fun draw(size: ScreenSize = ScreenSize.Phone, appearance: KuiAppearance = KuiAppearance.Light, fontScale: Float = 1f, direction: LayoutDirection = LayoutDirection.Ltr) =
+            renderScreen(screen, size, appearance, Density(1f, fontScale), direction)
+        val phones = listOf(draw(), draw(appearance = KuiAppearance.Dark), draw(fontScale = 2f), draw(direction = LayoutDirection.Rtl))
+        val states = ScreenStates.filter { it.name.startsWith("${screen.name}-") }.map { renderScreen(it, ScreenSize.Phone) }
+        return arrange(phones + draw(ScreenSize.Tablet) + draw(ScreenSize.Desktop) + states, vertically = false)
     }
 
     /** Returns what is wrong, or null when no channel of any pixel is off by more than [Tolerance]. */
