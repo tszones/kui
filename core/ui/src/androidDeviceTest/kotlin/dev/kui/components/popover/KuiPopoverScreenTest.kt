@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +35,8 @@ class KuiPopoverScreenTest {
         for (at in listOf(Alignment.TopStart, Alignment.Center, Alignment.BottomEnd)) runComposeUiTest {
             setContent {
                 KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
-                    Box(Modifier.fillMaxSize()) {
+                    // The page is under the system bars on Android 15 and newer, and the card stays clear of them.
+                    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         KuiPopover(open = true, onOpenChange = {}, modifier = Modifier.align(at)) {
                             Box(Modifier.size(80.dp, 40.dp).background(control))
                             KuiPopoverContent { Box(Modifier.size(80.dp, 40.dp).background(content)) }

@@ -3,7 +3,9 @@ package dev.kui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Build
+import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.inspector.WindowInspector
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.Key
@@ -45,5 +47,20 @@ actual val shortcutKey: Key = Key.CtrlLeft
 actual val popupsAreInTheSameWindow: Boolean = false
 
 actual val pressBackKey: (() -> Unit)? = {
+    waitForWindowFocus()
     InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+}
+
+/** After a popup closes, the window below it gets the focus some frames later. A key pressed before that is lost. */
+private fun waitForWindowFocus() {
+    if (Build.VERSION.SDK_INT < 29) return
+    val end = SystemClock.uptimeMillis() + 10_000
+    var focused = false
+    while (!focused) {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            focused = WindowInspector.getGlobalWindowViews().any { it.hasWindowFocus() }
+        }
+        check(focused || SystemClock.uptimeMillis() < end) { "no window of the test has the focus" }
+        if (!focused) Thread.sleep(20)
+    }
 }
