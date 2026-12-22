@@ -929,6 +929,7 @@
       "title": "Item",
       "description": "Row with an icon or avatar, title, description, and a value, control, or arrow. The whole row can be a button, a choice, or a switch. Item groups add a frame and lines.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "layout",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
