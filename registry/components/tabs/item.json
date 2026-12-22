@@ -3,6 +3,7 @@
   "title": "Tabs",
   "description": "Switches between views in the same place. Slides its mark, scrolls when there are many tabs, and follows a pager.",
   "type": "registry:ui",
+  "minCompose": "1.8.0",
   "category": "navigation",
   "dependencies": [
     "org.jetbrains.compose.runtime:runtime",

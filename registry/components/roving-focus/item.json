@@ -3,6 +3,7 @@
   "title": "Roving Focus",
   "description": "Shared base of Tabs and other groups of controls that are one stop for the Tab key, with arrow keys inside.",
   "type": "registry:lib",
+  "minCompose": "1.8.0",
   "dependencies": [
     "org.jetbrains.compose.runtime:runtime",
     "org.jetbrains.compose.foundation:foundation",

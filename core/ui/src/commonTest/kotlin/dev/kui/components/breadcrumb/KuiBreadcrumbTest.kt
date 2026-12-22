@@ -133,12 +133,10 @@ class KuiBreadcrumbTest {
         // The page in the row is not placed, so this is the item of the menu.
         val item = onAllNodesPlaced("Website")
         assertEquals(1, item)
-        onNode(isPopup()).performKeyInput {
-            pressKey(Key.DirectionDown)
-            pressKey(Key.DirectionDown)
-            pressKey(Key.Enter)
+        for (key in listOf(Key.DirectionDown, Key.DirectionDown, Key.Enter)) {
+            onNode(isPopup()).performKeyInput { pressKey(key) }
+            waitForIdle()
         }
-        waitForIdle()
         assertEquals("Website", opened)
     }
 
