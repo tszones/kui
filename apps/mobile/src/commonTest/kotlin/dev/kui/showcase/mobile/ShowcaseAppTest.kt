@@ -22,6 +22,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import dev.kui.components.toast.KuiToaster
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
 import dev.kui.theme.KuiTypography
@@ -111,7 +112,7 @@ class ShowcaseAppTest {
             )
         }
         var example by mutableStateOf<@Composable () -> Unit>({})
-        setContent { KuiTheme(KuiAppearance.Light, typography = typography) { key(example) { example() } } }
+        setContent { KuiTheme(KuiAppearance.Light, typography = typography) { KuiToaster { key(example) { example() } } } }
 
         val texts = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
         Components.forEach { page ->

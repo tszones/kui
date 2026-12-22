@@ -21,11 +21,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.use
+import dev.kui.components.toast.KuiToaster
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewedExample
 import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
+import dev.kui.theme.KuiTheme
 import java.io.File
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
@@ -51,8 +53,10 @@ fun render(
     val height = width * 3
     var bounds = IntRect.Zero
     ImageComposeScene(width, height, density, layoutDirection) {
-        Box(Modifier.background(appearance.background)) {
-            PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+        KuiTheme(appearance, typography = typography) {
+            KuiToaster(Modifier.background(appearance.background)) {
+                PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+            }
         }
     }.use { scene ->
         // Images are not on the Java heap, so without closing them gigabytes pile up before a garbage collection.
@@ -84,8 +88,10 @@ fun renderOpened(
     val window = with(density) { IntRect(0, 0, (maxWidth + PreviewPadding * 2).roundToPx(), 640.dp.roundToPx()) }
     var bounds = IntRect.Zero
     ImageComposeScene(window.width, window.height, density, layoutDirection) {
-        Box(Modifier.fillMaxSize().background(appearance.background)) {
-            PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+        KuiTheme(appearance, typography = typography) {
+            KuiToaster(Modifier.fillMaxSize().background(appearance.background)) {
+                Box { PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }) }
+            }
         }
     }.use { scene ->
         var drawn = 0
