@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kui.components.spinner.KuiSpinner
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.destructiveFill
@@ -62,6 +63,7 @@ fun KuiIconButton(
     val colors = LocalKuiColors.current
     val radius = LocalKuiRadius.current
     val motion = LocalKuiMotion.current
+    val controlSizes = LocalKuiControlSizes.current
 
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -71,9 +73,9 @@ fun KuiIconButton(
     val interactive = enabled && !loading
     val shape = RoundedCornerShape(radius.md)
     val dimension = when (size) {
-        KuiIconButtonSize.Small -> 32.dp
-        KuiIconButtonSize.Medium -> 36.dp
-        KuiIconButtonSize.Large -> 40.dp
+        KuiIconButtonSize.Small -> controlSizes.small
+        KuiIconButtonSize.Medium -> controlSizes.medium
+        KuiIconButtonSize.Large -> controlSizes.large
     }
     val spinnerSize = when (size) {
         KuiIconButtonSize.Small -> 14.dp

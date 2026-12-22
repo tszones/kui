@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldState
@@ -34,9 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import dev.kui.components.text.KuiText
-import dev.kui.components.text.KuiTextVariant
+import androidx.compose.ui.unit.isSpecified
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
@@ -136,10 +137,17 @@ private fun TextFieldState.replaceKeepingCursor(newText: String) = edit {
     replace(prefix, oldText.length - suffix, newText.substring(prefix, newText.length - suffix))
 }
 
-/** Body typography in the theme foreground color. */
+/** Body typography in the theme foreground color, at the size set by the control sizes. */
 @Composable
-internal fun kuiTextFieldTextStyle(): TextStyle =
-    LocalKuiTypography.current.body.copy(color = LocalKuiColors.current.foreground)
+internal fun kuiTextFieldTextStyle(): TextStyle {
+    val body = LocalKuiTypography.current.body
+    val sizes = LocalKuiControlSizes.current
+    return body.copy(
+        color = LocalKuiColors.current.foreground,
+        fontSize = if (sizes.fieldFontSize.isSpecified) sizes.fieldFontSize else body.fontSize,
+        lineHeight = if (sizes.fieldLineHeight.isSpecified) sizes.fieldLineHeight else body.lineHeight,
+    )
+}
 
 /** Provides theme selection colors to the text field in [content]. */
 @Composable
@@ -204,7 +212,7 @@ internal fun KuiTextFieldFrame(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 36.dp)
+            .defaultMinSize(minHeight = LocalKuiControlSizes.current.medium)
             .alpha(if (enabled) 1f else 0.5f)
             .background(colors.background, shape)
             .border(if (showFocus) 2.dp else 1.dp, borderColor, shape)
@@ -217,10 +225,9 @@ internal fun KuiTextFieldFrame(
         }
         Box(modifier = Modifier.weight(1f)) {
             if (placeholder != null && state.text.isEmpty()) {
-                KuiText(
+                BasicText(
                     text = placeholder,
-                    variant = KuiTextVariant.Body,
-                    color = colors.mutedForeground,
+                    style = kuiTextFieldTextStyle().copy(color = colors.mutedForeground),
                     maxLines = if (singleLine) 1 else Int.MAX_VALUE,
                 )
             }

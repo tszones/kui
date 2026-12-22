@@ -7,7 +7,7 @@
     {
       "name": "theme",
       "title": "Theme",
-      "description": "Neutral semantic colors, typography, radius, spacing, motion, and the KuiTheme entry point with Light/Dark CompositionLocals.",
+      "description": "Neutral semantic colors, typography, radius, spacing, motion, control sizes, and the KuiTheme entry point with Light/Dark CompositionLocals.",
       "type": "registry:theme",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -44,6 +44,11 @@
         {
           "path": "theme/files/KuiTypography.kt",
           "target": "ui/theme/KuiTypography.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiControlSizes.kt",
+          "target": "ui/theme/KuiControlSizes.kt",
           "type": "registry:file"
         }
       ]
@@ -341,8 +346,7 @@
         "org.jetbrains.compose.animation:animation"
       ],
       "registryDependencies": [
-        "theme",
-        "text"
+        "theme"
       ],
       "platforms": [
         "android",

@@ -7,21 +7,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiTypography
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class KuiButtonTest {
@@ -117,10 +127,50 @@ class KuiButtonTest {
             }
         }
         KuiButtonSize.entries.filter { it != KuiButtonSize.Icon }.forEach { size ->
-            val layouts = mutableListOf<TextLayoutResult>()
-            onNodeWithText("Continue with email, ${size.name}", useUnmergedTree = true)
-                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
-            assertFalse(layouts.single().didOverflowHeight, "$size cuts off its label")
+            assertFalse(labelLayout("Continue with email, ${size.name}").didOverflowHeight, "$size cuts off its label")
         }
+    }
+
+    private fun ComposeUiTest.labelLayout(text: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single()
+    }
+
+    @Test
+    fun labelTakesItsFontFromTheLabelToken() = runComposeUiTest {
+        val label = TextStyle(
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp,
+        )
+        setContent {
+            KuiTheme(KuiAppearance.Light, typography = KuiTypography(label = label)) {
+                KuiButton(onClick = {}, size = KuiButtonSize.Small) { KuiButtonText("Save") }
+            }
+        }
+        val style = labelLayout("Save").layoutInput.style
+        assertEquals(FontFamily.Monospace, style.fontFamily)
+        assertEquals(FontWeight.Bold, style.fontWeight)
+        assertEquals(1.sp, style.letterSpacing)
+        assertEquals(12.sp, style.fontSize)
+    }
+
+    @Test
+    fun wrappedLabelIsCenteredWithSpaceAboveAndBelow() = runComposeUiTest {
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                KuiButton(onClick = {}, modifier = Modifier.width(120.dp).testTag("button")) {
+                    KuiButtonText("Continue with your email")
+                }
+            }
+        }
+        waitForIdle()
+        val layout = labelLayout("Continue with your email")
+        assertTrue(layout.lineCount > 1)
+        assertEquals(TextAlign.Center, layout.layoutInput.style.textAlign)
+        val button = onNodeWithTag("button").fetchSemanticsNode().size.height
+        assertEquals(with(density) { 8.dp.roundToPx() }, button - layout.size.height)
     }
 }

@@ -79,7 +79,7 @@ fun KuiInput(
  * Use this overload to control the cursor and selection, or to keep the text outside
  * composition. Create the state with `rememberTextFieldState()`.
  *
- * Fills the available width and is at least 36dp tall, like a Medium button. Colors, radius,
+ * Fills the available width and is at least as tall as a Medium button. Colors, radius,
  * spacing, typography, and motion come from [dev.kui.theme.KuiTheme]. A focused field shows a
  * 2dp ring in [dev.kui.theme.KuiColors.ring]. For passwords use [KuiPasswordInput].
  *

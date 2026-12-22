@@ -18,6 +18,7 @@ val LocalKuiRadius = staticCompositionLocalOf { KuiRadius.Default }
 val LocalKuiSpacing = staticCompositionLocalOf { KuiSpacing.Default }
 val LocalKuiMotion = staticCompositionLocalOf { KuiMotion.Default }
 val LocalKuiTypography = staticCompositionLocalOf { KuiTypography.Default }
+val LocalKuiControlSizes = staticCompositionLocalOf { KuiControlSizes.Default }
 
 /**
  * Theme entry point for Kui.
@@ -29,7 +30,8 @@ val LocalKuiTypography = staticCompositionLocalOf { KuiTypography.Default }
  *   [KuiAppearance.System] follows [isSystemInDarkTheme].
  *
  * Radius, spacing, motion, and typography default to the Neutral tokens and can be
- * overridden per subtree through their CompositionLocals.
+ * overridden per subtree through their CompositionLocals. Phone apps can pass
+ * [KuiControlSizes.Touch] as [controlSizes] for larger buttons and text fields.
  */
 @Composable
 fun KuiTheme(
@@ -39,6 +41,7 @@ fun KuiTheme(
     spacing: KuiSpacing = KuiSpacing.Default,
     motion: KuiMotion = KuiMotion.Default,
     typography: KuiTypography = KuiTypography.Default,
+    controlSizes: KuiControlSizes = KuiControlSizes.Default,
     content: @Composable () -> Unit,
 ) {
     val resolvedColors = colors ?: when (appearance) {
@@ -53,6 +56,7 @@ fun KuiTheme(
         LocalKuiSpacing provides spacing,
         LocalKuiMotion provides motion,
         LocalKuiTypography provides typography,
+        LocalKuiControlSizes provides controlSizes,
         content = content,
     )
 }

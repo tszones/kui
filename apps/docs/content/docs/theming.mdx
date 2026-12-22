@@ -45,7 +45,7 @@ Box(Modifier.background(colors.muted)) {
 
 <TypographyTokens />
 
-Use a role through [Text](/docs/components/text), or read the style from `LocalKuiTypography`.
+Use a role through [Text](/docs/components/text), or read the style from `LocalKuiTypography`. Every component takes its font from here, so setting `fontFamily` on the roles changes all of them. A button keeps the text size of its own `size` and takes the font and weight from `label`.
 
 ## Radius
 
@@ -62,6 +62,25 @@ The corners are drawn at four times their size.
 <MotionTokens />
 
 `KuiMotion(fastMillis = 0, baseMillis = 0)` turns animation off, including the [Spinner](/docs/components/spinner) and the [Skeleton](/docs/components/skeleton).
+
+## Touch sizes
+
+Buttons, icon buttons, and text fields start at sizes that suit a mouse. For an app used mainly on phones, switch to the larger set:
+
+```kotlin
+KuiTheme(controlSizes = KuiControlSizes.Touch) {
+    App()
+}
+```
+
+| | `Default` | `Touch` |
+| --- | --- | --- |
+| Small button | 32dp | 36dp |
+| Medium button, text field | 36dp | 40dp |
+| Large button | 40dp | 44dp |
+| Text in fields | From `typography.body`, 14sp | 16sp |
+
+Button labels keep their size. For your own sizes, pass `KuiControlSizes(small = …, medium = …, large = …)`, or start from `KuiControlSizes.Touch.copy(…)`. The Android showcase uses `Touch`.
 
 ## Custom themes
 
@@ -104,4 +123,5 @@ Themes nest. Wrap part of a screen in another `KuiTheme` to change only that sub
 | `spacing` | `KuiSpacing` | `KuiSpacing.Default` |
 | `motion` | `KuiMotion` | `KuiMotion.Default` |
 | `typography` | `KuiTypography` | `KuiTypography.Default` |
+| `controlSizes` | `KuiControlSizes` | `KuiControlSizes.Default` |
 | `content` | `@Composable () -> Unit` | Required |

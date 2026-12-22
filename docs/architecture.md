@@ -20,20 +20,23 @@ core/ui  →  registry  →  kui add  →  the user's project
 
 ## Theme
 
-`KuiTheme(appearance, colors, radius, spacing, motion, typography, content)` provides five CompositionLocals: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, and `KuiTypography`.
+`KuiTheme(appearance, colors, radius, spacing, motion, typography, controlSizes, content)` provides six CompositionLocals: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTypography`, and `KuiControlSizes`.
 
 - Without `colors`, `Light` uses `neutralLightColors()`, `Dark` uses `neutralDarkColors()`, and `System` follows `isSystemInDarkTheme()`. With `colors`, that palette is used as it is.
 - Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
 - `KuiMotion` with both durations at 0 turns animation off, including the spinner and the skeleton.
 
+- `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
+
 ## Components
 
-- `KuiButton` heights are minimums, so a label that wraps at a large system font size is not cut off.
+- `KuiButton` heights are minimums, so a label that wraps at a large system font size is not cut off. Only wrapped labels are centered: centering one line would move it by a fraction of a pixel.
+- The font of a button label comes from `typography.label`. Its size comes from the button size.
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
 - `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
-- `KuiInput` is at least 36dp high, like a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
+- `KuiInput` is at least as high as a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
 - Checkbox, Switch, and RadioButton draw a 2dp focus ring 2dp outside the control. With a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.

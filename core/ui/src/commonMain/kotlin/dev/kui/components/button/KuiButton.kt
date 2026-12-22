@@ -22,7 +22,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -32,17 +34,20 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.kui.components.spinner.KuiSpinner
+import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
+import dev.kui.theme.LocalKuiTypography
 import dev.kui.theme.destructiveFill
 
 /** Content color supplied to [content] inside [KuiButton]. */
@@ -63,7 +68,7 @@ val LocalKuiButtonTextStyle = compositionLocalOf { TextStyle.Default }
  * use [KuiButtonText] or read [LocalKuiButtonContentColor] / [LocalKuiButtonTextStyle]
  * so custom content follows the variant's foreground color.
  *
- * The heights of [KuiButtonSize] are minimums: a label that wraps, for example at a large
+ * Heights come from [dev.kui.theme.KuiControlSizes] and are minimums: a label that wraps, for example at a large
  * system font size, makes the button taller.
  *
  * Only Compose Runtime, Foundation, UI, and Animation are used. No Material dependency.
@@ -91,7 +96,7 @@ fun KuiButton(
     val interactive = enabled && !loading
     val shape = RoundedCornerShape(radius.md)
 
-    val metrics = sizeMetrics(size, variant)
+    val metrics = sizeMetrics(size, variant, LocalKuiControlSizes.current)
     val baseStyle = buttonStyle(
         variant = variant,
         colors = colors,
@@ -122,10 +127,11 @@ fun KuiButton(
         else -> 0.dp
     }
 
-    val textStyle = TextStyle(
+    // The button size sets the text size; the label token supplies the font and weight.
+    val textStyle = LocalKuiTypography.current.label.copy(
         color = contentColor,
         fontSize = metrics.fontSize,
-        fontWeight = FontWeight.Medium,
+        lineHeight = TextUnit.Unspecified,
         textDecoration = if (variant == KuiButtonVariant.Link && hovered && interactive) {
             TextDecoration.Underline
         } else {
@@ -186,18 +192,26 @@ fun KuiButton(
     }
 }
 
-/** Minimal label for [KuiButton], aligned with the button's content color and typography. */
+/**
+ * Minimal label for [KuiButton], aligned with the button's content color and typography.
+ * A label that wraps is centered.
+ */
 @Composable
 fun KuiButtonText(
     text: String,
     modifier: Modifier = Modifier,
 ) {
+    val style = LocalKuiButtonTextStyle.current
+    var wrapped by remember { mutableStateOf(false) }
     BasicText(
         text = text,
         modifier = modifier,
-        style = LocalKuiButtonTextStyle.current.copy(
+        style = style.copy(
             color = LocalKuiButtonContentColor.current,
+            // Centering one line would move it by a fraction of a pixel and change how it renders.
+            textAlign = if (wrapped) TextAlign.Center else style.textAlign,
         ),
+        onTextLayout = { wrapped = it.lineCount > 1 },
     )
 }
 
@@ -215,44 +229,44 @@ private data class ButtonStyle(
     val borderWidth: Dp,
 )
 
-private fun sizeMetrics(size: KuiButtonSize, variant: KuiButtonVariant): ButtonMetrics {
+private fun sizeMetrics(
+    size: KuiButtonSize,
+    variant: KuiButtonVariant,
+    controlSizes: KuiControlSizes,
+): ButtonMetrics {
+    val fontSize = if (size == KuiButtonSize.Small) 12.sp else 14.sp
     if (variant == KuiButtonVariant.Link) {
         return ButtonMetrics(
             sizeModifier = Modifier.wrapContentHeight(),
             horizontalPadding = 0.dp,
             verticalPadding = 4.dp,
-            fontSize = when (size) {
-                KuiButtonSize.Small -> 12.sp
-                KuiButtonSize.Medium -> 14.sp
-                KuiButtonSize.Large -> 14.sp
-                KuiButtonSize.Icon -> 14.sp
-            },
+            fontSize = fontSize,
         )
     }
     return when (size) {
         KuiButtonSize.Small -> ButtonMetrics(
-            sizeModifier = Modifier.heightIn(min = 32.dp),
+            sizeModifier = Modifier.heightIn(min = controlSizes.small),
             horizontalPadding = 12.dp,
-            verticalPadding = 0.dp,
-            fontSize = 12.sp,
+            verticalPadding = 4.dp,
+            fontSize = fontSize,
         )
         KuiButtonSize.Medium -> ButtonMetrics(
-            sizeModifier = Modifier.heightIn(min = 36.dp),
+            sizeModifier = Modifier.heightIn(min = controlSizes.medium),
             horizontalPadding = 16.dp,
-            verticalPadding = 0.dp,
-            fontSize = 14.sp,
+            verticalPadding = 4.dp,
+            fontSize = fontSize,
         )
         KuiButtonSize.Large -> ButtonMetrics(
-            sizeModifier = Modifier.heightIn(min = 40.dp),
+            sizeModifier = Modifier.heightIn(min = controlSizes.large),
             horizontalPadding = 24.dp,
-            verticalPadding = 0.dp,
-            fontSize = 14.sp,
+            verticalPadding = 4.dp,
+            fontSize = fontSize,
         )
         KuiButtonSize.Icon -> ButtonMetrics(
-            sizeModifier = Modifier.size(36.dp),
+            sizeModifier = Modifier.size(controlSizes.medium),
             horizontalPadding = 0.dp,
             verticalPadding = 0.dp,
-            fontSize = 14.sp,
+            fontSize = fontSize,
         )
     }
 }
