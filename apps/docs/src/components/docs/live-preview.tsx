@@ -75,8 +75,9 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
       if (removed.current || !host.current) return;
       app.setDark(document.documentElement.classList.contains("dark"));
       app.mount(host.current, example.name, () => {
-        // Keyboard users pressed Tab once to get here; the example takes over from the button.
-        if (host.current && document.activeElement === button.current) app.focus(host.current);
+        // Keyboard users pressed Tab once to get here; the example takes over from the button. After a click or a tap it does not,
+        // because its first control would get a focus ring that nobody asked for.
+        if (host.current && button.current?.matches(":focus-visible")) app.focus(host.current);
         setState("live");
       });
     } catch (error) {
