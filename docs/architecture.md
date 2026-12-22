@@ -86,6 +86,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiCollapsible` answers a parent that asks for its height (`IntrinsicSize`) with the height of the moment, and remembers the height of the content. The parent then allows no more than the answer, which would keep a closed one closed.
 - What is closed is not composed, so neither the Tab key nor a screen reader can find it. A `SaveableStateHolder` keeps its `rememberSaveable`.
 - `KuiBreadcrumb` decides while measuring which pages fit. Pages that do not fit stay composed but are not placed, so they come back in the same frame when there is room. Neither the Tab key nor a screen reader finds them; the menu lists them.
+- `KuiPagination` always shows as many places, all as wide as the last page, so the buttons stay under the pointer. Each page has a `key`, so the focus follows a page to another place.
 
 ### Window
 

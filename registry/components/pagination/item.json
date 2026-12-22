@@ -1,0 +1,34 @@
+{
+  "name": "pagination",
+  "title": "Pagination",
+  "description": "Goes through a list in pages, with numbers where there is room and \"Page 3 of 20\" where there is not.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var pageNumber by remember { mutableStateOf(0) }",
+    "KuiPagination(page = pageNumber, pageCount = 20, onPageChange = { pageNumber = it })"
+  ],
+  "files": [
+    {
+      "path": "components/pagination/files/KuiPagination.kt",
+      "target": "ui/components/pagination/KuiPagination.kt",
+      "type": "registry:file"
+    }
+  ]
+}
