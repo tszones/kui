@@ -124,7 +124,10 @@ OutlinedTextField(
 And after. The label and the help are a [Field](/docs/components/field) around the input, and the input is a single line by itself:
 
 ```kotlin
-KuiField("Panel URL", description = "Include the webBasePath if your admin set one") { field ->
+KuiField(
+    label = "Panel URL",
+    description = "Include the webBasePath if your admin set one",
+) { field ->
     KuiInput(
         value = state.url,
         onValueChange = vm::setUrl,
@@ -177,9 +180,15 @@ When only your theme and the frame of the app are left:
        content: @Composable () -> Unit,
    ) {
        val colors = if (darkTheme) {
-           neutralDarkColors().copy(primary = PrimaryDark, primaryForeground = OnPrimaryDark)
+           neutralDarkColors().copy(
+               primary = PrimaryDark,
+               primaryForeground = OnPrimaryDark,
+           )
        } else {
-           neutralLightColors().copy(primary = Primary, primaryForeground = OnPrimary)
+           neutralLightColors().copy(
+               primary = Primary,
+               primaryForeground = OnPrimary,
+           )
        }
        KuiTheme(colors = colors, controlSizes = KuiControlSizes.Touch) {
            Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
