@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -62,6 +62,9 @@ val LocalKuiButtonTextStyle = compositionLocalOf { TextStyle.Default }
  * itself busy for accessibility services. [content] is rendered inside the button;
  * use [KuiButtonText] or read [LocalKuiButtonContentColor] / [LocalKuiButtonTextStyle]
  * so custom content follows the variant's foreground color.
+ *
+ * The heights of [KuiButtonSize] are minimums: a label that wraps, for example at a large
+ * system font size, makes the button taller.
  *
  * Only Compose Runtime, Foundation, UI, and Animation are used. No Material dependency.
  */
@@ -228,19 +231,19 @@ private fun sizeMetrics(size: KuiButtonSize, variant: KuiButtonVariant): ButtonM
     }
     return when (size) {
         KuiButtonSize.Small -> ButtonMetrics(
-            sizeModifier = Modifier.height(32.dp),
+            sizeModifier = Modifier.heightIn(min = 32.dp),
             horizontalPadding = 12.dp,
             verticalPadding = 0.dp,
             fontSize = 12.sp,
         )
         KuiButtonSize.Medium -> ButtonMetrics(
-            sizeModifier = Modifier.height(36.dp),
+            sizeModifier = Modifier.heightIn(min = 36.dp),
             horizontalPadding = 16.dp,
             verticalPadding = 0.dp,
             fontSize = 14.sp,
         )
         KuiButtonSize.Large -> ButtonMetrics(
-            sizeModifier = Modifier.height(40.dp),
+            sizeModifier = Modifier.heightIn(min = 40.dp),
             horizontalPadding = 24.dp,
             verticalPadding = 0.dp,
             fontSize = 14.sp,
