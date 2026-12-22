@@ -300,9 +300,7 @@ async function runAdd(options: Options): Promise<void> {
   const desktopItems = items.filter((item) => item.sourceSet === "desktop");
   const desktopDir = desktopItems.length > 0 ? desktopSourceDir(config, module, desktopItems) : undefined;
   const records = readRecords(projectRoot);
-  const entries = planInstall(projectRoot, config, mapping, items, desktopDir, (item, target) =>
-    names.includes(item) ? undefined : records.items.get(item)?.files.get(target),
-  );
+  const entries = planInstall(projectRoot, config, mapping, items, desktopDir, (item, target) => records.items.get(item)?.files.get(target), names);
   // An SVG file of the user has no newer version to look for.
   const recorded = entries.filter(({ item }) => !ownIcons.some(({ name }) => name === item));
   const newRecords = recordChanges(projectRoot, recordsAfterAdd(records, recorded, source.index.version));
@@ -332,23 +330,24 @@ async function runAdd(options: Options): Promise<void> {
   console.log(
     `${dryRun ? "Dry run: " : ""}Installing ${names.join(", ")} (${items.map((item) => item.name).join(" -> ")})`,
   );
-  const counts = { write: 0, skip: 0, kept: 0, conflict: 0 };
+  const counts = { write: 0, skip: 0, kept: 0, older: 0, conflict: 0 };
   for (const { status } of entries) counts[status] += 1;
   if (dryRun) {
     if (mapping) {
       console.log(`Package: dev.kui.components -> ${mapping.components}`);
       console.log(`Package: dev.kui.theme -> ${mapping.theme}`);
     }
-    const labels = { write: "would write", skip: "skip       ", kept: "keep       ", conflict: "conflict   " };
-    const notes = { write: "", skip: " (identical)", kept: " (changed by you, no newer version)", conflict: " (differs; left unchanged)" };
+    const labels = { write: "would write", skip: "skip       ", kept: "keep       ", older: "older      ", conflict: "conflict   " };
+    const notes = { write: "", skip: " (identical)", kept: " (changed by you, no newer version)", older: " (there is a newer version; left unchanged)", conflict: " (differs; left unchanged)" };
     for (const { status, displayPath, item } of entries) {
       console.log(`  ${labels[status]}  ${displayPath}  [${item}]${notes[status]}`);
     }
-  } else if (counts.write + counts.kept + counts.conflict > 0) {
+  } else if (counts.skip < entries.length) {
     // Identical files only show up in the count.
     const lines = {
       write: (path: string) => `  write     ${path}`,
       kept: (path: string) => `  keep      ${path} (changed by you, no newer version)`,
+      older: (path: string) => `  older     ${path} (there is a newer version; left unchanged)`,
       conflict: (path: string) => `  conflict  ${path} (differs; left unchanged)`,
     };
     const prefixes = new Set([parseConfigDir(config.sourceDir, "sourceDir").join("/"), ...(desktopDir ? [desktopDir] : [])]);
@@ -363,7 +362,7 @@ async function runAdd(options: Options): Promise<void> {
   }
   console.log(
     `${dryRun ? "Dry run complete" : "Done"}: ${counts.write} ${dryRun ? "to write" : "written"}, ` +
-      `${counts.skip} identical, ${counts.kept > 0 ? `${counts.kept} kept, ` : ""}${counts.conflict} conflict(s).${dryRun ? " No files changed." : ""}`,
+      `${counts.skip} identical, ${counts.kept > 0 ? `${counts.kept} kept, ` : ""}${counts.older > 0 ? `${counts.older} older, ` : ""}${counts.conflict} conflict(s).${dryRun ? " No files changed." : ""}`,
   );
 
   const warning = sourceDirWarning(project, config);
@@ -379,11 +378,19 @@ async function runAdd(options: Options): Promise<void> {
     console.log(`\nAdd at the end of ${advice.buildFile}:\n`);
     for (const line of advice.snippet) console.log(`  ${line}`);
   }
+  const itemsWith = (...wanted: string[]) => [...new Set(entries.filter(({ status }) => wanted.includes(status)).map(({ item }) => item))];
+  const update = (updated: string[]) => [runner, "update", ...updated, ...sharedOptions(options).map(quote)].join(" ");
   if (counts.conflict > 0) {
     throw new Error(
       `\nConflict: ${counts.conflict} existing file(s) differ from what would be installed and were not overwritten.\n` +
-        `To get new versions and keep your changes:\n  ${[runner, "update", ...new Set(entries.filter(({ status }) => status === "conflict").map(({ item }) => item)), ...sharedOptions(options).map(quote)].join(" ")}\n` +
+        `To get new versions and keep your changes:\n  ${update(itemsWith("older", "conflict"))}\n` +
         `To take the version of the registry instead, delete your file and run this again:\n  ${rerun("add", options)}`,
+    );
+  }
+  if (counts.older > 0) {
+    throw new Error(
+      `\n${counts.older === 1 ? "A file you already have has" : `${counts.older} files you already have have`} a newer version, which ${names.join(", ")} may need. ` +
+        `To get it:\n  ${update(itemsWith("older"))}`,
     );
   }
   if (dryRun) return;
@@ -415,7 +422,7 @@ function recordsAfterAdd(records: Records, entries: InstallEntry[], version: str
   for (const { item, target, status, sha256 } of entries) {
     const before = records.items.get(item);
     if (!after.has(item)) after.set(item, { version: before?.version || version, files: new Map(before?.files) });
-    if (status === "conflict" || status === "kept") continue;
+    if (status !== "write" && status !== "skip") continue;
     const { files } = after.get(item)!;
     if (files.get(target) !== sha256) after.set(item, { version, files: files.set(target, sha256) });
   }

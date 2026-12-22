@@ -118,6 +118,7 @@ All targets are checked before the first write. New files are staged as `.kui-<u
 - Missing target: written.
 - Same content: skipped, and only counted in the output. CRLF and LF line endings count as the same, because Git for Windows checks files out with CRLF by default.
 - Edited by the user, in an item that only comes along with the requested ones, and the registry has no newer version (`.kui/` says which one it was made from): left untouched, listed as `keep`.
+- As it was installed, with a newer version in the registry: left untouched and listed as `older`. The command exits `1` and names the `update` to run, because the new files may need the newer version.
 - Any other different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
 
 ## Updates

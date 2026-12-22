@@ -99,9 +99,10 @@ This prints every file as a write, a skip, a file of yours to keep, or a conflic
 | Missing | Written |
 | Identical, or only the line endings differ | Skipped |
 | Changed by you, needed by what you add, and without a newer version | Left as it is |
+| An older version that you did not change | Left as it is. The command ends with the `kui update` to run |
 | Changed otherwise | Left as it is and reported as a conflict |
 
-After a conflict, the other missing files are still written and the command exits with `1`, so scripts notice. To get a new version and keep your changes, use [`kui update`](/docs/updating). To take the registry version of a file, delete yours and run `add` again.
+After the last two, the other missing files are still written and the command exits with `1`, so scripts notice. To get a new version and keep your changes, use [`kui update`](/docs/updating). To take the registry version of a file, delete yours and run `add` again.
 
 If writing fails halfway, the files from that run are removed again.
 

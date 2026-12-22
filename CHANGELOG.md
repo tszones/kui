@@ -11,6 +11,7 @@ Each version is also a [release on GitHub](https://github.com/tszones/kui/releas
 - When a component needs a newer Kotlin and the project has a KSP for the old one, the output says that KSP has to follow.
 - *Needed by* names every component you asked for. One that another of them brings along was left out.
 - `add` no longer stops at a component you changed when another one needs it and there is no newer version. Your file stays, and the command succeeds.
+- When a component you already have is only older than what a new one needs, `add` says so and prints the `update` to run. It called that a conflict, as if you had changed the file.
 
 ## 0.6.0
 

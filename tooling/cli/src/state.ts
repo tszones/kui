@@ -18,7 +18,7 @@ import {
   type RegistryItem,
   type RegistrySource,
 } from "./registry";
-import { type PackageMapping, restorePackage, rewritePackage } from "./rewrite";
+import { originalOf, type PackageMapping, rewritePackage } from "./rewrite";
 import { readSource, sha256, type SourceText } from "./text";
 
 /**
@@ -229,18 +229,6 @@ async function inspectFile(
   const edited = !intact && base !== source.text;
   const status = !latest ? "removed" : installed === latest.sha256 ? "changed" : edited ? "both" : "update";
   return state(status, { edited: edited || status === "changed", base, installed });
-}
-
-/** The SHA-256 of what the registry had, if nothing but the package was changed. Otherwise a hash of no use. */
-function originalOf(text: string, mapping: PackageMapping | null, target: string): string {
-  if (!mapping) return sha256(text);
-  const original = restorePackage(text, mapping);
-  try {
-    // Both ways, so that it is the same file and not only a similar one.
-    return rewritePackage(original, mapping, target) === text ? sha256(original) : "";
-  } catch {
-    return "";
-  }
 }
 
 /** The earlier contents of files. Each is loaded once, and only when something needs it. */

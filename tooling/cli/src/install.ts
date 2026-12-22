@@ -14,7 +14,7 @@ import type { KuiConfig } from "./config";
 import { hasConflictMarkers } from "./merge";
 import { inspectDestination, parentIsUnchanged, parseConfigDir, parseTarget } from "./paths";
 import type { RegistryItem } from "./registry";
-import { type PackageMapping, rewritePackage } from "./rewrite";
+import { originalOf, type PackageMapping, rewritePackage } from "./rewrite";
 import { readSource, sha256 } from "./text";
 
 export type InstallEntry = {
@@ -28,8 +28,11 @@ export type InstallEntry = {
   /** Project-relative path with forward slashes, for display. */
   displayPath: string;
   physicalPath: string;
-  /** `kept` is a file that the user edited and that has no newer version. */
-  status: "write" | "skip" | "kept" | "conflict";
+  /**
+   * `kept` is a file that the user edited and that has no newer version. `older` is one that is as it was installed and
+   * has a newer version. Neither they nor a `conflict` are overwritten.
+   */
+  status: "write" | "skip" | "kept" | "older" | "conflict";
 };
 
 /** Where the file of a registry goes, as segments below the project directory. */
@@ -50,8 +53,10 @@ export function planInstall(
   items: RegistryItem[],
   /** Replaces `sourceDir` for items that only exist for the desktop. */
   desktopDir?: string,
-  /** The version that a file was made from, for items that only come along with what the user asked for. */
+  /** The version that a file was made from, if it is known. */
   installedAs: (item: string, target: string) => string | undefined = () => undefined,
+  /** What the user asked for. An edited file in one of these is a conflict, also without a newer version. */
+  requested: string[] = [],
 ): InstallEntry[] {
   const owners = new Map<string, string>();
   const entries: InstallEntry[] = [];
@@ -80,20 +85,32 @@ export function planInstall(
           ? "write"
           : isUnchanged(existing, content)
             ? "skip"
-            : installedAs(item.name, file.target) === version && isEditOf(existing, text)
-              ? "kept"
-              : "conflict";
+            : statusOfOther(existing, text, mapping, file.target, version, installedAs(item.name, file.target), requested.includes(item.name));
       entries.push({ item: item.name, target: file.target, sha256: version, content, displayPath, physicalPath, status });
     }
   }
   return entries;
 }
 
-/** Whether a file that was made from `text` can stay as it is: in the same package, and without an unfinished merge. */
-function isEditOf(existing: Buffer, text: string): boolean {
+function statusOfOther(
+  existing: Buffer,
+  text: string,
+  mapping: PackageMapping | null,
+  target: string,
+  version: string,
+  installed: string | undefined,
+  requested: boolean,
+): "kept" | "older" | "conflict" {
   const source = readSource(existing);
+  if (!installed || !source) return "conflict";
+  if (installed !== version) return originalOf(source.text, mapping, target) === installed ? "older" : "conflict";
+  return !requested && isEditOf(source.text, text) ? "kept" : "conflict";
+}
+
+/** Whether a file that was made from `text` can stay as it is: in the same package, and without an unfinished merge. */
+function isEditOf(existing: string, text: string): boolean {
   const packageOf = (code: string) => code.match(/^package .*$/m)?.[0].trim();
-  return source !== null && !hasConflictMarkers(source.text) && packageOf(source.text) === packageOf(text);
+  return !hasConflictMarkers(existing) && packageOf(existing) === packageOf(text);
 }
 
 /** Line endings do not count: Git for Windows checks files out with CRLF by default. */

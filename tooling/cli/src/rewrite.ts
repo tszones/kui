@@ -1,4 +1,5 @@
 import { parseConfigDir } from "./paths";
+import { sha256 } from "./text";
 
 /** Hard keywords cannot be used as a bare package segment. */
 const kotlinHardKeywords = new Set([
@@ -102,4 +103,16 @@ export function restorePackage(source: string, mapping: PackageMapping): string 
   const alternatives = [...names.keys()].sort((a, b) => b.length - a.length).map((name) => name.replaceAll(".", "\\."));
   const reference = new RegExp(`(?<![\\p{L}\\p{N}_$.\`])(?:${alternatives.join("|")})(?![\\p{L}\\p{N}_])`, "gu");
   return source.replace(reference, (match) => names.get(match)!);
+}
+
+/** The SHA-256 of what the registry had, if nothing but the package was changed. Otherwise a hash of no use. */
+export function originalOf(text: string, mapping: PackageMapping | null, target: string): string {
+  if (!mapping) return sha256(text);
+  const original = restorePackage(text, mapping);
+  try {
+    // Both ways, so that it is the same file and not only a similar one.
+    return rewritePackage(original, mapping, target) === text ? sha256(original) : "";
+  } catch {
+    return "";
+  }
 }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   existsSync,
@@ -223,6 +224,26 @@ describe("kui add", () => {
     const record = join(workdir, ".kui/text.json");
     writeFileSync(record, readFileSync(record, "utf8").replace(/("[^"]*KuiText\.kt": ")[0-9a-f]{64}/, `$1${"0".repeat(64)}`));
     expect(run(["add", "label"]).exitCode).toBe(1);
+  });
+
+  test("a file that is only older is not called a conflict", () => {
+    run(["init"]);
+    run(["add", "text"]);
+    const target = join(workdir, "composeApp/src/commonMain/kotlin/ui/components/text/KuiText.kt");
+    const older = readFileSync(target, "utf8").replace("@Composable", "// As it once was.\n@Composable");
+    writeFileSync(target, older);
+    const record = join(workdir, ".kui/text.json");
+    const sha256 = createHash("sha256").update(older).digest("hex");
+    writeFileSync(record, readFileSync(record, "utf8").replace(/("[^"]*KuiText\.kt": ")[0-9a-f]{64}/, `$1${sha256}`));
+
+    const result = run(["add", "label"]);
+    expect(result.exitCode).toBe(1);
+    expect(result.stdout).toContain("KuiText.kt (there is a newer version; left unchanged)");
+    expect(result.stdout).toContain("1 older, 0 conflict(s)");
+    expect(result.stderr).toContain("A file you already have has a newer version, which label may need. To get it:\n");
+    expect(result.stderr).toMatch(/update text( |$)/m);
+    expect(result.stderr).not.toContain("Conflict");
+    expect(readFileSync(target, "utf8")).toBe(older);
   });
 
   test("a file that only has other line endings is not a conflict", () => {
