@@ -35,6 +35,8 @@ import dev.kui.components.input.KuiPasswordInput
 import dev.kui.components.item.KuiItem
 import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.switch.KuiSwitch
+import dev.kui.components.tabbar.KuiTabBar
+import dev.kui.components.tabbar.KuiTabBarItem
 import dev.kui.components.textarea.KuiTextarea
 import dev.kui.contrast
 import dev.kui.drawnColors
@@ -188,6 +190,7 @@ class KuiStateContrastTest {
             for (state in listOf("off", "selected")) {
                 val selected = state == "selected"
                 put("Item $state") { KuiItem(selected = selected, onClick = {}, modifier = it.width(160.dp)) {} }
+                put("TabBarItem $state") { KuiTabBar(Modifier.width(160.dp)) { KuiTabBarItem(selected, {}, "Tab", it) {} } }
             }
         }
         forEachCase(cases(controls)) { case ->

@@ -15,6 +15,8 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonVariant
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonVariant
+import dev.kui.components.tabbar.KuiTabBar
+import dev.kui.components.tabbar.KuiTabBarItem
 import dev.kui.drawnColors
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
@@ -52,5 +54,6 @@ class KuiHoverTest {
     fun backgroundsFadeInWithoutAFlash() {
         fadesInDirectly("Button") { KuiButton({}, it, variant = KuiButtonVariant.Ghost) { } }
         fadesInDirectly("IconButton") { KuiIconButton("Add", {}, it, variant = KuiIconButtonVariant.Ghost) { } }
+        fadesInDirectly("TabBarItem") { KuiTabBar { KuiTabBarItem(false, {}, "", it) { } } }
     }
 }

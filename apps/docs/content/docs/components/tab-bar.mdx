@@ -1,0 +1,103 @@
+---
+title: TabBar
+description: The main pages of a phone app, at the bottom of the screen.
+---
+
+<ComponentPreview name="TabBarExample" />
+
+## Installation
+
+<Installation name="tab-bar" />
+
+The preview above also uses [Icon](/docs/components/icon).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.badge.KuiCountBadge
+import com.example.app.ui.components.icon.*
+import com.example.app.ui.components.tabbar.KuiTabBar
+import com.example.app.ui.components.tabbar.KuiTabBarItem
+```
+
+```kotlin
+KuiTabBar {
+    KuiTabBarItem(
+        selected = page == Page.Inbox,
+        onClick = { page = Page.Inbox },
+        label = "Inbox",
+        badge = { KuiCountBadge("3", contentDescription = "3 unread") },
+    ) {
+        KuiIcon(KuiIcons.Inbox, contentDescription = null, size = 20.dp)
+    }
+    KuiTabBarItem(page == Page.Settings, onClick = { page = Page.Settings }, label = "Settings") {
+        KuiIcon(KuiIcons.Settings, contentDescription = null, size = 20.dp)
+    }
+}
+```
+
+Use it for three to five pages. You keep the open page. `onClick` is also called for the page that is already open, so you can scroll it to the top.
+
+### Labels
+
+All labels in a bar have the same size. They grow with the system font size as far as the longest one fits on its tab, and do not shrink below 10dp. A label that is still too long ends with an ellipsis, so keep them to one or two short words.
+
+### Icons
+
+Icons are 20 to 24dp, so pass a `size` to [Icon](/docs/components/icon). Its color changes with the selected state. The label already says what the icon shows, so `contentDescription` is `null`.
+
+### Software keyboard
+
+The bar stays at the bottom, behind the keyboard. Above the keyboard, it would take space from the text you are writing, and a tab next to the keys is easy to hit by accident.
+
+## Examples
+
+### Badges
+
+Without a text, the badge is a dot. Describe it, or a screen reader skips it.
+
+<ComponentPreview name="TabBarBadges" />
+
+## Keyboard
+
+| Key | Result |
+| --- | --- |
+| Tab, Shift+Tab | Moves to the next or previous tab. |
+| Left, Right | Moves between the tabs. |
+| Enter, Space | Opens the focused tab. |
+
+Moving the focus does not open a page.
+
+## API Reference
+
+### KuiTabBar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the bar. |
+| `windowInsets` | `WindowInsets` | System bars and cutout, bottom and sides | Space to keep clear. |
+| `content` | `@Composable RowScope.() -> Unit` | Required | One `KuiTabBarItem` per page. |
+
+### KuiTabBarItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Boolean` | Required | Whether this page is open. |
+| `onClick` | `() -> Unit` | Required | Called on click, Enter, or Space, also when the tab is selected. |
+| `label` | `String` | Required | Name of the page. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the tab. |
+| `enabled` | `Boolean` | `true` | Dims the tab and ignores input when false. |
+| `badge` | `(@Composable () -> Unit)?` | `null` | Shown at the corner of the icon. |
+| `icon` | `@Composable () -> Unit` | Required | The icon. |
+
+### KuiCountBadge
+
+See [Badge](/docs/components/badge#kuicountbadge).
+
+## Platforms
+
+The background reaches behind the gesture bar of a phone, and the tabs stay above it. A tab is at least 48dp high.
+
+## Source
+
+<ComponentSource name="tab-bar" />

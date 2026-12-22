@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import dev.kui.components.badge.KuiBadge
 import dev.kui.components.badge.KuiBadgeVariant
+import dev.kui.components.badge.KuiCountBadge
 import dev.kui.components.badge.LocalKuiBadgeContentColor
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
@@ -43,6 +44,19 @@ fun BadgeWithText() {
     ) {
         KuiText("Production", variant = KuiTextVariant.Label)
         KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Healthy") }
+    }
+}
+
+@Composable
+fun BadgeCount() {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        KuiCountBadge("3", contentDescription = "3 unread")
+        KuiCountBadge("99+", variant = KuiBadgeVariant.Destructive, contentDescription = "more than 99 unread")
+        KuiCountBadge("12", variant = KuiBadgeVariant.Secondary, contentDescription = "12 drafts")
+        KuiCountBadge(null, contentDescription = "new activity")
     }
 }
 

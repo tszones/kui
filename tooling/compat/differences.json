@@ -14,5 +14,10 @@
     "test": "KuiLargeTextTest.textFieldsGrowWithTheFontAndKeepSpaceAroundTheText",
     "before": "1.13.0",
     "why": "Only the test: on desktop, TextLayoutResult.isLineEllipsized is always false before 1.13."
+  },
+  {
+    "test": "KuiTabBarTest.aLabelThatNeverFitsEndsInAnEllipsis",
+    "before": "1.13.0",
+    "why": "Only the test: on desktop, TextLayoutResult.isLineEllipsized is always false before 1.13."
   }
 ]

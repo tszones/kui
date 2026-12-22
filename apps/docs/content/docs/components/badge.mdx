@@ -36,6 +36,18 @@ fun BadgeLabel(text: String) {
 
 <ComponentPreview name="BadgeWithText" />
 
+### Counts
+
+`KuiCountBadge` is a small round count for the corner of an icon, for example on a tab of a [TabBar](/docs/components/tab-bar). Without a text, it is a dot.
+
+<ComponentPreview name="BadgeCount" />
+
+A number alone says little to someone who cannot see where it is, so describe it. A dot without a description is skipped by screen readers.
+
+```kotlin
+KuiCountBadge(if (unread > 99) "99+" else "$unread", contentDescription = "$unread unread")
+```
+
 ## API Reference
 
 ### KuiBadge
@@ -45,6 +57,17 @@ fun BadgeLabel(text: String) {
 | `modifier` | `Modifier` | `Modifier` | Applied to the outer container. |
 | `variant` | `KuiBadgeVariant` | `KuiBadgeVariant.Default` | `Default`, `Secondary`, `Outline`, or `Destructive`. |
 | `content` | `@Composable () -> Unit` | Required | The label. |
+
+### KuiCountBadge
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String?` | Required | The count, up to about three characters. `null` or empty draws a dot. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the badge. |
+| `variant` | `KuiBadgeVariant` | `KuiBadgeVariant.Default` | Colors. `Outline` looks like `Secondary`. |
+| `contentDescription` | `String?` | `text` | What a screen reader says instead of the text. |
+
+The text grows with the system font size up to 130%, so that the badge does not hide its icon.
 
 ## Source
 
