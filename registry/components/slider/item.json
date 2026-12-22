@@ -1,0 +1,40 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "description": "Picks a number or a range by dragging along a track, with steps, keys, and right-to-left support.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.contentDescription",
+    "import androidx.compose.ui.semantics.semantics",
+    "var volume by remember { mutableStateOf(50f) }",
+    "KuiSlider(",
+    "    value = volume,",
+    "    onValueChange = { volume = it },",
+    "    modifier = Modifier.semantics { contentDescription = \"Volume\" },",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/slider/files/KuiSlider.kt",
+      "target": "ui/components/slider/KuiSlider.kt",
+      "type": "registry:file"
+    }
+  ]
+}

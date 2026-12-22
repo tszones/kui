@@ -1,0 +1,104 @@
+---
+title: Slider
+description: Picks a number, or a range, by dragging along a track.
+---
+
+<ComponentPreview name="SliderExample" />
+
+## Installation
+
+<Installation name="slider" />
+
+## Usage
+
+<ComponentUsage name="Slider" />
+
+The value goes from 0 to 100 in steps of 1, unless you set `valueRange` and `step`. With `step = 0f` every value is possible.
+
+- A slider is good for a rough choice with an immediate effect. For an exact number use an [Input](/docs/components/input).
+- Name it for screen readers with `Modifier.semantics { contentDescription = "Volume" }`. `valueText` is what they say for a value; without it they say a percentage.
+- `onValueChangeFinished` is called when the thumb or the key is let go, for work that is too much to do for every value.
+- It fills the available width. `Modifier.width` makes it narrower.
+
+## Examples
+
+### Range
+
+The thumbs can meet, but not pass each other.
+
+<ComponentPreview name="SliderRange" />
+
+### Steps
+
+`showSteps` draws a dot at every step, if they are at least 6dp apart. Texts below the track are up to you. The track ends at the edges, and the middle of the thumb stops half a thumb before them.
+
+<ComponentPreview name="SliderSteps" />
+
+### Disabled
+
+<ComponentPreview name="SliderDisabled" />
+
+## Keyboard
+
+| Key | Function |
+| --- | --- |
+| Right, Up | One step more. |
+| Left, Down | One step less. |
+| Page Up, Page Down | Ten steps more or less. |
+| Shift with an arrow key | Ten steps more or less. |
+| Home, End | The smallest or the largest value. |
+| Tab | In a range, moves to the other thumb. |
+
+These are the keys of [Radix Slider](https://www.radix-ui.com/primitives/docs/components/slider#keyboard-interactions). From right to left, Left and Right change places. Without steps, a key moves by a hundredth of the range, and the larger keys by a tenth.
+
+## Pointer
+
+The mouse moves the closest thumb to where it is pressed. A finger moves it when it taps, or as soon as it goes sideways. A finger that goes up or down scrolls the page and leaves the value alone. The whole height of 36dp can be touched, or 40dp with [touch sizes](/docs/theming#touch-sizes).
+
+## Accessibility
+
+Each thumb reports its value, range, and number of steps, and can be changed by accessibility services.
+
+## Platform differences
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+
+## Known limitations
+
+- There is no vertical slider.
+- On Android, a finger that starts at the very edge of the screen goes back instead of dragging. Leave 24dp of space at both sides of the slider.
+- Not tried with a screen reader yet.
+
+## API Reference
+
+### KuiSlider
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `Float` | Required | Where the thumb is. |
+| `onValueChange` | `(Float) -> Unit` | Required | Called with another value while the user drags, taps, or presses a key. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the slider. |
+| `valueRange` | `ClosedFloatingPointRange<Float>` | `0f..100f` | The smallest and the largest value. |
+| `step` | `Float` | `1f` | The distance between two values, or `0f` for no steps. |
+| `showSteps` | `Boolean` | `false` | Draws a dot at every step. |
+| `enabled` | `Boolean` | `true` | A disabled slider is dimmed and cannot be focused or moved. |
+| `valueText` | `((Float) -> String)?` | `null` | What screen readers say for a value. |
+| `onValueChangeFinished` | `(() -> Unit)?` | `null` | Called when the user lets go. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus and presses. |
+
+### KuiRangeSlider
+
+The same parameters without `interactionSource`, and with these differences.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `ClosedFloatingPointRange<Float>` | Required | From the first to the second thumb. |
+| `onValueChange` | `(ClosedFloatingPointRange<Float>) -> Unit` | Required | Called with another range. |
+| `startDescription` | `String` | `"Minimum"` | Name of the first thumb for screen readers. |
+| `endDescription` | `String` | `"Maximum"` | Name of the second thumb. |
+
+## Source
+
+<ComponentSource name="slider" />
