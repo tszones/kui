@@ -9,7 +9,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 ## Parts
 
 - `core/ui`: the Kotlin Multiplatform module where components are developed and tested, in the `dev.kui` package. User projects do not depend on it.
-- `registry/`: the files that are distributed, and `registry.json`. `dependencies` are Gradle modules; `registryDependencies` are other items.
+- `registry/`: the files that are distributed. The theme and each component have an `item.json`, in which `dependencies` are Gradle modules and `registryDependencies` are other items. `registry.json` holds only what they share, so a new component does not touch it.
 - `tooling/sync-registry.ts`: copies `core/ui` into `registry/`, or compares them with `--check`.
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
 - `tooling/icons`: the pinned Lucide icons and what turns them into registry items. See [its README](../tooling/icons/README.md).

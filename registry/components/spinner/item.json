@@ -1,0 +1,32 @@
+{
+  "name": "spinner",
+  "title": "Spinner",
+  "description": "Loading indicator for work of unknown length, with progress semantics. Any size and color; stands still when motion is off.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiSpinner()"
+  ],
+  "files": [
+    {
+      "path": "components/spinner/files/KuiSpinner.kt",
+      "target": "ui/components/spinner/KuiSpinner.kt",
+      "type": "registry:file"
+    }
+  ]
+}

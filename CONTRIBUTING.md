@@ -73,7 +73,7 @@ To try the CLI from source, run `bun <clone>/tooling/cli/src/index.ts` in anothe
 
 ## Add a component
 
-Take a component named `DatePicker`. Everything is a new file except the two places in step 6.
+Take a component named `DatePicker`. Everything is a new file except one line in `README.md`.
 
 1. **Component.** Create `core/ui/src/commonMain/kotlin/dev/kui/components/datepicker/KuiDatePicker.kt`, with tests in `core/ui/src/commonTest`. The directory name has no hyphens.
 2. **Examples.** Create `examples/src/commonMain/kotlin/dev/kui/examples/DatePicker.kt`:
@@ -97,10 +97,11 @@ Take a component named `DatePicker`. Everything is a new file except the two pla
 3. **Screenshots.** Run `./gradlew :examples:recordScreenshots` and look at the new files in `examples/screenshots`.
 4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
 5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.
-6. **Lists.** Add an item to `registry/registry.json`: its files, its Gradle modules in `dependencies`, and the items it builds on in `registryDependencies`. Add the name to the list in `README.md`. In the pull request, the Older Compose run says which `minCompose` to add.
-7. Run `bun run registry:sync`, which creates the copies in `registry`, then `bun run check` and `bun run docs:build`.
+6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, the Older Compose run says which `minCompose` to add.
+7. **README.** Add the name to the list of components in `README.md`.
+8. Run `bun run check` and `bun run docs:build`.
 
-The sidebar, the overview, search, both Showcase apps, and the screenshot test pick the new files up by themselves.
+The sidebar, the overview, search, the registry, both Showcase apps, and the screenshot test pick the new files up by themselves.
 
 ## Screenshots
 

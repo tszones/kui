@@ -18,7 +18,7 @@ You never depend on `core/ui`. The files the CLI writes are the whole product. O
 | Path | Contents |
 | --- | --- |
 | `core/ui` | Component source and tests, in the `dev.kui` package |
-| `registry` | The files that are copied, plus `registry.json` |
+| `registry` | The files that are copied, with an `item.json` for each component |
 | `tooling/build-registry.ts` | Builds the registry into static JSON for hosting |
 | `tooling/cli` | The `kui` command line tool |
 | `tooling/sync-registry.ts` | Keeps `registry` identical to `core/ui` |
@@ -27,9 +27,9 @@ You never depend on `core/ui`. The files the CLI writes are the whole product. O
 
 ## Registry items
 
-Each entry in `registry.json` lists the files to copy, the Gradle modules they need, and the other items they build on:
+The `item.json` of a component lists the files to copy, the Gradle modules they need, and the other items they build on:
 
-```json title="registry/registry.json"
+```json title="registry/components/separator/item.json"
 {
   "name": "separator",
   "title": "Separator",

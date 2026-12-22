@@ -1,0 +1,51 @@
+{
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "16dp checkbox with a high-contrast border, Canvas-drawn check mark, checkbox semantics, Space toggle, focus ring, and disabled state. Can hand its toggle to a parent row.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.interaction.MutableInteractionSource",
+    "import androidx.compose.foundation.layout.Arrangement",
+    "import androidx.compose.foundation.layout.Row",
+    "import androidx.compose.foundation.selection.toggleable",
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Alignment",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.Role",
+    "import androidx.compose.ui.unit.dp",
+    "var checked by remember { mutableStateOf(false) }",
+    "val checkboxSource = remember { MutableInteractionSource() }",
+    "Row(",
+    "    modifier = Modifier.toggleable(checked, checkboxSource, indication = null, role = Role.Checkbox, onValueChange = { checked = it }),",
+    "    horizontalArrangement = Arrangement.spacedBy(8.dp),",
+    "    verticalAlignment = Alignment.CenterVertically,",
+    ") {",
+    "    KuiCheckbox(checked = checked, onCheckedChange = null, interactionSource = checkboxSource)",
+    "    BasicText(\"Remember me\", style = LocalKuiTypography.current.label.copy(color = LocalKuiColors.current.foreground))",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/checkbox/files/KuiCheckbox.kt",
+      "target": "ui/components/checkbox/KuiCheckbox.kt",
+      "type": "registry:file"
+    }
+  ]
+}

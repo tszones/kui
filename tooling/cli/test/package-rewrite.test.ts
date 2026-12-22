@@ -2,14 +2,13 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
+import { readSourceRegistry } from "../src/registry";
 import { createPackageMapping, rewritePackage, validatePackageName } from "../src/rewrite";
 import { item, kui, makeProject, repoRoot, snapshot, sourceDir, writeArtifacts } from "./helpers";
 
 type SourceItem = { name: string; files: { path: string; target: string }[] };
 const registryRoot = join(repoRoot, "registry");
-const registryItems = (
-  JSON.parse(readFileSync(join(registryRoot, "registry.json"), "utf8")) as { items: SourceItem[] }
-).items;
+const registryItems = (readSourceRegistry(registryRoot) as { items: SourceItem[] }).items;
 
 const directories = { componentsDir: "ui/components", themeDir: "ui/theme" };
 const mapping = createPackageMapping({ package: "com.example.app", ...directories });

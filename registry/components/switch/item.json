@@ -1,0 +1,51 @@
+{
+  "name": "switch",
+  "title": "Switch",
+  "description": "36x20dp on/off switch with an animated thumb, switch semantics, Space toggle, focus ring, and disabled state. Can hand its toggle to a parent row.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.interaction.MutableInteractionSource",
+    "import androidx.compose.foundation.layout.Arrangement",
+    "import androidx.compose.foundation.layout.Row",
+    "import androidx.compose.foundation.selection.toggleable",
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Alignment",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.Role",
+    "import androidx.compose.ui.unit.dp",
+    "var enabled by remember { mutableStateOf(false) }",
+    "val switchSource = remember { MutableInteractionSource() }",
+    "Row(",
+    "    modifier = Modifier.toggleable(enabled, switchSource, indication = null, role = Role.Switch, onValueChange = { enabled = it }),",
+    "    horizontalArrangement = Arrangement.spacedBy(8.dp),",
+    "    verticalAlignment = Alignment.CenterVertically,",
+    ") {",
+    "    KuiSwitch(checked = enabled, onCheckedChange = null, interactionSource = switchSource)",
+    "    BasicText(\"Airplane mode\", style = LocalKuiTypography.current.label.copy(color = LocalKuiColors.current.foreground))",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/switch/files/KuiSwitch.kt",
+      "target": "ui/components/switch/KuiSwitch.kt",
+      "type": "registry:file"
+    }
+  ]
+}

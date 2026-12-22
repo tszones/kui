@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { hasControlCharacter, isInside, parseTarget } from "./paths";
 import { suggestIcons, suggestNames } from "./suggest";
 
@@ -450,6 +450,16 @@ function withSourceDefaults(value: unknown): unknown {
   };
 }
 
+/** `registry.json` with its items: a list in the file itself, or else `theme/item.json` and every `components/<name>/item.json`. */
+export function readSourceRegistry(root: string): unknown {
+  const head = asRecord(readLocalJson(join(root, "registry.json")), join(root, "registry.json"));
+  if ("items" in head) return head;
+  const components = join(root, "components");
+  const names = existsSync(components) ? readdirSync(components).sort() : [];
+  const paths = [join(root, "theme/item.json"), ...names.map((name) => join(components, name, "item.json"))];
+  return { ...head, items: paths.filter((path) => existsSync(path)).map(readLocalJson) };
+}
+
 export async function openRegistry(base: string, allowHttp: boolean): Promise<RegistrySource> {
   if (isRemote(base)) {
     const url = `${base}/index.json`;
@@ -463,7 +473,7 @@ export async function openRegistry(base: string, allowHttp: boolean): Promise<Re
   }
   const source = resolve(base, "registry.json");
   if (existsSync(source)) {
-    const raw = withSourceDefaults(readLocalJson(source));
+    const raw = withSourceDefaults(readSourceRegistry(base));
     const index = validateIndex(raw, source);
     const examples = new Map(
       (raw as { items: { name: string; example?: unknown }[] }).items.map((item) => [item.name, item.example]),

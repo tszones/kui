@@ -6,7 +6,7 @@ Compose Multiplatform components that are copied into the user's project as sour
 | --- | --- |
 | `core/ui` | The only place components are developed (`dev.kui`) |
 | `examples` | One file of examples per component, for the site, the Showcase, and the screenshot test |
-| `registry` | Generated copies plus the hand-written `registry.json` |
+| `registry` | Generated copies, and a hand-written `item.json` for the theme and each component |
 | `tooling` | Registry sync and build scripts, and the CLI |
 | `apps/showcase` | Compose for Desktop app |
 | `apps/mobile` | Phone showcase UI, shared code |

@@ -1,16 +1,19 @@
 // Compiles and tests every registry item on its own, with an older Compose. See README.md.
 
 pluginManagement {
-    @Suppress("UNCHECKED_CAST")
-    val registry = groovy.json.JsonSlurper().parse(settingsDir.resolve("../../registry/registry.json")) as Map<String, Any>
+    val registryDir = settingsDir.resolve("../../registry")
 
     @Suppress("UNCHECKED_CAST")
-    val versions = registry["composeVersions"] as List<Map<String, String>>
+    fun read(file: File) = groovy.json.JsonSlurper().parse(file) as Map<String, Any>
+
+    @Suppress("UNCHECKED_CAST")
+    val versions = read(registryDir.resolve("registry.json"))["composeVersions"] as List<Map<String, String>>
     val wanted = providers.gradleProperty("compose").orNull ?: versions.first()["version"]
     val row = versions.find { it["version"] == wanted } ?: error("No Compose $wanted in composeVersions of registry.json")
     gradle.extra["row"] = row
     gradle.extra["versions"] = versions.map { it["version"] }
-    gradle.extra["items"] = registry["items"]
+    gradle.extra["items"] = (registryDir.resolve("components").listFiles().orEmpty().sorted() + registryDir.resolve("theme"))
+        .map { it.resolve("item.json") }.filter { it.exists() }.map(::read)
 
     repositories {
         google()

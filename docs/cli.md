@@ -150,6 +150,6 @@ bun test tooling/cli
 
 `first-run.test.ts` covers detection, the question (in a pseudo-terminal, not on Windows), and the advice after an install.
 
-Tests use temporary directories, fixture registries, and local servers on random ports. They need `node` and `npm` on `PATH` (the bundle, the network limits, and the tarball contents are checked with them) and are part of `bun run check`. `package-rewrite.test.ts` reads `registry/registry.json`, so new items are covered automatically.
+Tests use temporary directories, fixture registries, and local servers on random ports. They need `node` and `npm` on `PATH` (the bundle, the network limits, and the tarball contents are checked with them) and are part of `bun run check`. `package-rewrite.test.ts` reads every `item.json` in `registry`, so new items are covered automatically.
 
 Registry templates are kept in sync with `bun run registry:sync`; static artifacts are built with `bun run registry:build` (see `docs/registry.md`).

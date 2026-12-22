@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSourceRegistry } from "./cli/src/registry";
 import { buildIcons } from "./icons/build";
 
 type RegistryFile = {
@@ -21,9 +22,7 @@ type Registry = {
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const registryRoot = resolve(repoRoot, "registry");
-const registry = JSON.parse(
-  readFileSync(resolve(registryRoot, "registry.json"), "utf8"),
-) as Registry;
+const registry = readSourceRegistry(registryRoot) as Registry;
 
 const checkOnly = process.argv.includes("--check");
 const sourceRoot = resolve(repoRoot, "core/ui/src/commonMain/kotlin/dev/kui");

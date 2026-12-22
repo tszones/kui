@@ -1,0 +1,52 @@
+{
+  "name": "input",
+  "title": "Input",
+  "description": "Single-line text input and masked password input, as value/onValueChange or TextFieldState overloads. Placeholder, leading/trailing icons, disabled, read-only, error, focus ring, and theme cursor and selection colors.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.contentDescription",
+    "import androidx.compose.ui.semantics.semantics",
+    "var email by remember { mutableStateOf(\"\") }",
+    "KuiInput(",
+    "    value = email,",
+    "    onValueChange = { email = it },",
+    "    modifier = Modifier.semantics { contentDescription = \"Email\" },",
+    "    placeholder = \"you@example.com\",",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/input/files/KuiInput.kt",
+      "target": "ui/components/input/KuiInput.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/input/files/KuiPasswordInput.kt",
+      "target": "ui/components/input/KuiPasswordInput.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/input/files/KuiTextFieldSupport.kt",
+      "target": "ui/components/input/KuiTextFieldSupport.kt",
+      "type": "registry:file"
+    }
+  ]
+}

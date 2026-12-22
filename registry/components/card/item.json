@@ -1,0 +1,38 @@
+{
+  "name": "card",
+  "title": "Card",
+  "description": "Card container built on Surface, with Header, Title, Description, Content, and Footer subcomponents using theme tokens.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "surface"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiCard {",
+    "    KuiCardHeader {",
+    "        KuiCardTitle(\"Create project\")",
+    "        KuiCardDescription(\"You can change the name later.\")",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/card/files/KuiCard.kt",
+      "target": "ui/components/card/KuiCard.kt",
+      "type": "registry:file"
+    }
+  ]
+}

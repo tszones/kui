@@ -1,6 +1,7 @@
 # Registry build artifacts
 
-`bun run registry:build` turns `registry/registry.json` plus its files into a
+`bun run registry:build` merges `registry/registry.json` with the
+`item.json` of the theme and of every component, and turns them and their files into a
 static directory (default `dist/registry/`, gitignored) that can be hosted at
 `https://kui.tszones.com/r/`.
 
@@ -70,10 +71,10 @@ those artifacts require. `minCompose` of an item is the oldest entry it works wi
 and `minCompileSdk` the `compileSdk` of that entry. `kui add` compares a project with
 the items it installs and names the ones that need something newer.
 
-- In `registry.json`, `minCompose` is what [the matrix](../tooling/compat/README.md)
+- In `item.json`, `minCompose` is what [the matrix](../tooling/compat/README.md)
   found. Leave it out for a new item until the matrix has run: the build then uses the
   newest version. The build fails when an item says less than one it depends on.
-- `minCompileSdk` and `compose` are not in `registry.json`; the build adds them.
+- `minCompileSdk` and `compose` are not in `registry/`; the build adds them.
   `compose` is the entry that every item works with. The CLI before 0.4 knows only that one.
 - When `compose` in `gradle/libs.versions.toml` changes, add an entry. A test compares the two.
 
@@ -140,7 +141,7 @@ prints it, and because the CLI refuses more than 1000 items there. `kui-kt` 0.1.
 and 0.2.0 do not know `icon/<name>`. They answer that there is no such item and
 point to `kui list`, where the description of `icon` names the version it needs.
 They also refuse the whole index when any item has a slash in `name` or
-`registryDependencies`, so no item in `registry.json` may depend on a single icon.
+`registryDependencies`, so no `item.json` may depend on a single icon.
 
 The Kotlin files are not in this repository. The build makes them from
 `tooling/icons/lucide.json`; [tooling/icons](../tooling/icons/README.md) has the

@@ -1,0 +1,50 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "description": "Non-interactive status or label badge with four variants: Default, Secondary, Outline, Destructive.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "display",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "variants": [
+    "default",
+    "secondary",
+    "outline",
+    "destructive"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "KuiBadge {",
+    "    BasicText(\"New\", style = LocalKuiTypography.current.caption.copy(color = LocalKuiBadgeContentColor.current))",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/badge/files/KuiBadge.kt",
+      "target": "ui/components/badge/KuiBadge.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/badge/files/KuiBadgeVariant.kt",
+      "target": "ui/components/badge/KuiBadgeVariant.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/badge/files/KuiCountBadge.kt",
+      "target": "ui/components/badge/KuiCountBadge.kt",
+      "type": "registry:file"
+    }
+  ]
+}

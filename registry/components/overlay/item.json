@@ -1,0 +1,35 @@
+{
+  "name": "overlay",
+  "title": "Overlay",
+  "description": "Shared base of Popover and other components that float next to a control: where they go, how they stay inside the window, and what closes them.",
+  "type": "registry:lib",
+  "minCompose": "1.9.0",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "surface",
+    "modal"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "files": [
+    {
+      "path": "components/overlay/files/KuiAnchored.kt",
+      "target": "ui/components/overlay/KuiAnchored.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/overlay/files/KuiAnchoredPlacement.kt",
+      "target": "ui/components/overlay/KuiAnchoredPlacement.kt",
+      "type": "registry:file"
+    }
+  ]
+}

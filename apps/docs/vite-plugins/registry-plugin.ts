@@ -61,7 +61,7 @@ export function kuiRegistry(registryDir: string): Plugin {
           this.addWatchFile(path);
           return readFileSync(path, "utf8");
         };
-        return `export default ${JSON.stringify(await readExcerpts(JSON.parse(read("registry.json")), read, highlight))};`;
+        return `export default ${JSON.stringify(await readExcerpts(read, highlight))};`;
       }
 
       if (id === `\0${CLI_ID}`) {

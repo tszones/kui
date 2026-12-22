@@ -1,0 +1,31 @@
+{
+  "name": "text",
+  "title": "Text",
+  "description": "General text primitive that reads KuiTypography and KuiColors tokens. Six variants: Display, Heading, Title, Body, Label, Caption.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "typography",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "example": [
+    "KuiText(\"Hello\")"
+  ],
+  "files": [
+    {
+      "path": "components/text/files/KuiText.kt",
+      "target": "ui/components/text/KuiText.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/text/files/KuiTextVariant.kt",
+      "target": "ui/components/text/KuiTextVariant.kt",
+      "type": "registry:file"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "name": "modal",
+  "title": "Modal",
+  "description": "Shared base of Dialog and other modal components: the layer with its scrim, back, focus, and the header, content, and footer. Has no public functions.",
+  "type": "registry:lib",
+  "minCompose": "1.8.0",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "files": [
+    {
+      "path": "components/modal/files/KuiModalLayer.kt",
+      "target": "ui/components/modal/KuiModalLayer.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/modal/files/KuiModalPane.kt",
+      "target": "ui/components/modal/KuiModalPane.kt",
+      "type": "registry:file"
+    }
+  ]
+}

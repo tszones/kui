@@ -10,6 +10,7 @@ on:
       - core/ui/src/commonMain/**
       - core/ui/src/commonTest/**
       - registry/registry.json
+      - registry/**/item.json
       - tooling/compat/**
       - .github/workflows/compat.yml
   pull_request:

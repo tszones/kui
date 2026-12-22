@@ -1,0 +1,59 @@
+{
+  "name": "radio-group",
+  "title": "RadioGroup",
+  "description": "Radio button and vertical selectable group with a high-contrast border, radio semantics, Space select, focus ring, and disabled state. Can hand its selection to a parent row.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.interaction.MutableInteractionSource",
+    "import androidx.compose.foundation.layout.Arrangement",
+    "import androidx.compose.foundation.layout.Row",
+    "import androidx.compose.foundation.selection.selectable",
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Alignment",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.Role",
+    "import androidx.compose.ui.unit.dp",
+    "var plan by remember { mutableStateOf(\"Free\") }",
+    "KuiRadioGroup {",
+    "    for (name in listOf(\"Free\", \"Pro\")) {",
+    "        val source = remember { MutableInteractionSource() }",
+    "        Row(",
+    "            modifier = Modifier.selectable(plan == name, source, indication = null, role = Role.RadioButton, onClick = { plan = name }),",
+    "            horizontalArrangement = Arrangement.spacedBy(8.dp),",
+    "            verticalAlignment = Alignment.CenterVertically,",
+    "        ) {",
+    "            KuiRadioButton(selected = plan == name, onClick = null, interactionSource = source)",
+    "            BasicText(name, style = LocalKuiTypography.current.label.copy(color = LocalKuiColors.current.foreground))",
+    "        }",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/radio-group/files/KuiRadioGroup.kt",
+      "target": "ui/components/radiogroup/KuiRadioGroup.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/radio-group/files/KuiRadioButton.kt",
+      "target": "ui/components/radiogroup/KuiRadioButton.kt",
+      "type": "registry:file"
+    }
+  ]
+}

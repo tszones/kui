@@ -1,0 +1,32 @@
+{
+  "name": "label",
+  "title": "Label",
+  "description": "Form field label using the Label typography token; dims to muted foreground when disabled.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiLabel(\"Email\")"
+  ],
+  "files": [
+    {
+      "path": "components/label/files/KuiLabel.kt",
+      "target": "ui/components/label/KuiLabel.kt",
+      "type": "registry:file"
+    }
+  ]
+}

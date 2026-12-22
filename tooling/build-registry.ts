@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ComposeRequirement, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { type ComposeRequirement, readSourceRegistry, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
 import { buildIcons } from "./icons/build";
 
 type SourceFile = {
@@ -86,13 +86,13 @@ if (!existsSync(registryPath)) fail(`missing registry.json at ${registryPath}`);
 
 let sourceRegistry: SourceRegistry;
 try {
-  sourceRegistry = JSON.parse(readFileSync(registryPath, "utf8")) as SourceRegistry;
+  sourceRegistry = readSourceRegistry(sourceRoot) as SourceRegistry;
 } catch (error) {
-  fail(`invalid JSON in ${registryPath}: ${(error as Error).message}`);
+  fail((error as Error).message);
 }
 
-if (!sourceRegistry || !Array.isArray(sourceRegistry.items)) {
-  fail(`${registryPath} must contain an items array`);
+if (!Array.isArray(sourceRegistry.items)) {
+  fail(`items in ${registryPath} must be an array`);
 }
 
 const names = new Set<string>();

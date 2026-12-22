@@ -75,17 +75,16 @@ function slice(line: Element, start: number, end: number): string {
 }
 
 export async function readExcerpts(
-  registry: { items: { files: { path: string; target: string }[] }[] },
   read: (file: string) => string,
   highlight: (code: string) => Promise<Root>,
 ): Promise<EditableExcerpt[]> {
-  const files = registry.items.flatMap((item) => item.files);
   return Promise.all(
     excerpts.map(async ({ file, appearance, from, to, show, edits }) => {
       const fail = (what: string): never => {
         throw new Error(`${what} in registry/${file}; update vite-plugins/editable-source.ts`);
       };
-      const target = files.find(({ path }) => path === file)?.target ?? fail("No registry item");
+      const item = JSON.parse(read(`${file.split("/files/")[0]}/item.json`)) as { files: { path: string; target: string }[] };
+      const target = item.files.find(({ path }) => path === file)?.target ?? fail("No registry item");
       const source = read(file).trimEnd();
       const code = source.split("\n");
       const highlighted = findLines(await highlight(source));

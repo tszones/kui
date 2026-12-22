@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Reads what a run of this build left behind, and compares it with `minCompose` in registry.json.
+// Reads what a run of this build left behind, and compares it with `minCompose` in every item.json.
 //
 //   bun report.ts 1.8.0 --out results/1.8.0.json   after a run: save it, and fail when an item needs a newer Compose than it says
 //   bun report.ts --table results                  a Markdown table of the saved runs
@@ -7,6 +7,7 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { readSourceRegistry } from "../cli/src/registry";
 
 type Row = { version: string; androidCompileSdk: string } & Record<string, string>;
 type Item = { name: string; minCompose?: string; registryDependencies: string[] };
@@ -17,10 +18,8 @@ type Run = { compose: string; kotlin: string; compileSdk: string; items: Record<
 
 const projects = resolve(import.meta.dir, "build/projects");
 const testSources = resolve(import.meta.dir, "../../core/ui/src/commonTest/kotlin/dev/kui");
-const registryFile = resolve(import.meta.dir, "../../registry/registry.json");
-const registry = JSON.parse(readFileSync(registryFile, "utf8"));
-const rows: Row[] = registry.composeVersions;
-const items: Item[] = registry.items;
+const registryRoot = resolve(import.meta.dir, "../../registry");
+const { composeVersions: rows, items } = readSourceRegistry(registryRoot) as { composeVersions: Row[]; items: Item[] };
 const differences: Difference[] = JSON.parse(readFileSync(join(import.meta.dir, "differences.json"), "utf8"));
 const order = (version: string) => rows.findIndex((row) => row.version === version);
 const newest = rows.at(-1)!.version;
@@ -130,18 +129,13 @@ if (first === "--table" && second) {
   const needed = ({ name, registryDependencies }: Item): number =>
     Math.max(found.get(name)!, ...registryDependencies.map((other) => needed(items.find((item) => item.name === other)!)));
 
-  // Edited as text, so that the rest of a file written by hand keeps its layout.
-  let text = readFileSync(registryFile, "utf8");
   for (const item of items) {
     const { version } = rows[needed(item)];
-    const start = text.search(new RegExp(`^      "name": "${item.name}",$`, "m"));
-    const end = text.indexOf("\n", text.indexOf('\n      "type": ', start) + 1);
-    const rest = text.slice(end).replace(/^\n      "minCompose": .*/, "");
-    text = `${text.slice(0, end)}\n      "minCompose": "${version}",${rest}`;
+    const file = join(registryRoot, item.name === "theme" ? "theme" : `components/${item.name}`, "item.json");
+    const { name, title, description, type, minCompose: _, ...rest } = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, `${JSON.stringify({ name, title, description, type, minCompose: version, ...rest }, null, 2)}\n`);
     console.log(`${item.name}: Compose ${version}`);
   }
-  JSON.parse(text);
-  writeFileSync(registryFile, text);
 } else if (first && order(first) >= 0) {
   const run = readRun(first);
   if (second === "--out" && third) {

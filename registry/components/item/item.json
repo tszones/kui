@@ -1,0 +1,58 @@
+{
+  "name": "item",
+  "title": "Item",
+  "description": "Row with an icon or avatar, title, description, and a value, control, or arrow. The whole row can be a button, a choice, or a switch. Item groups add a frame and lines.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "surface"
+  ],
+  "variants": [
+    "default",
+    "outline",
+    "muted"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiItemGroup {",
+    "    KuiItem(onClick = { println(\"Language\") }, trailing = { KuiItemChevron() }) {",
+    "        KuiItemTitle(\"Language\")",
+    "        KuiItemDescription(\"English\")",
+    "    }",
+    "    KuiItem {",
+    "        KuiItemTitle(\"Version\")",
+    "        KuiItemDescription(\"1.0\")",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/item/files/KuiItem.kt",
+      "target": "ui/components/item/KuiItem.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/item/files/KuiItemGroup.kt",
+      "target": "ui/components/item/KuiItemGroup.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/item/files/KuiItemVariant.kt",
+      "target": "ui/components/item/KuiItemVariant.kt",
+      "type": "registry:file"
+    }
+  ]
+}

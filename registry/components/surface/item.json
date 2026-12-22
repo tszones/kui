@@ -1,0 +1,29 @@
+{
+  "name": "surface",
+  "title": "Surface",
+  "description": "Basic themed container with background, optional border, corner shape, and a content slot. No Material dependency.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "KuiSurface {",
+    "    BasicText(\"Hello\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/surface/files/KuiSurface.kt",
+      "target": "ui/components/surface/KuiSurface.kt",
+      "type": "registry:file"
+    }
+  ]
+}

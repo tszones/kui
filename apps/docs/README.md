@@ -36,7 +36,7 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `src/components/home` | The home page, one file per section. `use-edits.ts` holds the editable values, their ranges, and the demo. |
 | `vite-plugins` | Build-time reading of `registry/`, `examples/`, and the Gradle files |
 
-Nothing is copied by hand from Kotlin. At build time the plugins parse color, type, radius, spacing, and motion values from `registry/theme`, read versions from `gradle/`, and highlight the source files shown on the Manual and Source sections. File lists and Gradle modules come from `registry/registry.json`. The build fails if a value it needs is gone.
+Nothing is copied by hand from Kotlin. At build time the plugins parse color, type, radius, spacing, and motion values from `registry/theme`, read versions from `gradle/`, and highlight the source files shown on the Manual and Source sections. File lists and Gradle modules come from the `item.json` files in `registry`. The build fails if a value it needs is gone.
 
 The home page editor works the same way. `vite-plugins/editable-source.ts` cuts its excerpts and starting values out of `registry/` and fails when an anchor no longer matches. `vite-plugins/cli-run.ts` runs the CLI in a temporary project, edits a file, and runs it again; the page prints that output. The components beside the code are the React replicas, painted with the edited values.
 

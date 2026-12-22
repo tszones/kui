@@ -1,0 +1,45 @@
+{
+  "name": "alert",
+  "title": "Alert",
+  "description": "Message in the page with title, description, and optional icon. Two variants; announced as a polite live region.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "surface"
+  ],
+  "variants": [
+    "default",
+    "destructive"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiAlert {",
+    "    KuiAlertTitle(\"Scheduled maintenance\")",
+    "    KuiAlertDescription(\"Projects are read-only on Sunday from 02:00 to 03:00.\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/alert/files/KuiAlert.kt",
+      "target": "ui/components/alert/KuiAlert.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/alert/files/KuiAlertVariant.kt",
+      "target": "ui/components/alert/KuiAlertVariant.kt",
+      "type": "registry:file"
+    }
+  ]
+}

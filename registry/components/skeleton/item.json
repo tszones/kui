@@ -1,0 +1,35 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "Pulsing placeholder for loading content. The caller sets size and shape; hidden from accessibility services.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.size",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.unit.dp",
+    "KuiSkeleton(Modifier.size(width = 160.dp, height = 20.dp))"
+  ],
+  "files": [
+    {
+      "path": "components/skeleton/files/KuiSkeleton.kt",
+      "target": "ui/components/skeleton/KuiSkeleton.kt",
+      "type": "registry:file"
+    }
+  ]
+}

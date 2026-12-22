@@ -1,0 +1,42 @@
+{
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "Multi-line text input with minLines/maxLines, sharing look, states, and overloads with Input. Tab moves focus instead of inserting a tab character.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.contentDescription",
+    "import androidx.compose.ui.semantics.semantics",
+    "var notes by remember { mutableStateOf(\"\") }",
+    "KuiTextarea(",
+    "    value = notes,",
+    "    onValueChange = { notes = it },",
+    "    modifier = Modifier.semantics { contentDescription = \"Notes\" },",
+    "    placeholder = \"Notes\",",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/textarea/files/KuiTextarea.kt",
+      "target": "ui/components/textarea/KuiTextarea.kt",
+      "type": "registry:file"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readSourceRegistry } from "./cli/src/registry";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const windows = process.platform === "win32";
@@ -34,9 +35,9 @@ try {
   writeFileSync(join(project, "package.json"), '{ "private": true }\n');
   run(["npm", "install", "--no-audit", "--no-fund", join(temp, tarball!)], project);
 
-  const registry = JSON.parse(readFileSync(join(repoRoot, "registry/registry.json"), "utf8"));
-  const names: string[] = registry.items.map((item: { name: string }) => item.name);
-  const files: string[] = registry.items.flatMap((item: { files: { target: string }[] }) => item.files.map((file) => file.target));
+  const { items } = readSourceRegistry(join(repoRoot, "registry")) as { items: { name: string; files: { target: string }[] }[] };
+  const names = items.map((item) => item.name);
+  const files = items.flatMap((item) => item.files.map((file) => file.target));
   // An absolute path with this system's separators, saved in kui.json by `init`.
   run(["npx", "--no-install", "kui", "init", "--package", "com.example.app", "--registry", join(repoRoot, "registry")], project);
   const added = run(["npx", "--no-install", "kui", "add", ...names], project);

@@ -1,0 +1,58 @@
+{
+  "name": "icon-button",
+  "title": "IconButton",
+  "description": "Square icon button with a content slot, accessibility description, five variants, three sizes, disabled, loading, and focus semantics.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "action",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "spinner"
+  ],
+  "variants": [
+    "default",
+    "secondary",
+    "outline",
+    "ghost",
+    "destructive"
+  ],
+  "sizes": [
+    "small",
+    "medium",
+    "large"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "KuiIconButton(contentDescription = \"Add\", onClick = { println(\"Added\") }) {",
+    "    BasicText(\"+\", style = LocalKuiTypography.current.label.copy(color = LocalKuiIconButtonContentColor.current))",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/icon-button/files/KuiIconButton.kt",
+      "target": "ui/components/iconbutton/KuiIconButton.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/icon-button/files/KuiIconButtonVariant.kt",
+      "target": "ui/components/iconbutton/KuiIconButtonVariant.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/icon-button/files/KuiIconButtonSize.kt",
+      "target": "ui/components/iconbutton/KuiIconButtonSize.kt",
+      "type": "registry:file"
+    }
+  ]
+}

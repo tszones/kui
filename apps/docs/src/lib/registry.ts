@@ -13,7 +13,10 @@ export type RegistryItem = {
 };
 export type KotlinSource = { code: string; html: string };
 
-const items = registryJson.items as RegistryItem[];
+const items = [
+  ...Object.values(import.meta.glob<RegistryItem>("../../../../registry/theme/item.json", { eager: true, import: "default" })),
+  ...Object.values(import.meta.glob<RegistryItem>("../../../../registry/components/*/item.json", { eager: true, import: "default" })),
+];
 
 /** Everything but the theme, by title. */
 export const components = items.filter(({ type }) => type === "registry:ui").sort((a, b) => a.title.localeCompare(b.title));

@@ -1,0 +1,59 @@
+{
+  "name": "button",
+  "title": "Button",
+  "description": "A button that triggers an action. Six variants, four sizes, disabled, loading, and focus semantics. Drawn with Compose Foundation only.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "action",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "spinner"
+  ],
+  "variants": [
+    "default",
+    "secondary",
+    "outline",
+    "ghost",
+    "destructive",
+    "link"
+  ],
+  "sizes": [
+    "small",
+    "medium",
+    "large",
+    "icon"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiButton(onClick = { println(\"Saved\") }) {",
+    "    KuiButtonText(\"Save changes\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/button/files/KuiButton.kt",
+      "target": "ui/components/button/KuiButton.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/button/files/KuiButtonVariant.kt",
+      "target": "ui/components/button/KuiButtonVariant.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/button/files/KuiButtonSize.kt",
+      "target": "ui/components/button/KuiButtonSize.kt",
+      "type": "registry:file"
+    }
+  ]
+}

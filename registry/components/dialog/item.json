@@ -1,0 +1,42 @@
+{
+  "name": "dialog",
+  "title": "Dialog",
+  "description": "Modal dialog with title, description, scrolling content, and actions. Traps focus; closes on Escape, back, or a click outside.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "surface",
+    "modal"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var open by remember { mutableStateOf(true) }",
+    "KuiDialog(open = open, onDismissRequest = { open = false }) {",
+    "    KuiDialogHeader {",
+    "        KuiDialogTitle(\"Share this project\")",
+    "        KuiDialogDescription(\"Anyone with the link can view it.\")",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/dialog/files/KuiDialog.kt",
+      "target": "ui/components/dialog/KuiDialog.kt",
+      "type": "registry:file"
+    }
+  ]
+}

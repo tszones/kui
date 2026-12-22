@@ -5,7 +5,7 @@ import { GradleDependencies } from "./gradle";
 import { InstallFiles } from "./source-files";
 import { UnderlineTabs } from "./tabs";
 
-/** `<Installation name="card" />`: everything is derived from `registry/registry.json`. */
+/** `<Installation name="card" />`: everything is derived from the `item.json` files in `registry`. */
 export function Installation({ name }: { name: string }) {
   const needed = minCompose(name);
   const compose = needed !== oldestCompose.version && (

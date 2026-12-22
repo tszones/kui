@@ -1,0 +1,60 @@
+{
+  "name": "theme",
+  "title": "Theme",
+  "description": "Neutral semantic colors, typography, radius, spacing, motion, control sizes, the focus ring, and the KuiTheme entry point with light, dark, and high contrast palettes.",
+  "type": "registry:theme",
+  "minCompose": "1.8.0",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.foundation:foundation"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "theme/files/KuiColors.kt",
+      "target": "ui/theme/KuiColors.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiRadius.kt",
+      "target": "ui/theme/KuiRadius.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiSpacing.kt",
+      "target": "ui/theme/KuiSpacing.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiMotion.kt",
+      "target": "ui/theme/KuiMotion.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiTheme.kt",
+      "target": "ui/theme/KuiTheme.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiTypography.kt",
+      "target": "ui/theme/KuiTypography.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiControlSizes.kt",
+      "target": "ui/theme/KuiControlSizes.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiFocusRing.kt",
+      "target": "ui/theme/KuiFocusRing.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "theme/files/KuiContentColor.kt",
+      "target": "ui/theme/KuiContentColor.kt",
+      "type": "registry:file"
+    }
+  ]
+}

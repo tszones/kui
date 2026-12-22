@@ -1,0 +1,36 @@
+{
+  "name": "separator",
+  "title": "Separator",
+  "description": "Horizontal or vertical 1dp divider using the theme border color. Decorative and hidden from accessibility semantics.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiSeparator()"
+  ],
+  "files": [
+    {
+      "path": "components/separator/files/KuiSeparator.kt",
+      "target": "ui/components/separator/KuiSeparator.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/separator/files/KuiSeparatorOrientation.kt",
+      "target": "ui/components/separator/KuiSeparatorOrientation.kt",
+      "type": "registry:file"
+    }
+  ]
+}

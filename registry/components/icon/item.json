@@ -1,0 +1,38 @@
+{
+  "name": "icon",
+  "title": "Icon",
+  "description": "Draws an icon in the color and size of the place it is in. Add single icons by name, such as icon/search (needs kui-kt 0.3.0 or later).",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "display",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.remember",
+    "val check = remember { kuiIcon(\"Check\") { path(\"M20 6 9 17l-5-5\") } }",
+    "KuiIcon(check, contentDescription = \"Done\")"
+  ],
+  "files": [
+    {
+      "path": "components/icon/files/KuiIcon.kt",
+      "target": "ui/components/icon/KuiIcon.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/icon/files/KuiIcons.kt",
+      "target": "ui/components/icon/KuiIcons.kt",
+      "type": "registry:file"
+    }
+  ]
+}
