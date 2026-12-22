@@ -1,16 +1,22 @@
 package dev.kui.components.modal
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dialog
 import androidx.compose.ui.semantics.paneTitle
@@ -36,6 +43,7 @@ import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
+import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiSpacing
 
 /** Below this height [KuiModalContent] stops shrinking and the whole pane scrolls instead. */
@@ -88,6 +96,20 @@ internal fun Modifier.kuiModalPane(labels: KuiModalLabels, prefix: String? = nul
         .focusable()
         // Keeps clicks on the box from reaching the scrim behind it.
         .pointerInput(Unit) {}
+}
+
+/**
+ * Lets a panel at an edge grow and shrink with its content in a short time, not in one frame. While
+ * the software keyboard is there it follows at once, because the keyboard moves by itself.
+ */
+@Composable
+internal fun Modifier.kuiModalResize(): Modifier {
+    val motion = LocalKuiMotion.current
+    val density = LocalDensity.current
+    val ime = WindowInsets.ime
+    val keyboard by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    if (motion.baseMillis == 0) return this
+    return animateContentSize(if (keyboard) snap() else tween(motion.baseMillis))
 }
 
 /**

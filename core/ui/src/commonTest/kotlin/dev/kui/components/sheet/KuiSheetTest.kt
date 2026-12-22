@@ -321,6 +321,35 @@ class KuiSheetTest {
         }
     }
 
+    @Test
+    fun growsAndShrinksWithItsContentWithoutAJump() = runComposeUiTest {
+        var rows by mutableStateOf(2)
+        setPage(KuiSheetSide.Bottom, motion = KuiMotion.Default) {
+            KuiSheetContent {
+                repeat(rows) { Box(Modifier.fillMaxWidth().height(40.dp).testTag("row$it")) }
+            }
+        }
+        show()
+        fun height() = bounds("sheet").let { (it.bottom - it.top).value }
+        for (count in listOf(5, 1)) {
+            val before = height()
+            mainClock.autoAdvance = false
+            rows = count
+            val steps = List(40) { height().also { mainClock.advanceTimeByFrame() } }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val after = height()
+            assertTrue(abs(after - before) > 100f, "from $before to $after")
+            val whole = steps + after
+            assertTrue(whole.zipWithNext().all { (a, b) -> abs(b - a) < abs(after - before) / 2 }, "a jump: $whole")
+            assertTrue(whole.all { it in minOf(before, after) - 1f..maxOf(before, after) + 1f }, "too far: $whole")
+            // Nothing is left empty: the actions are as close to the bottom as before.
+            val window = onNode(isPopup()).getUnclippedBoundsInRoot()
+            val below = (window.bottom - onNodeWithTag("footer").getUnclippedBoundsInRoot().bottom).value
+            assertTrue(below in 23f..100f, "$below below the footer")
+        }
+    }
+
     private fun ComposeUiTest.onAllSheets(): Int =
         onAllNodes(hasTestTag("sheet")).fetchSemanticsNodes().size
 

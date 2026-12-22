@@ -36,6 +36,7 @@ import dev.kui.components.modal.KuiModalStack
 import dev.kui.components.modal.KuiModalTitle
 import dev.kui.components.modal.LocalKuiModalLabels
 import dev.kui.components.modal.kuiModalPane
+import dev.kui.components.modal.kuiModalResize
 import dev.kui.components.modal.rememberKuiModalTransition
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
@@ -188,7 +189,8 @@ private fun SheetPanel(
                         else -> WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal
                     },
                 ),
-            ),
+            )
+            .then(if (vertical) Modifier else Modifier.kuiModalResize()),
     ) {
         CompositionLocalProvider(LocalKuiModalLabels provides labels) {
             KuiModalStack(

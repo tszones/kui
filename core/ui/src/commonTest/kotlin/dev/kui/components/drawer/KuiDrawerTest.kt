@@ -274,6 +274,46 @@ class KuiDrawerTest {
     }
 
     @Test
+    fun growsAndShrinksWithItsContentWithoutAJump() = runComposeUiTest {
+        var rows by mutableStateOf(2)
+        setPage() {
+            KuiDrawerContent {
+                repeat(rows) { Box(Modifier.fillMaxWidth().height(40.dp).testTag("row$it")) }
+            }
+        }
+        show()
+        for (count in listOf(5, 1)) {
+            val before = shown()
+            mainClock.autoAdvance = false
+            rows = count
+            val steps = List(40) { shown().also { mainClock.advanceTimeByFrame() } }
+            mainClock.autoAdvance = true
+            waitForIdle()
+            val after = shown()
+            assertTrue(abs(after - before) > 100f, "from $before to $after")
+            val whole = steps + after
+            assertTrue(whole.zipWithNext().all { (a, b) -> abs(b - a) < abs(after - before) / 2 }, "a jump: $whole")
+            assertTrue(whole.all { it in minOf(before, after) - 1f..maxOf(before, after) + 1f }, "too far: $whole")
+            // Nothing is left empty: the actions are as close to the bottom as before.
+            val window = onNode(isPopup()).getUnclippedBoundsInRoot()
+            val below = (window.bottom - onNodeWithTag("footer").getUnclippedBoundsInRoot().bottom).value
+            assertTrue(below in 23f..100f, "$below below the footer")
+        }
+    }
+
+    @Test
+    fun theFooterIsVisibleInALowWindow() = runComposeUiTest {
+        // As parts of the window these are far too low for a title, a list, and a button.
+        setPage(0.05f, 0.1f, content = list)
+        show()
+        val footer = onNodeWithTag("footer").getUnclippedBoundsInRoot()
+        val rows = onNodeWithTag("list").getUnclippedBoundsInRoot()
+        val window = onNode(isPopup()).getUnclippedBoundsInRoot()
+        assertTrue(footer.bottom <= window.bottom - 23.dp, "$footer in $window")
+        assertTrue(rows.bottom <= footer.top && rows.bottom - rows.top >= 60.dp, "$rows above $footer")
+    }
+
+    @Test
     fun theHandleIsAButtonForTheHeights() = runComposeUiTest {
         setPage(0.4f, 0.8f)
         show()
@@ -382,6 +422,22 @@ class KuiDrawerTest {
         onNodeWithTag("list").performTouchInput { up() }
         waitForIdle()
         assertClose(window() * 0.8f, shown())
+    }
+
+    @Test
+    fun aVeryShortFlickLiftsTheDrawerAndNotTheList() = runComposeUiTest {
+        setPage(0.4f, 0.8f, content = list)
+        show()
+        onNodeWithTag("list").performTouchInput {
+            down(center)
+            // So fast that the finger is gone before the list has reported all of it.
+            repeat(3) { moveBy(Offset(0f, -40f * density), delayMillis = 0) }
+            up()
+        }
+        waitForIdle()
+        val first = onNodeWithTag("row0").getUnclippedBoundsInRoot().top - onNodeWithTag("list").getUnclippedBoundsInRoot().top
+        assertClose(0f, first.value)
+        assertTrue(shown() > window() * 0.4f - 1f, "${shown()}")
     }
 
     @Test

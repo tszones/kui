@@ -71,13 +71,17 @@ import dev.kui.components.modal.KuiModalLayer
 import dev.kui.components.modal.KuiModalStack
 import dev.kui.components.modal.KuiModalTitle
 import dev.kui.components.modal.LocalKuiModalLabels
+import dev.kui.components.modal.awaitFirstFrames
 import dev.kui.components.modal.kuiModalPane
+import dev.kui.components.modal.kuiModalResize
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.collectIsFocusVisibleAsState
 import dev.kui.theme.kuiFocusRing
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 private val MaxWidth = 640.dp
 
@@ -194,7 +198,10 @@ fun KuiDrawer(
                     }
                 } else {
                     // The keyboard lifts the drawer by its height, so what was visible still is.
-                    val stops = state.heights.map { ((it * height).roundToInt() + keyboard.getBottom(density)).coerceAtMost(highest) }
+                    val stops = state.heights.map {
+                        (it * height).roundToInt().coerceAtLeast(MinHeight.roundToPx())
+                            .plus(keyboard.getBottom(density)).coerceAtMost(highest)
+                    }
                     state.updateStops(FloatArray(stops.size) { stops[it].toFloat() })
                     // Between its heights the drawer is laid out again and not cut off, so the footer stays in view.
                     val now = state.visible.roundToInt().coerceIn(stops.first(), stops.last())
@@ -231,17 +238,19 @@ private fun DrawerPanel(
             .kuiModalPane(labels)
             .semantics { if (dismiss != null) dismiss { dismiss(); true } }
             .pointerInput(nested) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                    nested.touched = true
-                    // A finger on a moving drawer stops it and does not click. What it drags is decided
-                    // as always, so that a second flick scrolls the list.
-                    if (state.catch()) down.consume()
-                    try {
-                        do { val event = awaitPointerEvent(PointerEventPass.Final) } while (event.changes.any { it.pressed })
-                    } finally {
-                        nested.touched = false
-                        state.letGo(flick)
+                coroutineScope {
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        nested.press()
+                        // A finger on a moving drawer stops it and does not click. What it drags is decided
+                        // as always, so that a second flick scrolls the list.
+                        if (state.catch()) down.consume()
+                        try {
+                            do { val event = awaitPointerEvent(PointerEventPass.Final) } while (event.changes.any { it.pressed })
+                        } finally {
+                            launch { nested.lift() }
+                            state.letGo(flick)
+                        }
                     }
                 }
             }
@@ -257,7 +266,8 @@ private fun DrawerPanel(
                 WindowInsets.safeDrawing
                     .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
                     .exclude(WindowInsets(left = margin, right = margin)),
-            ),
+            )
+            .then(if (state.heights.isEmpty()) Modifier.kuiModalResize() else Modifier),
     ) {
         val room = constraints
         val stackHeight = room.maxHeight - with(LocalDensity.current) { HandleSpace.roundToPx() }
@@ -274,6 +284,9 @@ private fun DrawerPanel(
         }
     }
 }
+
+/** The lowest of several heights, so that the footer is in view on a phone on its side, too. */
+private val MinHeight = 280.dp
 
 /** From the top edge to the title: the handle and the space around it. */
 private val HandleSpace = 24.dp
@@ -327,7 +340,20 @@ private class DrawerNestedScroll(
     private val flick: Float,
 ) : NestedScrollConnection {
     /** A mouse wheel reports the same kind of scrolling but never lets go, so it does not move the drawer. */
-    var touched = false
+    private var touched = false
+    private var presses = 0
+
+    fun press() {
+        touched = true
+        presses += 1
+    }
+
+    /** A list reports the last part of a drag only after the finger is gone, so this waits for it. */
+    suspend fun lift() {
+        val press = presses
+        awaitFirstFrames()
+        if (press == presses) touched = false
+    }
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         if (!touched || source != NestedScrollSource.UserInput || available.y >= 0 || state.atTop) return Offset.Zero

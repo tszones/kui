@@ -33,7 +33,7 @@ Where the drawer goes when it is let go depends on its position and speed. A fli
 
 ### Several heights
 
-`rememberKuiDrawerState(0.5f, 0.9f)` lists the heights as parts of the window. The drawer opens at the lowest one. `state.height` is the current one, and `state.moveTo(0.9f)` goes to another.
+`rememberKuiDrawerState(0.5f, 0.9f)` lists the heights as parts of the window. The drawer opens at the lowest one. None is below 280dp, so that the footer stays in view on a phone on its side. `state.height` is the current one, and `state.moveTo(0.9f)` goes to another.
 
 A list inside takes the drawer up first and then scrolls. When it is back at its start, pulling further moves the drawer. For a `LazyColumn`, pass `scrollable = false` to `KuiDrawerContent`.
 
@@ -62,7 +62,7 @@ The drawer has Compose's `dialog` semantics, and `KuiDrawerTitle` and `KuiDrawer
 
 ## Appearance
 
-A drawer is as wide as the window, up to 640dp. It leaves at least 24dp of the page visible below the status bar. Opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`; after a flick it goes on at the speed of the finger. With both at 0 there is no animation.
+A drawer is as wide as the window, up to 640dp. It leaves at least 24dp of the page visible below the status bar. When its content grows or shrinks, it follows. Opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`; after a flick it goes on at the speed of the finger. With both at 0 there is no animation.
 
 ## API Reference
 
