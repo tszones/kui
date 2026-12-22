@@ -1,6 +1,9 @@
 package dev.kui.examples
 
+import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.dp
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewWidths
 import dev.kui.theme.KuiAppearance
@@ -8,6 +11,8 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.HexFormat
 import kotlin.math.roundToInt
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Canvas
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 
@@ -40,6 +45,8 @@ private val Scales = 1..3
 
 /** A picture for every width at which the example looks different from the narrower one. */
 private fun draw(example: Example, title: String, output: File): String {
+    if (openPreview(example, OpenWindows.first()) != null) return drawOpen(example, output)
+
     var previous: List<ByteArray>? = null
     var description = ""
     val pictures = PreviewWidths.mapNotNull { width ->
@@ -56,6 +63,71 @@ private fun draw(example: Example, title: String, output: File): String {
     }
     // A skeleton, for one, says nothing to a screen reader.
     return json("alt" to json(description.ifEmpty { title }), "pictures" to list(pictures))
+}
+
+/**
+ * How wide the windows are in the pictures of previews with something open. A dialog on a phone is as wide as its window lets it,
+ * and a sheet is at the edge. To need few pictures, the page rounds the width of the window up to [WindowStep] and lets the
+ * preview cut off the rest. These are the widths that phones, tablets, and desktops get, and the ones where an example grows. A
+ * window of another width shows the next narrower picture, and what opens can then move a little when the example starts.
+ */
+private val OpenWindows = listOf(320, 336, 352, 368, 384, 400, 448, 464, 512, 528, 544, 672, 720, 736, 752).map { it.dp }
+private val WindowStep = 16.dp
+
+/**
+ * Pictures of whole previews in which the first control has opened something. The page opens it too before the live version
+ * takes over, by clicking or resting at `click`: x, y, and the button. The areas are x, y, width, and height. Every
+ * x is counted from the middle.
+ */
+private fun drawOpen(example: Example, output: File): String {
+    var previous: List<ByteArray>? = null
+    var description = ""
+    val pictures = OpenWindows.mapNotNull { width ->
+        val preview = checkNotNull(openPreview(example, width))
+        val renderings = listOf(KuiAppearance.Light, KuiAppearance.Dark).flatMap { appearance ->
+            Scales.map { scale -> checkNotNull(renderOpenPreview(example, width, preview, appearance, Density(scale.toFloat()))) }
+        }
+        val first = renderings.first()
+        description = first.description
+        val sizes = sizes(renderings.map { it.image })
+        // On an ordinary screen. On finer ones, a shadow at another place can differ by 1 of 255.
+        val same = previous?.let { narrower -> listOf(0, Scales.count()).all { looksTheSame(Image.makeFromEncoded(narrower[it]), renderings[it]) } }
+        if (same == true) return@mapNotNull null
+        val middle = first.image.width / 2
+        val files = renderings.map { it.image.use(::encode) }
+        previous = files
+
+        fun area(rect: IntRect) = "[${rect.left - middle},${rect.top},${rect.width},${rect.height}]"
+        val open = json(
+            "top" to "${preview.top?.value?.roundToInt()}",
+            "click" to "[${first.click.at.x - middle},${first.click.at.y},${first.click.button.inBrowser()}]",
+            "control" to area(first.control),
+            "card" to area(first.card),
+            "backdrop" to list(listOf(first, renderings.last()).map { json("#%06x".format(it.backdrop and 0xFFFFFF)) }),
+        )
+        // The narrowest preview that gets this window. The width of a preview is even.
+        val container = width - WindowStep + 2.dp
+        json("container" to "${container.value.roundToInt()}", "open" to open, *write("${example.name}-open-${width.value.roundToInt()}", sizes, files, output))
+    }
+    return json("alt" to json(description), "pictures" to list(pictures))
+}
+
+/** As in `MouseEvent.button`, where -1 is for a mouse that only moved. */
+private fun PointerButton?.inBrowser() = when (this) {
+    null -> -1
+    PointerButton.Secondary -> 2
+    else -> 0
+}
+
+/** Whether the page would show the same in the wider preview with the narrower picture, which has the backdrop around it there. */
+private fun looksTheSame(narrower: Image, wider: OpenPreviewRendering): Boolean {
+    if (narrower.height != wider.image.height) return false
+    val widened = Bitmap().use { bitmap ->
+        bitmap.allocN32Pixels(wider.image.width, wider.image.height)
+        Canvas(bitmap).clear(wider.backdrop).drawImage(narrower, (wider.image.width - narrower.width) / 2f, 0f)
+        Image.makeFromBitmap(bitmap.setImmutable())
+    }
+    return encode(widened).contentEquals(encode(wider.image))
 }
 
 /** What the tile of a component shows when its first example opens something, such as a dialog. */

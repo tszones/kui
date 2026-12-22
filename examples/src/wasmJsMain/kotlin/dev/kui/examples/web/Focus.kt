@@ -41,7 +41,8 @@ internal fun Modifier.tabLeavesPreview(host: Element): Modifier = composed {
     }.focusGroup()
 }
 
-internal fun Element.focusCanvas(): Unit = focusCanvasOf(this)
+/** Gives the preview the focus of the browser and moves to its `first` or `last` control, or with `none` leaves the focus in it as it is. */
+internal fun Element.focusCanvas(control: String): Unit = focusCanvasOf(this, control)
 
 // language=JavaScript
 private fun connectFocus(host: Element, onEnter: (backwards: Boolean) -> Unit, onLeave: () -> Unit): JsAny = js(
@@ -64,8 +65,9 @@ private fun connectFocus(host: Element, onEnter: (backwards: Boolean) -> Unit, o
         canvas.addEventListener('pointerdown', () => { pointer = true; setTimeout(() => { pointer = false; }); }, options);
         canvas.addEventListener('focus', (event) => {
             const previous = event.relatedTarget;
-            if (pointer || inside(previous)) return;
-            onEnter(previous !== null && (host.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+            if (pointer || canvas.focusedAt === 'none' || inside(previous)) return;
+            const isBefore = previous === null || (host.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING) === 0;
+            onEnter((canvas.focusedAt ?? (isBefore ? 'first' : 'last')) === 'last');
         }, options);
         host.addEventListener('focusout', (event) => {
             // Switching to another window keeps the focus inside the preview.
@@ -101,9 +103,53 @@ private fun leaveTextField(host: Element, backwards: Boolean): Unit = js(
 )
 
 // language=JavaScript
-private fun focusCanvasOf(host: Element): Unit = js(
+private fun focusCanvasOf(host: Element, control: String): Unit = js(
     """{
         const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        canvas.focusedAt = control;
         HTMLElement.prototype.focus.call(canvas, { preventScroll: true });
+        canvas.focusedAt = undefined;
+    }""",
+)
+
+/** What the browser tells the canvas about a click at [x] and [y] with the left (0) or the right (2) [button]. The page does not hear of it. */
+internal fun Element.clickCanvas(x: Int, y: Int, button: Int, pointer: String): Unit = clickCanvasOf(this, x, y, button, pointer)
+
+// language=JavaScript
+private fun clickCanvasOf(host: Element, x: Int, y: Int, button: Int, pointer: String): Unit = js(
+    """{
+        const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        const corner = canvas.getBoundingClientRect();
+        // Without a view, WebKit gets offsetY wrong once the page is scrolled.
+        const event = { view: window, clientX: corner.left + x, clientY: corner.top + y, pointerId: 1, pointerType: pointer, isPrimary: true, cancelable: true };
+        for (const [type, changed, buttons] of [['pointerenter', -1, 0], ['pointerdown', button, button === 2 ? 2 : 1], ['pointerup', button, 0], ['pointerleave', -1, 0]]) {
+            canvas.dispatchEvent(new PointerEvent(type, { ...event, button: changed, buttons }));
+        }
+    }""",
+)
+
+/** What the browser tells the canvas about a mouse that rests at [x] and [y]. */
+internal fun Element.hoverCanvas(x: Int, y: Int): Unit = hoverCanvasOf(this, x, y)
+
+// language=JavaScript
+private fun hoverCanvasOf(host: Element, x: Int, y: Int): Unit = js(
+    """{
+        const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        const corner = canvas.getBoundingClientRect();
+        for (const type of ['pointerenter', 'pointermove']) {
+            canvas.dispatchEvent(new PointerEvent(type, { view: window, clientX: corner.left + x, clientY: corner.top + y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: -1 }));
+        }
+    }""",
+)
+
+/** What the browser tells the canvas when the mouse goes away. */
+internal fun Element.leaveCanvas(): Unit = leaveCanvasOf(this)
+
+// language=JavaScript
+private fun leaveCanvasOf(host: Element): Unit = js(
+    """{
+        const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        const corner = canvas.getBoundingClientRect();
+        canvas.dispatchEvent(new PointerEvent('pointerleave', { view: window, clientX: corner.left - 1, clientY: corner.top - 1, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: -1 }));
     }""",
 )

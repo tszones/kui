@@ -59,12 +59,12 @@ The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image
 
 ## Examples
 
-`<ComponentPreview name="ButtonVariants" />` shows the Kotlin function `ButtonVariants` from [`examples/`](../../examples) and its source. `height` sets a minimum height in pixels, for an example that opens something over itself.
+`<ComponentPreview name="ButtonVariants" />` shows the Kotlin function `ButtonVariants` from [`examples/`](../../examples) and its source. When its first control opens something, such as a menu, a dialog, a toast, or a tooltip, the preview shows that open and is as high as it needs. An example without controls can have a context menu instead. `height` sets a minimum height in pixels, for an example that scrolls. It is also for an example that starts closed, although it opens something: a form, when a list would cover the rest of it, and a combobox, because the page would lose the keyboard to its text field.
 
 `bun run examples`, which `dev` and `build` run first, has Gradle put two things in `examples/build/web`:
 
 - `pictures/`: every example drawn by Compose on the JVM, in light and dark, at 1x, 2x, and 3x, and at each width where its layout differs. The build stores them as lossless WebP. `examples.json` lists them with a text description read from the example's semantics. They are in the HTML, so a page is complete before any script runs.
-- `app/`: the same examples compiled to WebAssembly. Nothing of it is downloaded until a visitor points at an example, moves the keyboard focus to it, or taps it. The running example then takes the place of its picture, pixel for pixel.
+- `app/`: the same examples compiled to WebAssembly. Nothing of it is downloaded until a visitor points at an example, moves the keyboard focus to it, or taps it. The running example then takes the place of its picture, pixel for pixel. If the picture shows something open, the page first clicks what opens it. A click on the picture is repeated on the running example.
 
 `vite-plugins/examples.ts` turns a name into the pictures and the code block. It cuts the code out of the Kotlin file, adds the helpers and imports it needs, and puts the placeholder package in. The build fails when the name does not exist, or when the file is not the one the pictures were drawn from, so the code on a page is always what runs above it.
 

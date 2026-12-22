@@ -161,9 +161,11 @@ An example is a public composable without parameters in `examples/src/commonMain
 - Both Showcase apps, desktop and Android, show the running examples.
 - The screenshot test draws each one in light, dark, with text at 200%, and right to left, and compares it with `examples/screenshots`.
 - `renderPictures` draws each one for the site.
-- `wasmJs` compiles them all into one WebAssembly app for the site. It exports `start`, `mount`, `setDark`, and `focus`, and every preview on a page is a `ComposeViewport` in that app.
+- `wasmJs` compiles them all into one WebAssembly app for the site. It exports `start`, `mount`, `setDark`, `click`, and `focus`, and every preview on a page is a `ComposeViewport` in that app.
 
 The picture and the running version on the site have to match to the pixel, because one replaces the other while someone is looking at it. Three things make that work. Both lay the example out at one of three fixed widths (`PreviewWidths`) instead of the width of the page. Both use the font in `examples/font`, which has the characters of the Latin subset only; for anything else, such as Chinese or emoji, the running version downloads a Noto font from Google Fonts when it is typed. And the example sits on whole pixels in both.
+
+If the first control of an example opens something, the picture is of the whole window with that open, drawn with `PreviewWindow`, which is also what runs on the site. `mount` clicks the same point without animation before the running version is shown, or lets the mouse rest there for a tooltip. It stays closed when that would cover something else in the example, such as the next field of a form, and when a text field in it takes the keyboard, as in a combobox: the page would lose the focus as soon as the mouse is over the preview. Where things open can depend on the width of the window. So there is a picture for each width that phones, tablets, and desktops get, and the page gives the running version the next larger one and cuts off up to 7px at the sides.
 
 Compose for the web keeps the Tab key inside its canvas. `Focus.kt` in `wasmJsMain` lets it leave, so a keyboard user can move through a preview and on to the rest of the page.
 
