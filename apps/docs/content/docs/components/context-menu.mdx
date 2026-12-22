@@ -40,7 +40,7 @@ Nothing on the screen tells that the menu is there. Offer its actions somewhere 
 | Keyboard | The menu key or Shift+F10, with the focus inside | Below the content |
 | Screen reader | A long click | Below the content |
 
-Text fields inside the content keep the right button and the held finger for their own menu, with cut, copy, and paste. [Input](/docs/components/input) and [Textarea](/docs/components/textarea) do so by themselves; put `Modifier.kuiKeepsLongPress()` on a `BasicTextField` of your own. Of two context menus inside each other, the inner one opens.
+Text fields inside the content keep the right button and the held finger for their own menu, with cut, copy, and paste. [Input](/docs/components/input) and [Textarea](/docs/components/textarea) do so by themselves; put `Modifier.kuiKeepsLongPress(rightButton = true)` on a `BasicTextField` of your own. Of two context menus inside each other, the inner one opens.
 
 A press of the right button elsewhere on the content moves the open menu there. In the menu, the keys are the same as in a [Dropdown Menu](/docs/components/dropdown-menu#keyboard).
 

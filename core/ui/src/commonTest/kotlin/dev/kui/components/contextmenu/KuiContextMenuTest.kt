@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
@@ -36,6 +37,7 @@ import dev.kui.focusFromKeyboard
 import dev.kui.popupsAreInTheSameWindow
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.kuiKeepsLongPress
 import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
 import kotlin.test.Test
@@ -173,23 +175,39 @@ class KuiContextMenuTest {
 
     // What is inside may want the same press.
 
-    @Test
-    fun aTextFieldKeepsItsOwnMenu() {
-        for (press in listOf<ComposeUiTest.() -> Unit>(
-            { onNodeWithTag("field").performMouseInput { rightClick(center) } },
-            { onNodeWithTag("field").performTouchInput { longClick(center) } },
-        )) runComposeUiTest {
-            setContent {
-                KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
-                    KuiContextMenu(items = { KuiMenuItem("Rename", {}) }) {
-                        Box(Modifier.size(300.dp, 200.dp)) { KuiInput("words", {}, Modifier.testTag("field")) }
-                    }
-                }
+    private fun ComposeUiTest.setField(field: @Composable () -> Unit) = setContent {
+        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+            KuiContextMenu(items = { KuiMenuItem("Rename", {}) }) {
+                Box(Modifier.size(300.dp, 200.dp)) { field() }
             }
-            press()
-            waitForIdle()
-            onNodeWithText("Rename").assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun aTextFieldKeepsAHeldFinger() = runComposeUiTest {
+        setField { KuiInput("words", {}, Modifier.testTag("field")) }
+        onNodeWithTag("field").performTouchInput { longClick(center) }
+        waitForIdle()
+        onNodeWithText("Rename").assertDoesNotExist()
+    }
+
+    @Test
+    fun aTextFieldKeepsTheRightButton() = runComposeUiTest {
+        setField { KuiInput("words", {}, Modifier.testTag("field")) }
+        onNodeWithTag("field").performMouseInput { rightClick(center) }
+        waitForIdle()
+        onNodeWithText("Rename").assertDoesNotExist()
+    }
+
+    @Test
+    fun whatKeepsOnlyALongPressLeavesTheRightButton() = runComposeUiTest {
+        setField { Box(Modifier.size(100.dp).kuiKeepsLongPress().testTag("field")) }
+        onNodeWithTag("field").performTouchInput { longClick(center) }
+        waitForIdle()
+        onNodeWithText("Rename").assertDoesNotExist()
+        onNodeWithTag("field").performMouseInput { rightClick(center) }
+        waitForIdle()
+        onNodeWithText("Rename").assertIsDisplayed()
     }
 
     @Test
