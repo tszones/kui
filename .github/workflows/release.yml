@@ -114,16 +114,20 @@ jobs:
     env: &desktop-env
       ARCHIVE: kui-showcase-${{ needs.version.outputs.version }}-${{ matrix.name }}
     steps: &desktop-steps
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew :apps:showcase:createDistributable
-      - name: Put the version into the macOS app
+      - &gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - &build
+        run: ./gradlew :apps:showcase:createDistributable
+      - &set-version
+        name: Put the version into the macOS app
         # The packager refuses a version that starts with 0. The change breaks the signature, so sign again.
         if: runner.os == 'macOS' && startsWith(needs.version.outputs.version, '0.')
         env:
@@ -136,7 +140,8 @@ jobs:
           sed -i '' "s/^\(java-options=-Djpackage.app-version=\).*/\1${VERSION%%-*}/" "$app/Contents/app/Kui Showcase.cfg"
           codesign --force --sign - --preserve-metadata=entitlements,flags "$app"
           codesign --verify --deep --strict "$app"
-      - name: Check that the app has the version of the release
+      - &check-version
+        name: Check that the app has the version of the release
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
@@ -163,7 +168,8 @@ jobs:
           cat "$RUNNER_TEMP/app.log"
           kill -0 "$pid"
           kill "$pid" || true
-      - name: Pack
+      - &pack
+        name: Pack
         run: |
           mkdir -p dist
           cd apps/showcase/build/compose/binaries/main/app
@@ -173,7 +179,8 @@ jobs:
             macOS) ditto -c -k --keepParent "Kui Showcase.app" "$GITHUB_WORKSPACE/dist/$ARCHIVE.zip" ;;
           esac
           ls -l "$GITHUB_WORKSPACE/dist"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - &upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.name }}
           path: dist
@@ -182,7 +189,7 @@ jobs:
         run: echo "done=true" >> "$GITHUB_OUTPUT"
 
   # GitHub often has no Apple silicon to spare. It then drops the job after about 20 minutes, and the jobs that need it
-  # are not told. So this one is apart, and gets a second chance with the machines of another macOS version.
+  # are not told. So this one is apart. Without it, an Intel Mac makes the app.
   desktop-arm64:
     name: Desktop app, ${{ matrix.name }}
     needs: version
@@ -198,18 +205,44 @@ jobs:
     env: *desktop-env
     steps: *desktop-steps
 
-  desktop-arm64-again:
-    name: Desktop app, ${{ matrix.name }}, second try
+  # The parts for arm64 exist ready-made, so an Intel Mac can put them together. It cannot start the result.
+  desktop-arm64-on-intel:
+    name: Desktop app, ${{ matrix.name }}, made on Intel
     needs: [version, desktop-arm64]
     if: ${{ !cancelled() && !failure() && inputs.github && needs.desktop-arm64.outputs.done != 'true' }}
     strategy:
       matrix:
-        include: [{ name: macos-arm64, os: macos-15 }]
+        include: [{ name: macos-arm64, os: macos-26-intel }]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults: *desktop-defaults
     env: *desktop-env
-    steps: *desktop-steps
+    steps:
+      - *checkout
+      # The newest of both, so that they are the same version. The last one is the one that builds.
+      - id: arm64
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          architecture: aarch64
+          check-latest: true
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          architecture: x64
+          check-latest: true
+      - *gradle
+      - *build
+      - name: Turn it into an app for Apple silicon
+        env:
+          ARM64_JDK: ${{ steps.arm64.outputs.path }}
+        run: .github/scripts/macos-arm64.sh "apps/showcase/build/compose/binaries/main/app/Kui Showcase.app" "$ARM64_JDK"
+      - *set-version
+      - *check-version
+      - *pack
+      - *upload
 
   android:
     name: Android app
@@ -291,7 +324,7 @@ jobs:
 
   github:
     name: GitHub release
-    needs: [check, version, npm, desktop, desktop-arm64, desktop-arm64-again, android]
+    needs: [check, version, npm, desktop, desktop-arm64, desktop-arm64-on-intel, android]
     # Some jobs may be skipped, but none may fail. A job that got no machine does not count as failed or cancelled here,
     # so the first step looks at the files. On a branch it is the only one.
     if: ${{ !cancelled() && !failure() && inputs.github }}
