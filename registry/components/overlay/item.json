@@ -30,11 +30,6 @@
       "path": "components/overlay/files/KuiAnchoredPlacement.kt",
       "target": "ui/components/overlay/KuiAnchoredPlacement.kt",
       "type": "registry:file"
-    },
-    {
-      "path": "components/overlay/files/KuiPageEdges.kt",
-      "target": "ui/components/overlay/KuiPageEdges.kt",
-      "type": "registry:file"
     }
   ]
 }

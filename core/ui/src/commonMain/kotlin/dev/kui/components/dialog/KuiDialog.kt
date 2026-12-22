@@ -3,11 +3,9 @@ package dev.kui.components.dialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,6 +29,7 @@ import dev.kui.components.modal.KuiModalLayer
 import dev.kui.components.modal.KuiModalStack
 import dev.kui.components.modal.KuiModalTitle
 import dev.kui.components.modal.LocalKuiModalLabels
+import dev.kui.components.modal.kuiModalInsets
 import dev.kui.components.modal.kuiModalPane
 import dev.kui.components.modal.rememberKuiModalTransition
 import dev.kui.components.surface.KuiSurface
@@ -132,7 +131,7 @@ internal fun KuiDialogFrame(
                     scaleX = 0.95f + 0.05f * transition.progress
                     scaleY = scaleX
                 }
-                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .windowInsetsPadding(kuiModalInsets())
                 .padding(LocalKuiSpacing.current.lg),
             contentAlignment = Alignment.Center,
         ) {

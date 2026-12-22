@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -34,6 +35,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -96,8 +98,12 @@ internal fun KuiModalLayer(
     val direction = LocalLayoutDirection.current
     val density = LocalDensity.current
 
+    val outerBars = LocalKuiModalBars.current
+    val pageInsets = WindowInsets.safeDrawing
+    val bars = outerBars ?: remember(pageInsets) { KuiModalBars(pageInsets) }
+
     // Always emitted, so that opening does not add a child to the caller's layout.
-    Box {
+    Box(if (outerBars == null) Modifier.onGloballyPositioned(bars::placePage) else Modifier) {
         if (open || present) {
             Popup(
                 popupPositionProvider = WindowOrigin,
@@ -111,7 +117,11 @@ internal fun KuiModalLayer(
                     clippingEnabled = false,
                 ),
             ) {
-                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalDensity provides density) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides direction,
+                    LocalDensity provides density,
+                    LocalKuiModalBars provides bars,
+                ) {
                     // On Android a popup gets back before the keyboard does. Back closes the keyboard first.
                     val keyboard = LocalSoftwareKeyboardController.current
                     val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
@@ -122,6 +132,7 @@ internal fun KuiModalLayer(
                     Box(
                         Modifier
                             .fillMaxSize()
+                            .then(if (outerBars == null) Modifier.onGloballyPositioned(bars::placeLayer) else Modifier)
                             .pointerInput(gestures, direction) {
                                 detectEdgeSwipe(
                                     left = { gestures.getLeft(this, direction) },

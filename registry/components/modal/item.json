@@ -21,6 +21,11 @@
   ],
   "files": [
     {
+      "path": "components/modal/files/KuiModalInsets.kt",
+      "target": "ui/components/modal/KuiModalInsets.kt",
+      "type": "registry:file"
+    },
+    {
       "path": "components/modal/files/KuiModalLayer.kt",
       "target": "ui/components/modal/KuiModalLayer.kt",
       "type": "registry:file"

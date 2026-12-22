@@ -2,14 +2,12 @@ package dev.kui.components.sheet
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -35,6 +33,7 @@ import dev.kui.components.modal.KuiModalLayer
 import dev.kui.components.modal.KuiModalStack
 import dev.kui.components.modal.KuiModalTitle
 import dev.kui.components.modal.LocalKuiModalLabels
+import dev.kui.components.modal.kuiModalInsets
 import dev.kui.components.modal.kuiModalPane
 import dev.kui.components.modal.kuiModalResize
 import dev.kui.components.modal.rememberKuiModalTransition
@@ -181,7 +180,7 @@ private fun SheetPanel(
             .kuiModalPane(labels)
             .drawBehind { drawPanel(vertical, outward, colors.card, colors.border) }
             .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(
+                kuiModalInsets().only(
                     when (side) {
                         KuiSheetSide.Start -> WindowInsetsSides.Start + WindowInsetsSides.Vertical
                         KuiSheetSide.End -> WindowInsetsSides.End + WindowInsetsSides.Vertical

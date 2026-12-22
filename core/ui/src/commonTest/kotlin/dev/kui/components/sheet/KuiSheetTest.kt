@@ -2,9 +2,11 @@ package dev.kui.components.sheet
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,7 +15,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -40,6 +47,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import dev.kui.TestBack
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
@@ -157,6 +165,35 @@ class KuiSheetTest {
                 }
             }
         }
+    }
+
+    /** On Android the sheet is in a window of its own, so both are measured on the screen. */
+    @Test
+    fun keepsClearOfTheSystemBars() = runComposeUiTest {
+        var page = Rect.Zero
+        var header = Rect.Zero
+        var footer = Rect.Zero
+        fun LayoutCoordinates.onScreen() = Rect(positionOnScreen(), size.toSize())
+        setContent {
+            KuiTheme(motion = still) {
+                val insets = WindowInsets.safeDrawing
+                val density = LocalDensity.current
+                Box(
+                    Modifier.fillMaxSize().onGloballyPositioned {
+                        val root = it.findRootCoordinates().onScreen()
+                        page = Rect(root.left, root.top + insets.getTop(density), root.right, root.bottom - insets.getBottom(density))
+                    },
+                )
+                KuiSheet(open = true, onDismissRequest = {}, side = KuiSheetSide.End) {
+                    KuiSheetHeader(Modifier.onGloballyPositioned { header = it.onScreen() }) { KuiSheetTitle("Filters") }
+                    KuiSheetFooter(Modifier.onGloballyPositioned { footer = it.onScreen() }) { KuiButton({}) { KuiButtonText("Apply") } }
+                }
+            }
+        }
+        waitForIdle()
+        assertTrue(header.height > 0 && footer.height > 0, "nothing was measured")
+        assertTrue(header.top > page.top, "the header at ${header.top} is under what ends at ${page.top}")
+        assertTrue(footer.bottom < page.bottom, "the footer at ${footer.bottom} is under what begins at ${page.bottom}")
     }
 
     @Test

@@ -4,9 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +40,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import dev.kui.components.modal.KuiModalLayer
+import dev.kui.components.modal.kuiModalInsets
 import dev.kui.components.modal.rememberKuiModalTransition
 import dev.kui.components.surface.KuiSurface
 import dev.kui.theme.LocalKuiColors
@@ -139,9 +138,8 @@ internal fun KuiAnchored(
     outset: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
-    val insets = WindowInsets.safeDrawing
+    val insets = kuiModalInsets()
     val margin = LocalKuiSpacing.current.sm
-    val edges = LocalKuiPageEdges.current
     val layer = remember { KuiAnchor() }
     val currentProgress by rememberUpdatedState(progress)
     val visible by remember { derivedStateOf { currentProgress() > 0f } }
@@ -179,14 +177,13 @@ internal fun KuiAnchored(
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val space = margin.roundToPx()
-        val bars = edges?.run { coveredOf(layer, IntSize(width, height), layoutDirection) } ?: IntRect.Zero
-        val left = maxOf(insets.getLeft(this, layoutDirection), bars.left) + space
-        val top = maxOf(insets.getTop(this), bars.top) + space
+        val left = insets.getLeft(this, layoutDirection) + space
+        val top = insets.getTop(this) + space
         val area = IntRect(
             left = left,
             top = top,
-            right = (width - maxOf(insets.getRight(this, layoutDirection), bars.right) - space).coerceAtLeast(left),
-            bottom = (height - maxOf(insets.getBottom(this), bars.bottom) - space).coerceAtLeast(top),
+            right = (width - insets.getRight(this, layoutDirection) - space).coerceAtLeast(left),
+            bottom = (height - insets.getBottom(this) - space).coerceAtLeast(top),
         )
         val bounds = anchor.boundsIn(layer)
         if (bounds == null) return@Layout layout(width, height) {}
@@ -226,26 +223,18 @@ internal fun KuiFloatingLayer(
 ) {
     val motion = LocalKuiMotion.current
     val transition = rememberKuiModalTransition()
-    // In a card that floats itself, those of the page below it.
-    val outer = LocalKuiPageEdges.current
-    val insets = WindowInsets.safeDrawing
-    val edges = outer ?: remember(insets) { KuiPageEdges(insets) }
-    Box(if (outer == null) Modifier.kuiAnchor(edges.page) else Modifier) {
-        KuiModalLayer(
-            open = open,
-            present = transition.present,
-            scrim = { 0f },
-            onBack = onClose,
-            onClickOutside = null,
-            takesFocus = takesFocus,
-        ) {
-            transition.Run(open, openMillis = motion.baseMillis, closeMillis = motion.fastMillis)
-            CompositionLocalProvider(LocalKuiPageEdges provides edges) {
-                Box(modifier.fillMaxSize()) {
-                    DismissArea(onClose)
-                    content { transition.progress }
-                }
-            }
+    KuiModalLayer(
+        open = open,
+        present = transition.present,
+        scrim = { 0f },
+        onBack = onClose,
+        onClickOutside = null,
+        takesFocus = takesFocus,
+    ) {
+        transition.Run(open, openMillis = motion.baseMillis, closeMillis = motion.fastMillis)
+        Box(modifier.fillMaxSize()) {
+            DismissArea(onClose)
+            content { transition.progress }
         }
     }
 }

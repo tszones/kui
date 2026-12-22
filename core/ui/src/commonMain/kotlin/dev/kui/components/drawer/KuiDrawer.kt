@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -72,6 +71,7 @@ import dev.kui.components.modal.KuiModalStack
 import dev.kui.components.modal.KuiModalTitle
 import dev.kui.components.modal.LocalKuiModalLabels
 import dev.kui.components.modal.awaitFirstFrames
+import dev.kui.components.modal.kuiModalInsets
 import dev.kui.components.modal.kuiModalPane
 import dev.kui.components.modal.kuiModalResize
 import dev.kui.theme.LocalKuiColors
@@ -172,7 +172,7 @@ fun KuiDrawer(
 
         val density = LocalDensity.current
         val keyboard = WindowInsets.ime
-        val top = WindowInsets.safeDrawing
+        val top = kuiModalInsets()
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val margin = ((maxWidth - MaxWidth) / 2).coerceAtLeast(0.dp)
             Layout(
@@ -263,7 +263,7 @@ private fun DrawerPanel(
             .nestedScroll(nested)
             .drawBehind { drawPanel(colors.card, colors.border, radius) }
             .windowInsetsPadding(
-                WindowInsets.safeDrawing
+                kuiModalInsets()
                     .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
                     .exclude(WindowInsets(left = margin, right = margin)),
             )

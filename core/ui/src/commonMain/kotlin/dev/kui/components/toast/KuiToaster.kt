@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -80,6 +79,7 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonSize
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.modal.LocalKuiModalOverlay
+import dev.kui.components.modal.kuiModalInsets
 import dev.kui.components.spinner.KuiSpinner
 import dev.kui.components.surface.KuiSurface
 import dev.kui.components.text.KuiText
@@ -296,7 +296,7 @@ private fun ToastStack(state: KuiToasterState, position: KuiToastPosition) {
             usable = onTop,
             modifier = Modifier
                 .align(alignment)
-                .windowInsetsPadding(WindowInsets.safeDrawing.union(covered))
+                .windowInsetsPadding(kuiModalInsets().union(covered))
                 .padding(spacing.lg),
         )
     }

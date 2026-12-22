@@ -55,7 +55,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
 - `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
-- `components/modal` is the shared base of the modal components. It is `internal` and has its own registry item, `modal`, with the type `registry:lib`: it is installed with the components that need it, and the site does not list it. `KuiModalLayer` is a `Popup` as large as the window with a scrim, back, and no input while it closes. `kuiModalPane` handles focus and the name for screen readers, and `KuiModalStack` lays out header, scrolling content, and footer.
+- `components/modal` is the shared base of the modal components. It is `internal` and has its own registry item, `modal`, with the type `registry:lib`: it is installed with the components that need it, and the site does not list it. `KuiModalLayer` is a `Popup` as large as the window with a scrim, back, and no input while it closes. Up to Android 10 such a popup gets no insets although the system bars cover it, so panels use `kuiModalInsets()`, which finds the bars through the page. `kuiModalPane` handles focus and the name for screen readers, and `KuiModalStack` lays out header, scrolling content, and footer.
 - Compose's `Dialog` has more parameters on each platform than in common code; from `commonMain` its scrim stays black at 60% on desktop and iOS, and its 200ms animation cannot be turned off. That is why the layer is a `Popup`.
 - On Android a popup takes its direction and density from the system. The layer passes on those of the page, so an app that sets its own language or text size gets the same in a dialog.
 - `KuiAlertDialog` is one function and not a set of parts, so that there is always a cancel button, it is always first, and it has focus.
@@ -100,7 +100,7 @@ With a layer as large as the window, shadows are whole, the card follows its con
 - An open card stays on its side while it fits there. Otherwise a list that is being filtered would jump from one side to the other.
 - `KuiAnchored` measures the card and places it in the same layout pass, so no frame shows it in the wrong place. It is invisible until the position of the control is known.
 - System bars, cutouts, and the software keyboard count as edges of the window (`WindowInsets.safeDrawing`).
-- Up to Android 10, a popup that covers the screen gets no insets, although the system bars cover it. `KuiPageEdges` finds the bars through the page, which either has insets or begins and ends at the bars.
+- Up to Android 10, a popup that covers the screen gets no insets, although the system bars cover it. `kuiModalInsets()` finds the bars through the page, which either has insets or begins and ends at the bars.
 - Positions in two windows can only be compared on the screen (`positionOnScreen`). Below Android 15, the page of an app that is not edge to edge begins under the status bar, and the layer at the top of the screen.
 - A mouse closes the card when it is pressed outside, a finger when it is lifted without having moved.
 
