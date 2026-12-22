@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
+import dev.kui.theme.destructiveFill
 
 /** Content color supplied to [content] inside [KuiBadge]. */
 val LocalKuiBadgeContentColor = compositionLocalOf { Color.Unspecified }
@@ -62,7 +63,7 @@ fun KuiBadge(
             borderColor = colors.border
         }
         KuiBadgeVariant.Destructive -> {
-            background = colors.destructive
+            background = colors.destructiveFill
             contentColor = colors.destructiveForeground
             borderColor = transparent
         }

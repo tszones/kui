@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
+import dev.kui.theme.destructiveFill
 
 /** Content color supplied to [content] inside [KuiIconButton]. */
 val LocalKuiIconButtonContentColor = compositionLocalOf { Color.Unspecified }
@@ -198,7 +199,7 @@ private fun iconButtonStyle(
             borderWidth = 0.dp,
         )
         KuiIconButtonVariant.Destructive -> IconButtonStyle(
-            background = colors.destructive,
+            background = colors.destructiveFill,
             content = colors.destructiveForeground,
             border = transparent,
             borderWidth = 0.dp,
@@ -206,10 +207,14 @@ private fun iconButtonStyle(
     }
 
     val styled = when (variant) {
-        KuiIconButtonVariant.Default,
-        KuiIconButtonVariant.Destructive,
-        -> when {
+        KuiIconButtonVariant.Default -> when {
             pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.8f))
+            hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
+            else -> base
+        }
+        KuiIconButtonVariant.Destructive -> when {
+            // At 80% the label falls just below 4.5:1 on a white background.
+            pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.82f))
             hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
             else -> base
         }

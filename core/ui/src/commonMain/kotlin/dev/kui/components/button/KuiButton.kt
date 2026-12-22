@@ -52,6 +52,7 @@ import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
+import dev.kui.theme.destructiveFill
 
 /** Content color supplied to [content] inside [KuiButton]. */
 val LocalKuiButtonContentColor = compositionLocalOf { Color.Unspecified }
@@ -296,7 +297,7 @@ private fun buttonStyle(
             borderWidth = 0.dp,
         )
         KuiButtonVariant.Destructive -> ButtonStyle(
-            background = colors.destructive,
+            background = colors.destructiveFill,
             content = colors.destructiveForeground,
             border = transparent,
             borderWidth = 0.dp,
@@ -310,10 +311,14 @@ private fun buttonStyle(
     }
 
     val styled = when (variant) {
-        KuiButtonVariant.Default,
-        KuiButtonVariant.Destructive,
-        -> when {
+        KuiButtonVariant.Default -> when {
             pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.8f))
+            hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
+            else -> base
+        }
+        KuiButtonVariant.Destructive -> when {
+            // At 80% the label falls just below 4.5:1 on a white background.
+            pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.82f))
             hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
             else -> base
         }

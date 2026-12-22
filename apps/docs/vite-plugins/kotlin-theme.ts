@@ -10,6 +10,8 @@ export type KuiTokens = {
   spacing: ScaleToken[];
   motion: ScaleToken[];
   typography: TypeToken[];
+  /** Opacity of solid destructive fills on dark backgrounds, from `KuiColors.destructiveFill`. */
+  darkDestructiveFill: number;
 };
 
 function palette(source: string, fn: string): Map<string, string> {
@@ -28,7 +30,10 @@ export function parseKuiTokens(read: (file: string) => string): KuiTokens {
   const theme = read("KuiTheme.kt");
   const light = palette(theme, "neutralLightColors");
   const dark = palette(theme, "neutralDarkColors");
+  const fill = read("KuiColors.kt").match(/destructive\.copy\(alpha = destructive\.alpha \* ([\d.]+)f\)/)?.[1];
+  if (!fill) throw new Error("Could not find the destructiveFill opacity in KuiColors.kt");
   const tokens: KuiTokens = {
+    darkDestructiveFill: Number(fill),
     colors: [...light].map(([name, value]) => {
       const darkValue = dark.get(name);
       if (!darkValue) throw new Error(`No dark value for ${name} in KuiTheme.kt`);
@@ -44,7 +49,7 @@ export function parseKuiTokens(read: (file: string) => string): KuiTokens {
     ].map((m) => ({ name: m[1]!, size: Number(m[2]), weight: m[3]!, lineHeight: Number(m[4]) })),
   };
   for (const [group, values] of Object.entries(tokens)) {
-    if (values.length === 0) throw new Error(`Parsed no ${group} tokens from registry/theme; update vite-plugins/kotlin-theme.ts`);
+    if (Array.isArray(values) && values.length === 0) throw new Error(`Parsed no ${group} tokens from registry/theme; update vite-plugins/kotlin-theme.ts`);
   }
   return tokens;
 }

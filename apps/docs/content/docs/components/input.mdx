@@ -99,7 +99,11 @@ Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         errorDescription = "Enter a valid email address",
     )
     if (invalid) {
-        KuiText("Enter a valid email address", variant = KuiTextVariant.Caption)
+        KuiText(
+            text = "Enter a valid email address",
+            variant = KuiTextVariant.Caption,
+            color = LocalKuiColors.current.destructive,
+        )
     }
 }
 ```

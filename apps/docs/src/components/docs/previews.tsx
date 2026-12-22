@@ -58,7 +58,7 @@ function Field({ label, disabled, error, children }: { label: string; disabled?:
     <div className="flex w-full flex-col gap-2">
       <KuiLabel htmlFor={id} disabled={disabled}>{label}</KuiLabel>
       {children(id)}
-      {error ? <KuiText variant="caption">{error}</KuiText> : null}
+      {error ? <KuiText variant="caption" className="text-destructive">{error}</KuiText> : null}
     </div>
   );
 }
