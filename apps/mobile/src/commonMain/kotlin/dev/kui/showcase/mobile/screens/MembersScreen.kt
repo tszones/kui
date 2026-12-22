@@ -39,6 +39,7 @@ import dev.kui.components.input.KuiInput
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
 import dev.kui.showcase.mobile.Avatar
+import dev.kui.showcase.mobile.BadgeText
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.Field
 import dev.kui.showcase.mobile.Icon
@@ -47,8 +48,7 @@ import dev.kui.showcase.mobile.RowGroup
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.SectionTitle
 import dev.kui.showcase.mobile.ShowcaseState
-import dev.kui.showcase.mobile.examples.BadgeText
-import dev.kui.showcase.mobile.examples.isEmailAddress
+import dev.kui.showcase.mobile.isEmailAddress
 import dev.kui.showcase.mobile.named
 import dev.kui.theme.LocalKuiColors
 

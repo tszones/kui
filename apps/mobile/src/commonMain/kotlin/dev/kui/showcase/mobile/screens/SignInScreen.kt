@@ -35,10 +35,10 @@ import dev.kui.showcase.mobile.Avatar
 import dev.kui.showcase.mobile.CheckboxRow
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.Field
+import dev.kui.showcase.mobile.RevealablePassword
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.ShowcaseState
-import dev.kui.showcase.mobile.examples.RevealablePassword
-import dev.kui.showcase.mobile.examples.isEmailAddress
+import dev.kui.showcase.mobile.isEmailAddress
 import dev.kui.showcase.mobile.named
 import dev.kui.theme.LocalKuiColors
 import kotlinx.coroutines.delay

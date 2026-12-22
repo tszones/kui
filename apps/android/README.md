@@ -9,4 +9,4 @@ An Android app that shows every Kui component and three complete screens. The UI
 
 It needs Android 7 (API 24) or later. The release build is minified. The [Release](../../.github/workflows/release.yml) workflow signs it with the key in the repository secrets, so a new version installs over an older one. Without that key, a local build is signed with your debug key. The version is the one in `tooling/cli/package.json`.
 
-To add a component, add a line to `Catalog.kt` in `apps/mobile`.
+The examples come from [`examples`](../../examples), so a new component shows up by itself.
