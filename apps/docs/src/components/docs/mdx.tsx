@@ -12,17 +12,23 @@ import { InTable, ScrollTable } from "./scroll-table";
 import { ComponentSource } from "./source-files";
 import { ColorTokens, MotionTokens, RadiusTokens, SpacingTokens, TypographyTokens } from "./tokens";
 
-/** Lets names over 24 characters such as `LocalKuiColors.current.card` wrap after a dot or parenthesis, never inside a word. */
+/** Up to this many characters fit on one line of a phone. */
+const SHORT = 24;
+
+/**
+ * Short code such as `--dry-run` stays on one line. Longer code wraps at its spaces and after a dot or parenthesis, as in
+ * `LocalKuiColors.current.card`, and anywhere only in a part that is too long itself.
+ */
 function InlineCode({ children, ...props }: ComponentProps<"code">) {
   const inTable = use(InTable);
   if (typeof children !== "string") return <code {...props}>{children}</code>;
-  const parts = inTable ? partsForTable(children) : children.length > 24 ? children.split(/(?<=[.(])(?=\w)/) : [children];
+  const parts = inTable ? partsForTable(children) : children.length > SHORT ? children.split(/(?<=[.(])(?=\w)|(?<= )(?=\S)/) : [children];
   return (
     <code {...props}>
       {parts.map((part, index) => (
         <Fragment key={index}>
           {index > 0 && <wbr />}
-          {inTable ? <span className="whitespace-nowrap">{part}</span> : part}
+          {inTable || part.length <= SHORT ? <span className="whitespace-nowrap">{part}</span> : part}
         </Fragment>
       ))}
     </code>
