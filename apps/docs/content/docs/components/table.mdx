@@ -1,0 +1,136 @@
+---
+title: Table
+description: Rows and columns with a header, a footer, and columns as wide as their content.
+---
+
+<ComponentPreview name="TableExample" />
+
+For hundreds of rows, sorting, or columns that can be resized, use the [Data Table](/docs/components/data-table).
+
+## Installation
+
+<Installation name="table" />
+
+The previews on this page also use [Badge](/docs/components/badge), [Checkbox](/docs/components/checkbox), [Surface](/docs/components/surface), and [Text](/docs/components/text).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.table.KuiTable
+import com.example.app.ui.components.table.KuiTableColumn
+import com.example.app.ui.components.table.KuiTableWidth
+```
+
+```kotlin
+KuiTable(
+    columns = listOf(
+        KuiTableColumn("Invoice"),
+        KuiTableColumn("Method", KuiTableWidth.Share()),
+        KuiTableColumn("Amount", align = Alignment.End),
+    ),
+    modifier = Modifier.semantics { contentDescription = "Recent invoices" },
+) {
+    for (invoice in invoices) {
+        row {
+            cell(invoice.number)
+            cell(invoice.method)
+            cell(invoice.amount)
+        }
+    }
+    footer {
+        cell("Total", span = 2)
+        cell(total)
+    }
+}
+```
+
+A cell takes a text or any content: `cell { KuiBadge { KuiText("Paid") } }`. Like the block of a `LazyColumn`, the block of the table is not composable, but the content of a cell is.
+
+When there is nothing to show, say so in a cell across all columns: `row { cell("No invoices", span = 3) }`.
+
+### Column widths
+
+| Width | The column is |
+| --- | --- |
+| `KuiTableWidth.Content(max)` | As wide as its widest cell. Text that is longer than `max`, 320dp, wraps. This is the default. |
+| `KuiTableWidth.Share(weight, min)` | A share of what the other columns leave, but at least `min`, 128dp. |
+| `KuiTableWidth.Fixed(width)` | Always this wide. |
+
+The table fills its width. Without a `Share`, the `Content` columns grow until it does. When the columns need more room than there is, the table scrolls sideways.
+
+### Screen readers
+
+- Android and browsers get the row and column of every cell, and the titles as headings, so TalkBack can say where a cell is.
+- Compose 1.13.0 passes no table structure on to screen readers on iOS and on the desktop. They read the cells one by one.
+- A row with `onClick` is read as one item.
+- Give the table a name with `contentDescription`.
+
+## Examples
+
+### Rows that can be selected
+
+With `onClick`, the whole row is the target, and Enter and Space work too. The [checkbox](/docs/components/checkbox) in it only draws its state. A column without a visible title still has one for screen readers.
+
+<ComponentPreview name="TableSelection" />
+
+### Stripes
+
+<ComponentPreview name="TableStriped" />
+
+### Fixed header and first column
+
+Pass a `verticalState` and limit the height: the rows then scroll below the header. `pinFirstColumn` keeps the first column in place while the others scroll sideways. On a screen where that would leave less than 96dp for them, it scrolls too.
+
+What stays in place covers the rows below it, so it needs a background. Set `color` to that of the card around the table.
+
+<ComponentPreview name="TableScrolling" height={320} />
+
+## API Reference
+
+### KuiTable
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `columns` | `List<KuiTableColumn>` | Required | The columns. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the table. |
+| `striped` | `Boolean` | `false` | Shades every second row. |
+| `pinFirstColumn` | `Boolean` | `false` | Keeps the first column in place while the others scroll. |
+| `color` | `Color` | Theme `background` | Background of the table. |
+| `verticalState` | `ScrollState?` | `null` | Keeps the header in place while the rows scroll. Needs a limited height. |
+| `horizontalState` | `ScrollState` | `rememberScrollState()` | How far the columns are scrolled. |
+| `content` | `KuiTableScope.() -> Unit` | Required | Calls `row` and `footer`. |
+
+### KuiTableColumn
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `String` | Required | Name of the column. |
+| `width` | `KuiTableWidth` | `Content()` | How wide it is. |
+| `align` | `Alignment.Horizontal` | `Alignment.Start` | Where the content of its cells goes. |
+| `header` | `(@Composable () -> Unit)?` | `null` | Drawn instead of the title. |
+
+### row
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `Any?` | `null` | Identifies the row when rows are added, removed, or sorted. |
+| `selected` | `Boolean?` | `null` | Whether it is selected, or `null` when rows cannot be. |
+| `onClick` | `(() -> Unit)?` | `null` | Called on click, Enter, or Space. |
+| `enabled` | `Boolean` | `true` | When false, a row with `onClick` is dimmed and ignores input. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the row. |
+| `cells` | `KuiTableRowScope.() -> Unit` | Required | Calls `cell` for each column. |
+
+`footer` takes only `cells`.
+
+### cell
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | What the cell says. The other form takes `content` instead. |
+| `span` | `Int` | `1` | How many columns the cell covers. |
+| `color` | `Color` | Content color of the row | Color of the text. |
+| `maxLines` | `Int` | `Int.MAX_VALUE` | Lines before the text ends in an ellipsis. |
+
+## Source
+
+<ComponentSource name="table" />

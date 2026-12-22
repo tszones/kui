@@ -1,0 +1,59 @@
+{
+  "name": "table",
+  "title": "Table",
+  "description": "Rows and columns with a header and a footer. Columns take the width of their content, a share, or a fixed width. Rows can be striped, clicked, and selected; the header and the first column can stay in place.",
+  "type": "registry:ui",
+  "category": "display",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "scroll-area"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.ui.Alignment",
+    "KuiTable(",
+    "    columns = listOf(",
+    "        KuiTableColumn(\"Invoice\"),",
+    "        KuiTableColumn(\"Method\", KuiTableWidth.Share()),",
+    "        KuiTableColumn(\"Amount\", align = Alignment.End),",
+    "    ),",
+    ") {",
+    "    row {",
+    "        cell(\"INV001\")",
+    "        cell(\"Credit card\")",
+    "        cell(\"$250.00\")",
+    "    }",
+    "    footer {",
+    "        cell(\"Total\", span = 2)",
+    "        cell(\"$250.00\")",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/table/files/KuiTable.kt",
+      "target": "ui/components/table/KuiTable.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/table/files/KuiTableColumn.kt",
+      "target": "ui/components/table/KuiTableColumn.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/table/files/KuiTableLayout.kt",
+      "target": "ui/components/table/KuiTableLayout.kt",
+      "type": "registry:file"
+    }
+  ]
+}
