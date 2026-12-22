@@ -22,6 +22,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -47,6 +48,12 @@ import kotlin.math.abs
 
 /** Dims the page in both appearances. A palette color would lighten a dark page or tint a light one. */
 private val ScrimColor = Color.Black.copy(alpha = 0.5f)
+
+/**
+ * Drawn on top of every modal layer. A toaster puts its toasts here: on Android a modal is a window
+ * of its own, which would cover them.
+ */
+internal val LocalKuiModalOverlay = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
 
 /**
  * What every modal component stands on: a layer as large as the window with a scrim, which takes
@@ -148,6 +155,7 @@ internal fun KuiModalLayer(
                                 },
                         )
                         content()
+                        LocalKuiModalOverlay.current?.invoke()
                     }
                 }
             }

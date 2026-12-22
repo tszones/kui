@@ -95,7 +95,7 @@ Take a component named `DatePicker`. Everything is a new file except one line in
    }
    ```
 
-   Every public `@Composable` function without parameters is an example, found by its name. The first one is the main example, which is also the tile on the site. Private functions are helpers. Do not add a theme or padding around an example, use sizes in whole `dp`, and use [Lucide](https://lucide.dev/icons) icons as `KuiIcons.<Name>`: `bun run registry:sync` adds the file of each one.
+   Every public `@Composable` function without parameters is an example, found by its name. The first one is the main example, which is also the tile on the site. Private functions are helpers. Do not add a theme, a `KuiToaster`, or padding around an example, use sizes in whole `dp`, and use [Lucide](https://lucide.dev/icons) icons as `KuiIcons.<Name>`: `bun run registry:sync` adds the file of each one.
 3. **Screenshots.** Run `./gradlew :examples:recordScreenshots` and look at the new files in `examples/screenshots`.
 4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
 5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.

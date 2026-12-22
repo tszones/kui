@@ -1,0 +1,140 @@
+---
+title: Toast
+description: A short message that goes away by itself.
+---
+
+<ComponentPreview name="ToastExample" height={200} />
+
+## Installation
+
+<Installation name="toast" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.toast.KuiToastAction
+import com.example.app.ui.components.toast.KuiToaster
+import com.example.app.ui.components.toast.LocalKuiToaster
+```
+
+Put one `KuiToaster` around the whole app, inside the theme:
+
+```kotlin
+KuiTheme {
+    KuiToaster {
+        App()
+    }
+}
+```
+
+Then one line shows a toast from anywhere below it:
+
+```kotlin
+val toaster = LocalKuiToaster.current
+KuiButton(onClick = { toaster.success("Link copied") }) {
+    KuiButtonText("Copy link")
+}
+```
+
+To show toasts from a view model or other code, create the state there and pass it in. It can be called from any thread.
+
+```kotlin
+val toaster = KuiToasterState()
+
+KuiToaster(state = toaster) { App() }
+```
+
+Do not put something in a toast that people have to see or answer. Use an [Alert Dialog](/docs/components/alert-dialog) for a question and an [Alert](/docs/components/alert) for a problem that stays.
+
+## Examples
+
+### Variants
+
+<ComponentPreview name="ToastVariants" height={240} />
+
+### Undo
+
+A toast with an action stays for 10 seconds.
+
+<ComponentPreview name="ToastUndo" height={200} />
+
+### Loading
+
+`track` shows one toast while a suspend function runs, and turns it into the result. It returns what the function returns and throws what it throws.
+
+<ComponentPreview name="ToastLoading" height={200} />
+
+By hand, keep the toast and replace it:
+
+```kotlin
+val toast = toaster.loading("Uploading 3 files")
+toaster.success("3 files uploaded", replace = toast)
+```
+
+### Above a bottom bar
+
+Toasts keep clear of the system bars and the software keyboard. Mark your own bar with `kuiToastsAbove()`:
+
+```kotlin
+Row(Modifier.fillMaxWidth().kuiToastsAbove()) { ... }
+```
+
+## How long it stays
+
+| Toast | Time |
+| --- | --- |
+| Text only | 4 seconds, or 60 milliseconds for each character if that is more |
+| With an action | 10 seconds |
+| Loading | Until it is replaced or dismissed |
+
+`durationMillis` sets another time. On Android the time is extended by the accessibility setting "Time to take action". It stands still while a pointer, a finger, or the focus is on the toasts, for 3 seconds after a touch, and while an Android app is in the background.
+
+Several toasts are a pile with the newest in front, and open to a list under a pointer or a finger. Up to three are seen.
+
+A toast can be swiped to either side, or towards the edge it is at. A mouse can do the same.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| F8 | Goes to the button in the newest toast. After it is pressed, focus returns to where it was. |
+| Tab, Shift+Tab | The buttons in toasts come after everything else in the page. |
+
+## Accessibility
+
+A toast is a polite live region, so it is read after the current speech. An error is assertive and interrupts. Focus does not move. Screen readers can take a toast away with the dismiss action.
+
+## API Reference
+
+### KuiToaster
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the app and the toasts. |
+| `state` | `KuiToasterState` | `rememberKuiToasterState()` | Shows the toasts. |
+| `position` | `KuiToastPosition` | `Auto` | `TopStart`, `TopCenter`, `TopEnd`, `BottomStart`, `BottomCenter`, or `BottomEnd`. `Auto` is `BottomEnd`, or `BottomCenter` in a window narrower than 600dp. |
+| `content` | `@Composable () -> Unit` | Required | The app. |
+
+### KuiToasterState
+
+| Function | Description |
+| --- | --- |
+| `show(title, description, variant, action, durationMillis, replace)` | Shows a toast and returns it. Only `title` is required. `Int.MAX_VALUE` keeps it until it is dismissed. |
+| `success(title, …)`, `error(title, …)`, `loading(title, …)` | The same with a check mark, a warning, or a spinner. |
+| `track(loading, success, error) { … }` | Shows how a suspend function is doing. |
+| `dismiss(toast)`, `dismissAll()` | Take toasts away. |
+
+### KuiToastAction
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `String` | Required | Text of the button. |
+| `onClick` | `() -> Unit` | Required | Called when it is pressed. The toast goes away by itself. |
+
+### Modifier.kuiToastsAbove
+
+Keeps toasts at the bottom above this element. It does nothing without a `KuiToaster`.
+
+## Source
+
+<ComponentSource name="toast" />
