@@ -1,0 +1,67 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
+import { Suspense, use } from "react";
+import { mdxComponents } from "@/components/docs/mdx";
+import { pageMeta, site } from "@/lib/site";
+import { docsClient, source } from "@/lib/source";
+
+const loadPage = createServerFn({ method: "GET" })
+  .validator((slugs: string[]) => slugs)
+  .handler(async ({ data: slugs }) => {
+    const page = source.getPage(slugs);
+    if (!page) throw notFound();
+    return {
+      path: page.path,
+      url: page.url,
+      title: page.data.heading ?? page.data.title ?? site.name,
+      description: page.data.description,
+      full: page.data.full ?? false,
+    };
+  });
+
+export const Route = createFileRoute("/docs/$")({
+  loader: async ({ params }) => {
+    const data = await loadPage({ data: params._splat?.split("/").filter(Boolean) ?? [] });
+    await docsClient.getPage(data.path)?.preload();
+    return data;
+  },
+  staleTime: Number.POSITIVE_INFINITY,
+  head: ({ loaderData }) =>
+    loaderData
+      ? pageMeta({
+          title: `${loaderData.title} – ${site.name}`,
+          description: loaderData.description,
+          path: loaderData.url,
+        })
+      : {},
+  component: Page,
+});
+
+function Page() {
+  const data = Route.useLoaderData();
+  return (
+    <Suspense>
+      <Content key={data.path} {...data} />
+    </Suspense>
+  );
+}
+
+type ContentProps = { path: string; title: string; description?: string; full: boolean };
+
+function Content({ path, title, description, full }: ContentProps) {
+  const page = docsClient.getPage(path);
+  if (!page) throw new Error(`Unknown docs page: ${path}`);
+  const { toc } = use(page.load());
+  const Body = page.body;
+
+  return (
+    <DocsPage toc={toc} full={full} breadcrumb={{ enabled: false }}>
+      <DocsTitle>{title}</DocsTitle>
+      <DocsDescription>{description}</DocsDescription>
+      <DocsBody>
+        <Body components={mdxComponents} />
+      </DocsBody>
+    </DocsPage>
+  );
+}

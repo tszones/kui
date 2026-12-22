@@ -189,3 +189,34 @@
 - 未在 Firefox / Safari 或真实移动设备验证文档站，浏览器检查为 Chrome 无头。
 - 没有视觉回归测试；Showcase 的 hover/focus 状态仍依靠实现与手动点击检查。
 - 没有执行 `wrangler deploy`、`git push`、合并 `main` 或任何 Maven / npm 发布。
+
+## 2026-12-21：文档站迁移到 Fumadocs，重做首页与文档页
+
+分支：`tszones/kotlin-ui-docs-fumadocs`（基于 `main` @ `4a920df`）。未合并 `main`、未 push、未部署、未发布。
+
+### 实现范围
+
+- `apps/docs` 改为 Fumadocs 17（`fumadocs-core` / `fumadocs-ui` 17.0.3，`fumadocs-mdx` 16.1.6）+ TanStack Start，内容迁到 `apps/docs/content/docs/*.mdx`；移除手写页面、`samples.ts` 与 `highlight.js`。
+- `apps/docs/vite-plugins/` 在构建期从 `registry/` 与 Gradle 配置读取主题 token、版本号、安装文件和源码并完成高亮；读不到时构建失败。
+- 首页、导航、搜索（静态索引 `/search.json`，打开时才加载搜索引擎）、404、组件总览、7 个组件页、Theming、Installation、Introduction、Architecture 全部重做。
+- 首页 Compose 截图来自真实 Showcase 窗口。重拍：在 `xvfb-run -a` 下运行 `./gradlew :apps:showcase:run`，窗口调为 720×720，滚动到 Button 区，Light/Dark 各截一张，裁成 720×573，再用 `cwebp -lossless` 输出到 `apps/docs/public/images/showcase-{light,dark}.webp`。
+
+### 已运行
+
+- `cd apps/docs && bun run typecheck`、`bun run build`：通过。
+- `cd apps/docs && CI=1 bun run deploy:dry-run`：通过，3106.09 KiB / gzip: 625.81 KiB（Workers 上限 gzip 3 MiB 免费 / 10 MiB 付费），读取 61 个 client assets，无上传。
+- 根目录 `bun run check`：通过（registry 一致、`:core:ui:jvmTest` 与 `:apps:showcase:compileKotlin` 为 `BUILD SUCCESSFUL`、CLI 13 pass / 0 fail）。
+- 构建产物在本地 `wrangler dev`（workerd）上用无头 Chromium 检查：14 个页面 × 1296/390 × Light/Dark 共 56 组、910 项检查，最终连续两遍 0 失败。覆盖状态码、控制台错误、横向溢出、代码折行、Copy、Preview/Code 与 CLI/Manual 标签、Manual 源码与 `registry/` 一致、主题刷新后保持、移动抽屉、搜索 `card` 并跳转。
+  - 过程中出现过偶发失败：并行页面共用一个剪贴板，另有写死的 300ms 等待。串行复制 28 次全部正确；检查脚本加锁并改为等待目标状态后不再出现。
+- axe-core（WCAG 2.1 A/AA）：42 次运行，0 违规。
+- API 表格中 416 个单词在 1296/390 下均未从词中间断开。
+- API 表格与 Kotlin 签名对照：14 个，0 处不一致。MDX 中 42 段 Kotlin 示例在临时副本里对照真实源码编译通过。
+- 旧地址：`/docs/introduction` 301 到 `/docs`，其余旧文档地址 200；未知地址返回带样式的 404。
+- 截图（本地证据，按 `.gitignore` 未提交）：`docs/artifacts/fumadocs/before-*.png`、`after-*.png`，全部页面在 `docs/artifacts/fumadocs/matrix/`。
+
+### 未验证 / 说明
+
+- 未在 Firefox / Safari 或真实移动设备验证。
+- 未部署，线上站点仍是旧版本。
+- 组件预览是 React 复刻，不是 Kotlin 渲染结果；没有自动视觉回归测试。
+- Android / iOS 没有设备或模拟器运行。

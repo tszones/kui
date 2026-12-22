@@ -1,0 +1,75 @@
+---
+title: Badge
+description: A small label for status, counts, or categories.
+---
+
+<ComponentPreview name="badge">
+```kotlin
+KuiBadge { BadgeLabel("New") }
+KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Draft") }
+KuiBadge(variant = KuiBadgeVariant.Outline) { BadgeLabel("v2.4") }
+KuiBadge(variant = KuiBadgeVariant.Destructive) { BadgeLabel("Failed") }
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="badge" />
+
+## Usage
+
+```kotlin
+import dev.kui.components.badge.KuiBadge
+import dev.kui.components.badge.KuiBadgeVariant
+import dev.kui.components.badge.LocalKuiBadgeContentColor
+```
+
+A badge takes any content. With [Text](/docs/components/text) installed, a one-line helper keeps labels in the right color, and the examples on this page use it:
+
+```kotlin
+@Composable
+fun BadgeLabel(text: String) {
+    KuiText(text, variant = KuiTextVariant.Caption, color = LocalKuiBadgeContentColor.current)
+}
+```
+
+## Examples
+
+### Variants
+
+<ComponentPreview name="badge-variants">
+```kotlin
+KuiBadge { BadgeLabel("Default") }
+KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Secondary") }
+KuiBadge(variant = KuiBadgeVariant.Outline) { BadgeLabel("Outline") }
+KuiBadge(variant = KuiBadgeVariant.Destructive) { BadgeLabel("Destructive") }
+```
+</ComponentPreview>
+
+### Next to text
+
+<ComponentPreview name="badge-with-text">
+```kotlin
+Row(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    KuiText("Production", variant = KuiTextVariant.Label)
+    KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Healthy") }
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiBadge
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the outer container. |
+| `variant` | `KuiBadgeVariant` | `KuiBadgeVariant.Default` | `Default`, `Secondary`, `Outline`, or `Destructive`. |
+| `content` | `@Composable () -> Unit` | Required | The label. |
+
+## Source
+
+<ComponentSource name="badge" />

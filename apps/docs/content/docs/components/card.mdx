@@ -1,0 +1,131 @@
+---
+title: Card
+description: Groups related content and actions on one surface.
+---
+
+<ComponentPreview name="card">
+```kotlin
+KuiCard(modifier = Modifier.width(360.dp)) {
+    KuiCardHeader {
+        KuiCardTitle("Create project")
+        KuiCardDescription("Pick a name and a region. You can change both later.")
+    }
+    KuiCardContent {
+        KuiText("New projects start on the Neutral theme.")
+    }
+    KuiSeparator()
+    KuiCardFooter {
+        KuiButton(
+            onClick = { cancel() },
+            variant = KuiButtonVariant.Outline,
+            size = KuiButtonSize.Small,
+        ) {
+            KuiButtonText("Cancel")
+        }
+        KuiButton(onClick = { create() }, size = KuiButtonSize.Small) {
+            KuiButtonText("Create")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="card" />
+
+The preview above also uses [Button](/docs/components/button) and [Separator](/docs/components/separator).
+
+## Usage
+
+```kotlin
+import dev.kui.components.card.KuiCard
+import dev.kui.components.card.KuiCardContent
+import dev.kui.components.card.KuiCardDescription
+import dev.kui.components.card.KuiCardFooter
+import dev.kui.components.card.KuiCardHeader
+import dev.kui.components.card.KuiCardTitle
+```
+
+```kotlin
+KuiCard {
+    KuiCardHeader {
+        KuiCardTitle("Title")
+        KuiCardDescription("Description")
+    }
+    KuiCardContent {
+        KuiText("Content")
+    }
+}
+```
+
+Every part is optional. `KuiCard` spaces whatever you put in it.
+
+## Examples
+
+### Header only
+
+<ComponentPreview name="card-header-only">
+```kotlin
+KuiCard(modifier = Modifier.width(360.dp)) {
+    KuiCardHeader {
+        KuiCardTitle("Weekly digest")
+        KuiCardDescription("Sent every Monday at 09:00.")
+    }
+}
+```
+</ComponentPreview>
+
+### With a badge
+
+<ComponentPreview name="card-badge">
+```kotlin
+KuiCard(modifier = Modifier.width(360.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        KuiCardHeader(modifier = Modifier.weight(1f)) {
+            KuiCardTitle("Release 2.4")
+            KuiCardDescription("Ready to roll out to everyone.")
+        }
+        KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Staged") }
+    }
+    KuiCardFooter {
+        KuiButton(onClick = { promote() }, size = KuiButtonSize.Small) {
+            KuiButtonText("Promote")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+`BadgeLabel` is the helper from the [Badge](/docs/components/badge) page.
+
+## API Reference
+
+### Containers
+
+`KuiCard`, `KuiCardHeader`, `KuiCardContent`, and `KuiCardFooter` take the same parameters.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the container. |
+| `content` | `@Composable () -> Unit` | Required | The children. Each container spaces them for you. |
+
+### KuiCardTitle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The heading. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.cardForeground` | Text color. |
+
+### KuiCardDescription
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | Supporting text under the heading. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.mutedForeground` | Text color. |
+
+## Source
+
+<ComponentSource name="card" />

@@ -11,7 +11,7 @@ Kotlin UI 是 source-first 的 Compose Multiplatform 组件系统：组件源码
 | `tooling/sync-registry.ts` | 把 `core/ui` 源码同步/校验到 `registry/` |
 | `tooling/cli` | Bun CLI（`init` 写配置，`add` 复制源码并保护已有文件，`list`/`help`） |
 | `apps/showcase` | Compose Desktop Showcase |
-| `apps/docs` | TanStack Start 文档站，独立 `package.json` 与 `bun.lock` |
+| `apps/docs` | Fumadocs（TanStack Start）文档站，内容为 MDX，独立 `package.json` 与 `bun.lock` |
 | `docs/` | 架构、验证记录 |
 
 ## 构建与验证
@@ -41,7 +41,7 @@ Pre-commit 钩子：`git config core.hooksPath .githooks`（在 clone/worktree �
 - `core/ui/src/commonMain/kotlin/dev/kui/` 是组件唯一开发源。
 - `registry/` 是分发模板，必须与 `core/ui` 保持一致；改动组件后运行 `bun run registry:sync`，再通过 `bun run registry:check`。新增文件需同步更新 `registry/registry.json`。
 - `apps/docs` 独立依赖与 lockfile，不并入根 workspace；修改文档站需在 `apps/docs` 内操作。
-- 文档站 Button 预览是独立 React 实现，不代表 Kotlin 渲染结果。
+- 文档站组件预览（`apps/docs/src/components/kui`）是独立 React 复刻，不代表 Kotlin 渲染结果；尺寸与状态以 Kotlin 源码为准。色值、安装文件清单与源码在构建期读取 `registry/`，不要手抄。
 
 ## 边界
 

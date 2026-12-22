@@ -11,14 +11,14 @@
 - `apps/showcase` 是 Compose Desktop 宿主，`./gradlew :apps:showcase:run` 可启动，展示 Typography、Button、IconButton、Badge、Surface/Card、Separator 与 Light/Dark 切换。
 - `core/ui` JVM 编译与 `jvmTest` 通过；Android Kotlin 编译与 iOS Arm64 klib 编译也已通过（未跑 Android/iOS 实机）。
 - `registry/` 与 `core/ui` 对应源码通过 `bun run registry:sync` 同步，`bun run registry:check` 校验一致。
-- 文档站已部署到 `kui.tszones.com`（由前序任务完成）；本任务更新了站内文案与样例，没有执行 `wrangler deploy`。
+- 文档站基于 Fumadocs + TanStack Start：内容为 `apps/docs/content/docs` 下的 MDX，色值、版本、安装文件与源码在构建期从 `registry/` 和 `gradle/` 读取，搜索用构建期生成的静态索引。`kui.tszones.com` 上仍是最早的版本，新版尚未部署。新增组件页的步骤见 `apps/docs/README.md`。
 - CLI 用 Bun 编写：`init` 在当前项目写 `kui.json`（不覆盖已有文件），`add <item>` 读取 `kui.json`、按 `registryDependencies` 依赖顺序复制源码、跳过相同文件、对内容不同的已有文件报告冲突并以非零退出，支持 `--dry-run`；`list` / `help` 可用。registry 现有 `theme`、`button`、`text`、`surface`、`icon-button`、`badge`、`card`、`separator` 八个 item，其中 `card` 递归依赖 `theme`、`text`、`surface`。测试在 `tooling/cli/test`，不污染仓库。没有发布到 Maven 或 npm。
 
 ## 目录
 
 | 路径 | 作用 |
 | --- | --- |
-| `apps/docs` | TanStack Start 文档站，部署在 `kui.tszones.com` |
+| `apps/docs` | Fumadocs（TanStack Start）文档站，内容为 MDX，部署在 `kui.tszones.com` |
 | `apps/showcase` | Compose Desktop Showcase |
 | `core/ui` | 组件开发模块，包名 `dev.kui`，不是用户依赖 |
 | `registry` | 源码模板与 `registry.json` |

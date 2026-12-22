@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "---Getting Started---",
+    "index",
+    "installation",
+    "---Theming---",
+    "theming",
+    "---Components---",
+    "...components",
+    "---Project---",
+    "architecture"
+  ]
+}

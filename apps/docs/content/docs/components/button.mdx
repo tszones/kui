@@ -1,0 +1,105 @@
+---
+title: Button
+description: Triggers an action, such as saving a form or opening a dialog.
+---
+
+<ComponentPreview name="button">
+```kotlin
+Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    KuiButton(onClick = { save() }) {
+        KuiButtonText("Save changes")
+    }
+    KuiButton(onClick = { cancel() }, variant = KuiButtonVariant.Outline) {
+        KuiButtonText("Cancel")
+    }
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="button" />
+
+## Usage
+
+```kotlin
+import dev.kui.components.button.KuiButton
+import dev.kui.components.button.KuiButtonText
+import dev.kui.components.button.KuiButtonVariant
+```
+
+```kotlin
+KuiButton(
+    onClick = { save() },
+    variant = KuiButtonVariant.Default,
+) {
+    KuiButtonText("Save changes")
+}
+```
+
+`KuiButtonText` picks up the label color and size from the button. For other content, read `LocalKuiButtonContentColor`.
+
+## Examples
+
+### Variants
+
+Use one Default button for the main action on a screen and quieter variants around it.
+
+<ComponentPreview name="button-variants">
+```kotlin
+KuiButton(onClick = {}) { KuiButtonText("Default") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Secondary) { KuiButtonText("Secondary") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Outline) { KuiButtonText("Outline") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Ghost) { KuiButtonText("Ghost") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Destructive) { KuiButtonText("Destructive") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Link) { KuiButtonText("Link") }
+```
+</ComponentPreview>
+
+### Sizes
+
+<ComponentPreview name="button-sizes">
+```kotlin
+KuiButton(onClick = {}, size = KuiButtonSize.Small) { KuiButtonText("Small") }
+KuiButton(onClick = {}, size = KuiButtonSize.Medium) { KuiButtonText("Medium") }
+KuiButton(onClick = {}, size = KuiButtonSize.Large) { KuiButtonText("Large") }
+KuiButton(onClick = {}, size = KuiButtonSize.Icon) { KuiButtonText("+") }
+```
+</ComponentPreview>
+
+### States
+
+A loading button shows a spinner and ignores clicks until it is done.
+
+<ComponentPreview name="button-states">
+```kotlin
+KuiButton(onClick = {}, enabled = false) { KuiButtonText("Disabled") }
+KuiButton(onClick = {}, loading = true) { KuiButtonText("Saving") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Outline, loading = true) { KuiButtonText("Loading") }
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiButton
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `() -> Unit` | Required | Called when the button is pressed. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the outer container. |
+| `variant` | `KuiButtonVariant` | `KuiButtonVariant.Default` | `Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link`. |
+| `size` | `KuiButtonSize` | `KuiButtonSize.Medium` | `Small`, `Medium`, `Large`, or `Icon`. |
+| `enabled` | `Boolean` | `true` | Dims the button and ignores clicks when false. |
+| `loading` | `Boolean` | `false` | Shows a spinner and ignores clicks. |
+| `content` | `@Composable () -> Unit` | Required | The label or icon. |
+
+### KuiButtonText
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The label. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+
+## Source
+
+<ComponentSource name="button" />

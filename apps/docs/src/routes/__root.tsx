@@ -1,68 +1,85 @@
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import appCss from "../styles.css?url";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { useFumadocsLoader } from "fumadocs-core/source/client";
+import type { SharedProps } from "fumadocs-ui/contexts/search";
+import { RootProvider } from "fumadocs-ui/provider/tanstack";
+import { lazy, type ReactNode, Suspense } from "react";
+import { NotFound } from "@/components/site/not-found";
+import { SiteHeader } from "@/components/site/site-header";
+import { site } from "@/lib/site";
+import { source } from "@/lib/source";
+import { themeCss } from "@/lib/theme-css";
+import appCss from "@/styles/app.css?url";
 
-const themeBoot = `(function(){try{var t=localStorage.getItem("kui-theme");var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;if(d)document.documentElement.classList.add("dark");}catch(e){}})();`;
+const LazySearchDialog = lazy(() => import("@/components/site/search-dialog").then((module) => ({ default: module.SearchDialog })));
+
+/** The search engine only loads once someone opens search. */
+function SearchDialog(props: SharedProps) {
+  return (
+    <Suspense>
+      <LazySearchDialog {...props} />
+    </Suspense>
+  );
+}
+
+const loadTree = createServerFn({ method: "GET" }).handler(async () => ({
+  tree: await source.serializePageTree(source.getPageTree()),
+}));
 
 export const Route = createRootRoute({
+  loader: () => loadTree(),
+  staleTime: Number.POSITIVE_INFINITY,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kotlin UI" },
-      {
-        name: "description",
-        content: "Source-first Compose Multiplatform components: Neutral tokens and typography, Button, IconButton, Badge, Card, Separator, a Desktop Showcase, and a Bun CLI.",
-      },
+      { title: site.title },
+      { name: "description", content: site.description },
+      { name: "theme-color", content: "#FFFFFF", media: "(prefers-color-scheme: light)" },
+      { name: "theme-color", content: "#09090B", media: "(prefers-color-scheme: dark)" },
+      { property: "og:site_name", content: site.name },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: site.title },
+      { property: "og:description", content: site.description },
+      { property: "og:image", content: `${site.url}/og.png` },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
-  component: RootDocument,
+  shellComponent: Document,
+  component: Root,
   notFoundComponent: NotFound,
 });
 
-function RootDocument() {
+function Document({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
         <HeadContent />
       </head>
-      <body className="flex min-h-svh flex-col bg-background font-sans text-foreground antialiased">
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-3 focus:py-2"
-        >
-          Skip to content
-        </a>
-        <SiteHeader />
-        <div id="content" className="flex-1">
-          <Outlet />
-        </div>
-        <SiteFooter />
+      <body className="flex min-h-dvh flex-col">
+        {children}
         <Scripts />
       </body>
     </html>
   );
 }
 
-function NotFound() {
+function Root() {
+  const { tree } = useFumadocsLoader(Route.useLoaderData());
   return (
-    <div className="mx-auto max-w-xl px-4 py-24">
-      <h1 className="text-3xl font-bold tracking-tight">Page not found</h1>
-      <p className="mt-3 text-muted-foreground">This route is not part of the v0.1 docs.</p>
-      <div className="mt-6 flex gap-3">
-        <Link to="/" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground">
-          Home
-        </Link>
-        <Link to="/docs" className="inline-flex h-9 items-center rounded-full bg-secondary px-4 text-sm font-medium">
-          Introduction
-        </Link>
-      </div>
-    </div>
+    <RootProvider
+      theme={{ storageKey: "kui-theme", hotKey: false }}
+      search={{ SearchDialog }}
+    >
+      <SiteHeader tree={tree} />
+      <Outlet />
+    </RootProvider>
   );
 }

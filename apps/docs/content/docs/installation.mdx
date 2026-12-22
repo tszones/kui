@@ -1,0 +1,76 @@
+---
+title: Installation
+description: Set up the CLI, add a component, and wrap your app in the theme.
+---
+
+You need a Compose Multiplatform project. These are the versions Kotlin UI is built with:
+
+<Versions />
+
+## Get the CLI
+
+<include>../snippets/cli-setup.mdx</include>
+
+## Initialize your project
+
+Run this in the root of your project:
+
+<Command>kui init</Command>
+
+It writes `kui.json`, which tells the CLI where source files go. Change the paths if your module is laid out differently.
+
+```json title="kui.json"
+{
+  "style": "neutral",
+  "platform": "multiplatform",
+  "sourceDir": "composeApp/src/commonMain/kotlin",
+  "componentsDir": "ui/components",
+  "themeDir": "ui/theme"
+}
+```
+
+## Add the Compose modules
+
+Components use Compose itself and nothing else. Add these to `commonMain`:
+
+<GradleDependencies />
+
+## Add a component
+
+<Command>kui add button</Command>
+
+The theme comes along with it, because the button needs it. Files land under the directories in `kui.json`.
+
+## Use it
+
+Wrap your app in `KuiTheme` and call the component:
+
+```kotlin title="App.kt"
+import androidx.compose.runtime.Composable
+import dev.kui.components.button.KuiButton
+import dev.kui.components.button.KuiButtonText
+import dev.kui.theme.KuiTheme
+
+@Composable
+fun App() {
+    KuiTheme {
+        KuiButton(onClick = { println("Saved") }) {
+            KuiButtonText("Save changes")
+        }
+    }
+}
+```
+
+## CLI reference
+
+| Command | What it does |
+| --- | --- |
+| `kui init` | Writes `kui.json`. Leaves an existing one alone. |
+| `kui add <item>` | Copies an item and its dependencies into your project. |
+| `kui add <item> --dry-run` | Prints the plan without writing files. |
+| `kui list` | Lists every item in the registry. |
+| `kui help` | Prints usage. |
+
+### When a file already exists
+
+An identical file is skipped. A file you have changed is left as it is and reported as a conflict, and the command exits with an error so scripts notice.

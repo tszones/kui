@@ -1,0 +1,91 @@
+---
+title: Separator
+description: A thin line between groups of content.
+---
+
+<ComponentPreview name="separator">
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    KuiText("Kotlin UI", variant = KuiTextVariant.Label)
+    KuiSeparator()
+    Row(
+        modifier = Modifier.height(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        KuiText("Docs")
+        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+        KuiText("Source")
+        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+        KuiText("Releases")
+    }
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="separator" />
+
+## Usage
+
+```kotlin
+import dev.kui.components.separator.KuiSeparator
+import dev.kui.components.separator.KuiSeparatorOrientation
+```
+
+```kotlin
+KuiSeparator()
+```
+
+The line is decorative, so screen readers skip it.
+
+## Examples
+
+### Horizontal
+
+Fills the available width.
+
+<ComponentPreview name="separator-horizontal">
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    KuiText("Profile")
+    KuiSeparator()
+    KuiText("Billing")
+    KuiSeparator()
+    KuiText("Members")
+}
+```
+</ComponentPreview>
+
+### Vertical
+
+Fills the available height, so give the row one.
+
+<ComponentPreview name="separator-vertical">
+```kotlin
+Row(
+    modifier = Modifier.height(20.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+) {
+    KuiText("Edit")
+    KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+    KuiText("Duplicate")
+    KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+    KuiText("Archive")
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiSeparator
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the line. |
+| `orientation` | `KuiSeparatorOrientation` | `KuiSeparatorOrientation.Horizontal` | `Horizontal` or `Vertical`. |
+| `color` | `Color` | `LocalKuiColors.current.border` | Line color. |
+
+## Source
+
+<ComponentSource name="separator" />
