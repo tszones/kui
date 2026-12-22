@@ -95,23 +95,26 @@ internal fun Modifier.kuiModalPane(labels: KuiModalLabels, prefix: String? = nul
  * that is less than [MinContentHeight], as on a phone on its side, everything scrolls together.
  *
  * @param viewportHeight the height there is at most, in pixels.
- * @param fill whether to take all of it. The content then grows, and the footer is at the bottom.
+ * @param fill whether to take all of it. The footer is then at the bottom.
+ * @param belowHandle whether something above it already leaves space at the top.
  */
 @Composable
 internal fun KuiModalStack(
     viewportHeight: Int,
     modifier: Modifier = Modifier,
     fill: Boolean = false,
+    belowHandle: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val spacing = LocalKuiSpacing.current
+    val top = if (belowHandle) 0.dp else spacing.xl
     Layout(
         content = content,
         modifier = modifier
             .verticalScroll(rememberScrollState())
-            .padding(spacing.xl),
+            .padding(start = spacing.xl, top = top, end = spacing.xl, bottom = spacing.xl),
     ) { measurables, constraints ->
-        val available = (viewportHeight - 2 * spacing.xl.roundToPx()).coerceAtLeast(0)
+        val available = (viewportHeight - top.roundToPx() - spacing.xl.roundToPx()).coerceAtLeast(0)
         val part = Constraints(maxWidth = constraints.maxWidth, maxHeight = available)
         val gaps = IntArray(measurables.size) { index ->
             val touchesContent = measurables[index].layoutId == ContentPart ||
@@ -185,16 +188,20 @@ internal fun KuiModalDescription(text: String, modifier: Modifier, color: Color)
     )
 }
 
-/** The part of a [KuiModalStack] that scrolls. */
+/**
+ * The part of a [KuiModalStack] that scrolls.
+ *
+ * @param scrollable `false` when [content] scrolls by itself, such as a `LazyColumn`.
+ */
 @Composable
-internal fun KuiModalContent(modifier: Modifier, content: @Composable () -> Unit) {
+internal fun KuiModalContent(modifier: Modifier, scrollable: Boolean = true, content: @Composable () -> Unit) {
     val spacing = LocalKuiSpacing.current
     Column(
         modifier = Modifier
             .layoutId(ContentPart)
             .then(modifier)
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
+            .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
             .padding(vertical = FocusRingSpace),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
