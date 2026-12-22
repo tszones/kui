@@ -7,7 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +48,8 @@ import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
 import dev.kui.theme.LocalKuiTypography
 import dev.kui.theme.destructiveFill
+import dev.kui.theme.collectIsFocusVisibleAsState
+import dev.kui.theme.kuiFocusRing
 
 /** Content color supplied to [content] inside [KuiButton]. */
 val LocalKuiButtonContentColor = compositionLocalOf { Color.Unspecified }
@@ -91,7 +92,7 @@ fun KuiButton(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusVisible by interactionSource.collectIsFocusVisibleAsState()
 
     val interactive = enabled && !loading
     val shape = RoundedCornerShape(radius.md)
@@ -102,7 +103,6 @@ fun KuiButton(
         colors = colors,
         hovered = hovered && interactive,
         pressed = pressed && interactive,
-        focused = focused,
     )
 
     val animationDelay = if (interactive) motion.fastMillis else 0
@@ -121,11 +121,7 @@ fun KuiButton(
         animationSpec = tween(durationMillis = animationDelay),
         label = "kui-button-border",
     )
-    val borderWidth = when {
-        focused -> 2.dp
-        baseStyle.borderWidth > 0.dp -> baseStyle.borderWidth
-        else -> 0.dp
-    }
+    val borderWidth = baseStyle.borderWidth
 
     // The button size sets the text size; the label token supplies the font and weight.
     val textStyle = LocalKuiTypography.current.label.copy(
@@ -145,6 +141,7 @@ fun KuiButton(
         modifier = modifier
             .alpha(alpha)
             .then(metrics.sizeModifier)
+            .kuiFocusRing(visible = focusVisible && interactive, color = colors.ring, cornerRadius = radius.md)
             .clip(shape)
             .background(backgroundColor)
             .then(
@@ -276,7 +273,6 @@ private fun buttonStyle(
     colors: dev.kui.theme.KuiColors,
     hovered: Boolean,
     pressed: Boolean,
-    focused: Boolean,
 ): ButtonStyle {
     val transparent = Color.Transparent
     val base = when (variant) {
@@ -318,7 +314,7 @@ private fun buttonStyle(
         )
     }
 
-    val styled = when (variant) {
+    return when (variant) {
         KuiButtonVariant.Default -> when {
             pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.8f))
             hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
@@ -349,11 +345,5 @@ private fun buttonStyle(
             else -> base
         }
         KuiButtonVariant.Link -> base
-    }
-
-    return if (focused) {
-        styled.copy(border = colors.ring, borderWidth = 2.dp)
-    } else {
-        styled
     }
 }

@@ -53,9 +53,10 @@ fun KuiSkeleton(
         remember { mutableFloatStateOf(1f) }
     }
 
+    val color = LocalKuiColors.current.mutedForeground
     Box(
         modifier = modifier
             .graphicsLayer { alpha = opacity }
-            .background(LocalKuiColors.current.input, shape),
+            .background(color.copy(alpha = color.alpha * 0.25f), shape),
     )
 }

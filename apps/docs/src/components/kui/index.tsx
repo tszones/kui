@@ -18,7 +18,7 @@ export type TextVariant = "display" | "heading" | "title" | "body" | "label" | "
 const action =
   "inline-flex shrink-0 select-none items-center justify-center rounded-kui-md border border-transparent font-medium whitespace-nowrap " +
   "transition-colors duration-(--kui-fast) ease-linear outline-none disabled:pointer-events-none disabled:opacity-50 " +
-  "focus-visible:border-ring focus-visible:shadow-[inset_0_0_0_1px_var(--ring)]";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 const actionVariants: Record<ActionVariant, string> = {
   default: "bg-primary bg-clip-border text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
@@ -186,7 +186,7 @@ export function KuiLabel({ disabled, className, ...props }: LabelProps) {
   return <label {...props} className={cn(textVariants.label, disabled ? "text-muted-foreground" : "text-foreground", className)} />;
 }
 
-/** 1px border at rest, 2px while focused, always inside the frame. An error keeps its color when focused. */
+/** While focused, the border takes the ring color and a 2px ring lies 2px outside. An error keeps the color of its border. */
 const field =
   "w-full rounded-kui-md bg-background text-sm leading-5 text-foreground transition-shadow duration-(--kui-fast) ease-linear [--field:var(--input)] " +
   "shadow-[inset_0_0_0_1px_var(--field)]";
@@ -207,7 +207,7 @@ export function KuiInput({ error, leading, trailing, disabled, className, ...pro
       }}
       className={cn(
         field,
-        "flex min-h-9 cursor-text items-center gap-2 px-3 has-[input:focus]:shadow-[inset_0_0_0_2px_var(--field)] has-[input:focus]:[--field:var(--ring)]",
+        "flex min-h-9 cursor-text items-center gap-2 px-3 has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-ring has-[input:focus]:[--field:var(--ring)]",
         error && fieldError,
         disabled && "pointer-events-none opacity-50",
         className,
@@ -238,7 +238,7 @@ export function KuiTextarea({ error, minLines = 3, maxLines, disabled, className
       className={cn(
         field,
         fieldText,
-        "block field-sizing-content resize-none px-3 py-2 focus:shadow-[inset_0_0_0_2px_var(--field)] focus:[--field:var(--ring)]",
+        "block field-sizing-content resize-none px-3 py-2 focus:outline-2 focus:outline-offset-2 focus:outline-ring focus:[--field:var(--ring)]",
         error && fieldError,
         disabled && "pointer-events-none opacity-50",
         className,
@@ -277,7 +277,7 @@ export function KuiCheckbox(props: ToggleProps) {
 
 export function KuiSwitch(props: ToggleProps) {
   return (
-    <Toggle type="checkbox" inputProps={{ role: "switch", ...props }} className="h-5 w-9 rounded-full border-muted-foreground bg-input has-checked:border-primary has-checked:bg-primary">
+    <Toggle type="checkbox" inputProps={{ role: "switch", ...props }} className="h-5 w-9 rounded-full border-muted-foreground bg-muted has-checked:border-primary has-checked:bg-primary">
       <span
         className={
           "absolute left-0.5 size-3.5 rounded-full bg-muted-foreground group-has-checked/toggle:translate-x-4 group-has-checked/toggle:bg-primary-foreground " +
@@ -332,7 +332,7 @@ export function KuiProgress({ progress, label, className }: { progress: number; 
 
 /** `animate-pulse` is the Kotlin animation: to 50% and back in 2s with the same easing. */
 export function KuiSkeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-kui-md bg-input", className)} />;
+  return <div className={cn("animate-pulse rounded-kui-md bg-muted-foreground/25", className)} />;
 }
 
 /** The Kotlin border is drawn over the 16 by 12dp padding; here it takes 1px of it. */

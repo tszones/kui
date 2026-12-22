@@ -39,7 +39,65 @@ Box(Modifier.background(colors.muted)) {
 }
 ```
 
+Three roles draw lines:
+
+- `border` is decoration: around cards and between rows. It is faint on purpose.
+- `input` outlines controls you can only recognize by their outline, such as text fields. In both themes it has a contrast of at least 3:1 with `background`, `card`, and `muted`.
+- `ring` is the focus ring, with the same 3:1.
+
+Keep `input` and `ring` at 3:1 in your own palette too. WCAG 2.2 asks for it in criterion 1.4.11.
+
 `destructive` is readable as text and visible as a border on `background` and `card`. Destructive buttons and badges put `destructiveForeground` on it. When the background is dark and that foreground is light, they draw the red at 60% so the label stays readable.
+
+### Focus ring
+
+Every control draws the same ring: 2dp wide, 2dp away from the control. It takes no space in the layout. When a container clips its content, leave 4dp of padding inside it so the ring is not cut off.
+
+Buttons, checkboxes, radio buttons, and switches show the ring when focus comes from the keyboard, not after a mouse click. Text fields always show it.
+
+Use it on your own controls, before any `clip`:
+
+```kotlin
+val focused by interactionSource.collectIsFocusVisibleAsState()
+
+Box(
+    Modifier
+        .kuiFocusRing(focused, LocalKuiColors.current.ring, cornerRadius = 8.dp)
+        .clip(RoundedCornerShape(8.dp))
+        .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+)
+```
+
+## High contrast
+
+Android 14 and iOS let people ask for more contrast. `highContrast` switches to a second pair of palettes, in which text has at least 7:1 and card borders are visible lines:
+
+```kotlin
+KuiTheme(highContrast = true) {
+    App()
+}
+```
+
+Shared code cannot read the system setting, so pass it in. On Android:
+
+```kotlin title="SystemContrast.kt"
+@Composable
+fun isSystemInHighContrast(): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return false
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(UiModeManager::class.java) }
+    var contrast by remember { mutableFloatStateOf(manager.contrast) }
+    DisposableEffect(manager) {
+        val listener = UiModeManager.ContrastChangeListener { contrast = it }
+        manager.addContrastChangeListener(context.mainExecutor, listener)
+        onDispose { manager.removeContrastChangeListener(listener) }
+    }
+    // 0 is standard, 0.5 is medium, and 1 is high.
+    return contrast >= 0.5f
+}
+```
+
+The palettes are `neutralHighContrastLightColors()` and `neutralHighContrastDarkColors()`. When you pass your own `colors`, `highContrast` has no effect: choose between your palettes yourself.
 
 ## Typography
 
@@ -124,4 +182,5 @@ Themes nest. Wrap part of a screen in another `KuiTheme` to change only that sub
 | `motion` | `KuiMotion` | `KuiMotion.Default` |
 | `typography` | `KuiTypography` | `KuiTypography.Default` |
 | `controlSizes` | `KuiControlSizes` | `KuiControlSizes.Default` |
+| `highContrast` | `Boolean` | `false` |
 | `content` | `@Composable () -> Unit` | Required |

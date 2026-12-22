@@ -48,6 +48,22 @@ class KuiThemeTest {
     }
 
     @Test
+    fun highContrastPicksItsOwnPaletteForEachAppearance() = runComposeUiTest {
+        val custom = neutralLightColors().copy(primary = neutralDarkColors().primary)
+        val captured = mutableMapOf<String, KuiColors>()
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light, highContrast = true) { captured["light"] = LocalKuiColors.current }
+            KuiTheme(appearance = KuiAppearance.Dark, highContrast = true) { captured["dark"] = LocalKuiColors.current }
+            KuiTheme(colors = custom, highContrast = true) { captured["custom"] = LocalKuiColors.current }
+        }
+        runOnIdle {
+            assertEquals(neutralHighContrastLightColors(), captured["light"])
+            assertEquals(neutralHighContrastDarkColors(), captured["dark"])
+            assertEquals(custom, captured["custom"])
+        }
+    }
+
+    @Test
     fun explicitColorsOverrideAppearance() = runComposeUiTest {
         val custom = neutralLightColors().copy(primary = neutralDarkColors().primary)
         var captured: KuiColors? = null

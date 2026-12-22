@@ -3,7 +3,6 @@ package dev.kui.components.radiogroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -14,11 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.collectIsFocusVisibleAsState
+import dev.kui.theme.kuiFocusRing
 
 /**
  * 16dp radio button, controlled through [selected] and [onClick]. Place it inside
@@ -74,8 +73,8 @@ fun KuiRadioButton(
 
     val fallbackSource = remember { MutableInteractionSource() }
     val resolvedSource = interactionSource ?: fallbackSource
-    val focused by resolvedSource.collectIsFocusedAsState()
-    val showFocus = focused && enabled
+    val focusVisible by resolvedSource.collectIsFocusVisibleAsState()
+    val showFocus = focusVisible && enabled
 
     Box(
         modifier = modifier
@@ -95,16 +94,7 @@ fun KuiRadioButton(
             )
             .size(16.dp)
             .alpha(if (enabled) 1f else 0.5f)
-            .drawBehind {
-                if (showFocus) {
-                    // 2dp ring, 2dp outside the circle, so the circle keeps its own border.
-                    drawCircle(
-                        color = colors.ring,
-                        radius = size.minDimension / 2 + 3.dp.toPx(),
-                        style = Stroke(width = 2.dp.toPx()),
-                    )
-                }
-            }
+            .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = 8.dp)
             .background(colors.background, CircleShape)
             .border(1.dp, colors.primary, CircleShape),
         contentAlignment = Alignment.Center,

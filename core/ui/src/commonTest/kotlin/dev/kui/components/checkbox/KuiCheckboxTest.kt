@@ -143,14 +143,13 @@ class KuiCheckboxTest {
         onNodeWithText("Remember me")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
             .assertIsOff()
-            .performClick()
-        onNodeWithText("Remember me").assertIsOn()
 
         onNodeWithTag("row").focusFromKeyboard()
         waitForIdle()
         assertTrue(onNodeWithTag("row").focusRingPixel().isCloseTo(ring))
         onNodeWithTag("row").performKeyInput { pressKey(Key.Spacebar) }
         waitForIdle()
-        assertFalse(checked)
+        onNodeWithText("Remember me").assertIsOn().performClick()
+        onNodeWithText("Remember me").assertIsOff()
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -18,10 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -31,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
+import dev.kui.theme.collectIsFocusVisibleAsState
+import dev.kui.theme.kuiFocusRing
 
 /**
  * 16dp checkbox, controlled through [checked] and [onCheckedChange].
@@ -78,8 +75,8 @@ fun KuiCheckbox(
 
     val fallbackSource = remember { MutableInteractionSource() }
     val resolvedSource = interactionSource ?: fallbackSource
-    val focused by resolvedSource.collectIsFocusedAsState()
-    val showFocus = focused && enabled
+    val focusVisible by resolvedSource.collectIsFocusVisibleAsState()
+    val showFocus = focusVisible && enabled
 
     // The full theme radius would turn a 16dp box into a circle that looks like a radio button.
     val cornerRadius = minOf(LocalKuiRadius.current.sm, 4.dp)
@@ -108,19 +105,7 @@ fun KuiCheckbox(
             )
             .size(16.dp)
             .alpha(if (enabled) 1f else 0.5f)
-            .drawBehind {
-                if (showFocus) {
-                    // 2dp ring, 2dp outside the box, so the box keeps its own border.
-                    val outset = 3.dp.toPx()
-                    drawRoundRect(
-                        color = colors.ring,
-                        topLeft = Offset(-outset, -outset),
-                        size = Size(size.width + outset * 2, size.height + outset * 2),
-                        cornerRadius = CornerRadius(cornerRadius.toPx() + outset),
-                        style = Stroke(width = 2.dp.toPx()),
-                    )
-                }
-            }
+            .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = cornerRadius)
             .background(backgroundColor, shape)
             .border(1.dp, colors.primary, shape),
     ) {

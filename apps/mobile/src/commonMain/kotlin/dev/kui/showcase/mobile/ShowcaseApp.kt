@@ -20,8 +20,8 @@ import dev.kui.theme.LocalKuiColors
 
 /** The phone showcase. The host connects its back gesture to [ShowcaseState.back]. */
 @Composable
-fun ShowcaseApp(state: ShowcaseState) {
-    KuiTheme(appearance = state.appearance, controlSizes = KuiControlSizes.Touch) {
+fun ShowcaseApp(state: ShowcaseState, highContrast: Boolean = false) {
+    KuiTheme(appearance = state.appearance, controlSizes = KuiControlSizes.Touch, highContrast = highContrast) {
         val saved = rememberSaveableStateHolder()
         Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
             AnimatedContent(

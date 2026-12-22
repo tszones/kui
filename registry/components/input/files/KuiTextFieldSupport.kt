@@ -53,6 +53,7 @@ import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
 import dev.kui.theme.LocalKuiTypography
+import dev.kui.theme.kuiFocusRing
 
 // Shared by KuiInput, KuiPasswordInput, and KuiTextarea. Not part of the public API.
 
@@ -285,8 +286,9 @@ internal fun KuiTextFieldFrame(
             .fillMaxWidth()
             .defaultMinSize(minHeight = LocalKuiControlSizes.current.medium)
             .alpha(if (enabled) 1f else 0.5f)
+            .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = LocalKuiRadius.current.md)
             .background(colors.background, shape)
-            .border(if (showFocus) 2.dp else 1.dp, borderColor, shape)
+            .border(1.dp, borderColor, shape)
             .padding(horizontal = spacing.md, vertical = if (singleLine) 0.dp else spacing.sm),
         verticalAlignment = verticalAlignment,
     ) {

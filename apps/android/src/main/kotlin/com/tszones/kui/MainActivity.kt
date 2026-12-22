@@ -17,6 +17,8 @@ import dev.kui.showcase.mobile.ShowcaseApp
 import dev.kui.showcase.mobile.rememberShowcaseState
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.neutralDarkColors
+import dev.kui.theme.neutralHighContrastDarkColors
+import dev.kui.theme.neutralHighContrastLightColors
 import dev.kui.theme.neutralLightColors
 import androidx.compose.ui.graphics.toArgb
 
@@ -39,19 +41,23 @@ class MainActivity : ComponentActivity() {
                 KuiAppearance.Light -> false
                 KuiAppearance.Dark -> true
             }
+            val highContrast = isSystemInHighContrast()
             // The app theme can differ from the system theme, so the bar icons follow the app.
-            LaunchedEffect(dark) {
+            LaunchedEffect(dark, highContrast) {
                 val bars = if (dark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
                 } else {
                     SystemBarStyle.light(Color.TRANSPARENT, NavigationBarScrim)
                 }
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
-                val colors = if (dark) neutralDarkColors() else neutralLightColors()
+                val colors = when {
+                    highContrast -> if (dark) neutralHighContrastDarkColors() else neutralHighContrastLightColors()
+                    else -> if (dark) neutralDarkColors() else neutralLightColors()
+                }
                 window.setBackgroundDrawable(ColorDrawable(colors.background.toArgb()))
             }
             BackHandler(enabled = state.canGoBack) { state.back() }
-            ShowcaseApp(state)
+            ShowcaseApp(state, highContrast)
         }
         // Before Android 9 a new window focuses its first text field, which opens the keyboard.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {

@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -18,17 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
+import dev.kui.theme.collectIsFocusVisibleAsState
+import dev.kui.theme.kuiFocusRing
 
 /**
  * 36x20dp on/off switch, controlled through [checked] and [onCheckedChange].
@@ -80,14 +76,14 @@ fun KuiSwitch(
 
     val fallbackSource = remember { MutableInteractionSource() }
     val resolvedSource = interactionSource ?: fallbackSource
-    val focused by resolvedSource.collectIsFocusedAsState()
-    val showFocus = focused && enabled
+    val focusVisible by resolvedSource.collectIsFocusVisibleAsState()
+    val showFocus = focusVisible && enabled
 
     val colorSpec = tween<Color>(
         durationMillis = if (enabled) motion.fastMillis else 0,
     )
     val trackColor by animateColorAsState(
-        targetValue = if (checked) colors.primary else colors.input,
+        targetValue = if (checked) colors.primary else colors.muted,
         animationSpec = colorSpec,
         label = "kui-switch-track",
     )
@@ -125,19 +121,7 @@ fun KuiSwitch(
             )
             .size(width = 36.dp, height = 20.dp)
             .alpha(if (enabled) 1f else 0.5f)
-            .drawBehind {
-                if (showFocus) {
-                    // 2dp ring, 2dp outside the track, so the track keeps its own border.
-                    val outset = 3.dp.toPx()
-                    drawRoundRect(
-                        color = colors.ring,
-                        topLeft = Offset(-outset, -outset),
-                        size = Size(size.width + outset * 2, size.height + outset * 2),
-                        cornerRadius = CornerRadius(size.height / 2 + outset),
-                        style = Stroke(width = 2.dp.toPx()),
-                    )
-                }
-            }
+            .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = 10.dp)
             .background(trackColor, CircleShape)
             .border(1.dp, borderColor, CircleShape),
         contentAlignment = Alignment.CenterStart,

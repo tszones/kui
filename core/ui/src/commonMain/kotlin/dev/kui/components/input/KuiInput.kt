@@ -80,8 +80,8 @@ fun KuiInput(
  * composition. Create the state with `rememberTextFieldState()`.
  *
  * Fills the available width and is at least as tall as a Medium button. Colors, radius,
- * spacing, typography, and motion come from [dev.kui.theme.KuiTheme]. A focused field shows a
- * 2dp ring in [dev.kui.theme.KuiColors.ring]. For passwords use [KuiPasswordInput].
+ * spacing, typography, and motion come from [dev.kui.theme.KuiTheme]. A focused field shows
+ * [dev.kui.theme.kuiFocusRing]. For passwords use [KuiPasswordInput].
  *
  * A separate label is not linked to the field for accessibility services, so name the field:
  * `Modifier.semantics { contentDescription = "Email" }`. [modifier] is applied to the text

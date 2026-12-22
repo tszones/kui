@@ -7,7 +7,7 @@
     {
       "name": "theme",
       "title": "Theme",
-      "description": "Neutral semantic colors, typography, radius, spacing, motion, control sizes, and the KuiTheme entry point with Light/Dark CompositionLocals.",
+      "description": "Neutral semantic colors, typography, radius, spacing, motion, control sizes, the focus ring, and the KuiTheme entry point with light, dark, and high contrast palettes.",
       "type": "registry:theme",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -49,6 +49,11 @@
         {
           "path": "theme/files/KuiControlSizes.kt",
           "target": "ui/theme/KuiControlSizes.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiFocusRing.kt",
+          "target": "ui/theme/KuiFocusRing.kt",
           "type": "registry:file"
         }
       ]

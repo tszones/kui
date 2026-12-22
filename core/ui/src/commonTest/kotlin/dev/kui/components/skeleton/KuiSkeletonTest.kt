@@ -61,12 +61,15 @@ class KuiSkeletonTest {
         assertFalse(config.isMergingSemanticsOfDescendants)
     }
 
+    private fun KuiColors.fill(opacity: Float): Color =
+        mutedForeground.copy(alpha = 0.25f * opacity).compositeOver(background)
+
     @Test
     fun followsTheShape() {
         // 5dp in from the corner is inside an 8dp radius and outside a circle.
         runComposeUiTest {
             setSkeleton()
-            assertTrue(pixel(4, 4).isCloseTo(neutralLightColors().input))
+            assertTrue(pixel(4, 4).isCloseTo(neutralLightColors().fill(1f)))
             assertTrue(pixel(0, 0).isCloseTo(Color.White))
         }
         runComposeUiTest {
@@ -79,18 +82,18 @@ class KuiSkeletonTest {
     fun fadesToHalfOpacityAndBack() = runComposeUiTest {
         val colors = neutralDarkColors()
         setSkeleton(colors)
-        assertTrue(pixel(20, 20).isCloseTo(colors.input))
+        assertTrue(pixel(20, 20).isCloseTo(colors.fill(1f)))
         mainClock.advanceTimeBy(1000)
-        assertTrue(pixel(20, 20).isCloseTo(colors.input.copy(alpha = 0.5f).compositeOver(colors.background)))
+        assertTrue(pixel(20, 20).isCloseTo(colors.fill(0.5f)))
         mainClock.advanceTimeBy(1000)
-        assertTrue(pixel(20, 20).isCloseTo(colors.input))
+        assertTrue(pixel(20, 20).isCloseTo(colors.fill(1f)))
     }
 
     @Test
     fun staysStillWithoutMotion() = runComposeUiTest {
         setSkeleton(motion = KuiMotion(fastMillis = 0, baseMillis = 0))
         mainClock.advanceTimeBy(1000)
-        assertTrue(pixel(20, 20).isCloseTo(neutralLightColors().input))
+        assertTrue(pixel(20, 20).isCloseTo(neutralLightColors().fill(1f)))
     }
 
     @Test

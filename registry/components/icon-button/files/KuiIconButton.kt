@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -34,6 +33,8 @@ import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.destructiveFill
+import dev.kui.theme.collectIsFocusVisibleAsState
+import dev.kui.theme.kuiFocusRing
 
 /** Content color supplied to [content] inside [KuiIconButton]. */
 val LocalKuiIconButtonContentColor = compositionLocalOf { Color.Unspecified }
@@ -68,7 +69,7 @@ fun KuiIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val focused by interactionSource.collectIsFocusedAsState()
+    val focusVisible by interactionSource.collectIsFocusVisibleAsState()
 
     val interactive = enabled && !loading
     val shape = RoundedCornerShape(radius.md)
@@ -88,7 +89,6 @@ fun KuiIconButton(
         colors = colors,
         hovered = hovered && interactive,
         pressed = pressed && interactive,
-        focused = focused,
     )
 
     val animationDelay = if (interactive) motion.fastMillis else 0
@@ -107,16 +107,13 @@ fun KuiIconButton(
         animationSpec = tween(durationMillis = animationDelay),
         label = "kui-icon-button-border",
     )
-    val borderWidth = when {
-        focused -> 2.dp
-        baseStyle.borderWidth > 0.dp -> baseStyle.borderWidth
-        else -> 0.dp
-    }
+    val borderWidth = baseStyle.borderWidth
 
     Box(
         modifier = modifier
             .alpha(if (interactive) 1f else 0.5f)
             .size(dimension)
+            .kuiFocusRing(visible = focusVisible && interactive, color = colors.ring, cornerRadius = radius.md)
             .clip(shape)
             .background(backgroundColor)
             .then(
@@ -163,7 +160,6 @@ private fun iconButtonStyle(
     colors: dev.kui.theme.KuiColors,
     hovered: Boolean,
     pressed: Boolean,
-    focused: Boolean,
 ): IconButtonStyle {
     val transparent = Color.Transparent
     val base = when (variant) {
@@ -199,7 +195,7 @@ private fun iconButtonStyle(
         )
     }
 
-    val styled = when (variant) {
+    return when (variant) {
         KuiIconButtonVariant.Default -> when {
             pressed -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.8f))
             hovered -> base.copy(background = base.background.copy(alpha = base.background.alpha * 0.9f))
@@ -229,11 +225,5 @@ private fun iconButtonStyle(
             )
             else -> base
         }
-    }
-
-    return if (focused) {
-        styled.copy(border = colors.ring, borderWidth = 2.dp)
-    } else {
-        styled
     }
 }

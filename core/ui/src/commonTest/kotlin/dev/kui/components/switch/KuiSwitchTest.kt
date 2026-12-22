@@ -146,15 +146,14 @@ class KuiSwitchTest {
         onNodeWithText("Remember me")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
             .assertIsOff()
-            .performClick()
-        onNodeWithText("Remember me").assertIsOn()
 
         onNodeWithTag("row").focusFromKeyboard()
         waitForIdle()
         assertTrue(onNodeWithTag("row").focusRingPixel().isCloseTo(ring))
         onNodeWithTag("row").performKeyInput { pressKey(Key.Spacebar) }
         waitForIdle()
-        assertFalse(checked)
+        onNodeWithText("Remember me").assertIsOn().performClick()
+        onNodeWithText("Remember me").assertIsOff()
     }
 
     /** Color at the thumb's "on" position, some time after switching on with [motion]. */

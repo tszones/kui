@@ -3,6 +3,7 @@ package dev.kui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -14,9 +15,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import dev.kui.components.button.KuiButton
+import dev.kui.components.button.KuiButtonVariant
 import dev.kui.components.checkbox.KuiCheckbox
+import dev.kui.components.iconbutton.KuiIconButton
+import dev.kui.components.iconbutton.KuiIconButtonVariant
+import dev.kui.components.input.KuiInput
+import dev.kui.components.input.KuiPasswordInput
 import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.switch.KuiSwitch
+import dev.kui.components.textarea.KuiTextarea
 import dev.kui.contrast
 import dev.kui.drawnColors
 import dev.kui.theme.KuiAppearance
@@ -62,8 +70,10 @@ class KuiFormControlContrastTest {
         val dark = neutralDarkColors()
         check(KuiAppearance.Light, "background", light.background)
         check(KuiAppearance.Light, "card", light.card)
+        check(KuiAppearance.Light, "muted", light.muted)
         check(KuiAppearance.Dark, "background", dark.background)
         check(KuiAppearance.Dark, "card", dark.card)
+        check(KuiAppearance.Dark, "muted", dark.muted)
     }
 
     private fun report(name: String, ratio: Float) {
@@ -92,6 +102,36 @@ class KuiFormControlContrastTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun textFieldBordersStandOutFromTheSurface() = forEachSurface { appearance, name, surface ->
+        for (isError in listOf(false, true)) {
+            val fields = mapOf<String, @Composable () -> Unit>(
+                "input" to { KuiInput("", {}, Modifier.width(80.dp), isError = isError) },
+                "password input" to { KuiPasswordInput("", {}, Modifier.width(80.dp), isError = isError) },
+                "textarea" to { KuiTextarea("", {}, Modifier.width(80.dp), isError = isError) },
+            )
+            fields.forEach { (field, content) ->
+                val line = middleLine(appearance, surface, content)
+                val edge = line[8]
+                report("$field error=$isError $appearance/$name", contrast(edge, surface))
+                // The field is filled with the background color, so the border has two sides.
+                report("$field error=$isError inside $appearance/$name", contrast(edge, line[11]))
+            }
+        }
+    }
+
+    @Test
+    fun outlineButtonBordersStandOutFromTheSurface() = forEachSurface { appearance, name, surface ->
+        val button = middleLine(appearance, surface) {
+            KuiButton({}, variant = KuiButtonVariant.Outline) { Box(Modifier.width(20.dp)) }
+        }
+        report("outline button $appearance/$name", contrast(button[8], surface))
+        val iconButton = middleLine(appearance, surface) {
+            KuiIconButton("Name", {}, variant = KuiIconButtonVariant.Outline) {}
+        }
+        report("outline icon button $appearance/$name", contrast(iconButton[8], surface))
     }
 
     @Test

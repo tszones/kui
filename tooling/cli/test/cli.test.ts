@@ -179,7 +179,7 @@ describe("kui add", () => {
     const result = run(["add", "button"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0 written, 11 identical, 0 conflict(s)");
+    expect(result.stdout).toContain("0 written, 12 identical, 0 conflict(s)");
   });
 
   test("does not overwrite a modified file and reports the conflict", () => {

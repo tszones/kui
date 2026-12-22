@@ -20,11 +20,14 @@ core/ui  →  registry  →  kui add  →  the user's project
 
 ## Theme
 
-`KuiTheme(appearance, colors, radius, spacing, motion, typography, controlSizes, content)` provides six CompositionLocals: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTypography`, and `KuiControlSizes`.
+`KuiTheme(appearance, colors, radius, spacing, motion, typography, controlSizes, highContrast, content)` provides six CompositionLocals: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTypography`, and `KuiControlSizes`.
 
 - Without `colors`, `Light` uses `neutralLightColors()`, `Dark` uses `neutralDarkColors()`, and `System` follows `isSystemInDarkTheme()`. With `colors`, that palette is used as it is.
+- Common code cannot read the contrast setting of the system, so the app passes `highContrast`. It picks a second pair of palettes; `apps/android` shows how to follow Android.
 - Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
+- `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
+- `Modifier.kuiFocusRing` draws the focus ring of every control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control.
 - `KuiMotion` with both durations at 0 turns animation off, including the spinner and the skeleton.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
@@ -40,7 +43,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Compose text fields tell scroll containers only where the cursor is, so an on-screen keyboard would cover the lower border. `kuiTextFieldIntoView()` reports the whole field. Above 200dp it reports the cursor with some space around it, because such a field may not fit above the keyboard.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
-- Checkbox, Switch, and RadioButton draw a 2dp focus ring 2dp outside the control. With a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.
+- Checkbox, Switch, and RadioButton: with a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.
 
 ### Text fields with `value` and `onValueChange`
 

@@ -1,0 +1,179 @@
+package dev.kui.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import dev.kui.components.badge.KuiBadge
+import dev.kui.components.badge.KuiBadgeVariant
+import dev.kui.components.badge.LocalKuiBadgeContentColor
+import dev.kui.components.button.KuiButton
+import dev.kui.components.button.KuiButtonVariant
+import dev.kui.components.button.LocalKuiButtonContentColor
+import dev.kui.components.checkbox.KuiCheckbox
+import dev.kui.components.iconbutton.KuiIconButton
+import dev.kui.components.iconbutton.KuiIconButtonVariant
+import dev.kui.components.iconbutton.LocalKuiIconButtonContentColor
+import dev.kui.components.input.KuiInput
+import dev.kui.components.input.KuiPasswordInput
+import dev.kui.components.radiogroup.KuiRadioButton
+import dev.kui.components.switch.KuiSwitch
+import dev.kui.components.textarea.KuiTextarea
+import dev.kui.contrast
+import dev.kui.drawnColors
+import dev.kui.focusFromKeyboard
+import dev.kui.isCloseTo
+import dev.kui.theme.KuiColors
+import dev.kui.theme.KuiMotion
+import dev.kui.theme.KuiTheme
+import dev.kui.theme.neutralDarkColors
+import dev.kui.theme.neutralHighContrastDarkColors
+import dev.kui.theme.neutralHighContrastLightColors
+import dev.kui.theme.neutralLightColors
+import kotlin.math.roundToInt
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/** WCAG AA in the drawn pixels: labels in every state, and the focus ring of every control. */
+@OptIn(ExperimentalTestApi::class)
+class KuiStateContrastTest {
+
+    private val palettes = mapOf(
+        "light" to neutralLightColors(),
+        "dark" to neutralDarkColors(),
+        "high contrast light" to neutralHighContrastLightColors(),
+        "high contrast dark" to neutralHighContrastDarkColors(),
+    )
+
+    private class Case(val name: String, val colors: KuiColors, val surface: Color, val control: @Composable (Modifier) -> Unit)
+
+    /** Every control on every surface of every palette. */
+    private fun cases(controls: Map<String, @Composable (Modifier) -> Unit>): List<Case> =
+        palettes.flatMap { (palette, colors) ->
+            val surfaces = mapOf("background" to colors.background, "card" to colors.card, "muted" to colors.muted)
+            surfaces.flatMap { (surface, color) ->
+                controls.map { (control, content) -> Case("$control on $palette/$surface", colors, color, content) }
+            }
+        }
+
+    private fun check(name: String, minimum: Float, a: Color, b: Color) {
+        val ratio = contrast(a, b)
+        println("contrast $name = ${(ratio * 100).roundToInt() / 100f}:1")
+        assertTrue(ratio >= minimum, "$name has contrast $ratio, needs $minimum")
+    }
+
+    /** Shows one case after the other in one window for each palette. A window for each case would take minutes on a device. */
+    private fun forEachCase(cases: List<Case>, check: ComposeUiTest.(Case) -> Unit) =
+        cases.groupBy { it.colors }.values.forEach { inOneWindow(it, check) }
+
+    private fun inOneWindow(cases: List<Case>, check: ComposeUiTest.(Case) -> Unit) = runComposeUiTest {
+        var case by mutableStateOf(cases.first())
+        setContent {
+            key(case) {
+                KuiTheme(colors = case.colors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+                    Box(Modifier.testTag("surface").background(case.surface).padding(8.dp)) {
+                        case.control(Modifier.testTag("control"))
+                    }
+                }
+            }
+        }
+        cases.forEach {
+            case = it
+            waitForIdle()
+            check(it)
+        }
+    }
+
+    /** The colors from left to right through the middle of the control, which starts at 8dp. */
+    private fun ComposeUiTest.middleLine(): List<Color> =
+        onNodeWithTag("surface").drawnColors().let { it[it.size / 2] }
+
+    @Test
+    fun labelsReadInEveryState() {
+        var content = Color.Unspecified
+        val controls = buildMap<String, @Composable (Modifier) -> Unit> {
+            for (variant in KuiButtonVariant.entries) {
+                put("Button $variant") {
+                    KuiButton({}, it, variant = variant) {
+                        content = LocalKuiButtonContentColor.current
+                        Box(Modifier.size(20.dp))
+                    }
+                }
+            }
+            for (variant in KuiIconButtonVariant.entries) {
+                put("IconButton $variant") {
+                    KuiIconButton("Name", {}, it, variant = variant) { content = LocalKuiIconButtonContentColor.current }
+                }
+            }
+            for (variant in KuiBadgeVariant.entries) {
+                put("Badge $variant") {
+                    KuiBadge(it, variant = variant) {
+                        content = LocalKuiBadgeContentColor.current
+                        Box(Modifier.size(20.dp))
+                    }
+                }
+            }
+        }
+        forEachCase(cases(controls)) { case ->
+            // 3dp into the control, left of its content.
+            fun measure(state: String) = check("$state ${case.name}", 4.5f, content, middleLine()[8 + 3])
+
+            measure("default")
+            if (!case.name.startsWith("Badge")) {
+                val control = onNodeWithTag("control")
+                control.performMouseInput { moveTo(center) }
+                measure("hovered")
+                control.performMouseInput { press() }
+                measure("pressed")
+                control.performMouseInput { release(); exit() }
+            }
+        }
+    }
+
+    @Test
+    fun focusRingIsVisibleAroundEveryControl() {
+        val controls = buildMap<String, @Composable (Modifier) -> Unit> {
+            for (variant in KuiButtonVariant.entries) {
+                put("Button $variant") { KuiButton({}, it, variant = variant) { Box(Modifier.size(20.dp)) } }
+            }
+            for (variant in KuiIconButtonVariant.entries) {
+                put("IconButton $variant") { KuiIconButton("Name", {}, it, variant = variant) {} }
+            }
+            put("Checkbox off") { KuiCheckbox(false, {}, it) }
+            put("Checkbox on") { KuiCheckbox(true, {}, it) }
+            put("RadioButton off") { KuiRadioButton(false, {}, it) }
+            put("RadioButton on") { KuiRadioButton(true, {}, it) }
+            put("Switch off") { KuiSwitch(false, {}, it) }
+            put("Switch on") { KuiSwitch(true, {}, it) }
+            put("Input") { KuiInput("Text", {}, it.width(80.dp)) }
+            put("Input error") { KuiInput("Text", {}, it.width(80.dp), isError = true) }
+            put("PasswordInput") { KuiPasswordInput("Text", {}, it.width(80.dp)) }
+            put("Textarea") { KuiTextarea("Text", {}, it.width(80.dp)) }
+        }
+        forEachCase(cases(controls)) { case ->
+            // The ring covers 2dp to 4dp outside the control.
+            assertTrue(middleLine()[5].isCloseTo(case.surface), "Ring without focus: ${case.name}")
+            onNodeWithTag("control").focusFromKeyboard()
+            waitForIdle()
+            val line = middleLine()
+            assertTrue(line[5].isCloseTo(case.colors.ring), "No ring: ${case.name}")
+            assertTrue(line[7].isCloseTo(case.surface), "No gap inside the ring: ${case.name}")
+            check("focus ring of ${case.name}", 3f, line[5], case.surface)
+        }
+    }
+}
