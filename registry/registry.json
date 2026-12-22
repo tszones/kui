@@ -966,6 +966,7 @@
       "title": "Overlay",
       "description": "Shared base of Popover and other components that float next to a control: where they go, how they stay inside the window, and what closes them.",
       "type": "registry:lib",
+      "minCompose": "1.9.0",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
         "org.jetbrains.compose.foundation:foundation",
@@ -1000,6 +1001,7 @@
       "title": "Popover",
       "description": "Card that opens next to a control, for example with a small form. Stays inside the window; closes on Escape, back, or a click outside.",
       "type": "registry:ui",
+      "minCompose": "1.10.0",
       "category": "feedback",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
