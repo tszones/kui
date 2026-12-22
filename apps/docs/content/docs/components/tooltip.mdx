@@ -1,0 +1,89 @@
+---
+title: Tooltip
+description: A short text that explains a control.
+---
+
+<ComponentPreview name="TooltipExample" height={160} />
+
+## Installation
+
+<Installation name="tooltip" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.button.KuiButton
+import com.example.app.ui.components.button.KuiButtonText
+import com.example.app.ui.components.tooltip.KuiTooltip
+```
+
+```kotlin
+KuiTooltip("Saves a copy on this computer") {
+    KuiButton(onClick = { export() }) {
+        KuiButtonText("Export")
+    }
+}
+```
+
+- People may never see a tooltip, above all on a phone. Nothing they need may be only in there.
+- An icon button still needs its `contentDescription`.
+- The text cannot be clicked. For a link or a button use a [Popover](/docs/components/popover).
+
+The examples on this page also use [Button](/docs/components/button) and [Icon Button](/docs/components/icon-button).
+
+## Examples
+
+### Sides
+
+`side` is where the tooltip shows if there is room. Otherwise it shows on the opposite side.
+
+<ComponentPreview name="TooltipSides" height={160} />
+
+### On a disabled control
+
+This works here, unlike on the web, where a disabled button gets no events.
+
+<ComponentPreview name="TooltipDisabledControl" height={160} />
+
+## When it shows
+
+| Input | Shows | Hides |
+| --- | --- | --- |
+| Mouse | After 500ms on the control | On a click, or 100ms after the mouse has left the control and the tooltip |
+| Keyboard | At once, when the control gets the focus | On Escape, or when the focus moves on |
+| Finger | When it is held. The control then gets no click. | 1.5s after the finger is lifted |
+
+Once a tooltip shows, the next one shows without waiting, until none has been open for 300ms. At most one shows at a time. No provider is needed for that, unlike in shadcn/ui.
+
+## Accessibility
+
+The tooltip never takes the focus. It is a polite live region: TalkBack reads it when it shows.
+
+## Platform differences
+
+Unlike a popover, the tooltip is a popup that is only as large as its text, so the page below stays usable. On Android that is a window of its own, which follows a scrolling control one frame late.
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+
+## Known limitations
+
+- The delays are constants in the source, not parameters.
+- Not operated by hand on iOS yet.
+
+## API Reference
+
+### KuiTooltip
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | What the tooltip says. It wraps at 320dp. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the control. |
+| `side` | `KuiSide` | `KuiSide.Top` | `Top`, `Bottom`, `Start`, or `End`. |
+| `enabled` | `Boolean` | `true` | When `false`, the tooltip does not show. |
+| `content` | `@Composable () -> Unit` | Required | The control. |
+
+## Source
+
+<ComponentSource name="tooltip" />

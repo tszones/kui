@@ -1,6 +1,8 @@
 package dev.kui.examples
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,10 +23,14 @@ import dev.kui.components.menu.KuiMenuSub
 import dev.kui.components.text.KuiText
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiRadius
+import dev.kui.theme.collectIsFocusVisibleAsState
+import dev.kui.theme.kuiFocusRing
 
 @Composable
 fun ContextMenuExample() {
     var grid by remember { mutableStateOf(true) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val radius = LocalKuiRadius.current.md
 
     KuiContextMenu(
         items = {
@@ -44,7 +50,10 @@ fun ContextMenuExample() {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(160.dp)
-                .border(1.dp, LocalKuiColors.current.border, RoundedCornerShape(LocalKuiRadius.current.md)),
+                .kuiFocusRing(interactionSource.collectIsFocusVisibleAsState().value, LocalKuiColors.current.ring, radius)
+                .border(1.dp, LocalKuiColors.current.border, RoundedCornerShape(radius))
+                // The menu key and Shift+F10 open the menu of what has the focus.
+                .focusable(interactionSource = interactionSource),
             contentAlignment = Alignment.Center,
         ) {
             KuiText("Right-click or hold", color = LocalKuiColors.current.mutedForeground)

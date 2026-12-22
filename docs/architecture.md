@@ -114,6 +114,7 @@ With a layer as large as the window, shadows are whole, the card follows its con
 - Rows scroll into view for the keyboard only. With the mouse, the next row would move under it, and then the next.
 - An item is chosen when the key comes up. Otherwise the repeats of a held key would press the button that has the focus once the menu is closed.
 - `KuiSelect` declares its options in a builder instead of composing them. It therefore knows them while it is closed, for the arrow keys and typing, and composes only the rows that can be seen.
+- `KuiTooltip` is a popup as large as its text, unlike the others. A layer as large as the window would take the input of the page.
 
 ### Text fields with `value` and `onValueChange`
 

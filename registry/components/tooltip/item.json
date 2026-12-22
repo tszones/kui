@@ -1,0 +1,37 @@
+{
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "Short text that explains a control when the mouse rests on it, the keyboard reaches it, or a finger holds it.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "modal",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "KuiTooltip(\"Saves a copy\") {",
+    "    BasicText(\"Save as\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/tooltip/files/KuiTooltip.kt",
+      "target": "ui/components/tooltip/KuiTooltip.kt",
+      "type": "registry:file"
+    }
+  ]
+}
