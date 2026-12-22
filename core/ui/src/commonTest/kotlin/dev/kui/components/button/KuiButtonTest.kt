@@ -116,20 +116,22 @@ class KuiButtonTest {
 
     @Test
     fun labelsOfAllVariantsShareABaseline() = runComposeUiTest {
+        // One letter each, so that all of them fit on the screen of a phone without wrapping.
+        val labels = KuiButtonVariant.entries.associateWith { ('A' + it.ordinal).toString() }
         setContent {
             KuiTheme(appearance = KuiAppearance.Light) {
                 Row {
-                    KuiButtonVariant.entries.forEach { variant ->
-                        KuiButton(onClick = {}, variant = variant) { KuiButtonText(variant.name) }
+                    labels.forEach { (variant, label) ->
+                        KuiButton(onClick = {}, variant = variant) { KuiButtonText(label) }
                     }
                 }
             }
         }
-        val baselines = KuiButtonVariant.entries.map { variant ->
-            val top = onNodeWithText(variant.name, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
-            top + labelLayout(variant.name).firstBaseline
+        val baselines = labels.mapValues { (_, label) ->
+            val top = onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().positionInRoot.y
+            top + labelLayout(label).firstBaseline
         }
-        assertEquals(1, baselines.toSet().size, "$baselines")
+        assertEquals(1, baselines.values.toSet().size, "$baselines")
     }
 
     @Test
