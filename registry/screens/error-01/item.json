@@ -1,0 +1,46 @@
+{
+  "name": "error-01",
+  "title": "Error",
+  "description": "Offline, a problem on the server, a page that is gone, or no access.",
+  "type": "registry:screen",
+  "minCompose": "1.8.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "icon",
+    "text",
+    "icon/lock",
+    "icon/search-x",
+    "icon/server-crash",
+    "icon/wifi-off"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var state by remember { mutableStateOf(ErrorState()) }",
+    "ErrorScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/error-01/files/ErrorScreen.kt",
+      "target": "ui/screens/error01/ErrorScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/error-01/files/ErrorState.kt",
+      "target": "ui/screens/error01/ErrorState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
