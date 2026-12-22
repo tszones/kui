@@ -123,6 +123,33 @@ class KuiTextFieldScrollTest {
         assertTrue(lastLineBottom in top..top + 201, "cursor at $lastLineBottom, hidden at $top")
     }
 
+    /** On a phone in landscape, about 70dp are left between a top bar and the keyboard. */
+    @Test
+    fun aSmallFieldThatDoesNotFitAboveTheKeyboardShowsItsCursor() = runComposeUiTest {
+        var height by mutableStateOf(400)
+        val scroll = ScrollState(0)
+        val state = TextFieldState("One\nTwo\nThree\nFour\nFive", TextRange(13))
+        scrolling(scroll, above = 150, viewport = { height }) { KuiTextarea(state, Modifier.testTag("field")) }
+        fun assertLineVisible(line: Int) {
+            waitForIdle()
+            val lineHeight = (dp(onNodeWithTag("field").fetchSemanticsNode().size.height) - 16) / 5
+            val top = 150 + 8 + lineHeight * line - dp(scroll.value)
+            assertTrue(top >= -1 && top + lineHeight <= height + 1, "line $line at $top..${top + lineHeight} of $height")
+        }
+        onNodeWithTag("field").requestFocus()
+        waitForIdle()
+        for (step in listOf(320, 240, 160, 110, 70)) {
+            height = step
+            mainClock.advanceTimeByFrame()
+        }
+        assertLineVisible(2)
+        for ((line, end) in listOf(4 to 23, 0 to 3)) {
+            runOnIdle { state.edit { selection = TextRange(end) } }
+            onNodeWithTag("field").performTextInput("!")
+            assertLineVisible(line)
+        }
+    }
+
     @Test
     fun aFieldTallerThanTheViewportShowsItsCursor() = runComposeUiTest {
         val scroll = ScrollState(0)

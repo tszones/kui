@@ -232,14 +232,14 @@ private class KuiTextFieldIntoViewNode :
     }
 
     /**
-     * Extends the height of a cursor rectangle to the field and its focus ring. A field that may not fit above a
-     * keyboard only gets some space around the cursor, so that the cursor stays visible.
+     * Extends the height of a cursor rectangle to the field and its focus ring. A field that does not fit where it is,
+     * or may not fit once a keyboard opens, only gets some space around the cursor, so that the cursor stays visible.
      */
     private fun Rect.toField(): Rect {
         val height = requireLayoutCoordinates().size.height.toFloat()
         return with(requireDensity()) {
             val ring = KuiFocusRingReach.toPx()
-            if (height <= WholeFieldMaxHeight.toPx()) {
+            if (height <= WholeFieldMaxHeight.toPx() && ancestors().all { it.size.height >= height }) {
                 Rect(left, -ring, right, height + ring)
             } else {
                 val space = CursorSpace.toPx()
@@ -247,6 +247,10 @@ private class KuiTextFieldIntoViewNode :
             }
         }
     }
+
+    /** With their modifiers, because the size of a scroll container without them is that of its content. */
+    private fun ancestors(): Sequence<LayoutCoordinates> =
+        generateSequence(requireLayoutCoordinates().parentCoordinates) { it.parentCoordinates }
 }
 
 private val WholeFieldMaxHeight: Dp = 200.dp
