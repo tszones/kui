@@ -39,7 +39,7 @@ You do not need the newest Compose: almost all components work with 1.8.0 or lat
 
 ## Components
 
-Button, IconButton, Icon, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Dialog, Popover, Progress, Skeleton, and Spinner.
+Button, IconButton, Icon, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Dialog, Popover, Progress, Skeleton, Spinner, and Item.
 
 Icons are added one by one, so an app contains only those it uses. There are more than 2,000, all from [Lucide](https://lucide.dev/icons):
 

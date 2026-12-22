@@ -28,6 +28,7 @@ What is here now:
 - `components/modal/`: internals shared by `KuiDialog` and other modal components.
 - `components/overlay/`: `KuiSide`, `KuiAlign`, `Modifier.kuiOpens`, and internals shared by everything that floats next to a control.
 - `components/popover/`: `KuiPopover`, `KuiPopoverContent`, `KuiPopoverHeader`, `KuiPopoverTitle`, `KuiPopoverDescription`.
+- `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
 
 Targets and verification:
 

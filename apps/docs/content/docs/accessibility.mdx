@@ -83,7 +83,7 @@ KuiInput(
 )
 ```
 
-- A checkbox, radio button, or switch gets its name from the row around it. Put `toggleable` or `selectable` on the row, as the first example of each component does. The text becomes clickable too.
+- A checkbox, radio button, or switch gets its name from the row around it. Put `toggleable` or `selectable` on the row, as the first example of each component does. The text becomes clickable too. An [Item](/docs/components/item) with `checked` or `selected` does this for you.
 - Say what a [Progress](/docs/components/progress) bar measures: `Modifier.semantics { contentDescription = "Upload" }`.
 
 ### Translate what is only spoken
@@ -138,4 +138,4 @@ A `Row` squeezes its last child when large text leaves no room. Put badges, chip
 
 ### Leave room for the focus ring
 
-It reaches 4dp out of the control. Give containers that clip their content at least that much padding.
+It reaches 4dp out of the control. Give containers that clip their content at least that much padding. An [Item](/docs/components/item) needs none, because it draws the ring inside.
