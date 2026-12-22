@@ -14,10 +14,16 @@ What is here now:
 - `components/badge/`: `KuiBadge`, `KuiBadgeVariant`.
 - `components/card/`: `KuiCard`, `KuiCardHeader`, `KuiCardTitle`, `KuiCardDescription`, `KuiCardContent`, `KuiCardFooter`.
 - `components/separator/`: `KuiSeparator`, `KuiSeparatorOrientation`.
+- `components/label/`: `KuiLabel`.
+- `components/input/`: `KuiInput`.
+- `components/textarea/`: `KuiTextarea`.
+- `components/checkbox/`: `KuiCheckbox`.
+- `components/switch/`: `KuiSwitch`.
+- `components/radiogroup/`: `KuiRadioGroup`, `KuiRadioButton`.
 
 Targets and verification:
 
-- `jvm()`: `./gradlew :core:ui:compileKotlinJvm` and `./gradlew :core:ui:jvmTest` pass. Tests cover Light/Dark/System token resolution, explicit color overrides, token locals including typography override, all new component variants/sizes, click handling, disabled/loading behavior, non-interactive badges, and card composition.
+- `jvm()`: `./gradlew :core:ui:compileKotlinJvm` and `./gradlew :core:ui:jvmTest` pass. Tests cover Light/Dark/System token resolution, explicit color overrides, token locals including typography override, all new component variants/sizes, click handling, disabled/loading behavior, non-interactive badges, card composition, and Wave 2 form controls (value/placeholder rendering, text input, disabled/readOnly behavior, checkbox/switch toggles, radio selection).
 - `android`: `./gradlew :core:ui:compileAndroidMain` passes with AGP 9.4.1. Uses `kotlin { android { ... } }`; no Android runtime test was run.
 - `iosArm64` / `iosSimulatorArm64`: `./gradlew :core:ui:compileKotlinIosArm64` compiles a klib on Linux. No iOS simulator or framework link was run.
 

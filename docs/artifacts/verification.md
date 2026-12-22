@@ -189,3 +189,50 @@
 - 未在 Firefox / Safari 或真实移动设备验证文档站，浏览器检查为 Chrome 无头。
 - 没有视觉回归测试；Showcase 的 hover/focus 状态仍依靠实现与手动点击检查。
 - 没有执行 `wrangler deploy`、`git push`、合并 `main` 或任何 Maven / npm 发布。
+
+## 2026-12-22：阶段 5 Wave 2（表单控件 Label / Input / Textarea / Checkbox / Switch / RadioGroup）
+
+分支：`tszones/kotlin-ui-forms-wave-2`（基于 `tszones/kotlin-ui-components-wave-1` @ `4a920df`）。未改 `apps/docs`、`tooling/cli` 源码，未新增或修改 CLI 测试；未合并 `main`、未 push、未部署、未发布 npm/Maven。
+
+### 实现范围
+
+- `components/label/`：`KuiLabel`。
+- `components/input/`：`KuiInput`（Foundation `BasicTextField` 单行，36dp 高度，1dp input 边框，2dp focus ring，isError destructive，placeholder / leading / trailing 插槽，主题 cursor 与 `LocalTextSelectionColors`）。
+- `components/textarea/`：`KuiTextarea`（多行，`minLines = 3` / `maxLines = Int.MAX_VALUE`，其余状态与 Input 一致）。
+- `components/checkbox/`：`KuiCheckbox`（16dp，Canvas 对勾，`toggleable(role = Role.Checkbox)`）。
+- `components/switch/`：`KuiSwitch`（36×20dp 轨道，16dp 滑块，`KuiMotion` 时长动画，`toggleable(role = Role.Switch)`）。
+- `components/radiogroup/`：`KuiRadioGroup`（`selectableGroup()` + 纵向 spacing token）、`KuiRadioButton`（16dp 圆 + 选中内点，`selectable(role = Role.RadioButton)`）。
+- `registry/registry.json` 新增 `label`、`input`、`textarea`、`checkbox`、`switch`、`radio-group`；`label` / `input` / `textarea` 的 `registryDependencies` 为 `theme`、`text`，其余为 `theme`。源码已同步到 `registry/components/.../files/`。
+- `apps/showcase` 新增 Forms 区块：各控件默认 / disabled / readOnly / error / 选中状态，以及 Card 拼成的登录表单。
+- 更新 `README.md`、`docs/architecture.md`、`registry/README.md`、`core/ui/README.md`、`apps/showcase/README.md`。
+
+### 已运行
+
+- `bun run check`：通过。
+  - `bun run check:registry` → `Registry matches core/ui.`
+  - `bun run check:kotlin` → `./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin`，`BUILD SUCCESSFUL`；`jvmTest` 37 个测试全部通过（含 `KuiLabelTest`、`KuiInputTest`、`KuiTextareaTest`、`KuiCheckboxTest`、`KuiSwitchTest`、`KuiRadioGroupTest`）。
+  - `bun run check:cli` → `bun test tooling/cli`，13 pass / 0 fail。
+- 临时目录真实安装（`/tmp/kui-w2-install-GTdc`）：`kui init` 后依次执行 `add label`、`add input`、`add textarea`、`add checkbox`、`add switch`、`add radio-group`，全部退出码 0，无冲突。实际复制文件：
+  - `label`：`ui/components/label/KuiLabel.kt`（并安装 `theme` 6 文件、`text` 2 文件）
+  - `input`：`ui/components/input/KuiInput.kt`
+  - `textarea`：`ui/components/textarea/KuiTextarea.kt`
+  - `checkbox`：`ui/components/checkbox/KuiCheckbox.kt`
+  - `switch`：`ui/components/switch/KuiSwitch.kt`
+  - `radio-group`：`ui/components/radiogroup/KuiRadioGroup.kt`、`ui/components/radiogroup/KuiRadioButton.kt`
+- `./gradlew :core:ui:compileAndroidMain :core:ui:compileKotlinIosArm64`：通过（`BUILD SUCCESSFUL`；Android 只有编译、iOS 在 Linux 上只编译 `iosArm64` klib，均未跑实机）。
+- Material 检查：`./gradlew :core:ui:dependencies --configuration jvmRuntimeClasspath` 与 `./gradlew :apps:showcase:dependencies --configuration runtimeClasspath` 输出中 grep `material` 无匹配。
+- `./gradlew :apps:showcase:run` 在 `Xvfb :145`（1280×1000×24）下启动窗口 “Kotlin UI Showcase”（1120×820，位于 +48+48），Skiko 回退软件渲染。用 `xdotool` 滚到 Forms，向登录表单 Email 输入框键入 `owner@kui.dev` 并切换 Enable notifications Switch，再切到 Dark。截图（本地证据，按 `.gitignore` 未提交，绝对路径见报告）：
+  - `docs/artifacts/showcase-wave2-light.png`
+  - `docs/artifacts/showcase-wave2-light-forms.png`
+  - `docs/artifacts/showcase-wave2-light-interacted.png`
+  - `docs/artifacts/showcase-wave2-dark.png`
+  - `docs/artifacts/showcase-wave2-dark-forms.png`
+- 说明：`BasicTextField(value, ...)` 与 `VisualTransformation` 在 Compose 1.13.0 中被标记为 deprecated，但卡片指定该签名，因此保留并在编译时出现 deprecation 警告；未引入 Material。
+
+### 未验证 / 说明
+
+- Android / iOS 未跑设备或模拟器，未链接 iOS framework。
+- 未在真实桌面/多显示器环境运行 Showcase，仅 Xvfb 软件渲染；未做像素级视觉回归断言。
+- 临时目录只验证了 CLI 真实复制与依赖集合自洽（复制文件仅引用已安装的 `theme` / `text` 文件），未在临时目录另建 Gradle 工程重新编译。
+- `apps/docs` 的 Wave 2 文档页按边界留待集成阶段补充。
+- 未执行 `wrangler deploy`、`git push`、合并 `main`、发布 npm/Maven。

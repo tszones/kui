@@ -297,6 +297,181 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "label",
+      "title": "Label",
+      "description": "Form field label using the Label typography token; dims to muted foreground when disabled.",
+      "type": "registry:ui",
+      "category": "form",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/label/files/KuiLabel.kt",
+          "target": "ui/components/label/KuiLabel.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "description": "Single-line text input built on Foundation BasicTextField with placeholder, leading/trailing icons, disabled, read-only, error, focus ring, theme cursor and selection colors.",
+      "type": "registry:ui",
+      "category": "form",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/input/files/KuiInput.kt",
+          "target": "ui/components/input/KuiInput.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "Textarea",
+      "description": "Multi-line text input built on Foundation BasicTextField with minLines/maxLines, placeholder, icons, disabled, read-only, error, focus ring, and theme selection colors.",
+      "type": "registry:ui",
+      "category": "form",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/textarea/files/KuiTextarea.kt",
+          "target": "ui/components/textarea/KuiTextarea.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "description": "16dp checkbox with Canvas-drawn check mark, Role.Checkbox toggleable semantics, focus ring, disabled state, and optional non-interactive mode.",
+      "type": "registry:ui",
+      "category": "form",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/checkbox/files/KuiCheckbox.kt",
+          "target": "ui/components/checkbox/KuiCheckbox.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "description": "36x20dp on/off switch with animated 16dp thumb, Role.Switch toggleable semantics, focus ring, disabled state, and optional non-interactive mode.",
+      "type": "registry:ui",
+      "category": "form",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/switch/files/KuiSwitch.kt",
+          "target": "ui/components/switch/KuiSwitch.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "title": "RadioGroup",
+      "description": "Radio button and vertical selectable group container with Role.RadioButton semantics, focus ring, disabled state, and theme spacing.",
+      "type": "registry:ui",
+      "category": "form",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/radio-group/files/KuiRadioGroup.kt",
+          "target": "ui/components/radiogroup/KuiRadioGroup.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/radio-group/files/KuiRadioButton.kt",
+          "target": "ui/components/radiogroup/KuiRadioButton.kt",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }
