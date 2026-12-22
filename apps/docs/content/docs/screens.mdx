@@ -1,0 +1,136 @@
+---
+title: Screens
+description: Add a whole page to your app and connect it to your data.
+---
+
+A screen is a complete page, such as signing in or settings, made from the components. [Screens](/screens) shows each one running at the width of a phone, a tablet, and a desktop. They need `kui-kt` 0.7.0 or later.
+
+## Add a screen
+
+<Kui>add login-01</Kui>
+
+This also adds the components and icons that the screen uses. The files of the screen go into a directory of their own:
+
+```txt
+ui/screens/login01/
+  LoginScreen.kt         the page
+  LoginState.kt          what it shows, and what someone can do on it
+  LoginCodeInput.kt      a part that no other screen needs
+  LoginProviderIcons.kt
+```
+
+Then call it where the page belongs:
+
+```kotlin
+import androidx.compose.runtime.*
+import com.example.app.ui.screens.login01.*
+import com.example.app.ui.theme.KuiTheme
+
+@Composable
+fun App() {
+    var state by remember { mutableStateOf(LoginState()) }
+    KuiTheme {
+        LoginScreen(state, onEvent = { state = state.after(it) })
+    }
+}
+```
+
+This runs without a server. You can type, leave fields empty, and see the messages.
+
+## How a screen is built
+
+Every screen has the same three parts:
+
+- **A state class**, such as `LoginState`. It has everything on the page: what is in the fields, what is loading, and what went wrong.
+- **Events**, such as `LoginEvent.SignIn`. There is one for everything someone can do. The screen reports them and changes nothing itself.
+- **`after`**, which takes a state and an event and returns the next state. It takes over what was typed and checks it, so an empty field never reaches your server.
+
+A screen makes no network requests and has no library in it for navigation, for loading images, or for anything else.
+
+## Connect your data
+
+Requests belong in a `ViewModel`, or whatever your app has in its place. When `loading` is the event that just came in, everything is valid and the request can start:
+
+```kotlin title="LoginViewModel.kt"
+import androidx.compose.runtime.*
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.app.ui.screens.login01.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.io.IOException
+
+class LoginViewModel(private val accounts: Accounts) : ViewModel() {
+    var state by mutableStateOf(LoginState())
+        private set
+    var signedIn by mutableStateOf(false)
+        private set
+    private var request: Job? = null
+
+    fun onEvent(event: LoginEvent) {
+        state = state.after(event)
+        when (state.loading) {
+            null -> request?.cancel()
+            event -> request = viewModelScope.launch { send(event) }
+            else -> {}
+        }
+    }
+
+    private suspend fun send(event: LoginEvent) {
+        val result = try {
+            when (event) {
+                LoginEvent.SignIn -> accounts.signIn(state.email, state.password)
+                LoginEvent.Verify -> accounts.verify(state.email, state.code)
+                LoginEvent.ResendCode -> accounts.sendCode(state.email)
+                else -> return
+            }
+        } catch (e: IOException) {
+            state = state.copy(loading = null, message = "No connection. Try again.")
+            return
+        }
+        state = when {
+            !result && event == LoginEvent.Verify -> state.copy(loading = null, codeError = "This code is wrong or too old")
+            !result -> state.copy(loading = null, passwordError = "The email or the password is wrong")
+            event == LoginEvent.SignIn -> state.copy(loading = null, step = LoginStep.Code)
+            else -> state.copy(loading = null)
+        }
+        signedIn = result && event == LoginEvent.Verify
+    }
+}
+```
+
+`Accounts` stands for your own class that talks to the server, and `IOException` for what it throws without a connection. The composable is the same as before, with the state and `onEvent` of the `ViewModel`:
+
+```kotlin
+val login = viewModel { LoginViewModel(accounts) }
+LoginScreen(login.state, login::onEvent)
+LaunchedEffect(login.signedIn) { if (login.signedIn) openHome() }
+```
+
+Going back while a request runs sets `loading` to `null`. The `ViewModel` then cancels the request, so an answer that comes too late changes nothing.
+
+Events that lead to another page, such as `LoginEvent.SignUp`, leave the state as it is. Handle them where you navigate.
+
+### Back on Android
+
+Some screens show a list first and then a page, such as Settings on a phone. The arrow at the top works by itself. For the back gesture, add this on Android:
+
+```kotlin
+BackHandler(enabled = state.section != null) { onEvent(SettingsEvent.Back) }
+```
+
+## Sizes
+
+A screen fills the window and follows its width, not the kind of device: a narrow window on a desktop gets the layout of a phone. The one place that decides this is the `BoxWithConstraints` in the file of the screen.
+
+The room for the status bar, the navigation bar, and the keyboard is part of the screen. On Android, turn on `enableEdgeToEdge()` in your Activity.
+
+## Make it yours
+
+Texts, fields, and the order of things are plain Kotlin in the files you got. Change them there. The name and the logo in the examples belong to an app that does not exist.
+
+Because a screen is made to be changed, `kui update` leaves it alone and only tells you when there is a new version. To merge that into your copy, name the screen:
+
+<Kui>update login-01</Kui>
+
+Components that a screen brought along are updated like all others. [Updating components](/docs/updating) has the details.

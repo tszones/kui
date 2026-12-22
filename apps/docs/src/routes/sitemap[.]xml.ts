@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { screens } from "@/lib/registry";
 import { site } from "@/lib/site";
 import { source } from "@/lib/source";
 
@@ -7,7 +8,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: () => {
-        const urls = [site.url, `${site.url}/icons`, `${site.url}/privacy`, ...source.getPages().map(({ url }) => `${site.url}${url}`)];
+        const urls = [site.url, `${site.url}/icons`, `${site.url}/screens`, ...screens.map(({ name }) => `${site.url}/screens/${name}`), `${site.url}/privacy`, ...source.getPages().map(({ url }) => `${site.url}${url}`)];
         const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc></url>\n`).join("")}</urlset>\n`;
         return new Response(body, { headers: { "content-type": "application/xml; charset=utf-8" } });
       },

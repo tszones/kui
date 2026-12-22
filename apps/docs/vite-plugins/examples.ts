@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { basename, dirname, relative, resolve, sep } from "node:path";
 import { replaceSource } from "fumadocs-core/mdx-plugins/stringifier";
 import sharp from "sharp";
 import type { Plugin } from "vite";
@@ -14,6 +14,8 @@ type Group = {
   /** What the first example opens, if it does. `dims`: the rest of the window is darker, as behind a dialog. */
   opened: (Picture & { dims: boolean }) | null;
 };
+/** What the same task writes to `screens.json`: every screen of the registry in a phone, a tablet, and a desktop window. */
+type Screens = { sha256: string; screens: Record<string, Record<string, { width: number; height: number; light: string; dark: string }>> };
 type Picture = {
   /** Width and height in CSS pixels. These three lists are for screens at 1x, 2x, and 3x. */
   sizes: [number, number][];
@@ -29,6 +31,7 @@ type SourceNode = Parameters<typeof replaceSource>[1];
 
 const PREFIX = "virtual:kui-example/";
 const TILES_ID = "virtual:kui-example-tiles";
+const SCREENS_ID = "virtual:kui-screens";
 const PACKAGE = "com.example.app.ui";
 
 type Declaration = { name: string; code: string; imports: string[] };
@@ -123,6 +126,23 @@ export function kuiExamples(repoRoot: string) {
     throw new Error(`No example named "${name}" in examples/`);
   }
 
+  /** The same check as in `find`, for all screens at once: the preview of one can show another. */
+  function readScreens(): Screens {
+    const path = resolve(output, "screens.json");
+    if (!existsSync(path)) throw new Error("The screens have not been drawn. Run `bun run examples` in apps/docs.");
+    const { sha256, screens }: Screens = JSON.parse(readFileSync(path, "utf8"));
+    const root = resolve(sources, "..");
+    const files = ["previews", "screens"].flatMap((directory) =>
+      readdirSync(resolve(root, directory), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => relative(root, resolve(entry.parentPath, entry.name)).split(sep).join("/")),
+    );
+    const hash = createHash("sha256");
+    for (const file of files.sort()) hash.update(`${file}\n`).update(readFileSync(resolve(root, file)));
+    if (hash.digest("hex") !== sha256) throw new Error("A screen has changed since the examples were built. Run `bun run examples` in apps/docs.");
+    return { sha256, screens };
+  }
+
   /** The same pixels in a third of the bytes. Compose can write WebP too, but only with losses. */
   async function toWebp(file: string) {
     const png = readFileSync(resolve(output, file));
@@ -158,7 +178,7 @@ export function kuiExamples(repoRoot: string) {
       if (id.startsWith(app) && id.endsWith(".mjs")) return { code: code.replace(/\btypeof process\b/g, '"undefined"'), map: null };
     },
     resolveId(id) {
-      if (id === TILES_ID || id.startsWith(PREFIX)) return `\0${id}`;
+      if (id === TILES_ID || id === SCREENS_ID || id.startsWith(PREFIX)) return `\0${id}`;
     },
     async load(id) {
       if (id.startsWith(`\0${PREFIX}`)) {
@@ -167,6 +187,14 @@ export function kuiExamples(repoRoot: string) {
         const { alt, pictures } = find(name);
         const { imports, entries } = await pictureModule({ [name]: { alt, pictures } });
         return `${imports}\nexport default {name:${JSON.stringify(name)},...{${entries[0]}}[${JSON.stringify(name)}]};`;
+      }
+      if (id === `\0${SCREENS_ID}`) {
+        this.addWatchFile(resolve(output, "screens.json"));
+        const { screens } = readScreens();
+        const files = Object.values(screens).flatMap((sizes) => Object.values(sizes).flatMap(({ light, dark }) => [light, dark]));
+        const paths = await Promise.all(files.map(toWebp));
+        const imports = paths.map((path, index) => `import p${index} from ${JSON.stringify(`${path}?url&no-inline`)};`).join("\n");
+        return `${imports}\nexport default ${JSON.stringify(screens, (key, value) => (key === "light" || key === "dark" ? `<p${files.indexOf(value)}>` : value)).replace(/"<(p\d+)>"/g, "$1")};`;
       }
       if (id === `\0${TILES_ID}`) {
         this.addWatchFile(index);

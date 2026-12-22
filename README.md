@@ -41,6 +41,8 @@ You do not need the newest Compose: most components work with 1.8.0 or later, th
 
 Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
 
+[Screens](https://kui.tszones.com/screens) are whole pages made from them, such as signing in, settings, and a dashboard, for phones, tablets, and desktops: `npx kui-kt@latest add login-01`.
+
 Icons are added one by one, so an app contains only those it uses. There are more than 2,000, all from [Lucide](https://lucide.dev/icons):
 
 ```bash

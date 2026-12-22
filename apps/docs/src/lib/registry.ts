@@ -5,6 +5,7 @@ export type RegistryItem = {
   name: string;
   type: string;
   title: string;
+  description: string;
   dependencies: string[];
   registryDependencies: string[];
   files: RegistryFile[];
@@ -18,10 +19,14 @@ export type KotlinSource = { code: string; html: string };
 const items = [
   ...Object.values(import.meta.glob<RegistryItem>("../../../../registry/theme/item.json", { eager: true, import: "default" })),
   ...Object.values(import.meta.glob<RegistryItem>("../../../../registry/components/*/item.json", { eager: true, import: "default" })),
+  ...Object.values(import.meta.glob<RegistryItem>("../../../../registry/screens/*/item.json", { eager: true, import: "default" })),
 ];
 
 /** Everything but the theme, by title. */
 export const components = items.filter(({ type }) => type === "registry:ui").sort((a, b) => a.title.localeCompare(b.title));
+
+/** Whole pages of an app. */
+export const screens = items.filter(({ type }) => type === "registry:screen").sort((a, b) => a.name.localeCompare(b.name));
 
 export const registryVersion: string = registryJson.version;
 
@@ -64,7 +69,8 @@ export function resolveItems(name: string): RegistryItem[] {
   const visit = (item: RegistryItem) => {
     if (seen.has(item.name)) return;
     seen.add(item.name);
-    for (const dependency of item.registryDependencies) visit(getItem(dependency));
+    // A single icon is one more file next to KuiIcon, and has no entry here.
+    for (const dependency of item.registryDependencies) visit(getItem(dependency.startsWith("icon/") ? "icon" : dependency));
     order.push(item);
   };
   visit(getItem(name));

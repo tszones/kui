@@ -32,6 +32,7 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `src/lib/markdown.tsx` | The docs as Markdown |
 | `src/components/docs/live-preview.tsx` | An example on a page: its picture first, then the running component |
 | `src/lib/live-examples.ts` | Downloads the examples compiled to WebAssembly |
+| `src/components/screens` | A screen in a window of three widths, and its source |
 | `src/components/kui` | React replicas of the few components in the home page demo |
 | `src/components/home` | The home page, one file per section. `use-edits.ts` holds the editable values, their ranges, and the demo. |
 | `vite-plugins` | Build-time reading of `registry/`, `examples/`, and the Gradle files |
@@ -67,6 +68,8 @@ The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image
 - `app/`: the same examples compiled to WebAssembly. Nothing of it is downloaded until a visitor points at an example, moves the keyboard focus to it, or taps it. The running example then takes the place of its picture, pixel for pixel. If the picture shows something open, the page first clicks what opens it. A click on the picture is repeated on the running example.
 
 `vite-plugins/examples.ts` turns a name into the pictures and the code block. It cuts the code out of the Kotlin file, adds the helpers and imports it needs, and puts the placeholder package in. The build fails when the name does not exist, or when the file is not the one the pictures were drawn from, so the code on a page is always what runs above it.
+
+Screens work the same way, in windows of a fixed size (`ScreenSize` in `examples/src/previewMain`). `pictures/screens.json` lists their pictures. `/screens` is made from `registry/screens`, so a new one needs no change here.
 
 ## Retake the Showcase images
 
