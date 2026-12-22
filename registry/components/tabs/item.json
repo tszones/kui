@@ -1,0 +1,58 @@
+{
+  "name": "tabs",
+  "title": "Tabs",
+  "description": "Switches between views in the same place. Slides its mark, scrolls when there are many tabs, and follows a pager.",
+  "type": "registry:ui",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "roving-focus"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.Column",
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.runtime.*",
+    "var tab by remember { mutableStateOf(\"Account\") }",
+    "Column {",
+    "    KuiTabs {",
+    "        for (name in listOf(\"Account\", \"Password\")) {",
+    "            KuiTab(selected = tab == name, onClick = { tab = name }, label = name)",
+    "        }",
+    "    }",
+    "    KuiTabContent(tab) { BasicText(\"$it settings\") }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/tabs/files/KuiTabContent.kt",
+      "target": "ui/components/tabs/KuiTabContent.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/tabs/files/KuiTabIndicator.kt",
+      "target": "ui/components/tabs/KuiTabIndicator.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/tabs/files/KuiTabs.kt",
+      "target": "ui/components/tabs/KuiTabs.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/tabs/files/KuiTabsVariant.kt",
+      "target": "ui/components/tabs/KuiTabsVariant.kt",
+      "type": "registry:file"
+    }
+  ]
+}
