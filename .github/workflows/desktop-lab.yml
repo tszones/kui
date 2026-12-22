@@ -1,0 +1,189 @@
+name: Desktop lab
+on:
+  push:
+    branches: ['tszones/kui-desktop-lab']
+permissions:
+  contents: read
+concurrency:
+  group: desktop-lab
+  cancel-in-progress: true
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-latest }
+          - { name: windows-x64, os: windows-latest }
+          - { name: macos-arm64, os: macos-26 }
+          - { name: macos-x64, os: macos-26-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: ./gradlew :apps:showcase:createDistributable :apps:showcase:test
+      - name: Time without
+        run: |
+          cd apps/showcase/build/compose/binaries/main/app
+          case "$RUNNER_OS" in
+            Linux) c="Kui Showcase/lib/app/Kui Showcase.cfg"; p="Kui Showcase/bin/Kui Showcase"; x="xvfb-run -a" ;;
+            Windows) c="Kui Showcase/app/Kui Showcase.cfg"; p="Kui Showcase/Kui Showcase.exe"; x= ;;
+            macOS) c="Kui Showcase.app/Contents/app/Kui Showcase.cfg"; p="Kui Showcase.app/Contents/MacOS/Kui Showcase"; x= ;;
+          esac
+          cp "$c" "$RUNNER_TEMP/cfg"
+          grep -v TieredStop "$RUNNER_TEMP/cfg" > "$c"
+          cat > "$RUNNER_TEMP/T.java" <<'J'
+          public class T { public static void main(String[] a) throws Exception { for (int i = 0; i < 5; i++) {
+            var b = new ProcessBuilder(a).redirectErrorStream(true); b.environment().put("JAVA_TOOL_OPTIONS", "-Dkui.showcase.start=exit"); long t = System.nanoTime(); var p = b.start(); var r = p.inputReader();
+            for (String l; (l = r.readLine()) != null; ) if (l.equals("Started")) System.out.println("without  " + (System.nanoTime() - t) / 1000000 + " ms"); p.waitFor(); } } }
+          J
+          $x java "$RUNNER_TEMP/T.java" "$PWD/$p"
+          cp "$RUNNER_TEMP/cfg" "$c"
+      - name: Let it start faster
+        run: |
+          cd apps/showcase/build/compose/binaries/main/app
+          script="$GITHUB_WORKSPACE/.github/scripts/faster-start.sh"
+          case "$RUNNER_OS" in
+            Linux) xvfb-run -a "$script" "$PWD/Kui Showcase/bin/Kui Showcase" "$PWD/Kui Showcase/lib/app" ;;
+            Windows) "$script" "$PWD/Kui Showcase/Kui Showcase.exe" "$(cygpath -m "$PWD/Kui Showcase/app")" ;;
+            macOS) "$script" "$PWD/Kui Showcase.app/Contents/MacOS/Kui Showcase" "$PWD/Kui Showcase.app/Contents/app" ;;
+          esac
+      - if: runner.os == 'macOS'
+        run: |
+          app="apps/showcase/build/compose/binaries/main/app/Kui Showcase.app"
+          codesign --force --sign - --preserve-metadata=entitlements,flags "$app"
+          codesign --verify --deep --strict "$app"
+      - name: Like a download, in another place
+        run: |
+          du -sm apps/showcase/build/compose/binaries/main/app/*
+          mkdir -p "$RUNNER_TEMP/other place"; cd apps/showcase/build/compose/binaries/main/app
+          case "$RUNNER_OS" in
+            Linux) tar -czf "$RUNNER_TEMP/app.tgz" "Kui Showcase"; ls -l "$RUNNER_TEMP/app.tgz"; tar xzf "$RUNNER_TEMP/app.tgz" -C "$RUNNER_TEMP/other place" ;;
+            macOS) ditto -c -k --keepParent "Kui Showcase.app" "$RUNNER_TEMP/app.zip"; ls -l "$RUNNER_TEMP/app.zip"
+              open -g -a "Archive Utility" "$RUNNER_TEMP/app.zip" || true; sleep 20; ls -lT "$RUNNER_TEMP/Kui Showcase.app/Contents/app" | head -4 || true
+              ditto -x -k "$RUNNER_TEMP/app.zip" "$RUNNER_TEMP/other place"; ls -lT "$RUNNER_TEMP/other place/Kui Showcase.app/Contents/app" | head -4 ;;
+            Windows) cp -a "Kui Showcase" "$RUNNER_TEMP/other place" ;;
+          esac
+      - name: Use the app with keys and a pointer, and take pictures
+        run: |
+          app="$RUNNER_TEMP/other place"
+          use() { java .github/scripts/DriveShowcase.java "$1" pictures $2; }
+          case "$RUNNER_OS" in
+            Linux)
+              sudo sed -i 's#mirror+file:/etc/apt/apt-mirrors.txt#http://archive.ubuntu.com/ubuntu#' /etc/apt/sources.list.d/ubuntu.sources
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq --no-install-recommends mutter dbus-x11 ffmpeg libglib2.0-bin
+              # The keys need a window manager, which gives them to the window.
+              cat > session.sh <<'S'
+              ffmpeg -loglevel error -f x11grab -framerate 20 -video_size 1440x900 -i $DISPLAY -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p out.mp4 &
+              mutter --x11 > /dev/null 2>&1 & sleep 5
+              java .github/scripts/DriveShowcase.java "$1/Kui Showcase/bin/Kui Showcase" pictures; s=$?
+              pkill -INT ffmpeg; sleep 3; mv out.mp4 pictures; exit $s
+          S
+              xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash session.sh "$app" ;;
+            Windows)
+              for scale in 100 150 200; do
+                option=
+                powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/windows-display.ps1 1920 1080 $scale || option=$(awk "BEGIN { print $scale / 100 }")
+                use "$app/Kui Showcase/Kui Showcase.exe" $option
+                mkdir -p out; mv pictures out/$scale
+              done
+              mv out pictures ;;
+            macOS) use "$app/Kui Showcase.app/Contents/MacOS/Kui Showcase" ;;
+          esac
+      - name: Open it like a download, macOS
+        if: ${{ !cancelled() && runner.os == 'macOS' }}
+        run: |
+          mkdir -p pictures/download dl
+          spctl --status || true
+          ditto -c -k --keepParent "apps/showcase/build/compose/binaries/main/app/Kui Showcase.app" dl/app.zip; ls -l dl
+          cd dl; ditto -x -k app.zip .
+          open "Kui Showcase.app"; sleep 15; screencapture -x ../pictures/download/finder.png; pkill -f "Kui Showcase.app/Contents/MacOS" || true; sleep 2
+          xattr -w -r com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;" "Kui Showcase.app"
+          (open "Kui Showcase.app" || true) & sleep 45; screencapture -x ../pictures/download/gatekeeper.png
+          osascript -e 'tell application "System Events" to key code 53' || true
+          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 30; screencapture -x ../pictures/download/settings.png
+      - name: Open it like a download, Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          function Shot($name) {
+            Add-Type -AssemblyName System.Drawing
+            $b = New-Object Drawing.Bitmap 1920, 1080; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save("$PWD/pictures/download/$name.png")
+          }
+          powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/windows-display.ps1 1920 1080 100
+          tzutil /s "China Standard Time"
+          mkdir -Force pictures/download, C:/dl | Out-Null
+          7z a -bso0 C:/dl/app.zip "$PWD/apps/showcase/build/compose/binaries/main/app/Kui Showcase"
+          (Get-Item C:/dl/app.zip).Length
+          Set-Content C:/dl/app.zip -Stream Zone.Identifier "[ZoneTransfer]`nZoneId=3`nHostUrl=https://github.com/"
+          $shell = New-Object -ComObject Shell.Application
+          $shell.NameSpace('C:\dl').CopyHere($shell.NameSpace('C:\dl\app.zip').Items(), 16)
+          Get-Item 'C:/dl/Kui Showcase/Kui Showcase.exe' -Stream * | Format-Table Stream, Length
+          Get-ChildItem 'C:/dl/Kui Showcase/app/ui-desktop*', 'apps/showcase/build/compose/binaries/main/app/Kui Showcase/app/ui-desktop*' | Format-Table LastWriteTimeUtc
+          java "$env:RUNNER_TEMP/T.java" 'C:/dl/Kui Showcase/Kui Showcase.exe'
+          Get-ChildItem 'C:/dl/Kui Showcase/app/ui-desktop*' | Format-Table LastWriteTimeUtc
+          explorer.exe 'C:\dl\Kui Showcase\Kui Showcase.exe'
+          Start-Sleep 12
+          Shot smartscreen
+      - name: Close it many times, the old way and the new
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends wmctrl
+          cat > s.sh <<'S'
+          # s.sh <number> <option> <program>
+          mutter --x11 > /dev/null 2>&1 & sleep 5
+          mkdir -p home$1; export JAVA_TOOL_OPTIONS="$2 -Dkui.showcase.start=true -Dkui.showcase.settings=$PWD/home$1"
+          end=$((SECONDS + 420)) n=0 hung=0 lost=0
+          while [ $SECONDS -lt $end ]; do
+            "$3" > log$1 2>&1 & p=$!
+            for _ in $(seq 200); do grep -q Started log$1 && break; sleep .05; done
+            sleep .$((RANDOM % 9))
+            for _ in $(seq 40); do wmctrl -c "Kui Showcase" && break; sleep .05; done
+            for i in $(seq 100); do kill -0 $p 2> /dev/null || break; sleep .05; done
+            n=$((n + 1))
+            if kill -0 $p 2> /dev/null; then
+              if wmctrl -l | grep -q "Kui Showcase"; then lost=$((lost + 1)); else hung=$((hung + 1)); fi
+              pkill -9 -P $p; kill -9 $p
+            fi
+            wait $p 2> /dev/null
+          done
+          echo "$1 $2: $n closes, $hung hung without a window, $lost still with a window" >> result.txt
+          S
+          o=(x -Dold=true -Dnew=true -Dold=true -Dnew=true)
+          for d in 1 2 3 4; do xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash s.sh $d ${o[$d]} "$RUNNER_TEMP/other place/Kui Showcase/bin/Kui Showcase" & sleep 1; done; wait
+          sort result.txt; tail -3 log?
+      - name: Pictures for the site
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends imagemagick x11-apps
+          cat > site.sh <<'S'
+          for mode in Light Dark; do
+            printf 'appearance=%s\nwindow=0 0 %s\n' $mode "$1" > set/settings.properties
+            JAVA_TOOL_OPTIONS="-Dsun.java2d.uiScale=2 -Dkui.showcase.settings=$PWD/set" "$2/Kui Showcase/bin/Kui Showcase" > /dev/null 2>&1 & sleep 6
+            xwd -root -silent | convert xwd:- "pictures/site/$mode-${1/ /x}.png"
+            pkill -f "Kui Showcase/bin" ; sleep 1
+          done
+          S
+          mkdir -p set pictures/site; app="$PWD/apps/showcase/build/compose/binaries/main/app"
+          xvfb-run -a -s "-screen 0 1724x992x24" bash site.sh "862 496" "$app"
+          xvfb-run -a -s "-screen 0 856x830x24" bash site.sh "428 415" "$app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-${{ matrix.name }}-app
+          path: pictures
+          if-no-files-found: ignore
