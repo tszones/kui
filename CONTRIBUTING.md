@@ -45,7 +45,7 @@ A draft runs nothing, so mark a pull request as ready when it should be checked.
 
 - An emulator with API 24, for the tests of the components it changes. All tests run when it changes the theme, `overlay`, `modal`, the helpers of the tests, or the Gradle files. [device-tests.ts](tooling/device-tests.ts) decides.
 - One older Compose version: the oldest that a component it changes works with.
-- macOS, for `jvmMain`, `jvmTest`, `appleMain`, and `desktop.yml`.
+- macOS, for `jvmMain`, `appleMain`, and `desktop.yml`.
 
 Start the rest by hand when you need it, for example before a change to what every component uses:
 

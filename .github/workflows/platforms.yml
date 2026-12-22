@@ -68,7 +68,7 @@ jobs:
           if [ "$EVENT" = pull_request ]; then
             files=$(git diff --name-only --no-renames HEAD^1 HEAD)
             tests=$(bun tooling/device-tests.ts <<< "$files")
-            if grep -E '^core/ui/src/(jvm|apple|macos)|^\.github/workflows/desktop\.yml$' <<< "$files"; then kotlin=true; fi
+            if grep -E '^core/ui/src/(jvm|apple|macos)Main/|^\.github/workflows/desktop\.yml$' <<< "$files"; then kotlin=true; fi
             if grep -E '^\.github/workflows/desktop\.yml$' <<< "$files"; then cli=true; fi
           elif [ "$ALWAYS" = true ] || [ "$(.github/scripts/changed-since-last-run.sh \
             '^(core/ui/(src/|build)|registry/|tooling/|apps/showcase/|gradle|(build|settings)\.gradle\.kts$|package\.json$|\.github/workflows/(desktop|platforms)\.yml$|\.github/scripts/device-tests\.sh$)')" != false ]; then
