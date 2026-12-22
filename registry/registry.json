@@ -329,7 +329,7 @@
     {
       "name": "input",
       "title": "Input",
-      "description": "Single-line text input built on Foundation BasicTextField with placeholder, leading/trailing icons, disabled, read-only, error, focus ring, theme cursor and selection colors.",
+      "description": "Single-line text input and masked password input, as value/onValueChange or TextFieldState overloads. Placeholder, leading/trailing icons, disabled, read-only, error, focus ring, and theme cursor and selection colors.",
       "type": "registry:ui",
       "category": "form",
       "dependencies": [
@@ -352,24 +352,33 @@
           "path": "components/input/files/KuiInput.kt",
           "target": "ui/components/input/KuiInput.kt",
           "type": "registry:file"
+        },
+        {
+          "path": "components/input/files/KuiPasswordInput.kt",
+          "target": "ui/components/input/KuiPasswordInput.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/input/files/KuiTextFieldSupport.kt",
+          "target": "ui/components/input/KuiTextFieldSupport.kt",
+          "type": "registry:file"
         }
       ]
     },
     {
       "name": "textarea",
       "title": "Textarea",
-      "description": "Multi-line text input built on Foundation BasicTextField with minLines/maxLines, placeholder, icons, disabled, read-only, error, focus ring, and theme selection colors.",
+      "description": "Multi-line text input with minLines/maxLines, sharing look, states, and overloads with Input. Tab moves focus instead of inserting a tab character.",
       "type": "registry:ui",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
         "org.jetbrains.compose.foundation:foundation",
-        "org.jetbrains.compose.ui:ui",
-        "org.jetbrains.compose.animation:animation"
+        "org.jetbrains.compose.ui:ui"
       ],
       "registryDependencies": [
         "theme",
-        "text"
+        "input"
       ],
       "platforms": [
         "android",
@@ -387,7 +396,7 @@
     {
       "name": "checkbox",
       "title": "Checkbox",
-      "description": "16dp checkbox with Canvas-drawn check mark, Role.Checkbox toggleable semantics, focus ring, disabled state, and optional non-interactive mode.",
+      "description": "16dp checkbox with a high-contrast border, Canvas-drawn check mark, checkbox semantics, Space toggle, focus ring, and disabled state. Can hand its toggle to a parent row.",
       "type": "registry:ui",
       "category": "form",
       "dependencies": [
@@ -415,7 +424,7 @@
     {
       "name": "switch",
       "title": "Switch",
-      "description": "36x20dp on/off switch with animated 16dp thumb, Role.Switch toggleable semantics, focus ring, disabled state, and optional non-interactive mode.",
+      "description": "36x20dp on/off switch with an animated thumb, switch semantics, Space toggle, focus ring, and disabled state. Can hand its toggle to a parent row.",
       "type": "registry:ui",
       "category": "form",
       "dependencies": [
@@ -443,14 +452,13 @@
     {
       "name": "radio-group",
       "title": "RadioGroup",
-      "description": "Radio button and vertical selectable group container with Role.RadioButton semantics, focus ring, disabled state, and theme spacing.",
+      "description": "Radio button and vertical selectable group with a high-contrast border, radio semantics, Space select, focus ring, and disabled state. Can hand its selection to a parent row.",
       "type": "registry:ui",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
         "org.jetbrains.compose.foundation:foundation",
-        "org.jetbrains.compose.ui:ui",
-        "org.jetbrains.compose.animation:animation"
+        "org.jetbrains.compose.ui:ui"
       ],
       "registryDependencies": [
         "theme"

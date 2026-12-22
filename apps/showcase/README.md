@@ -12,7 +12,8 @@ Compose Multiplatform Desktop 示例应用，用来预览 Kotlin UI v0.1 的主�
 - `KuiButton` 的 6 种 variant 与 4 种 size、Disabled 与 Loading 状态
 - `KuiIconButton` 的 5 种 variant、3 种 size、Disabled、Loading 与无障碍描述
 - `KuiBadge` 的 4 种 variant
-- Forms 区块：`KuiLabel`、`KuiInput`（默认 / leading icon / disabled / readOnly / error）、`KuiTextarea`、`KuiCheckbox`、`KuiSwitch`、`KuiRadioGroup` 状态，以及 Card + Label + Input + Checkbox / Switch + RadioGroup + Button 拼成的登录表单
+- Form controls 区块：`KuiLabel`、`KuiInput`（默认 / leading icon / error / disabled / readOnly）、`KuiTextarea`、`KuiCheckbox`、`KuiSwitch`、`KuiRadioGroup` 的各状态
+- Example forms 区块（源码在 `Forms.kt`）：Sign in（Email、遮蔽的 Password、Remember me、Sign in 按钮）与 Preferences（Plan 单选、通知开关、备注、保存按钮），行内标签均可点击
 - `KuiSurface` 与 `KuiCard`（Header / Title / Description / Content / Footer）
 - `KuiSeparator` 的水平与垂直方向
 - Light / Dark 切换（通过 `KuiTheme`）

@@ -43,15 +43,8 @@ import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonSize
 import dev.kui.components.iconbutton.KuiIconButtonVariant
 import dev.kui.components.iconbutton.LocalKuiIconButtonContentColor
-import dev.kui.components.checkbox.KuiCheckbox
-import dev.kui.components.input.KuiInput
-import dev.kui.components.label.KuiLabel
-import dev.kui.components.radiogroup.KuiRadioButton
-import dev.kui.components.radiogroup.KuiRadioGroup
 import dev.kui.components.separator.KuiSeparator
 import dev.kui.components.separator.KuiSeparatorOrientation
-import dev.kui.components.switch.KuiSwitch
-import dev.kui.components.textarea.KuiTextarea
 import dev.kui.components.surface.KuiSurface
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
@@ -67,19 +60,13 @@ private enum class ShowcaseAppearance(val label: String) {
 
 /**
  * Desktop showcase for Kotlin UI.
- * Displays typography, buttons, icon buttons, badges, surfaces, cards, and separators in
- * Light and Dark appearance.
+ * Displays typography, buttons, icon buttons, badges, form controls, surfaces, cards, and
+ * separators in Light and Dark appearance.
  */
 @Composable
 fun KuiShowcase() {
     var showcaseAppearance by remember { mutableStateOf(ShowcaseAppearance.Light) }
     var message by remember { mutableStateOf("Click a control to see the event.") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("secret") }
-    var notes by remember { mutableStateOf("") }
-    var rememberMe by remember { mutableStateOf(false) }
-    var notifications by remember { mutableStateOf(true) }
-    var plan by remember { mutableStateOf("Pro") }
 
     KuiTheme(
         appearance = when (showcaseAppearance) {
@@ -305,218 +292,14 @@ fun KuiShowcase() {
 
                 KuiSeparator()
 
-                ShowcaseSection(title = "Forms") {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            Column(
-                                modifier = Modifier.width(300.dp),
-                                verticalArrangement = Arrangement.spacedBy(spacing.md),
-                            ) {
-                                KuiLabel("Default input")
-                                KuiInput(value = "", onValueChange = {}, placeholder = "Email address")
-                                KuiLabel("With leading icon")
-                                KuiInput(
-                                    value = "hello@kotlin.ui",
-                                    onValueChange = {},
-                                    leadingIcon = {
-                                        BasicText(
-                                            text = "@",
-                                            style = TextStyle(color = colors.mutedForeground, fontSize = 14.sp),
-                                        )
-                                    },
-                                )
-                                KuiLabel("Error state")
-                                KuiInput(
-                                    value = "not-an-email",
-                                    onValueChange = {},
-                                    isError = true,
-                                )
-                            }
-                            Column(
-                                modifier = Modifier.width(300.dp),
-                                verticalArrangement = Arrangement.spacedBy(spacing.md),
-                            ) {
-                                KuiLabel("Disabled input")
-                                KuiInput(
-                                    value = "Disabled value",
-                                    onValueChange = {},
-                                    enabled = false,
-                                )
-                                KuiLabel("Read-only input", enabled = false)
-                                KuiInput(
-                                    value = "Read only value",
-                                    onValueChange = {},
-                                    readOnly = true,
-                                )
-                                KuiLabel("Textarea")
-                                KuiTextarea(
-                                    value = notes,
-                                    onValueChange = { notes = it },
-                                    placeholder = "Write a note...",
-                                    minLines = 3,
-                                    maxLines = 5,
-                                )
-                            }
-                            Column(
-                                modifier = Modifier.width(300.dp),
-                                verticalArrangement = Arrangement.spacedBy(spacing.md),
-                            ) {
-                                KuiLabel("Checkbox")
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    KuiCheckbox(checked = true, onCheckedChange = {})
-                                    KuiText("Checked", variant = KuiTextVariant.Body)
-                                    Spacer(Modifier.width(spacing.sm))
-                                    KuiCheckbox(checked = false, onCheckedChange = {})
-                                    KuiText("Off", variant = KuiTextVariant.Body)
-                                    Spacer(Modifier.width(spacing.sm))
-                                    KuiCheckbox(checked = false, onCheckedChange = {}, enabled = false)
-                                    KuiText(
-                                        "Disabled",
-                                        variant = KuiTextVariant.Body,
-                                        color = colors.mutedForeground,
-                                    )
-                                }
-                                KuiLabel("Switch")
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    KuiSwitch(checked = true, onCheckedChange = {})
-                                    KuiText("On", variant = KuiTextVariant.Body)
-                                    Spacer(Modifier.width(spacing.sm))
-                                    KuiSwitch(checked = false, onCheckedChange = {})
-                                    KuiText("Off", variant = KuiTextVariant.Body)
-                                    Spacer(Modifier.width(spacing.sm))
-                                    KuiSwitch(checked = false, onCheckedChange = null)
-                                    KuiText(
-                                        "Disabled",
-                                        variant = KuiTextVariant.Body,
-                                        color = colors.mutedForeground,
-                                    )
-                                }
-                                KuiLabel("RadioGroup")
-                                KuiRadioGroup {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        KuiRadioButton(selected = plan == "Free", onClick = { plan = "Free" })
-                                        KuiText("Free", variant = KuiTextVariant.Body)
-                                    }
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        KuiRadioButton(selected = plan == "Pro", onClick = { plan = "Pro" })
-                                        KuiText("Pro", variant = KuiTextVariant.Body)
-                                    }
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        KuiRadioButton(
-                                            selected = false,
-                                            onClick = {},
-                                            enabled = false,
-                                        )
-                                        KuiText(
-                                            "Enterprise (disabled)",
-                                            variant = KuiTextVariant.Body,
-                                            color = colors.mutedForeground,
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                ShowcaseSection(title = "Form controls") { FormControlStates() }
 
-                        KuiCard(modifier = Modifier.width(520.dp)) {
-                            KuiCardHeader {
-                                KuiCardTitle("Sign in")
-                                KuiCardDescription("A real form composed from Card, Label, Input, Checkbox, Switch, RadioGroup, and Button.")
-                            }
-                            KuiCardContent {
-                                KuiLabel("Email")
-                                KuiInput(
-                                    value = email,
-                                    onValueChange = { email = it },
-                                    placeholder = "you@example.com",
-                                )
-                                KuiLabel("Password")
-                                KuiInput(
-                                    value = password,
-                                    onValueChange = { password = it },
-                                    isError = password.length < 6,
-                                )
-                                KuiLabel("Plan")
-                                KuiRadioGroup {
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        KuiRadioButton(selected = plan == "Free", onClick = { plan = "Free" })
-                                        KuiText("Free", variant = KuiTextVariant.Body)
-                                    }
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        KuiRadioButton(selected = plan == "Pro", onClick = { plan = "Pro" })
-                                        KuiText("Pro", variant = KuiTextVariant.Body)
-                                    }
-                                }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    KuiCheckbox(
-                                        checked = rememberMe,
-                                        onCheckedChange = { rememberMe = it },
-                                    )
-                                    KuiText("Remember me", variant = KuiTextVariant.Body)
-                                }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    KuiSwitch(
-                                        checked = notifications,
-                                        onCheckedChange = { notifications = it },
-                                    )
-                                    KuiText("Enable notifications", variant = KuiTextVariant.Body)
-                                }
-                                KuiLabel("Notes")
-                                KuiTextarea(
-                                    value = notes,
-                                    onValueChange = { notes = it },
-                                    placeholder = "Optional notes",
-                                    minLines = 2,
-                                    maxLines = 4,
-                                )
-                            }
-                            KuiCardFooter {
-                                KuiButton(
-                                    variant = KuiButtonVariant.Outline,
-                                    size = KuiButtonSize.Small,
-                                    onClick = { message = "Form reset clicked." },
-                                ) {
-                                    KuiButtonText("Cancel")
-                                }
-                                KuiButton(
-                                    size = KuiButtonSize.Small,
-                                    onClick = {
-                                        message = "Signed in as ${email.ifEmpty { "(empty)" }} · plan=$plan · remember=$rememberMe · notifications=$notifications"
-                                    },
-                                ) {
-                                    KuiButtonText("Sign in")
-                                }
-                            }
-                        }
+                KuiSeparator()
+
+                ShowcaseSection(title = "Example forms") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xl)) {
+                        SignInForm(onSubmit = { message = it }, modifier = Modifier.width(380.dp))
+                        PreferencesForm(onSave = { message = it }, modifier = Modifier.width(380.dp))
                     }
                 }
 

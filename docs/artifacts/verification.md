@@ -236,3 +236,41 @@
 - 临时目录只验证了 CLI 真实复制与依赖集合自洽（复制文件仅引用已安装的 `theme` / `text` 文件），未在临时目录另建 Gradle 工程重新编译。
 - `apps/docs` 的 Wave 2 文档页按边界留待集成阶段补充。
 - 未执行 `wrangler deploy`、`git push`、合并 `main`、发布 npm/Maven。
+
+## 2026-12-22：阶段 5 Wave 2 复核与加固
+
+同一分支，基于 `2e555ba`。未改 `apps/docs` 与 `tooling/cli`，未 push、合并、部署或发布。上一节关于弃用警告、`visualTransformation` 与控件外观的描述以本节为准。
+
+### 改动
+
+- 文本框改为 `TextFieldState` 实现，保留 `value` / `onValueChange` 重载；新增 `KuiPasswordInput`；`textarea` 的 registry 依赖由 `text` 改为 `input`。
+- 未选中 Checkbox / Radio 边框改用 `primary`，Switch 关闭态改用 `mutedForeground` 滑块与边框；没有新增 token。
+- 修正复核中发现的问题：控件上多余的 debug 点击遮罩；整行可点时没有焦点环和动画；`error` 语义与 `modifier` 不在输入节点上；点击输入框内边距不聚焦；Textarea 吞掉 Tab；未设 `imeAction` 时 `onKeyboardAction` 不触发；Checkbox 圆角过大像单选框。
+- Showcase 的示例表单改为 Sign in 与 Preferences。
+
+### 已运行
+
+- `bun run check`：通过；`jvmTest` 71 个测试，CLI 13 个测试。
+- 弃用警告：`2e555ba` 的 `:core:ui:compileKotlinJvm` 有 6 条（KuiInput 3、KuiTextarea 3）；本次 JVM / Android / iosArm64 / Showcase 编译均为 0 条。
+- `:core:ui:compileAndroidMain`、`:core:ui:compileKotlinIosArm64`：通过，仅编译。
+- 临时目录分别 `init` + `add` 六个 item，退出码均为 0，`dev.kui` 引用全部能在已安装文件中找到；六个 item 装到同一目录后，在独立 Kotlin/JVM 工程中以 `allWarningsAsErrors = true` 编译通过。
+- Material：两个 classpath 的依赖树中无匹配。
+- 变异检查：逐个破坏 14 处实现（受控同步、光标、撤销、上报顺序、遮蔽、Tab、error、边框、焦点环、动画等），每处都有测试失败。
+- Showcase 在 Xvfb 下运行，用 xdotool 键入、Tab、Space、Enter 走完两个表单，Light / Dark 截图为 `docs/artifacts/showcase-forms-*.png`（未提交）。
+
+对比度由 `KuiFormControlContrastTest` 按渲染像素计算（WCAG 2，背景 / 卡片两种底色取较低值）：
+
+| 控件边界 | Light | Dark |
+| --- | --- | --- |
+| Checkbox / Radio 未选中、选中 | 17.72:1 | 16.97:1 |
+| Checkbox / Radio 禁用 | 3.45:1 | 5.07:1 |
+| Switch 关 | 4.83:1 | 6.91:1 |
+| Switch 开 | 17.72:1 | 16.97:1 |
+| Switch 关且禁用 | 2.0:1 | 2.69:1 |
+| Switch 滑块与轨道，关 / 开 | 3.81:1 / 16.97:1 | 4.07:1 / 16.97:1 |
+
+### 未验证 / 说明
+
+- Android / iOS 未在设备或模拟器运行：软键盘类型、中文输入法组合、自动填充、TalkBack / VoiceOver 播报均未实测。
+- 输入框静止边框（`input` 色）与焦点环（`ring` 色）沿用 Wave 1 token，浅色下对白底约 1.27:1 与 2.56:1，本次未改。
+- 单选组内用 Tab 逐项移动，没有实现方向键切换。

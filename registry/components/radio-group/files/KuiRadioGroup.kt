@@ -9,13 +9,14 @@ import androidx.compose.ui.Modifier
 import dev.kui.theme.LocalKuiSpacing
 
 /**
- * Vertical group of [KuiRadioButton]s.
+ * Vertical group of [KuiRadioButton] options.
  *
- * Applies `Modifier.selectableGroup()` so accessibility services treat the children as a
- * single selection group, and spaces them with the theme small spacing token. Compose
- * radio rows with [KuiRadioButton] plus labels inside [content].
+ * Marks its children as one selection group for accessibility services and spaces them with
+ * [dev.kui.theme.KuiSpacing.sm]. The caller keeps the selected option; see [KuiRadioButton] for
+ * the recommended row with a label.
  *
- * No Material dependency.
+ * @param modifier applied to the group.
+ * @param content the options, usually one row per option.
  */
 @Composable
 fun KuiRadioGroup(

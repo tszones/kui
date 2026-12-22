@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -15,23 +14,53 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
-import dev.kui.theme.LocalKuiMotion
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 
 /**
- * Radio button with a 16dp circle and an inner dot when selected.
+ * 16dp radio button, controlled through [selected] and [onClick]. Place it inside
+ * [KuiRadioGroup].
  *
- * Controlled through [selected] and [onClick]. Uses `Modifier.selectable` with
- * [Role.RadioButton], draws a 2dp focus ring, and dims when [enabled] is false. When
- * [onClick] is `null` the button itself does not handle clicks.
+ * To make a whole row clickable and give the option a name for accessibility services, put the
+ * selection on the row, pass `onClick = null`, and share one interaction source so the radio
+ * button still shows keyboard focus:
  *
- * Place radio buttons inside [KuiRadioGroup] so the group semantics and vertical spacing
- * are provided. Pass an [interactionSource] to observe focus externally. No Material
- * dependency.
+ * ```
+ * KuiRadioGroup {
+ *     options.forEach { option ->
+ *         val source = remember { MutableInteractionSource() }
+ *         Row(
+ *             modifier = Modifier.selectable(
+ *                 selected = option == current,
+ *                 interactionSource = source,
+ *                 indication = null,
+ *                 role = Role.RadioButton,
+ *                 onClick = { current = option },
+ *             ),
+ *             horizontalArrangement = Arrangement.spacedBy(8.dp),
+ *             verticalAlignment = Alignment.CenterVertically,
+ *         ) {
+ *             KuiRadioButton(
+ *                 selected = option == current,
+ *                 onClick = null,
+ *                 interactionSource = source,
+ *             )
+ *             KuiLabel(option)
+ *         }
+ *     }
+ * }
+ * ```
+ *
+ * @param selected whether this option is selected.
+ * @param onClick called on click or Space. When null, the radio button only draws its state: it
+ *   has no click action, focus, or semantics of its own.
+ * @param modifier applied to the radio button.
+ * @param enabled when false, the radio button is dimmed and ignores input.
+ * @param interactionSource where focus is observed. Pass the row's source when the row owns the
+ *   selection.
  */
 @Composable
 fun KuiRadioButton(
@@ -42,52 +71,46 @@ fun KuiRadioButton(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = LocalKuiColors.current
-    val motion = LocalKuiMotion.current
 
     val fallbackSource = remember { MutableInteractionSource() }
     val resolvedSource = interactionSource ?: fallbackSource
     val focused by resolvedSource.collectIsFocusedAsState()
-
-    val interactive = enabled && onClick != null
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            focused && interactive -> colors.ring
-            selected -> colors.primary
-            else -> colors.input
-        },
-        animationSpec = tween(durationMillis = if (interactive) motion.fastMillis else 0),
-        label = "kui-radio-border",
-    )
-    val borderWidth = if (focused && interactive) 2.dp else 1.dp
-
-    val baseModifier = modifier
-        .size(16.dp)
-        .alpha(if (enabled) 1f else 0.5f)
-    val selectModifier = if (onClick != null) {
-        Modifier.selectable(
-            selected = selected,
-            onClick = onClick,
-            enabled = enabled,
-            role = Role.RadioButton,
-            interactionSource = resolvedSource,
-        )
-    } else {
-        Modifier
-    }
+    val showFocus = focused && enabled
 
     Box(
-        modifier = baseModifier
-            .then(selectModifier)
-            .border(borderWidth, borderColor, CircleShape),
+        modifier = modifier
+            .then(
+                if (onClick != null) {
+                    Modifier.selectable(
+                        selected = selected,
+                        interactionSource = resolvedSource,
+                        indication = null,
+                        enabled = enabled,
+                        role = Role.RadioButton,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .size(16.dp)
+            .alpha(if (enabled) 1f else 0.5f)
+            .drawBehind {
+                if (showFocus) {
+                    // 2dp ring, 2dp outside the circle, so the circle keeps its own border.
+                    drawCircle(
+                        color = colors.ring,
+                        radius = size.minDimension / 2 + 3.dp.toPx(),
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                }
+            }
+            .background(colors.background, CircleShape)
+            .border(1.dp, colors.primary, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Box(
-                modifier = Modifier
-                    .padding(1.dp)
-                    .size(8.dp)
-                    .background(colors.primary, CircleShape),
-            )
+            Box(Modifier.size(8.dp).background(colors.primary, CircleShape))
         }
     }
 }

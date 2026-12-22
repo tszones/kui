@@ -7,10 +7,16 @@ import dev.kui.components.text.KuiTextVariant
 import dev.kui.theme.LocalKuiColors
 
 /**
- * Form field label using the Label typography token.
+ * Form field label in the Label typography token.
  *
- * Renders [text] in the theme foreground color. When [enabled] is false the label uses the
- * muted foreground color to match disabled form controls. No Material dependency.
+ * Inside a toggleable or selectable row the label names the control for accessibility services.
+ * Above a text field it is only visual, so also name the field:
+ * `Modifier.semantics { contentDescription = "Email" }`.
+ *
+ * @param text label text.
+ * @param modifier applied to the text.
+ * @param enabled when false, uses [dev.kui.theme.KuiColors.mutedForeground] to match a disabled
+ *   control.
  */
 @Composable
 fun KuiLabel(

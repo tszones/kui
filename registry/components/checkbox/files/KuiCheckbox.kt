@@ -18,8 +18,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -31,17 +33,37 @@ import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 
 /**
- * Checkbox with a 16dp square box and a Canvas-drawn check mark.
+ * 16dp checkbox, controlled through [checked] and [onCheckedChange].
  *
- * Controlled through [checked] and [onCheckedChange]. The box has a small theme radius,
- * fills with [dev.kui.theme.KuiColors.primary] when checked, and draws its check mark in
- * [dev.kui.theme.KuiColors.primaryForeground] without any icon library.
+ * To make a whole row clickable and give the checkbox a name for accessibility services, put
+ * the toggle on the row, pass `onCheckedChange = null`, and share one interaction source so the
+ * checkbox still shows keyboard focus:
  *
- * Uses `Modifier.toggleable` with [Role.Checkbox], exposes focus feedback through a 2dp
- * ring, and dims when [enabled] is false. When [onCheckedChange] is `null` the checkbox
- * itself is not interactive, which lets a parent row own the toggle behavior.
+ * ```
+ * val source = remember { MutableInteractionSource() }
+ * Row(
+ *     modifier = Modifier.toggleable(
+ *         value = checked,
+ *         interactionSource = source,
+ *         indication = null,
+ *         role = Role.Checkbox,
+ *         onValueChange = { checked = it },
+ *     ),
+ *     horizontalArrangement = Arrangement.spacedBy(8.dp),
+ *     verticalAlignment = Alignment.CenterVertically,
+ * ) {
+ *     KuiCheckbox(checked = checked, onCheckedChange = null, interactionSource = source)
+ *     KuiLabel("Remember me")
+ * }
+ * ```
  *
- * Pass an [interactionSource] to observe focus/hover externally. No Material dependency.
+ * @param checked whether the box is checked.
+ * @param onCheckedChange called with the new value on click or Space. When null, the checkbox
+ *   only draws its state: it has no click action, focus, or semantics of its own.
+ * @param modifier applied to the checkbox.
+ * @param enabled when false, the checkbox is dimmed and ignores input.
+ * @param interactionSource where focus is observed. Pass the row's source when the row owns the
+ *   toggle.
  */
 @Composable
 fun KuiCheckbox(
@@ -52,64 +74,68 @@ fun KuiCheckbox(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val colors = LocalKuiColors.current
-    val radius = LocalKuiRadius.current
     val motion = LocalKuiMotion.current
 
     val fallbackSource = remember { MutableInteractionSource() }
     val resolvedSource = interactionSource ?: fallbackSource
     val focused by resolvedSource.collectIsFocusedAsState()
+    val showFocus = focused && enabled
 
-    val interactive = enabled && onCheckedChange != null
-    val shape = RoundedCornerShape(radius.sm)
+    // The full theme radius would turn a 16dp box into a circle that looks like a radio button.
+    val cornerRadius = minOf(LocalKuiRadius.current.sm, 4.dp)
+    val shape = RoundedCornerShape(cornerRadius)
     val backgroundColor by animateColorAsState(
         targetValue = if (checked) colors.primary else colors.background,
-        animationSpec = tween(durationMillis = if (interactive) motion.fastMillis else 0),
+        animationSpec = tween(durationMillis = if (enabled) motion.fastMillis else 0),
         label = "kui-checkbox-background",
     )
-    val borderColor = when {
-        focused && interactive -> colors.ring
-        checked -> colors.primary
-        else -> colors.input
-    }
-    val borderWidth = if (focused && interactive) 2.dp else 1.dp
-
-    val baseModifier = modifier
-        .size(16.dp)
-        .alpha(if (enabled) 1f else 0.5f)
-    val togglingModifier = if (onCheckedChange != null) {
-        Modifier.toggleable(
-            value = checked,
-            onValueChange = onCheckedChange,
-            enabled = enabled,
-            role = Role.Checkbox,
-            interactionSource = resolvedSource,
-        )
-    } else {
-        Modifier
-    }
 
     Box(
-        modifier = baseModifier
-            .then(togglingModifier)
-            .clip(shape)
-            .background(backgroundColor)
-            .border(borderWidth, borderColor, shape),
+        modifier = modifier
+            .then(
+                if (onCheckedChange != null) {
+                    Modifier.toggleable(
+                        value = checked,
+                        interactionSource = resolvedSource,
+                        indication = null,
+                        enabled = enabled,
+                        role = Role.Checkbox,
+                        onValueChange = onCheckedChange,
+                    )
+                } else {
+                    Modifier
+                },
+            )
+            .size(16.dp)
+            .alpha(if (enabled) 1f else 0.5f)
+            .drawBehind {
+                if (showFocus) {
+                    // 2dp ring, 2dp outside the box, so the box keeps its own border.
+                    val outset = 3.dp.toPx()
+                    drawRoundRect(
+                        color = colors.ring,
+                        topLeft = Offset(-outset, -outset),
+                        size = Size(size.width + outset * 2, size.height + outset * 2),
+                        cornerRadius = CornerRadius(cornerRadius.toPx() + outset),
+                        style = Stroke(width = 2.dp.toPx()),
+                    )
+                }
+            }
+            .background(backgroundColor, shape)
+            .border(1.dp, colors.primary, shape),
     ) {
         if (checked) {
             Canvas(modifier = Modifier.fillMaxSize().padding(3.dp)) {
-                val strokeWidth = 1.5.dp.toPx()
                 val path = Path().apply {
-                    val w = size.width
-                    val h = size.height
-                    moveTo(w * 0.14f, h * 0.52f)
-                    lineTo(w * 0.4f, h * 0.78f)
-                    lineTo(w * 0.88f, h * 0.24f)
+                    moveTo(size.width * 0.14f, size.height * 0.52f)
+                    lineTo(size.width * 0.4f, size.height * 0.78f)
+                    lineTo(size.width * 0.88f, size.height * 0.24f)
                 }
                 drawPath(
                     path = path,
                     color = colors.primaryForeground,
                     style = Stroke(
-                        width = strokeWidth,
+                        width = 1.5.dp.toPx(),
                         cap = StrokeCap.Round,
                         join = StrokeJoin.Round,
                     ),
