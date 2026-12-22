@@ -1,6 +1,6 @@
 import { useTheme } from "fumadocs-ui/provider/base";
 import { LoaderCircle, Play } from "lucide-react";
-import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/cn";
 import { ExamplesGone, loadExamples } from "@/lib/live-examples";
@@ -91,10 +91,14 @@ const covers = ([left, top, width, height]: Area, x: number, y: number) => x >= 
  *
  * When the first control of the example opens something, such as a menu, the picture shows it open, and the example opens it
  * too before it takes over.
+ *
+ * With `openHeight`, the example starts closed, and the preview grows downwards to that height when it opens something. The
+ * control that opens it stays where it is.
  */
-export function LivePreview({ example, height }: { example: Example; height?: number }) {
+export function LivePreview({ example, height, openHeight }: { example: Example; height?: number; openHeight?: number }) {
   const { resolvedTheme } = useTheme();
   const [state, setState] = useState<"still" | "loading" | "live" | "failed">("still");
+  const [grown, setGrown] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const removed = useRef(false);
@@ -103,6 +107,10 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
   const release = useRef<Promise<void>>(null);
   const mouseInside = useRef(false);
   const enterAt = useRef<"first" | "last">("first");
+  /** Where the example is while the preview is low. */
+  const closed = useRef<Area>(null);
+
+  const heightOf = (picture: Picture) => Math.max(height ?? MIN_HEIGHT, picture.sizes[0][1] + EXTRA_HEIGHT);
 
   useEffect(() => {
     removed.current = false;
@@ -125,10 +133,15 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
       if (removed.current || !host.current) return;
       app.setDark(document.documentElement.classList.contains("dark"));
       const width = host.current.parentElement!.clientWidth;
-      const { open } = example.pictures.filter(({ container }, index) => index === 0 || container <= width).at(-1)!;
+      const picture = example.pictures.filter(({ container }, index) => index === 0 || container <= width).at(-1)!;
+      const { open } = picture;
+      if (openHeight) {
+        const [exampleWidth, exampleHeight] = picture.sizes[0];
+        closed.current = [-exampleWidth / 2, Math.trunc((heightOf(picture) - exampleHeight) / 2), exampleWidth, exampleHeight];
+      }
       const middle = host.current.clientWidth / 2;
       const [x, y, mouseButton] = open?.click ?? [0, 0, 0];
-      app.mount(host.current, example.name, open?.top ?? -1, open ? middle + x : -1, y, mouseButton, async () => {
+      app.mount(host.current, example.name, open?.top ?? closed.current?.[1] ?? -1, open ? middle + x : -1, y, mouseButton, async () => {
         // The button that goes away now would take a click with it that is not over yet.
         while (release.current) await release.current;
         if (!host.current) return;
@@ -141,6 +154,9 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
         flushSync(() => setState("live"));
         const at = click.current;
         if (!at) return;
+        // The canvas gets its new size with the next frame.
+        if (growFor(at.x, at.y)) await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        if (!host.current) return;
         // Next to what is open, it was only meant to start the example. So was a left click on something with a context menu.
         // A tooltip is in nobody's way.
         const areas = open && mouseButton !== -1 && (at.button === open.click[2] ? [open.control, open.card] : [open.card]);
@@ -151,6 +167,21 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
       gone.current = error instanceof ExamplesGone;
       if (!removed.current) setState("failed");
     }
+  }
+
+  /** Makes room for what a press on the example opens. Returns whether the preview has changed. */
+  function growFor(x: number, y: number) {
+    if (grown || !closed.current || !covers(closed.current, x, y)) return false;
+    // At once, so that a menu is placed in the larger preview.
+    flushSync(() => setGrown(true));
+    return true;
+  }
+
+  function onPress(event: ReactPointerEvent<HTMLDivElement>) {
+    // A finger that goes down may only scroll the page.
+    if (state !== "live" || event.type !== (event.pointerType === "mouse" ? "pointerdown" : "pointerup")) return;
+    const { left, top, width } = event.currentTarget.getBoundingClientRect();
+    growFor(event.clientX - left - width / 2, event.clientY - top);
   }
 
   function onPointerDown() {
@@ -191,7 +222,16 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
   const opens = example.pictures[0]?.open !== undefined;
   return (
     // An even width, because half a pixel beside a dialog in the middle would be rounded in different ways.
-    <div data-preview={example.name} data-state={state} className="not-prose @container relative isolate w-[round(down,100%,2px)] overflow-hidden rounded-xl border bg-background">
+    <div
+      data-preview={example.name}
+      data-state={state}
+      onPointerDownCapture={onPress}
+      onPointerUpCapture={onPress}
+      onKeyDownCapture={({ key }) => {
+        if (state === "live" && ["Enter", " ", "ArrowDown", "ArrowUp"].includes(key) && closed.current) setGrown(true);
+      }}
+      className="not-prose @container relative isolate w-[round(down,100%,2px)] overflow-hidden rounded-xl border bg-background"
+    >
       {/* What opens can depend on the width of the window, so that has to be one that there is a picture of. */}
       <div
         ref={host}
@@ -206,7 +246,7 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
             key={picture.container}
             aria-hidden={live || undefined}
             className={cn("relative", open ? "bg-(--backdrop) dark:bg-(--backdrop-dark)" : "bg-background", index > 0 && classFor(from, picture.container), next && classFor(until, next.container), live && "invisible")}
-            style={{ height: open ? picture.sizes[0][1] : Math.max(height ?? MIN_HEIGHT, picture.sizes[0][1] + EXTRA_HEIGHT), ...backdrop } as CSSProperties}
+            style={{ height: open ? picture.sizes[0][1] : Math.max(heightOf(picture), grown ? openHeight! : 0), ...backdrop } as CSSProperties}
           >
             <ExamplePicture picture={picture} alt={example.alt} className="kui-still" style={sizes(picture)} />
           </div>

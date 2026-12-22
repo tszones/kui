@@ -3,7 +3,7 @@ title: Combobox
 description: Picks one or several of many options from a list with a search field.
 ---
 
-<ComponentPreview name="ComboboxExample" height={440} />
+<ComponentPreview name="ComboboxExample" openHeight={440} />
 
 ## Installation
 
@@ -26,19 +26,19 @@ The last lambda gets what was typed and declares the options that match. How to 
 
 With a `Set` the list stays open, and choosing an option again removes it.
 
-<ComponentPreview name="ComboboxMultiple" height={420} />
+<ComponentPreview name="ComboboxMultiple" openHeight={420} />
 
 ### Groups
 
 A heading is shown only while its group has options, so there is nothing to check in your code.
 
-<ComponentPreview name="ComboboxGroups" height={460} />
+<ComponentPreview name="ComboboxGroups" openHeight={460} />
 
 ### Search on a server
 
 `KuiComboboxState.query` is what was typed. `LaunchedEffect` with it as the key cancels a search that is out of date. Here the server is imitated.
 
-<ComponentPreview name="ComboboxServer" height={340} />
+<ComponentPreview name="ComboboxServer" openHeight={340} />
 
 ### An option for what was typed
 
@@ -83,7 +83,7 @@ The list is drawn like a [Popover](/docs/components/popover#platform-differences
 
 | | Desktop | Android | iOS | Web |
 | --- | --- | --- | --- | --- |
-| Checked | By hand in a window on Linux | Not by hand | Not by hand | By hand in Chromium |
+| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand | By hand in Chromium |
 
 ## Known limitations
 
