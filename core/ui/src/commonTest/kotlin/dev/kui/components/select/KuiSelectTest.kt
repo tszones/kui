@@ -29,6 +29,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -41,6 +42,7 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kui.boundsOnScreen
+import dev.kui.components.field.KuiField
 import dev.kui.components.input.KuiInput
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
@@ -393,5 +395,20 @@ class KuiSelectTest {
         select().performSemanticsAction(SemanticsActions.Collapse)
         waitForIdle()
         assertClosed()
+    }
+
+    @Test
+    fun aFieldGivesItItsNameAndError() = runComposeUiTest {
+        setContent {
+            KuiTheme {
+                KuiField("Fruit", error = "Pick one") { field ->
+                    KuiSelect<String>(value = null, onValueChange = {}, modifier = field, isError = true) {
+                        item("apple", "Apple")
+                    }
+                }
+            }
+        }
+        val select = onNodeWithContentDescription("Fruit").fetchSemanticsNode().config
+        assertEquals("Pick one", select[SemanticsProperties.Error])
     }
 }
