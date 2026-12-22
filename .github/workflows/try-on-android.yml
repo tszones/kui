@@ -94,7 +94,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           ram-size: 4096M
-          emulator-boot-timeout: 300
+          emulator-boot-timeout: 3
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
           # They are part of what one wants to see.
           disable-animations: false
