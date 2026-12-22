@@ -4,7 +4,7 @@ import { buttonLink } from "./button-link";
 
 /** What Chromium, Firefox, and Safari say when a script of the page is gone. */
 const missingScript = /dynamically imported module|importing a module script failed/i;
-const storageKey = "kui-reloaded";
+const storageKey = "kui-reloads";
 
 /**
  * Safari and Firefox also report scripts they stop loading because the visitor is already leaving. The router answers
@@ -21,17 +21,22 @@ if (typeof window !== "undefined") {
 
 /**
  * A new release removes the scripts of the one before it, so a page that was open during a release cannot load the
- * next one. Loading the address again gets the new release. Twice in a minute means that is not the reason.
+ * next one. Loading the address again gets the new release. It takes some seconds to reach every server, so the later
+ * tries wait. After the last one something else is wrong.
  */
-function reloadOnce() {
+const waits = [0, 3000, 10_000];
+
+/** How long to wait before loading the address again, or `null` after the last try. */
+function nextWait() {
   try {
-    if (Date.now() - Number(sessionStorage.getItem(storageKey)) < 60_000) return false;
-    sessionStorage.setItem(storageKey, String(Date.now()));
+    const [count, at] = (sessionStorage.getItem(storageKey) ?? "0 0").split(" ").map(Number);
+    const tried = Date.now() - at < 60_000 ? count : 0;
+    if (tried >= waits.length) return null;
+    sessionStorage.setItem(storageKey, `${tried + 1} ${Date.now()}`);
+    return waits[tried];
   } catch {
-    return false;
+    return null;
   }
-  location.reload();
-  return true;
 }
 
 export function LoadError({ error }: ErrorComponentProps) {
@@ -43,7 +48,12 @@ export function LoadError({ error }: ErrorComponentProps) {
       const timer = window.setTimeout(() => setShow(true), 5000);
       return () => window.clearTimeout(timer);
     }
-    if (!stale || !reloadOnce()) setShow(true);
+    const wait = stale ? nextWait() : null;
+    if (wait === 0) return location.reload();
+    setShow(true);
+    if (wait === null) return;
+    const timer = window.setTimeout(() => location.reload(), wait);
+    return () => window.clearTimeout(timer);
   }, [stale]);
 
   if (!show) return null;
