@@ -881,6 +881,41 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "top-bar",
+      "title": "Top Bar",
+      "description": "Bar at the top of a page with a back button, title, and actions. Keeps clear of the status bar and camera cutouts.",
+      "type": "registry:ui",
+      "category": "navigation",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text",
+        "icon-button"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "KuiTopBar(leading = { KuiTopBarBackButton(onClick = { println(\"Back\") }) }) {",
+        "    KuiTopBarTitle(\"Settings\")",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "components/top-bar/files/KuiTopBar.kt",
+          "target": "ui/components/topbar/KuiTopBar.kt",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }

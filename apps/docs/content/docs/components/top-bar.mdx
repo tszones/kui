@@ -1,0 +1,111 @@
+---
+title: TopBar
+description: The title of a page, with a back button and actions.
+---
+
+<ComponentPreview name="TopBarExample" />
+
+Scroll the list: a line appears under the bar.
+
+## Installation
+
+<Installation name="top-bar" />
+
+The preview above also uses [Icon](/docs/components/icon), [IconButton](/docs/components/icon-button), and [Item](/docs/components/item).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.topbar.KuiTopBar
+import com.example.app.ui.components.topbar.KuiTopBarBackButton
+import com.example.app.ui.components.topbar.KuiTopBarTitle
+```
+
+```kotlin
+val list = rememberLazyListState()
+
+Column {
+    KuiTopBar(
+        scrolled = list.canScrollBackward,
+        leading = { KuiTopBarBackButton(onClick = ::back) },
+    ) {
+        KuiTopBarTitle("Project settings")
+    }
+    LazyColumn(state = list) { … }
+}
+```
+
+You say when content is under the bar. `canScrollBackward` of a `LazyListState` or a `ScrollState` is the right value. Without `scrolled`, there is no line.
+
+`leading` and `trailing` get the space they need, and the title takes the rest and ends with an ellipsis. Keep the actions to two or three.
+
+### Status bar and camera cutout
+
+In an app that draws edge to edge, the background of the bar reaches behind the status bar, and its content stays clear of the status bar and of a camera cutout. If a parent has already handled these insets, for example with `Modifier.windowInsetsPadding`, they are not added again. For a bar that is not at the top of the window, pass `windowInsets = WindowInsets(0, 0, 0, 0)`.
+
+## Examples
+
+### Titles
+
+A second line can go below the title.
+
+<ComponentPreview name="TopBarTitles" />
+
+### Form
+
+<ComponentPreview name="TopBarForm" />
+
+### Search
+
+The title can be anything, for example a search field in a desktop window.
+
+<ComponentPreview name="TopBarSearch" />
+
+## Keyboard
+
+| Key | Result |
+| --- | --- |
+| Tab, Shift+Tab | Moves between the back button and the actions. |
+| Enter, Space | Clicks the focused button. |
+
+Escape and the system back gesture are not handled. Connect them where you connect the back button, for example with a navigation library.
+
+## API Reference
+
+### KuiTopBar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the bar. |
+| `scrolled` | `Boolean` | `false` | Draws a line at the bottom when true. |
+| `leading` | `(@Composable RowScope.() -> Unit)?` | `null` | Usually a back button. |
+| `trailing` | `(@Composable RowScope.() -> Unit)?` | `null` | Actions. |
+| `windowInsets` | `WindowInsets` | `safeDrawing`, top and sides | Space to keep clear. |
+| `title` | `@Composable () -> Unit` | Required | The title, and text below it. |
+
+### KuiTopBarTitle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The title. A heading for screen readers, always on one line. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.foreground` | Text color. |
+
+### KuiTopBarBackButton
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `() -> Unit` | Required | Called on click, Enter, or Space. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the button. |
+| `contentDescription` | `String` | `"Back"` | What a screen reader says. Translate it with your app. |
+| `enabled` | `Boolean` | `true` | Dims the button and ignores input when false. |
+
+## Platforms
+
+The bar is at least 56dp high, and 60dp with [touch sizes](/docs/theming#touch-sizes). It grows with the system font size. A right-to-left layout mirrors the bar and the arrow. On the desktop and the web there are no insets, and the bar starts at the top of the window.
+
+The bar does not hide or shrink while scrolling.
+
+## Source
+
+<ComponentSource name="top-bar" />
