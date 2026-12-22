@@ -40,7 +40,7 @@ The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image
 
 ## Retake the Showcase images
 
-`public/images/android-settings-{light,dark}.webp` are unretouched captures of the Settings screen of the Android Showcase, 1080 px wide, encoded with `cwebp -resize 720 0 -near_lossless 60`.
+`public/images/android-settings-{light,dark}.webp` are unretouched captures of the Settings screen of the Android Showcase, 1080 px wide. Take them from `api-36` in the `android-screenshots` artifact of a [Release](../../.github/workflows/release.yml) run, which on a branch publishes nothing. They are encoded with `cwebp -resize 720 0 -near_lossless 60`.
 
 `public/images/showcase-{light,dark}{,-narrow}.webp` are unretouched 2x captures of `apps/showcase`. Gradle does not pass the scale on, so start it with `java`:
 
