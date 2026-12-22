@@ -139,6 +139,7 @@ internal fun KuiAnchored(
 ) {
     val insets = WindowInsets.safeDrawing
     val margin = LocalKuiSpacing.current.sm
+    val edges = LocalKuiPageEdges.current
     val layer = remember { KuiAnchor() }
     val currentProgress by rememberUpdatedState(progress)
     val visible by remember { derivedStateOf { currentProgress() > 0f } }
@@ -176,13 +177,14 @@ internal fun KuiAnchored(
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val space = margin.roundToPx()
-        val left = insets.getLeft(this, layoutDirection) + space
-        val top = insets.getTop(this) + space
+        val bars = edges?.run { coveredOf(layer, IntSize(width, height), layoutDirection) } ?: IntRect.Zero
+        val left = maxOf(insets.getLeft(this, layoutDirection), bars.left) + space
+        val top = maxOf(insets.getTop(this), bars.top) + space
         val area = IntRect(
             left = left,
             top = top,
-            right = (width - insets.getRight(this, layoutDirection) - space).coerceAtLeast(left),
-            bottom = (height - insets.getBottom(this) - space).coerceAtLeast(top),
+            right = (width - maxOf(insets.getRight(this, layoutDirection), bars.right) - space).coerceAtLeast(left),
+            bottom = (height - maxOf(insets.getBottom(this), bars.bottom) - space).coerceAtLeast(top),
         )
         val bounds = anchor.boundsIn(layer)
         if (bounds == null) return@Layout layout(width, height) {}
@@ -220,17 +222,25 @@ internal fun KuiFloatingLayer(
 ) {
     val motion = LocalKuiMotion.current
     val transition = rememberKuiModalTransition()
-    KuiModalLayer(
-        open = open,
-        present = transition.present,
-        scrim = { 0f },
-        onBack = onClose,
-        onClickOutside = null,
-    ) {
-        transition.Run(open, openMillis = motion.baseMillis, closeMillis = motion.fastMillis)
-        Box(modifier.fillMaxSize()) {
-            DismissArea(onClose)
-            content { transition.progress }
+    // In a card that floats itself, those of the page below it.
+    val outer = LocalKuiPageEdges.current
+    val insets = WindowInsets.safeDrawing
+    val edges = outer ?: remember(insets) { KuiPageEdges(insets) }
+    Box(if (outer == null) Modifier.kuiAnchor(edges.page) else Modifier) {
+        KuiModalLayer(
+            open = open,
+            present = transition.present,
+            scrim = { 0f },
+            onBack = onClose,
+            onClickOutside = null,
+        ) {
+            transition.Run(open, openMillis = motion.baseMillis, closeMillis = motion.fastMillis)
+            CompositionLocalProvider(LocalKuiPageEdges provides edges) {
+                Box(modifier.fillMaxSize()) {
+                    DismissArea(onClose)
+                    content { transition.progress }
+                }
+            }
         }
     }
 }

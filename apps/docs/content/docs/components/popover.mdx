@@ -96,10 +96,10 @@ The card stays 8dp (`KuiSpacing.sm`) away from the edges of the window, the syst
 
 | | Desktop | Android | iOS | Web |
 | --- | --- | --- | --- | --- |
-| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+| Checked | By hand in a window on Linux | By hand on an emulator with Android 15, by tests on Android 7 | Not by hand | By hand in Chromium, with a mouse and with touch |
 | Drawn in | The same window, so it cannot leave it | A window of its own that covers the system bars | The same window | The canvas of the app |
 | Closes with | Escape, a press outside | Back button, back gesture, Escape on a hardware keyboard, a tap outside | A tap outside | Escape, a press outside |
-| Software keyboard | None | The card moves above it. Back closes the keyboard first, then the card. | Not checked | Not checked |
+| Software keyboard | None | The card moves above it. Back closes the keyboard first, then the card. Not checked before Android 15. | Not checked | Not checked |
 
 On Android, open it from an ordinary screen or a [Dialog](/docs/components/dialog). Inside another floating window, such as a Compose `Dialog` that is smaller than the screen, it is placed from the corner of that window.
 

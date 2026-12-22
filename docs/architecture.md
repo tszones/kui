@@ -95,6 +95,8 @@ With a layer as large as the window, shadows are whole, the card follows its con
 - An open card stays on its side while it fits there. Otherwise a list that is being filtered would jump from one side to the other.
 - `KuiAnchored` measures the card and places it in the same layout pass, so no frame shows it in the wrong place. It is invisible until the position of the control is known.
 - System bars, cutouts, and the software keyboard count as edges of the window (`WindowInsets.safeDrawing`).
+- Up to Android 10, a popup that covers the screen gets no insets, although the system bars cover it. `KuiPageEdges` finds the bars through the page, which either has insets or begins and ends at the bars.
+- Positions in two windows can only be compared on the screen (`positionOnScreen`). Below Android 15, the page of an app that is not edge to edge begins under the status bar, and the layer at the top of the screen.
 - A mouse closes the card when it is pressed outside, a finger when it is lifted without having moved.
 
 ### Text fields with `value` and `onValueChange`
