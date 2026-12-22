@@ -1,0 +1,88 @@
+---
+title: Alert Dialog
+description: A question that has to be answered before something hard to undo happens.
+---
+
+<ComponentPreview name="AlertDialogExample" height={320} />
+
+## Installation
+
+<Installation name="alert-dialog" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.alertdialog.KuiAlertDialog
+```
+
+You own `open`. Set it to `false` in both `onConfirm` and `onCancel`.
+
+It is a function with named parameters and not a set of parts, so that the safe way is the only way:
+
+- There is always a cancel button, and it is always the first one.
+- Focus starts on cancel, so pressing Enter twice does no harm. Escape and back cancel, too.
+- A click beside the dialog does nothing.
+- The title and the label of the confirm button have no defaults. Name the action, such as "Delete": "OK" only makes sense to someone who has read the question.
+
+For anything that is not a question, use [Dialog](/docs/components/dialog).
+
+Keep `KuiAlertDialog` in the composition and pass `open = false`. Inside `if (open)` it disappears without its animation.
+
+## Examples
+
+### Type to confirm
+
+Content goes between the description and the buttons. `confirmEnabled` holds the button back until the name is right.
+
+<ComponentPreview name="AlertDialogTyped" height={380} />
+
+### Wait for the result
+
+With `loading`, the confirm button shows a spinner and ignores clicks. Cancel, Escape, and back still call `onCancel`, so decide there whether the work can be stopped.
+
+<ComponentPreview name="AlertDialogLoading" height={320} />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab, Shift+Tab | Move between cancel, confirm, and the controls in the content. The page behind is out of reach. |
+| Enter, Space | Press the button that has focus. At first that is cancel. |
+| Escape | Calls `onCancel`. |
+
+Closing returns focus to the control that had it before.
+
+A field in the content that asks for focus in a `LaunchedEffect` keeps it. On a touch screen buttons do not take focus, so there the dialog itself has it.
+
+## Accessibility
+
+Compose has no role for an alert dialog. The dialog has the `dialog` semantics, and its name is `alertDescription`, the title, and the description: "Alert, Delete Aurora? The project and its 48 files are removed for everyone." Pass a translation of `alertDescription`, `cancelLabel`, and `loadingDescription`.
+
+## Platform differences
+
+The same as for [Dialog](/docs/components/dialog#platform-differences), on which it is built.
+
+## API Reference
+
+### KuiAlertDialog
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the dialog is shown. |
+| `title` | `String` | Required | The question. |
+| `confirmLabel` | `String` | Required | Label of the button that does it. |
+| `onConfirm` | `() -> Unit` | Required | Called when the confirm button is pressed. |
+| `onCancel` | `() -> Unit` | Required | Called for the cancel button, Escape, and back. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box. `Modifier.width` replaces the default width, which is 512dp at most. |
+| `description` | `String?` | `null` | What happens if the user confirms. |
+| `cancelLabel` | `String` | `"Cancel"` | Label of the button that leaves everything as it is. |
+| `destructive` | `Boolean` | `false` | Draws the confirm button as destructive. |
+| `confirmEnabled` | `Boolean` | `true` | Whether the user can confirm yet. |
+| `loading` | `Boolean` | `false` | Shows a spinner on the confirm button, which then ignores clicks. |
+| `alertDescription` | `String` | `"Alert"` | Read before the title by screen readers. |
+| `loadingDescription` | `String` | `"Loading"` | Read for the confirm button while `loading`. |
+| `content` | `(@Composable () -> Unit)?` | `null` | Shown between the description and the buttons. Scrolls when it is too tall. |
+
+## Source
+
+<ComponentSource name="alert-dialog" />

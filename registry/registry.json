@@ -782,6 +782,49 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "alert-dialog",
+      "title": "Alert Dialog",
+      "description": "Asks before something that is hard to undo. Always has cancel and confirm, starts on cancel, and ignores clicks beside it.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "button",
+        "dialog"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var deleting by remember { mutableStateOf(true) }",
+        "KuiAlertDialog(",
+        "    open = deleting,",
+        "    title = \"Delete this project?\",",
+        "    description = \"Its files are removed for everyone.\",",
+        "    confirmLabel = \"Delete\",",
+        "    onConfirm = { deleting = false },",
+        "    onCancel = { deleting = false },",
+        "    destructive = true,",
+        ")"
+      ],
+      "files": [
+        {
+          "path": "components/alert-dialog/files/KuiAlertDialog.kt",
+          "target": "ui/components/alertdialog/KuiAlertDialog.kt",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }

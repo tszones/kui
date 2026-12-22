@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -81,6 +82,10 @@ internal fun KuiModalLayer(
         if (hide != null) hide() else if (open) onBack()
     }
 
+    // On Android a popup takes both from the system. An app may have set its own for the page.
+    val direction = LocalLayoutDirection.current
+    val density = LocalDensity.current
+
     // Always emitted, so that opening does not add a child to the caller's layout.
     Box {
         if (open || present) {
@@ -96,50 +101,51 @@ internal fun KuiModalLayer(
                     clippingEnabled = false,
                 ),
             ) {
-                // On Android a popup gets back before the keyboard does. Back closes the keyboard first.
-                val keyboard = LocalSoftwareKeyboardController.current
-                val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-                SideEffect { hideKeyboard = if (keyboardVisible && keyboard != null) keyboard::hide else null }
+                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalDensity provides density) {
+                    // On Android a popup gets back before the keyboard does. Back closes the keyboard first.
+                    val keyboard = LocalSoftwareKeyboardController.current
+                    val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
+                    SideEffect { hideKeyboard = if (keyboardVisible && keyboard != null) keyboard::hide else null }
 
-                val currentBack by rememberUpdatedState(back)
-                val gestures = WindowInsets.systemGestures
-                val direction = LocalLayoutDirection.current
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .pointerInput(gestures, direction) {
-                            detectEdgeSwipe(
-                                left = { gestures.getLeft(this, direction) },
-                                right = { gestures.getRight(this, direction) },
-                                onSwipe = { currentBack() },
-                            )
-                        }
-                        // A closing layer takes no more input, so a double click cannot submit twice.
-                        .onPreviewKeyEvent { !open }
-                        .pointerInput(open) {
-                            if (open) return@pointerInput
-                            awaitPointerEventScope {
-                                while (true) {
-                                    awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-                                }
-                            }
-                        },
-                ) {
+                    val currentBack by rememberUpdatedState(back)
+                    val gestures = WindowInsets.systemGestures
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .pointerInput(Unit) { detectClick { clickOutside?.invoke() } }
-                            .drawBehind {
-                                // On iOS the popup ends at the safe area; the scrim does not.
-                                drawRect(
-                                    color = ScrimColor,
-                                    topLeft = Offset(-size.width, -size.height),
-                                    size = size * 3f,
-                                    alpha = scrim().coerceIn(0f, 1f),
+                            .pointerInput(gestures, direction) {
+                                detectEdgeSwipe(
+                                    left = { gestures.getLeft(this, direction) },
+                                    right = { gestures.getRight(this, direction) },
+                                    onSwipe = { currentBack() },
                                 )
+                            }
+                            // A closing layer takes no more input, so a double click cannot submit twice.
+                            .onPreviewKeyEvent { !open }
+                            .pointerInput(open) {
+                                if (open) return@pointerInput
+                                awaitPointerEventScope {
+                                    while (true) {
+                                        awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                                    }
+                                }
                             },
-                    )
-                    content()
+                    ) {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .pointerInput(Unit) { detectClick { clickOutside?.invoke() } }
+                                .drawBehind {
+                                    // On iOS the popup ends at the safe area; the scrim does not.
+                                    drawRect(
+                                        color = ScrimColor,
+                                        topLeft = Offset(-size.width, -size.height),
+                                        size = size * 3f,
+                                        alpha = scrim().coerceIn(0f, 1f),
+                                    )
+                                },
+                        )
+                        content()
+                    }
                 }
             }
         }
