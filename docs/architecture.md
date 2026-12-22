@@ -85,6 +85,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiCollapsible` keeps the height it shows and changes it while measuring. A new target starts from that height, so a click or content that grows on the way does not make it jump. The content is laid out at its full height the whole time and cut off.
 - `KuiCollapsible` answers a parent that asks for its height (`IntrinsicSize`) with the height of the moment, and remembers the height of the content. The parent then allows no more than the answer, which would keep a closed one closed.
 - What is closed is not composed, so neither the Tab key nor a screen reader can find it. A `SaveableStateHolder` keeps its `rememberSaveable`.
+- `KuiBreadcrumb` decides while measuring which pages fit. Pages that do not fit stay composed but are not placed, so they come back in the same frame when there is room. Neither the Tab key nor a screen reader finds them; the menu lists them.
 
 ### Window
 

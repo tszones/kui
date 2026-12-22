@@ -1,0 +1,63 @@
+---
+title: Breadcrumb
+description: The way from the top of the app to the page that is open.
+---
+
+<ComponentPreview name="BreadcrumbExample" />
+
+## Installation
+
+<Installation name="breadcrumb" />
+
+## Usage
+
+<ComponentUsage name="Breadcrumb" />
+
+The pages are declared from the top down, and the last one is the page that is open. It has no `onClick`. Kui does no navigation: what a click opens is up to you.
+
+The examples on this page also use [Icon](/docs/components/icon) and [Text](/docs/components/text).
+
+## Examples
+
+### More pages than fit
+
+The breadcrumb stays on one line. When there is not enough room, the pages after the first one move into a menu, then the first one as well. The page that is open always stays. If its name is still too long, it ends in an ellipsis.
+
+<ComponentPreview name="BreadcrumbCollapsed" height={240} />
+
+### Another separator
+
+<ComponentPreview name="BreadcrumbSeparator" />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab | Moves to the next page that can be opened. |
+| Enter, Space | Opens the page, or the menu of hidden pages. |
+
+The menu has the keys of a [Dropdown Menu](/docs/components/dropdown-menu#keyboard). Radix has no breadcrumb; in shadcn/ui it is a row of links, which works the same way, except that Space does not follow a link in a browser.
+
+## API Reference
+
+### KuiBreadcrumb
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the row. |
+| `moreDescription` | `String` | `"Hidden pages"` | What screen readers say for the ellipsis. |
+| `currentDescription` | `String` | `"Current page"` | What they add to the name of the page that is open. |
+| `separator` | `@Composable () -> Unit` | `KuiBreadcrumbSeparator()` | Drawn between two pages. |
+| `content` | `KuiBreadcrumbScope.() -> Unit` | Required | Declares the pages with `page`. |
+
+### page
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `String` | Required | Name of the page. |
+| `onClick` | `(() -> Unit)?` | `null` | Opens the page. Without it, the page is only text. |
+| `icon` | `(@Composable () -> Unit)?` | `null` | Shown before the label, also in the menu. |
+
+## Source
+
+<ComponentSource name="breadcrumb" />

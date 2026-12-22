@@ -1,0 +1,39 @@
+{
+  "name": "breadcrumb",
+  "title": "Breadcrumb",
+  "description": "The way to the page that is open. Pages that do not fit move into a menu.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "dropdown-menu",
+    "menu",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiBreadcrumb {",
+    "    page(\"Projects\", onClick = {})",
+    "    page(\"Website\", onClick = {})",
+    "    page(\"Settings\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/breadcrumb/files/KuiBreadcrumb.kt",
+      "target": "ui/components/breadcrumb/KuiBreadcrumb.kt",
+      "type": "registry:file"
+    }
+  ]
+}
