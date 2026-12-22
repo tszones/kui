@@ -1,0 +1,67 @@
+{
+  "name": "chat-01",
+  "title": "Chat",
+  "description": "Conversations and messages, with search, unread counts, and sending again.",
+  "type": "registry:screen",
+  "minCompose": "1.10.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "badge",
+    "button",
+    "icon",
+    "icon-button",
+    "input",
+    "item",
+    "scaffold",
+    "separator",
+    "skeleton",
+    "text",
+    "textarea",
+    "top-bar",
+    "icon/arrow-down",
+    "icon/arrow-up",
+    "icon/cloud-off",
+    "icon/message-circle",
+    "icon/search"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "val hello = ChatMessage(\"1\", \"Hello!\", time = \"9:41\", day = \"Today\")",
+    "var state by remember { mutableStateOf(ChatState(listOf(ChatConversation(\"ana\", \"Ana Lima\", listOf(hello))))) }",
+    "ChatScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/chat-01/files/ChatList.kt",
+      "target": "ui/screens/chat01/ChatList.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/chat-01/files/ChatScreen.kt",
+      "target": "ui/screens/chat01/ChatScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/chat-01/files/ChatState.kt",
+      "target": "ui/screens/chat01/ChatState.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/chat-01/files/ChatThread.kt",
+      "target": "ui/screens/chat01/ChatThread.kt",
+      "type": "registry:file"
+    }
+  ]
+}
