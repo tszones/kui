@@ -1,0 +1,39 @@
+{
+  "name": "toggle-group",
+  "title": "Toggle Group",
+  "description": "A row of toggles for one choice or for several, with one stop for the Tab key.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "roving-focus",
+    "toggle"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var range by remember { mutableStateOf(\"Week\") }",
+    "KuiToggleGroup(variant = KuiToggleVariant.Outline) {",
+    "    for (name in listOf(\"Day\", \"Week\", \"Month\")) {",
+    "        KuiToggleGroupItem(selected = range == name, onClick = { range = name }, label = name)",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/toggle-group/files/KuiToggleGroup.kt",
+      "target": "ui/components/togglegroup/KuiToggleGroup.kt",
+      "type": "registry:file"
+    }
+  ]
+}
