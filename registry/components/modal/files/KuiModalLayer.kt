@@ -9,10 +9,13 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +77,8 @@ internal val LocalKuiModalOverlay = staticCompositionLocalOf<(@Composable () -> 
  * @param onClickOutside called for a click on the scrim, or `null` to ignore it.
  * @param takesFocus while `false`, the layer has no keyboard focus, and a mouse button that was
  *   pressed before it opened keeps reporting to where it was pressed. For menus that open on a press.
+ * @param coversBottom whether the layer has to reach the bottom of the window. If it cannot be high
+ *   enough, it then leaves out the status bar. See [missingHeight].
  * @param content drawn over the scrim, and also the place for the effect that runs the animation.
  */
 @Composable
@@ -84,6 +89,7 @@ internal fun KuiModalLayer(
     onBack: () -> Unit,
     onClickOutside: (() -> Unit)?,
     takesFocus: Boolean = true,
+    coversBottom: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     var hideKeyboard by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -100,13 +106,16 @@ internal fun KuiModalLayer(
 
     val outerBars = LocalKuiModalBars.current
     val pageInsets = WindowInsets.safeDrawing
-    val bars = outerBars ?: remember(pageInsets) { KuiModalBars(pageInsets) }
+    val systemBars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+    val bars = outerBars ?: remember(pageInsets, systemBars) { KuiModalBars(pageInsets, systemBars) }
+    val down = if (coversBottom) bars.missing else 0
+    val position = remember(down) { WindowOrigin(down) }
 
     // Always emitted, so that opening does not add a child to the caller's layout.
     Box(if (outerBars == null) Modifier.onGloballyPositioned(bars::placePage) else Modifier) {
         if (open || present) {
             Popup(
-                popupPositionProvider = WindowOrigin,
+                popupPositionProvider = position,
                 onDismissRequest = back,
                 // Back always goes to the popup, which ignores it when it should. Without this,
                 // Android could pass it on and leave the screen. The scrim handles clicks outside.
@@ -132,7 +141,13 @@ internal fun KuiModalLayer(
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .then(if (outerBars == null) Modifier.onGloballyPositioned(bars::placeLayer) else Modifier)
+                            .then(
+                                if (outerBars != null) {
+                                    Modifier
+                                } else {
+                                    Modifier.onGloballyPositioned { bars.placeLayer(it, density, coversBottom) }
+                                },
+                            )
                             .pointerInput(gestures, direction) {
                                 detectEdgeSwipe(
                                     left = { gestures.getLeft(this, direction) },
@@ -243,12 +258,12 @@ private suspend fun PointerInputScope.detectEdgeSwipe(left: () -> Int, right: ()
         }
     }
 
-/** The popup is as large as the window and starts in its corner, wherever it is called. */
-private object WindowOrigin : PopupPositionProvider {
+/** The popup is as large as the window and starts in its corner, wherever it is called, or [down] below it. */
+private class WindowOrigin(private val down: Int) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
         windowSize: IntSize,
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
-    ): IntOffset = IntOffset.Zero
+    ): IntOffset = IntOffset(0, down)
 }
