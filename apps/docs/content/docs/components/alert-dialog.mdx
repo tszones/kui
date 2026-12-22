@@ -24,7 +24,7 @@ It is a function with named parameters and not a set of parts, so that the safe 
 - A click beside the dialog does nothing.
 - The title and the label of the confirm button have no defaults. Name the action, such as "Delete": "OK" only makes sense to someone who has read the question.
 
-For anything that is not a question, use [Dialog](/docs/components/dialog).
+For anything that is not a question, use [Dialog](/docs/components/dialog). To let people take something back afterwards, which is often better than asking first, use a [Toast](/docs/components/toast) with an action.
 
 Keep `KuiAlertDialog` in the composition and pass `open = false`. Inside `if (open)` it disappears without its animation.
 

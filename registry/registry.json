@@ -913,6 +913,57 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "description": "Short messages that go away by themselves. Success, error, and loading, an action such as undo, a stack that opens under the pointer, and swiping.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text",
+        "surface",
+        "button",
+        "spinner",
+        "modal"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "KuiToaster {",
+        "    val toaster = LocalKuiToaster.current",
+        "    KuiButton(onClick = { toaster.success(\"Link copied\") }) {",
+        "        KuiButtonText(\"Copy link\")",
+        "    }",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "components/toast/files/KuiToaster.kt",
+          "target": "ui/components/toast/KuiToaster.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/toast/files/KuiToasterState.kt",
+          "target": "ui/components/toast/KuiToasterState.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/toast/files/KuiToastPosition.kt",
+          "target": "ui/components/toast/KuiToastPosition.kt",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }
