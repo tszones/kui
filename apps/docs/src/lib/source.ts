@@ -17,4 +17,6 @@ export const docsClient = docs.client();
 
 export const source = loader(docs.toFumadocsSource(), {
   baseUrl: "/docs",
+  // By title. By file name, `alert-dialog.mdx` is before `alert.mdx`.
+  pageTree: { sort: { by: "name" } },
 });

@@ -13,7 +13,7 @@ import { source } from "./source";
 
 function ComponentList() {
   asMarkdown();
-  const pages = source.getPages().filter(({ slugs }) => slugs[0] === "components" && slugs.length > 1);
+  const pages = sortedPages().filter(({ slugs }) => slugs[0] === "components" && slugs.length > 1);
   return (
     <ul>
       {pages.map(({ url, data }) => (
@@ -52,6 +52,9 @@ async function renderPage(page: Page): Promise<string> {
 const sidebar = (nodes: Node[]): (Item | Separator)[] =>
   nodes.flatMap((node) => (node.type === "folder" ? [...(node.index ? [node.index] : []), ...sidebar(node.children)] : [node]));
 
+const sortedPages = (): Page[] =>
+  sidebar(source.getPageTree().children).flatMap((node) => (node.type === "page" ? [source.getPageByUrl(node.url)!] : []));
+
 /** `/llms.txt`: what the site is and where everything is, in the form that https://llmstxt.org describes. */
 function renderIndex(): string {
   const lines = sidebar(source.getPageTree().children).map((node) => {
@@ -63,8 +66,7 @@ function renderIndex(): string {
 }
 
 async function renderAll(): Promise<string> {
-  const pages = sidebar(source.getPageTree().children).flatMap((node) => (node.type === "page" ? [source.getPageByUrl(node.url)!] : []));
-  return (await Promise.all(pages.map(renderPage))).join("\n");
+  return (await Promise.all(sortedPages().map(renderPage))).join("\n");
 }
 
 /** The text at `/llms.txt`, `/llms-full.txt`, or `/docs/….md`. */
