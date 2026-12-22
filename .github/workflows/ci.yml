@@ -22,6 +22,7 @@ jobs:
     outputs:
       kotlin: ${{ steps.filter.outputs.kotlin }}
       docs: ${{ steps.filter.outputs.docs }}
+      cli: ${{ steps.filter.outputs.cli }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,8 +34,8 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" != pull_request ]; then
-            echo "On main everything runs."
-            printf 'kotlin=true\ndocs=true\n' >> "$GITHUB_OUTPUT"
+            echo "Outside a pull request everything runs."
+            printf 'kotlin=true\ndocs=true\ncli=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only --no-renames HEAD^1 HEAD)
@@ -44,7 +45,9 @@ jobs:
           if grep -qvE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/)|\.md$|^(package\.json|LICENSE)$' <<< "$files"; then kotlin=true; fi
           docs=false
           if grep -qE '^(apps/docs/|registry/|tooling/|gradle/|package\.json$|\.github/workflows/ci\.yml$)' <<< "$files"; then docs=true; fi
-          printf 'kotlin=%s\ndocs=%s\n' "$kotlin" "$docs" | tee -a "$GITHUB_OUTPUT"
+          cli=false
+          if grep -qE '^(registry/|tooling/|package\.json$|\.gitattributes$|\.github/workflows/)' <<< "$files"; then cli=true; fi
+          printf 'kotlin=%s\ndocs=%s\ncli=%s\n' "$kotlin" "$docs" "$cli" | tee -a "$GITHUB_OUTPUT"
 
   registry-cli:
     name: Registry and CLI
@@ -129,10 +132,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: ./gradlew :apps:android:assembleRelease
 
+  windows:
+    name: Windows
+    needs: changes
+    if: needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true'
+    uses: ./.github/workflows/desktop.yml
+    with:
+      name: Windows
+      runner: windows-latest
+      kotlin: ${{ needs.changes.outputs.kotlin == 'true' }}
+      cli: ${{ needs.changes.outputs.cli == 'true' }}
+
+  macos:
+    # Not part of `CI passed`: a macOS runner can take longer to arrive than all other jobs take to finish.
+    name: macOS
+    needs: changes
+    if: needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true'
+    uses: ./.github/workflows/desktop.yml
+    with:
+      name: macOS
+      runner: macos-26
+      kotlin: ${{ needs.changes.outputs.kotlin == 'true' }}
+      cli: ${{ needs.changes.outputs.cli == 'true' }}
+
   passed:
-    # The one result to look at: green only when nothing above failed. A skipped job is fine.
+    # The one result to wait for: green only when nothing in `needs` failed. A skipped job is fine.
     name: CI passed
-    needs: [changes, registry-cli, docs, jvm, android]
+    needs: [changes, registry-cli, docs, jvm, android, windows]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

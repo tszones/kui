@@ -28,7 +28,7 @@ What is here now:
 Targets and verification:
 
 - `jvm()`: `./gradlew :core:ui:compileKotlinJvm` and `./gradlew :core:ui:jvmTest` pass. Tests cover Light/Dark/System token resolution, explicit color overrides, token locals including typography override, component variants and sizes, click handling, disabled/loading behavior, non-interactive badges, card composition, form controls (typing, external replacement, rejected edits, cursor position, undo, password masking, IME actions, Tab/Space, row-owned toggles, error/disabled/read-only semantics, and 3:1 contrast measured on rendered pixels), feedback components (progress semantics, live region, animation and motion off, right-to-left, sizes and colors), and the contrast of the destructive color as text, border, and fill in both themes.
-- `android`: `./gradlew :core:ui:compileAndroidMain` passes with AGP 9.4.1. Uses `kotlin { android { ... } }`. The tests run on the JVM only; on Android the components were checked by hand in `apps/android` on Android 7 (API 24) and Android 15 (API 35) emulators.
-- `iosArm64` / `iosSimulatorArm64`: `./gradlew :core:ui:compileKotlinIosArm64` compiles a klib on Linux. No iOS simulator or framework link was run.
+- `android`: `./gradlew :core:ui:compileAndroidMain` passes with AGP 9.4.1. Uses `kotlin { android { ... } }`; `./gradlew :core:ui:connectedAndroidDeviceTest` runs `commonTest` on a device or emulator. CI runs it on API 24 and 36. `apps/android` was also checked by hand on API 24 and 35 emulators.
+- `iosArm64` / `iosSimulatorArm64`: `./gradlew :core:ui:compileKotlinIosArm64` compiles a klib on Linux. `./gradlew :core:ui:iosSimulatorArm64Test` runs `commonTest` on a simulator and needs a Mac; CI runs it.
 
 No Material 3 or Material dependency. Components use Compose Runtime, Foundation, UI, and Animation only.

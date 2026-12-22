@@ -1,9 +1,10 @@
 name: Platforms
 
 # Slower than CI, so this runs after a change reaches main, or by hand on any branch.
+# Windows and macOS are part of CI.
 on:
   push:
-    branches: [main, tszones/kui-platforms]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -42,55 +43,8 @@ jobs:
           path: core/ui/build/reports/tests
           if-no-files-found: ignore
 
-  desktop:
-    name: ${{ matrix.name }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: macOS, os: macos-26 }
-          - { name: Windows, os: windows-latest }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
-      - run: bun run check:registry
-      - name: CLI tests
-        if: ${{ !cancelled() }}
-        run: bun run check:cli
-      - name: Install the packed CLI and add every component
-        if: ${{ !cancelled() }}
-        run: bun tooling/check-package.ts
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        if: ${{ !cancelled() }}
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        if: ${{ !cancelled() }}
-      - name: JVM tests and Showcase
-        if: ${{ !cancelled() }}
-        run: ./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin --continue
-      - name: Count the tests
-        if: ${{ !cancelled() }}
-        run: python3 -I .github/scripts/test-summary.py "${{ matrix.name }}" core/ui/build/test-results/jvmTest
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: ${{ matrix.name }}-test-report
-          path: core/ui/build/reports/tests
-          if-no-files-found: ignore
-
   android:
-    name: Android API ${{ matrix.api }}
+    name: Android API ${{ matrix.api }} emulator
     strategy:
       fail-fast: false
       matrix:

@@ -30,7 +30,21 @@ Other targets, which `check` does not cover. CI builds the Android ones:
 
 ### CI
 
-Every pull request to `main` runs these checks on Linux, and `CI passed` is the result to look at. The Kotlin and documentation site jobs are skipped when a change cannot affect them. On `main` everything runs. When you add a Gradle target or a check, add it to [ci.yml](.github/workflows/ci.yml) too.
+| Workflow | Runs | What |
+| --- | --- | --- |
+| [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android compile on Linux; the JVM and CLI tests on Windows and macOS |
+| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | `commonTest` on an iOS simulator and on Android emulators |
+
+In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. macOS is not part of `CI passed`, because its runners can take long to arrive, but fix it when it fails. When you add a Gradle target or a check, add it to a workflow too.
+
+The run page of each job on a device or another system shows how many tests ran. To run the device tests yourself:
+
+```bash
+./gradlew :core:ui:iosSimulatorArm64Test        # on a Mac with Apple silicon
+./gradlew :core:ui:connectedAndroidDeviceTest   # on a connected device or emulator
+```
+
+Tests in `commonTest` run on all of these. Use the helpers in `TestPlatform.kt` and `TestPixels.kt` for screenshots, keyboard focus, and shortcuts, and do not assume that a dp is a pixel.
 
 `main` moves only by fast-forward, so rebase on it before your change goes in.
 

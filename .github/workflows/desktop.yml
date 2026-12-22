@@ -1,0 +1,57 @@
+name: Desktop
+
+# The checks that depend on the operating system. ci.yml calls this for Windows and for macOS.
+on:
+  workflow_call:
+    inputs:
+      name: { type: string, required: true }
+      runner: { type: string, required: true }
+      kotlin: { type: boolean, required: true }
+      cli: { type: boolean, required: true }
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Tests
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Registry matches core/ui
+        if: inputs.cli
+        run: bun run check:registry
+      - name: CLI tests
+        if: ${{ !cancelled() && inputs.cli }}
+        run: bun run check:cli
+      - name: Install the packed CLI and add every component
+        if: ${{ !cancelled() && inputs.cli }}
+        run: bun tooling/check-package.ts
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: ${{ !cancelled() && inputs.kotlin }}
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: ${{ !cancelled() && inputs.kotlin }}
+      - name: JVM tests and Showcase
+        if: ${{ !cancelled() && inputs.kotlin }}
+        run: ./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin --continue
+      - name: Count the tests
+        if: ${{ !cancelled() && inputs.kotlin }}
+        run: python3 -I .github/scripts/test-summary.py "${{ inputs.name }}" core/ui/build/test-results/jvmTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ${{ inputs.name }}-test-report
+          path: core/ui/build/reports/tests
+          if-no-files-found: ignore

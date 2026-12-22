@@ -18,7 +18,7 @@ Android builds need `compileSdk` 37.1 or later, because Compose 1.13.0 requires 
 
 The command is called `kui`. `bunx kui-kt@latest` works too.
 
-Components target Android, iOS, and Desktop and do not depend on Material. They run on Desktop and on Android 7 and 15 emulators; iOS is compiled but not yet tested on a device.
+Components target Android, iOS, and Desktop and do not depend on Material. They are tested on Linux, Windows, macOS, an iOS simulator, and Android emulators, not yet on a phone.
 
 Setup, components, and all options: https://kui.tszones.com
 

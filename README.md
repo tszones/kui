@@ -44,11 +44,13 @@ This is v0.1, and the API can still change.
 
 | Area | State |
 | --- | --- |
-| Components | Covered by JVM tests |
-| Desktop | Runs in the Showcase app, checked on Linux |
-| Android | Runs in the Android showcase app, checked on Android 7 (API 24) and Android 15 (API 35) emulators, not on a physical device |
-| iOS | Compiled only, not yet run on a device or simulator |
-| CLI | Tested on Linux with Node 20, 22, and 24 and Bun, not on macOS or Windows |
+| Components | One set of tests, which passes on every system below |
+| Desktop | Tested on Linux, Windows, and macOS |
+| iOS | Tested on a simulator with iOS 26, not on a device |
+| Android | Tested on emulators with Android 7, 15, and 16, not on a device |
+| CLI | Tested on Linux with Node 20, 22, and 24 and Bun, and on Windows and macOS |
+
+[CI](https://github.com/tszones/kui/actions) runs these tests again for every change.
 
 Built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0.
 
