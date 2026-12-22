@@ -1,0 +1,43 @@
+{
+  "name": "number-input",
+  "title": "Number Input",
+  "description": "Text field for a number, with a range, steps, buttons that repeat, and your own format.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.contentDescription",
+    "import androidx.compose.ui.semantics.semantics",
+    "var guests by remember { mutableStateOf<Int?>(2) }",
+    "KuiNumberInput(",
+    "    value = guests,",
+    "    onValueChange = { guests = it },",
+    "    modifier = Modifier.semantics { contentDescription = \"Guests\" },",
+    "    range = 1..12,",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/number-input/files/KuiNumberInput.kt",
+      "target": "ui/components/numberinput/KuiNumberInput.kt",
+      "type": "registry:file"
+    }
+  ]
+}

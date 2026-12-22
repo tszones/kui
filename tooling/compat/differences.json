@@ -5,6 +5,11 @@
     "why": "When a keyboard opens over a text field that is too tall to fit above it, the cursor can stay hidden until the next key press. Until 1.10 Compose looks at the whole field, not at the cursor."
   },
   {
+    "test": "KuiNumberInputTest.quickTapsOnAButtonDoNotOpenTheKeyboard",
+    "before": "1.10.0",
+    "why": "Two quick taps on a button inside a text field also select a word of the text, which gives the field the focus and opens the keyboard. Until 1.10 Compose counts taps that the button has taken."
+  },
+  {
     "test": "KuiTextareaTest.heightGrowsFromMinLinesToMaxLines",
     "from": "1.10.0",
     "before": "1.12.0",
