@@ -9,6 +9,7 @@ import { type ComponentProps, lazy, type ReactNode, Suspense, useEffect, useLayo
 import { NotFound } from "@/components/site/not-found";
 import type { Typed } from "@/components/site/search-dialog";
 import { SiteHeader } from "@/components/site/site-header";
+import { selectFoldedImports } from "@/lib/folded-imports";
 import { notFoundTitle, site } from "@/lib/site";
 import { source } from "@/lib/source";
 import { themeCss } from "@/lib/theme-css";
@@ -114,6 +115,7 @@ function Root() {
     if (choice) void navigate({ to: "/privacy", replace: true });
     if (choice !== "off") startVisits();
   }, [navigate]);
+  useEffect(selectFoldedImports, []);
   return (
     <RootProvider
       theme={{ storageKey: "kui-theme", hotKey: false }}

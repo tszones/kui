@@ -61,7 +61,7 @@ const uses = (code: string, name: string) => new RegExp(`\\b${name}\\b`).test(co
  * What a reader has to copy: the example, whatever it uses from its own file, and the imports of all that, with the package of
  * the reader's project in place of `dev.kui`.
  */
-function exampleCode(directory: string, file: string, name: string): string {
+export function exampleCode(directory: string, file: string, name: string): string {
   const read = (entry: string) => parseKotlin(resolve(directory, entry));
   const available = read(file);
   const example = available.find((declaration) => declaration.name === name);

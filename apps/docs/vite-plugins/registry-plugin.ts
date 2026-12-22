@@ -6,6 +6,7 @@ import type { Plugin } from "vite";
 import { runCli } from "./cli-run";
 import { codeThemes } from "./code-theme";
 import { readExcerpts } from "./editable-source";
+import { foldImports } from "./fold-imports";
 import { parseKuiTokens } from "./kotlin-theme";
 
 const TOKENS_ID = "virtual:kui-tokens";
@@ -14,7 +15,8 @@ const EDITABLE_ID = "virtual:kui-editable";
 const CLI_ID = "virtual:kui-cli-run";
 const ids = [TOKENS_ID, PROJECT_ID, EDITABLE_ID, CLI_ID];
 
-const highlight = (code: string) => highlightHast(code, { lang: "kotlin", themes: codeThemes, defaultColor: false });
+const highlight = (code: string) =>
+  highlightHast(code, { lang: "kotlin", themes: codeThemes, defaultColor: false, transformers: [foldImports] });
 
 /** `fun Name(` with its annotations and KDoc, up to the closing brace at column 0. */
 function extractFunction(source: string, name: string, file: string): string {

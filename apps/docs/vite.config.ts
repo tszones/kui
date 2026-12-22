@@ -3,10 +3,12 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { rehypeCodeDefaultOptions } from "fumadocs-core/mdx-plugins/rehype-code";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite";
 import { markdownPaths } from "./vite-plugins/markdown-paths";
 import { codeThemes } from "./vite-plugins/code-theme";
+import { foldedAsHtml, foldImports } from "./vite-plugins/fold-imports";
 import { kuiIcons } from "./vite-plugins/icons";
 import { kuiExamples } from "./vite-plugins/examples";
 import { kuiRegistry } from "./vite-plugins/registry-plugin";
@@ -32,7 +34,7 @@ export default defineConfig({
       globalOptions: {
         mdxOptions: {
           remarkPlugins: [examples.remark],
-          rehypeCodeOptions: { themes: codeThemes },
+          rehypeCodeOptions: { themes: codeThemes, transformers: [...(rehypeCodeDefaultOptions.transformers ?? []), foldImports, foldedAsHtml] },
           // Index what readers see. The default also indexes component tags such as `<Installation>`.
           remarkStructureOptions: { types: ["heading", "paragraph", "blockquote", "table"] },
         },

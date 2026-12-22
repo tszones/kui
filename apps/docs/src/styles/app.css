@@ -419,6 +419,93 @@ figure.shiki {
   }
 }
 
+/* The imports at the start of Kotlin code, made by `vite-plugins/fold-imports.ts`. Folded they look as in IntelliJ. */
+.kui-imports {
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  position: relative;
+
+  & > span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* All of it is drawn here and not written, so that it is never copied or searched. */
+  & > summary {
+    display: block;
+    height: 1.5rem;
+    padding-left: 1rem;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    outline-offset: -2px;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0.125rem;
+      top: 0.375rem;
+      width: 0.75rem;
+      height: 0.75rem;
+      background: currentColor;
+      mask: var(--chevron) center / contain;
+      transition: rotate 150ms;
+    }
+
+    &::after {
+      content: "import ...";
+      display: inline-block;
+    }
+
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  /* Selected with the code around it, and copied with it: `lib/folded-imports.ts`. */
+  &[data-selected] > summary::after {
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  /* The first import takes the place of the row, and only the chevron stays, in the margin of the code. */
+  &[open] > summary {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 1rem;
+    padding: 0;
+
+    @media (pointer: coarse) {
+      width: 2rem;
+    }
+
+    &::before {
+      rotate: 90deg;
+    }
+
+    &::after {
+      content: none;
+    }
+  }
+
+  /* Nothing is folded where the rest of the page does not work either. */
+  @media (scripting: none) {
+    @supports selector(::details-content) {
+      & > summary {
+        display: none;
+      }
+
+      &::details-content {
+        content-visibility: visible;
+      }
+    }
+  }
+}
+
 .kui-kotlin {
   & pre {
     width: max-content;

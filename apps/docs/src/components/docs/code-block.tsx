@@ -10,6 +10,8 @@ export function CodeBlock(props: CodeBlockProps) {
       {...props}
       ref={figure}
       allowCopy={false}
+      // 35 lines: the code under "Usage" fits without a scrollbar of its own.
+      viewportProps={{ className: "max-h-217" }}
       Actions={({ className }) => (
         <div className={className}>
           <CopyButton text={() => figure.current!.querySelector("pre")!.textContent} label="Copy code" className="size-6" />
