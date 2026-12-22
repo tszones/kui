@@ -49,7 +49,7 @@ gh workflow run platforms.yml --ref <branch>               # everything
 gh workflow run platforms.yml --ref <branch> -f run=ios    # or android, macos
 ```
 
-The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main` a run that has started is finished first. CI runs there only the jobs that the pull request skipped, because the commit is the same one. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
+The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main` CI checks every commit, but when the pull request has passed with the same commit, only the jobs that it skipped run. The site is deployed from the build that CI has made of that commit. The other workflows finish a run that has started, and then take the newest commit. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
 
 The run page of each job on a device or another system shows how many tests ran. To run the device tests yourself:
 

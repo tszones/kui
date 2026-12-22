@@ -14,7 +14,7 @@ bun run deploy:dry-run  # after a build; uploads nothing
 
 From the repository root the same commands are `bun run docs:install`, `docs:dev`, `docs:build`, `docs:preview`, and `docs:deploy:dry-run`. `bun run deploy` is the real deploy.
 
-CI attaches the built site to every run that changes it, as `site`. To look at a pull request without building it, download that to `apps/docs/dist` and run `bunx wrangler dev --config dist/server/wrangler.json`.
+CI attaches the built site to every run that changes it, as `site`, for two days. `commit.json` in it says what it was built from. The deploy takes this build. To look at a pull request without building it, download that to `apps/docs/dist` and run `bunx wrangler dev --config dist/server/wrangler.json`.
 
 `compatibility_date` in `wrangler.jsonc` is `2026-10-26` because the workerd in wrangler 4.152.0 rejects anything newer.
 

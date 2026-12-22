@@ -13,9 +13,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Only the newest commit of a pull request is checked. On main a run that has started is finished, and only the newest
-  # one waits behind it, because GitHub shows a commit with a cancelled job as failed.
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
+  # Only the newest commit of a pull request is checked. On main every commit is, without waiting for the one before it:
+  # the site is deployed from the build in this run, and GitHub shows a commit with a cancelled job as failed.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -65,7 +65,8 @@ jobs:
           matches() { if grep -q "$@" <<< "$files"; then echo true; else echo false; fi; }
           # Kotlin is skipped only when every file is known not to affect it, so new modules are covered.
           kotlin=$(matches -vE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/|\.github/workflows/(platforms|release)\.yml$)|\.md$|^(package\.json|LICENSE)$')
-          docs=$(matches -E '^(apps/docs/|core/ui/|examples/|registry/|tooling/|gradle/|[^/]*\.gradle\.kts$|gradle\.properties$|package\.json$|\.github/workflows/ci\.yml$)')
+          # The same goes for the site, which is deployed from the build in this run.
+          docs=$(matches -vE '^(apps/(android|mobile|showcase)/|docs/|\.githooks/|\.github/scripts/|\.github/workflows/(compat|desktop|platforms|release)\.yml$|\.git(ignore|attributes)$|mise\.toml$|gradlew(\.bat)?$)|^[^/]+\.md$')
           cli=$(matches -E '^(registry/|tooling/|package\.json$|\.gitattributes$|\.github/workflows/(ci|desktop)\.yml$)')
           if [ "$EVENT" = push ]; then
             echo "The pull request passed with this commit. Running only what it skipped." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -116,11 +117,20 @@ jobs:
       - run: bun run test
       - run: bun run build
       - run: bun run deploy:dry-run
+      - name: Say what this was built from
+        # HEAD is a merge commit on a pull request. It has the files of the commit itself when main has nothing newer.
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: jq -n --arg commit "$COMMIT" --arg tree "$(git rev-parse 'HEAD^{tree}')" '{$commit, $tree}' | tee dist/commit.json
+      # What gets deployed, when this commit is on main. Nothing builds the site a second time.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: apps/docs/dist
-          retention-days: 3
+          # `.assetsignore` belongs to the build.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 2
 
   jvm:
     name: JVM tests and Showcase
