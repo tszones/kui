@@ -3,8 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    # `closed` runs no job. It is here to cancel what is still running for the pull request.
-    types: [opened, synchronize, reopened, closed]
+    # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   push:
     branches: [main]
   workflow_call:
@@ -22,7 +22,7 @@ jobs:
   registry-cli:
     # Also decides whether the jobs after it run, so that they take no runner when a change cannot affect them.
     name: Registry and CLI
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -56,7 +56,7 @@ jobs:
   docs:
     name: Documentation site
     # The longest job, and a deploy waits for it. So it does not wait for the first one, and chooses for itself.
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -174,7 +174,7 @@ jobs:
     # The one result to wait for: green only when nothing in `needs` failed. A skipped job is fine.
     name: CI passed
     needs: [registry-cli, docs, jvm, android, windows]
-    if: ${{ !cancelled() && github.event.action != 'closed' }}
+    if: ${{ !cancelled() && github.event.action != 'closed' && !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

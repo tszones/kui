@@ -34,10 +34,11 @@ bun run docs:build       # needs `bun run docs:install` once; also compiles the 
 | Workflow | Runs | What |
 | --- | --- | --- |
 | [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android app on Linux; the JVM and CLI tests on Windows |
-| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on an iOS simulator and on Android emulators (API 24 and 36) |
+| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on Android emulators (API 24 and 36) |
+| [iOS](.github/workflows/ios.yml) | `main`, or by hand on a branch | `commonTest` on an iOS simulator. When GitHub has no Mac for it, the run ends as cancelled without a step; start it again |
 | [Older Compose](.github/workflows/compat.yml) | `main`, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. A pull request gets the oldest version, and the oldest one that each component it changes works with. See [tooling/compat](tooling/compat/README.md) |
 
-In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. It runs in a pull request that is not a draft, and only for these changes:
+A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Then wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. In a pull request it runs only for these changes:
 
 - `core/ui/src`: the emulator with API 24
 - the CLI, Gradle files, or code for one platform: macOS
@@ -46,7 +47,8 @@ Start the rest by hand when you need it:
 
 ```bash
 gh workflow run platforms.yml --ref <branch>               # everything
-gh workflow run platforms.yml --ref <branch> -f run=ios    # or android, macos
+gh workflow run platforms.yml --ref <branch> -f run=macos  # or android
+gh workflow run ios.yml --ref <branch>
 ```
 
 The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main` CI checks every commit, but when the pull request has passed with the same commit, only the jobs that it skipped run. The site is deployed from the build that CI has made of that commit. The other workflows finish a run that has started, and then take the newest commit. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
@@ -116,7 +118,7 @@ The site and the registry go live when a change reaches `main`. Only the CLI nee
 1. Raise `version` in `tooling/cli/package.json` in a pull request.
 2. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
 
-It publishes `kui-kt` to npm, and creates the GitHub release `v<version>` with the Showcase app for Windows, macOS, Linux, and Android. Each desktop app has to start before it is uploaded, except as noted below. The Android app has to update an older version, start, and open its main pages on emulators with API 24 and 36; the screenshots are in the `android-screenshots` artifact. The release is published only when all five files are there. GitHub is often short of Macs with Apple silicon. An Intel Mac then makes that app from the ready-made arm64 parts (`.github/scripts/macos-arm64.sh`), and checks its binaries and signature, but cannot start it. A version that is already on npm is not published again, and the files of an existing release are replaced, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
+It publishes `kui-kt` to npm, and the Showcase app for Windows, macOS, Linux, and Android as the GitHub release `v<version>`. When that version has a tag already, everything is built from the tag, also when `main` has moved on; `-f version=<version>` does that for an older one. Each desktop app has to start before it is uploaded, except as noted below. The Android app has to update an older version, start, and open its main pages on emulators with API 24 and 36; the screenshots are in the `android-screenshots` artifact. The files appear only when all five are there, and only then the release becomes the latest one, because the README links to that. A release that is already there keeps its notes, gets a section about the files, and never keeps half of them. GitHub is often short of Macs with Apple silicon. An Intel Mac then makes that app from the ready-made arm64 parts (`.github/scripts/macos-arm64.sh`), and checks its binaries and signature, but cannot start it. A version that is already on npm is not published again, and files that are on GitHub stay as they are, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first; a tag needs that run to exist. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
 
 npm accepts the workflow itself instead of a token ([trusted publishing](https://docs.npmjs.com/trusted-publishers)) and adds provenance. The package settings on npm name the repository and `release.yml`, so renaming that file breaks publishing.
 

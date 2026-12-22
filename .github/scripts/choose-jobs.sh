@@ -25,9 +25,9 @@ files=$(git diff --name-only --no-renames "$base" HEAD)
 printf '%s\n' "$files"
 matches() { if grep -q "$@" <<< "$files"; then echo true; else echo false; fi; }
 # Kotlin is skipped only when every file is known not to affect it, so new modules are covered.
-kotlin=$(matches -vE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/|\.github/workflows/(platforms|release)\.yml$)|\.md$|^(package\.json|LICENSE)$')
+kotlin=$(matches -vE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/|\.github/workflows/(ios|platforms|release)\.yml$)|\.md$|^(package\.json|LICENSE)$')
 # The same goes for the site, which is deployed from the build in this run.
-docs=$(matches -vE '^(apps/(android|mobile|showcase)/|docs/|\.githooks/|\.github/workflows/(compat|desktop|platforms|release)\.yml$|\.git(ignore|attributes)$|mise\.toml$|gradlew(\.bat)?$)|^[^/]+\.md$')
+docs=$(matches -vE '^(apps/(android|mobile|showcase)/|docs/|\.githooks/|\.github/workflows/(compat|desktop|ios|platforms|release)\.yml$|\.git(ignore|attributes)$|mise\.toml$|gradlew(\.bat)?$)|^[^/]+\.md$')
 cli=$(matches -E '^(registry/|tooling/|package\.json$|\.gitattributes$|\.github/(workflows/(ci|desktop)\.yml|scripts/choose-jobs\.sh)$)')
 if [ "$EVENT" = push ]; then
   echo "The pull request passed with this commit. Running only what it skipped." | tee -a "$GITHUB_STEP_SUMMARY"

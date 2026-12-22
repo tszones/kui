@@ -1,6 +1,6 @@
 name: Platforms
 
-# macOS, the iOS simulator, and Android emulators. They are slow or scarce, so they run for the newest
+# macOS and Android emulators. iOS has a workflow of its own. They are slow or scarce, so they run for the newest
 # commit on main, or by hand on a branch:
 #   gh workflow run platforms.yml --ref <branch> -f run=macos
 # A pull request gets an emulator when it changes the components, and macOS when it changes the CLI
@@ -8,18 +8,18 @@ name: Platforms
 on:
   push:
     branches: [main]
-    paths-ignore: [apps/docs/**, docs/**, "**.md", .githooks/**, LICENSE, .github/workflows/ci.yml, .github/workflows/release.yml]
+    paths-ignore: [apps/docs/**, docs/**, "**.md", .githooks/**, LICENSE, .github/scripts/publish-release.sh, .github/workflows/ci.yml, .github/workflows/ios.yml, .github/workflows/release.yml]
   pull_request:
     branches: [main]
-    # `closed` runs no job. It is here to cancel what is still running for the pull request.
-    types: [opened, synchronize, reopened, ready_for_review, closed]
+    # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
     paths: [core/ui/src/**, "**/*.gradle.kts", gradle/**, tooling/**, .github/workflows/desktop.yml, .github/workflows/platforms.yml]
   workflow_dispatch:
     inputs:
       run:
         description: What to run
         type: choice
-        options: [all, android, ios, macos]
+        options: [all, android, macos]
         default: all
 
 permissions:
@@ -28,7 +28,7 @@ permissions:
 concurrency:
   # One run per branch, whether a push, a pull request, or a person started it. The newest one wins.
   # On main a run that has started is finished, and only the newest one waits behind it. Changes arrive there faster
-  # than the simulator finishes, and GitHub shows a commit with a cancelled job as failed.
+  # than the emulators finish, and GitHub shows a commit with a cancelled job as failed.
   # Branches in forks can have any name, also `main`, so they go by number.
   group: platforms-${{ github.event.pull_request.head.repo.fork && github.event.number || github.head_ref || github.ref_name }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -67,40 +67,11 @@ jobs:
     uses: ./.github/workflows/desktop.yml
     with:
       name: macOS
-      # GitHub often has no Apple silicon to spare and gives up on the job, so only the simulator uses it.
+      # GitHub often has no Apple silicon to spare and gives up on the job, so only the iOS simulator uses it.
       # A release starts the app on both.
       runner: macos-26-intel
       kotlin: ${{ github.event_name != 'pull_request' || needs.changes.outputs.kotlin == 'true' }}
       cli: ${{ github.event_name != 'pull_request' || needs.changes.outputs.cli == 'true' }}
-
-  ios:
-    name: iOS simulator
-    if: github.event_name != 'pull_request' && contains('all ios', inputs.run || 'all')
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-      - run: ./gradlew :core:ui:iosSimulatorArm64Test --continue
-      - name: Count the tests
-        if: ${{ !cancelled() }}
-        run: python3 -I .github/scripts/test-summary.py "iOS simulator" core/ui/build/test-results/iosSimulatorArm64Test
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: ios-test-report
-          path: core/ui/build/reports/tests
-          if-no-files-found: ignore
 
   android:
     name: Android API ${{ matrix.api }} emulator

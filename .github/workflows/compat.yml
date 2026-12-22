@@ -17,8 +17,8 @@ on:
       - .github/workflows/compat.yml
   pull_request:
     branches: [main]
-    # `closed` runs no job. It is here to cancel what is still running for the pull request.
-    types: [opened, synchronize, reopened, closed]
+    # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
     paths: *paths
   workflow_dispatch:
 
@@ -33,7 +33,7 @@ concurrency:
 jobs:
   versions:
     name: Versions
-    if: github.event.action != 'closed'
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
