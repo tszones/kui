@@ -125,22 +125,24 @@ fun KuiContextMenu(
         propagateMinConstraints = true,
     ) {
         content()
+
+        // In here, because the layer is a child of the layout that it is in, and a row would leave space for it.
+        val atPoint = menu.anchor.point != null
+        KuiMenuRows(
+            menu = menu,
+            open = open,
+            modifier = menuModifier,
+            // Beside the mouse, so that it is on no item when the menu had to move up.
+            side = if (atPoint) KuiSide.End else KuiSide.Bottom,
+            align = KuiAlign.Start,
+            gap = 2.dp,
+            movesTo = { openAt(it) },
+            contentPadding = contentPadding,
+            itemPadding = itemPadding,
+            scrollState = scrollState,
+            content = items,
+        )
     }
-    val atPoint = menu.anchor.point != null
-    KuiMenuRows(
-        menu = menu,
-        open = open,
-        modifier = menuModifier,
-        // Beside the mouse, so that it is on no item when the menu had to move up.
-        side = if (atPoint) KuiSide.End else KuiSide.Bottom,
-        align = KuiAlign.Start,
-        gap = 2.dp,
-        movesTo = { openAt(it) },
-        contentPadding = contentPadding,
-        itemPadding = itemPadding,
-        scrollState = scrollState,
-        content = items,
-    )
 }
 
 /** `VK_CONTEXT_MENU` of AWT. Compose for desktop has no name for it. The lower half of a key is its native code. */

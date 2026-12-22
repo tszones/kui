@@ -298,19 +298,20 @@ fun <T : Any> KuiSelect(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-    }
 
-    val paddings = KuiMenuPaddings(listPadding, optionPadding)
-    KuiMenuLayer(
-        menu = menu,
-        open = open,
-        modifier = listModifier.width(listWidth(menu, options, paddings)),
-        side = KuiSide.Bottom,
-        align = KuiAlign.Start,
-        paddings = paddings,
-        start = { list.entries.getOrNull(options.indexOf(chosen))?.takeIf { it.enabled } },
-    ) {
-        SelectRows(state, list, rows, chosen, listPadding)
+        // In here, because the layer is a child of the layout that it is in, and a row would leave space for it.
+        val paddings = KuiMenuPaddings(listPadding, optionPadding)
+        KuiMenuLayer(
+            menu = menu,
+            open = open,
+            modifier = listModifier.width(listWidth(menu, options, paddings)),
+            side = KuiSide.Bottom,
+            align = KuiAlign.Start,
+            paddings = paddings,
+            start = { list.entries.getOrNull(options.indexOf(chosen))?.takeIf { it.enabled } },
+        ) {
+            SelectRows(state, list, rows, chosen, listPadding)
+        }
     }
 }
 
