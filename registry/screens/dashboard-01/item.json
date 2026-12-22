@@ -1,0 +1,76 @@
+{
+  "name": "dashboard-01",
+  "title": "Dashboard",
+  "description": "Navigation, key numbers, a chart, orders, and products of a shop.",
+  "type": "registry:screen",
+  "minCompose": "1.10.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "badge",
+    "button",
+    "card",
+    "icon",
+    "progress",
+    "scaffold",
+    "sidebar",
+    "skeleton",
+    "table",
+    "text",
+    "toggle",
+    "toggle-group",
+    "top-bar",
+    "icon/anchor",
+    "icon/cloud-off",
+    "icon/house",
+    "icon/package",
+    "icon/settings",
+    "icon/shopping-bag",
+    "icon/trending-down",
+    "icon/trending-up",
+    "icon/users"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var state by remember { mutableStateOf(DashboardState(\"Harbor\", \"Maya Chen\", \"maya@example.com\")) }",
+    "DashboardScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/dashboard-01/files/DashboardCards.kt",
+      "target": "ui/screens/dashboard01/DashboardCards.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/dashboard-01/files/DashboardChart.kt",
+      "target": "ui/screens/dashboard01/DashboardChart.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/dashboard-01/files/DashboardFormat.kt",
+      "target": "ui/screens/dashboard01/DashboardFormat.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/dashboard-01/files/DashboardScreen.kt",
+      "target": "ui/screens/dashboard01/DashboardScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/dashboard-01/files/DashboardState.kt",
+      "target": "ui/screens/dashboard01/DashboardState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
