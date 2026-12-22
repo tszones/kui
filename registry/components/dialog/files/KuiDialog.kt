@@ -120,6 +120,7 @@ internal fun KuiDialogFrame(
         scrim = { transition.progress },
         onBack = onBack,
         onClickOutside = onClickOutside,
+        coversBottom = true,
     ) {
         val motion = LocalKuiMotion.current
         transition.Run(open, openMillis = motion.baseMillis, closeMillis = motion.fastMillis)

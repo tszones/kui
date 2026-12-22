@@ -150,6 +150,7 @@ internal fun KuiSheetFrame(
         scrim = { transition.progress },
         onBack = { if (dismissOnBackPress) onDismissRequest() },
         onClickOutside = if (dismissOnClickOutside) onDismissRequest else null,
+        coversBottom = side != KuiSheetSide.Top,
     ) {
         val motion = LocalKuiMotion.current
         // It moves by its whole size, much further than anything the tokens are made for.

@@ -160,6 +160,7 @@ fun KuiDrawer(
         scrim = { state.scrim },
         onBack = { if (dismissOnBackPress) dismiss() },
         onClickOutside = if (dismissOnClickOutside) onDismissRequest else null,
+        coversBottom = true,
     ) {
         val scope = rememberCoroutineScope()
         val motion = LocalKuiMotion.current
