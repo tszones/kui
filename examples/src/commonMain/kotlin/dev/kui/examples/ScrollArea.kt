@@ -55,7 +55,7 @@ fun ScrollAreaLazyColumn() {
             LazyColumn(state = state, contentPadding = PaddingValues(horizontal = 16.dp)) {
                 items(500) { index ->
                     Column(Modifier.padding(vertical = 12.dp)) {
-                        KuiText("Message ${index + 1}", variant = KuiTextVariant.Label)
+                        KuiText("${People[index % People.size]}, message ${index + 1}", variant = KuiTextVariant.Label)
                         KuiText(Replies[index % Replies.size], color = LocalKuiColors.current.mutedForeground)
                     }
                     KuiSeparator()
@@ -94,8 +94,9 @@ fun ScrollAreaBoth() {
     KuiSurface(Modifier.width(288.dp).height(208.dp)) {
         KuiScrollArea(vertical = vertical, horizontal = horizontal) {
             Column(Modifier.verticalScroll(vertical).horizontalScroll(horizontal).padding(16.dp)) {
-                for (line in 1..30) {
-                    KuiText("$line   10:42:${line + 10} GET /api/projects/$line/members?page=1&sort=name 200", maxLines = 1)
+                for (line in 0 until 30) {
+                    val request = Requests[line * 7 % Requests.size]
+                    KuiText("10:42:${line + 11}  $request  ${12 + line * 37 % 90} ms", maxLines = 1)
                 }
             }
         }
@@ -126,6 +127,9 @@ private fun Picture(modifier: Modifier) {
     Box(modifier.background(LocalKuiColors.current.muted, RoundedCornerShape(LocalKuiRadius.current.md)))
 }
 
+// Seven people and twelve texts, so that the same pair comes back only after 84 messages.
+private val People = listOf("Ana Lima", "Tom Baker", "Priya Nair", "Jonas Olsen", "Lea Martin", "Omar Aziz", "Eva Novak")
+
 private val Replies = listOf(
     "Looks good to me.",
     "Can we move this to Thursday? The build for the tablet is still running, and I would like to see it on a real " +
@@ -134,4 +138,25 @@ private val Replies = listOf(
     "I have added the numbers from last week. The second chart now starts at zero, so the difference looks smaller than " +
         "it did in the first version.",
     "Thanks, I will take a look after lunch.",
+    "The link in the second paragraph does not work for me.",
+    "I am on the train until four and can only read along.",
+    "Who has the key to the meeting room?",
+    "The customer called again. They would like to have the export as a spreadsheet, with one sheet for every month.",
+    "Yes, please.",
+    "I found the reason: the file was saved twice, and the older one won.",
+    "Let us talk about it tomorrow morning.",
+)
+
+private val Requests = listOf(
+    "GET /api/projects?page=1&sort=name 200",
+    "GET /api/projects/aurora/members 200",
+    "POST /api/projects/aurora/comments 201",
+    "GET /images/avatars/ana-lima.webp?width=72 304",
+    "PATCH /api/projects/harbor/settings 200",
+    "GET /api/search?query=release+notes&limit=20 200",
+    "GET /api/projects/meadow/files/plan.pdf 404",
+    "DELETE /api/projects/harbor/files/draft-2.pdf 204",
+    "GET /api/notifications?unread=true 200",
+    "POST /api/uploads 201",
+    "GET /api/session 200",
 )
