@@ -1,0 +1,107 @@
+name: Try on Android
+
+# Operates the Showcase app on an emulator as a person would, and keeps the pictures and recordings.
+# For what a test cannot judge. Started by hand, with a script that uses the actions in .github/scripts/phone.py:
+#   gh workflow run try-on-android.yml -f commit=<commit> -f api=35 -f script="$(cat script.py)"
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to try, in full
+        type: string
+        required: true
+      apk:
+        description: ID of the artifact showcase-apk from CI. Without it, the app is built from the commit
+        type: string
+      api:
+        description: Android version
+        type: choice
+        options: ["35", "24", "36"]
+        default: "35"
+      script:
+        description: The script, in Python
+        type: string
+        required: true
+      minutes:
+        description: How long the script may take
+        type: string
+        default: "6"
+
+permissions:
+  contents: read
+
+# One emulator at a time. The checks of pull requests need the machines more.
+concurrency:
+  group: try-on-android
+
+jobs:
+  phone:
+    name: Android API ${{ inputs.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write down the script
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          mkdir result
+          printf '%s\n' "$SCRIPT" > result/script.py
+      - name: Get the app from CI
+        if: inputs.apk != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ inputs.apk }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > app.zip
+          unzip -q app.zip -d apk
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.apk == ''
+        with:
+          ref: ${{ inputs.commit }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: inputs.apk == ''
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: inputs.apk == ''
+        with:
+          cache-read-only: true
+      - name: Build the app
+        if: inputs.apk == ''
+        working-directory: source
+        run: |
+          ./gradlew :apps:android:assembleRelease
+          mkdir ../apk
+          cp apps/android/build/outputs/apk/release/*.apk ../apk/
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the phone and run the script
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          MINUTES: ${{ inputs.minutes }}
+        with:
+          api-level: ${{ inputs.api }}
+          target: ${{ inputs.api == 24 && 'default' || 'google_apis' }}
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          emulator-boot-timeout: 300
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          # They are part of what one wants to see.
+          disable-animations: false
+          script: bash -o pipefail -c 'python3 .github/scripts/phone.py result/script.py result apk/*.apk "$MINUTES" 2>&1 | tee result/output.txt'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: result
+          path: result
+          retention-days: 3

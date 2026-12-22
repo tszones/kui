@@ -166,6 +166,13 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: ./gradlew :apps:android:assembleRelease
+      # To try this commit on an emulator without building it again: try-on-android.yml.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: showcase-apk
+          path: apps/android/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 3
 
   windows:
     name: Windows
