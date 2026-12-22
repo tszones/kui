@@ -22,3 +22,5 @@ actual val shortcutKey: Key = Key.MetaLeft
 actual val popupsAreInTheSameWindow: Boolean = true
 
 actual val pressBackKey: (() -> Unit)? = null
+
+actual val clicksMoveTheFocus: Boolean = false
