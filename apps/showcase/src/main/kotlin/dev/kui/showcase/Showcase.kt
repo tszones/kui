@@ -32,6 +32,7 @@ import dev.kui.components.separator.KuiSeparator
 import dev.kui.components.separator.KuiSeparatorOrientation
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
+import dev.kui.components.toast.KuiToaster
 import dev.kui.examples.Example
 import dev.kui.examples.ExampleGroups
 import dev.kui.theme.KuiAppearance
@@ -65,29 +66,31 @@ fun KuiShowcase() {
     var page by remember { mutableStateOf(components.first()) }
 
     KuiTheme(appearance = if (dark) KuiAppearance.Dark else KuiAppearance.Light) {
-        Row(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
-            Column(
-                modifier = Modifier.width(208.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.lg),
-            ) {
-                KuiButton(
-                    onClick = { dark = !dark },
-                    modifier = Modifier.fillMaxWidth(),
-                    variant = KuiButtonVariant.Outline,
-                    size = KuiButtonSize.Small,
+        KuiToaster {
+            Row(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
+                Column(
+                    modifier = Modifier.width(208.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.lg),
                 ) {
-                    KuiButtonText(if (dark) "Switch to light" else "Switch to dark")
+                    KuiButton(
+                        onClick = { dark = !dark },
+                        modifier = Modifier.fillMaxWidth(),
+                        variant = KuiButtonVariant.Outline,
+                        size = KuiButtonSize.Small,
+                    ) {
+                        KuiButtonText(if (dark) "Switch to light" else "Switch to dark")
+                    }
+                    Pages("Screens", screens, page) { page = it }
+                    Pages("Components", components, page) { page = it }
                 }
-                Pages("Screens", screens, page) { page = it }
-                Pages("Components", components, page) { page = it }
-            }
-            KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-            // A page starts from the top and in its first state.
-            key(page) {
-                Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 32.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                        KuiText(page.title, variant = KuiTextVariant.Heading)
-                        page.content()
+                KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+                // A page starts from the top and in its first state.
+                key(page) {
+                    Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 32.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                            KuiText(page.title, variant = KuiTextVariant.Heading)
+                            page.content()
+                        }
                     }
                 }
             }

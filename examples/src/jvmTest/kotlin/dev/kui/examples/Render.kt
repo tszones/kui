@@ -1,7 +1,6 @@
 package dev.kui.examples
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
@@ -18,11 +17,13 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.use
+import dev.kui.components.toast.KuiToaster
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewedExample
 import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
+import dev.kui.theme.KuiTheme
 import java.io.File
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
@@ -48,8 +49,10 @@ fun render(
     val height = width * 3
     var bounds = IntRect.Zero
     ImageComposeScene(width, height, density, layoutDirection) {
-        Box(Modifier.background(appearance.background)) {
-            PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+        KuiTheme(appearance, typography = typography) {
+            KuiToaster(Modifier.background(appearance.background)) {
+                PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+            }
         }
     }.use { scene ->
         val frames = 4

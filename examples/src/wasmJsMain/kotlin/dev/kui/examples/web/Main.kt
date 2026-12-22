@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
+import dev.kui.components.toast.KuiToaster
 import dev.kui.examples.ExampleGroups
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewWidths
@@ -29,6 +30,7 @@ import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
+import dev.kui.theme.KuiTheme
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsExport
 import kotlin.math.roundToInt
@@ -71,16 +73,21 @@ fun mount(host: Element, name: String, onReady: () -> Unit) {
             // The page counts in whole CSS pixels, which are not whole pixels on every screen.
             val space = maxWidth.value.roundToInt().dp - PreviewPadding * 2
             val density = LocalDensity.current
-            Box(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
-                contentAlignment = Alignment { size, available, _ ->
-                    // Where the browser puts the picture.
-                    fun Int.css() = with(density) { toDp().value.roundToInt() }
-                    fun center(size: Int, available: Int) = with(density) { ((available.css() - size.css()) / 2).dp.roundToPx() }
-                    IntOffset(center(size.width, available.width), center(size.height, available.height))
-                },
-            ) {
-                PreviewedExample(example, appearance, PreviewWidths.lastOrNull { it <= space } ?: space, typography, motion = motion)
+            KuiTheme(appearance, typography = typography, motion = motion) {
+                // Toasts are at the edge of the preview, as they would be in a window.
+                KuiToaster(Modifier.fillMaxSize()) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                        contentAlignment = Alignment { size, available, _ ->
+                            // Where the browser puts the picture.
+                            fun Int.css() = with(density) { toDp().value.roundToInt() }
+                            fun center(size: Int, available: Int) = with(density) { ((available.css() - size.css()) / 2).dp.roundToPx() }
+                            IntOffset(center(size.width, available.width), center(size.height, available.height))
+                        },
+                    ) {
+                        PreviewedExample(example, appearance, PreviewWidths.lastOrNull { it <= space } ?: space, typography, motion = motion)
+                    }
+                }
             }
         }
     }
