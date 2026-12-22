@@ -5,8 +5,8 @@ const heading = "bg-subtle px-4 py-2.5 text-left text-[13px] font-medium text-mu
 /** Each value is shown on the background it is used with, whatever the site theme is. */
 function ColorCell({ value, mode }: { value: string; mode: "light" | "dark" }) {
   return (
-    <td className={`${mode} border-l border-border bg-background px-2.5 py-2 text-foreground sm:px-4`}>
-      <span className="flex items-center gap-2 sm:gap-3">
+    <td className={`${mode} border-l border-border bg-background px-2 py-2 text-foreground sm:px-4`}>
+      <span className="flex items-center gap-1.5 sm:gap-3">
         <span
           aria-hidden="true"
           className="size-5 sm:size-7 shrink-0 rounded-kui-sm shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_18%,transparent)]"
@@ -24,9 +24,9 @@ export function ColorTokens() {
       <table className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr>
-            <th scope="col" className={`${heading} w-[46%] max-sm:px-3 sm:w-[40%]`}>Token</th>
-            <th scope="col" className={`${heading} border-l max-sm:px-2.5`}>Light</th>
-            <th scope="col" className={`${heading} border-l max-sm:px-2.5`}>Dark</th>
+            <th scope="col" className={`${heading} w-[49%] max-sm:px-3 sm:w-[40%]`}>Token</th>
+            <th scope="col" className={`${heading} border-l max-sm:px-2`}>Light</th>
+            <th scope="col" className={`${heading} border-l max-sm:px-2`}>Dark</th>
           </tr>
         </thead>
         <tbody>

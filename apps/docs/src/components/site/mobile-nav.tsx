@@ -8,6 +8,9 @@ import { site } from "@/lib/site";
 import { Logo } from "./logo";
 import { iconButton } from "./site-header";
 
+/** The list is longer than a phone screen, so it opens at the current page. */
+const reveal = (link: HTMLAnchorElement | null) => link?.scrollIntoView({ block: "center", behavior: "instant" });
+
 function NavNodes({ nodes, pathname, onSelect }: { nodes: Node[]; pathname: string; onSelect: () => void }) {
   return nodes.map((node, index) => {
     if (node.type === "separator") {
@@ -20,6 +23,7 @@ function NavNodes({ nodes, pathname, onSelect }: { nodes: Node[]; pathname: stri
     return (
       <Link
         key={node.url}
+        ref={active ? reveal : undefined}
         to={node.url as string}
         activeOptions={{ exact: true }}
         onClick={onSelect}
