@@ -4,6 +4,10 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.9.0
+
+- `--theme` takes the names that [Themes](https://kui.tszones.com/themes) makes from the CSS variables of tweakcn or shadcn/ui. They start with `css.` and carry every color and the corners.
+
 ## 0.8.0
 
 - `--theme` chooses the colors, corners, and sizes of your app: `npx kui-kt@latest init --theme cool-blue-round` for a new project, and `npx kui-kt@latest add theme --theme cool-blue-round` for one that has components. A name is made of grays, a color, corners, and sizes, and leaves out what stays as it is. Six digits such as `7c3aed` give a color of your own. [Design tokens](https://kui.tszones.com/docs/theming#choose-a-theme) lists the names.
