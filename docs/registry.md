@@ -26,7 +26,7 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "style": "neutral",
   "description": "...",
   "compose": {
@@ -63,6 +63,9 @@ Compose Multiplatform, the Kotlin its Gradle plugin accepts, the
 them, and the `compileSdk` and Android Gradle Plugin those artifacts require. `kui add` checks projects against it. Update it
 together with `compose` in `gradle/libs.versions.toml`; a test compares the two.
 `version` is the version of the CLI release the registry was published with.
+
+`icons` is there when the registry has single icons: the name and version of the
+icon set and how many there are. They are not in `items`, see below.
 
 Optional item metadata such as `variants`, `sizes`, and `platforms` is preserved.
 
@@ -105,6 +108,29 @@ source file from `registry/`, so it always says `dev.kui.*`. The CLI rewrites it
 to the user's package at install time when `kui.json` has a `package` field; the
 artifacts do not change.
 
+## Icons
+
+`icon/<name>.json` is one Lucide icon as an item: `kui add icon/search` fetches
+`icon/search.json`. It has one Kotlin file and depends on the item `icon`, which
+holds `KuiIcon` and `KuiIcons`. `icon/index.json` lists every icon with its tags,
+and the old names that Lucide has replaced:
+
+```json
+{ "version": "1.95.0", "icons": { "search": ["find", "..."] }, "aliases": { "home": "house" } }
+```
+
+The CLI reads that list before it installs an icon, to follow old names and to
+suggest names for a typo. Icons are kept out of `index.json` because `kui list`
+prints it, and because the CLI refuses more than 1000 items there. `kui-kt` 0.1.0
+and 0.2.0 do not know `icon/<name>`. They answer that there is no such item and
+point to `kui list`, where the description of `icon` names the version it needs.
+They also refuse the whole index when any item has a slash in `name` or
+`registryDependencies`, so no item in `registry.json` may depend on a single icon.
+
+The Kotlin files are not in this repository. The build makes them from
+`tooling/icons/lucide.json`; [tooling/icons](../tooling/icons/README.md) has the
+details.
+
 ## Hosting on the documentation site
 
 `apps/docs` serves the artifacts at `/r/index.json` and `/r/<name>.json`. Its
@@ -115,6 +141,8 @@ step. `apps/docs/public/r/` is generated and gitignored.
 - Headers for `/r/*` are in `apps/docs/public/_headers`: JSON with CORS open to
   any origin and `public, max-age=300, stale-while-revalidate=86400`. Do not use
   `immutable` while the URLs are unversioned.
+- There is one file for each icon, more than 2,000. Workers allows 20,000 static
+  files.
 - Unknown paths under `/r/` get a JSON 404 from `apps/docs/src/server.ts`. A 200
   HTML page would make the CLI report "Invalid JSON" instead of "not found".
 - Do not redirect `/r/*` to another host. The CLI only follows same-origin
@@ -129,7 +157,7 @@ To check a local build, run `bun run docs:preview` and, in an empty directory:
 bun <repo>/tooling/cli/src/index.ts add card input --source-dir src --package com.example.app --registry http://127.0.0.1:4317/r
 ```
 
-This writes 13 files with no `dev.kui` left in them.
+This writes 14 files with no `dev.kui` left in them.
 
 ## How the site shows `kui`
 

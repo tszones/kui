@@ -3,7 +3,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateIndex, validateItem } from "./cli/src/registry";
+import { validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { buildIcons } from "./icons/build";
 
 type SourceFile = {
   path: string;
@@ -200,6 +201,10 @@ for (const item of [...sourceRegistry.items].sort((a, b) => a.name.localeCompare
   outputItems.push(outputItem);
 }
 
+// Icons are listed on their own: they would drown the components in `kui list`, and the CLI up to
+// 0.2.0 refuses an index with more than 1000 items. A registry without KuiIcon cannot use them.
+const icons = names.has("icon") ? buildIcons() : null;
+
 const index = {
   schemaVersion: 1,
   name: sourceRegistry.name,
@@ -209,6 +214,7 @@ const index = {
     ? { description: sourceRegistry.description }
     : {}),
   ...(sourceRegistry.compose !== undefined ? { compose: sourceRegistry.compose } : {}),
+  ...(icons ? { icons: { name: "Lucide", version: icons.version, count: icons.icons.length, homepage: "https://kui.tszones.com/icons" } } : {}),
   items: outputItems.map((item) => {
     const { name, title, description, type, category, dependencies, registryDependencies } = item;
     const entry: Record<string, unknown> = {
@@ -238,13 +244,33 @@ builtFiles.set("index.json", json(index));
 for (const item of outputItems) {
   builtFiles.set(`${item.name}.json`, json(item));
 }
+const iconIndex = icons && {
+  version: icons.version,
+  icons: Object.fromEntries(icons.icons.map(({ name, tags }) => [name, tags])),
+  aliases: icons.aliases,
+};
+if (icons) {
+  builtFiles.set("icon/index.json", `${JSON.stringify(iconIndex)}\n`);
+  for (const { item } of icons.icons) builtFiles.set(`${item.name}.json`, json(item));
+}
 
 // Apply the same rules as the CLI, so nothing is published that it would refuse.
 try {
   validateIndex(index, "index.json");
   for (const item of outputItems) validateItem(item, item.name, `${item.name}.json`);
+  if (icons) {
+    validateIconIndex(iconIndex, "icon/index.json");
+    for (const { item } of icons.icons) validateItem(item, item.name, `${item.name}.json`);
+  }
 } catch (error) {
   fail((error as Error).message);
+}
+
+/** Every file below `directory`, with forward slashes. */
+function filesIn(directory: string): string[] {
+  return readdirSync(directory, { recursive: true, withFileTypes: true })
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => relative(directory, resolve(entry.parentPath, entry.name)).split(sep).join("/"));
 }
 
 if (checkOnly) {
@@ -255,17 +281,14 @@ if (checkOnly) {
       fail(`build output ${name} in ${outDir} is out of date`);
     }
   }
-  const existing = new Set(
-    readdirSync(outDir).filter((name) => name.endsWith(".json")),
-  );
-  for (const name of existing) {
+  for (const name of filesIn(outDir).filter((name) => name.endsWith(".json"))) {
     if (!builtFiles.has(name)) fail(`unexpected build output ${name} in ${outDir}`);
   }
   console.log(`Registry build artifacts match source (${builtFiles.size} files).`);
 } else {
   // The output directory is replaced, so only accept an empty one or a previous build.
   if (existsSync(outDir)) {
-    const entries = readdirSync(outDir);
+    const entries = filesIn(outDir);
     const isPreviousBuild =
       entries.includes("index.json") && entries.every((name) => name.endsWith(".json"));
     if (entries.length > 0 && !isPreviousBuild) {
@@ -273,11 +296,11 @@ if (checkOnly) {
     }
   }
   if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir, { recursive: true });
+  mkdirSync(icons ? resolve(outDir, "icon") : outDir, { recursive: true });
   for (const [name, content] of builtFiles) {
     writeFileSync(resolve(outDir, name), content);
   }
   console.log(
-    `Built registry (${outputItems.length} items) into ${relative(process.cwd(), outDir) || "."}`,
+    `Built registry (${outputItems.length} items${icons ? ` and ${icons.icons.length} icons` : ""}) into ${relative(process.cwd(), outDir) || "."}`,
   );
 }

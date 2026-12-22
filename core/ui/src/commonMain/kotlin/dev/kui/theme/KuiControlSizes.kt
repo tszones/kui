@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Sizes of buttons, icon buttons, and text fields.
+ * Sizes of buttons, icon buttons, text fields, and icons.
  *
  * [Default] suits a mouse or trackpad. [Touch] is larger, for apps used mainly on phones:
  *
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
  *   [KuiTypography.body].
  * @property fieldLineHeight line height of the text in a text field. When unspecified, it
  *   comes from [KuiTypography.body].
+ * @property icon width and height of an icon.
  */
 @Immutable
 data class KuiControlSizes(
@@ -33,6 +34,7 @@ data class KuiControlSizes(
     val large: Dp = 40.dp,
     val fieldFontSize: TextUnit = TextUnit.Unspecified,
     val fieldLineHeight: TextUnit = TextUnit.Unspecified,
+    val icon: Dp = 16.dp,
 ) {
     companion object {
         val Default: KuiControlSizes = KuiControlSizes()
@@ -43,6 +45,7 @@ data class KuiControlSizes(
             large = 44.dp,
             fieldFontSize = 16.sp,
             fieldLineHeight = 24.sp,
+            icon = 20.dp,
         )
     }
 }

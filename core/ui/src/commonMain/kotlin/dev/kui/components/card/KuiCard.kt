@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,6 +17,7 @@ import dev.kui.components.surface.KuiSurface
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
 
@@ -46,7 +48,7 @@ fun KuiCard(
             modifier = Modifier.padding(spacing.lg),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
-            content()
+            CompositionLocalProvider(LocalKuiContentColor provides colors.cardForeground, content = content)
         }
     }
 }

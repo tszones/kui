@@ -12,7 +12,8 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `registry/`: the files that are distributed, and `registry.json`. `dependencies` are Gradle modules; `registryDependencies` are other items.
 - `tooling/sync-registry.ts`: copies `core/ui` into `registry/`, or compares them with `--check`.
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
-- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do.
+- `tooling/icons`: the pinned Lucide icons and what turns them into registry items. See [its README](../tooling/icons/README.md).
+- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
 - `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page of examples for each, and three complete screens. `Catalog.kt` is the list everything else follows from.
@@ -31,6 +32,17 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, and the dialog.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
+
+## Icons
+
+- An icon is an `ImageVector`, so it also works with `Image` and with the `Icon` of Material.
+- Each icon is a file with an extension property of `KuiIcons`. What is not installed is not in the project, and therefore neither in code completion nor in the app.
+- The file keeps the shapes and numbers of the SVG instead of one long path, so it can be read and edited. `kuiIcon` builds the vector the first time the icon is used.
+- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, and the icon slots of text fields set it, and `KuiIcon` reads it.
+- The size comes from `KuiControlSizes.icon`: 16dp, and 20dp with `Touch`. It does not grow with the system font size, like the icons of Android and of Material.
+- `strokeWidth` copies the vector with other lines. Lucide lines are 2 units wide on a grid of 24, so at 16dp they are 1.33dp.
+- `autoMirror` flips arrows, lists, and layout parts in right-to-left layouts. The list is in `tooling/icons/mirrored.ts`.
+- Components draw their own small arrows and check marks with `Canvas` and do not depend on icons.
 
 ## Components
 

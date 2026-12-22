@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import dev.kui.theme.KuiFocusRingReach
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
@@ -296,7 +297,7 @@ internal fun KuiTextFieldFrame(
         verticalAlignment = verticalAlignment,
     ) {
         if (leadingIcon != null) {
-            leadingIcon()
+            CompositionLocalProvider(LocalKuiContentColor provides colors.mutedForeground, content = leadingIcon)
             Spacer(Modifier.width(spacing.sm))
         }
         Box(modifier = Modifier.weight(1f)) {
@@ -312,7 +313,7 @@ internal fun KuiTextFieldFrame(
         }
         if (trailingIcon != null) {
             Spacer(Modifier.width(spacing.sm))
-            trailingIcon()
+            CompositionLocalProvider(LocalKuiContentColor provides colors.mutedForeground, content = trailingIcon)
         }
     }
 }

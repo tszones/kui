@@ -191,10 +191,10 @@ describe("registry:build", () => {
       }
     }
 
-    const files1 = readdirSync(out1).sort();
-    const files2 = readdirSync(out2).sort();
+    const files1 = (readdirSync(out1, { recursive: true }) as string[]).sort();
+    const files2 = (readdirSync(out2, { recursive: true }) as string[]).sort();
     expect(files1).toEqual(files2);
-    for (const name of files1) {
+    for (const name of files1.filter((name) => name.endsWith(".json"))) {
       expect(readFileSync(join(out1, name), "utf8")).toBe(readFileSync(join(out2, name), "utf8"));
     }
   });

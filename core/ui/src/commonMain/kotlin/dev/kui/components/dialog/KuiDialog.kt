@@ -35,6 +35,7 @@ import dev.kui.components.modal.kuiModalPane
 import dev.kui.components.modal.rememberKuiModalTransition
 import dev.kui.components.surface.KuiSurface
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
@@ -156,7 +157,10 @@ private fun DialogBox(modifier: Modifier, prefix: String?, content: @Composable 
         border = BorderStroke(1.dp, colors.border),
         shape = shape,
     ) {
-        CompositionLocalProvider(LocalKuiModalLabels provides labels) {
+        CompositionLocalProvider(
+            LocalKuiModalLabels provides labels,
+            LocalKuiContentColor provides colors.cardForeground,
+        ) {
             BoxWithConstraints {
                 KuiModalStack(viewportHeight = constraints.maxHeight, content = content)
             }

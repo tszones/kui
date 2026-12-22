@@ -229,9 +229,12 @@ export function usageExample(requested: RegistryItem[], installed: string[]): st
       else body.push(line);
     }
   }
-  const used = new Set(["KuiTheme", ...(body.join("\n").match(/\b(?:Local)?Kui\w+/g) ?? [])]);
+  const code = body.join("\n");
+  const used = new Set(["KuiTheme", ...(code.match(/\b(?:(?:Local)?Kui|kui[A-Z])\w+/g) ?? [])]);
+  // An icon is an extension property, which needs an import of its own.
+  for (const [, icon] of code.matchAll(/\bKuiIcons\.(\w+)/g)) used.add(icon);
   for (const name of used) {
-    const declaration = new RegExp(`^(?:[a-z]+ )*(?:fun|class|object|interface|val) ${name}\\b`, "m");
+    const declaration = new RegExp(`^(?:[a-z]+ )*(?:fun|class|object|interface|val) (?:\\w+\\.)?${name}\\b`, "m");
     const packageName = installed.find((source) => declaration.test(source))?.match(/^package (\S+)/m)?.[1];
     if (packageName) imports.add(`import ${packageName}.${name}`);
   }

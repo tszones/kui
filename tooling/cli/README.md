@@ -13,6 +13,8 @@ It finds your module and package in the Gradle files, copies the button with eve
 ```bash
 npx kui-kt@latest list                    # every component
 npx kui-kt@latest add card input          # several at once
+npx kui-kt@latest add icon/search icon/x  # single icons, from Lucide
+npx kui-kt@latest add ./logo.svg          # an icon from your own SVG file
 npx kui-kt@latest add button --dry-run    # show the plan, write nothing
 ```
 

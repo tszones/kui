@@ -1,6 +1,6 @@
 {
   "name": "kui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "style": "neutral",
   "description": "Source-first Compose Multiplatform components. The CLI copies these files into a project.",
   "compose": {
@@ -62,6 +62,11 @@
         {
           "path": "theme/files/KuiFocusRing.kt",
           "target": "ui/theme/KuiFocusRing.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "theme/files/KuiContentColor.kt",
+          "target": "ui/theme/KuiContentColor.kt",
           "type": "registry:file"
         }
       ]
@@ -235,6 +240,43 @@
         {
           "path": "components/icon-button/files/KuiIconButtonSize.kt",
           "target": "ui/components/iconbutton/KuiIconButtonSize.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "icon",
+      "title": "Icon",
+      "description": "Draws an icon in the color and size of the place it is in. Add single icons by name, such as icon/search (needs kui-kt 0.3.0 or later).",
+      "type": "registry:ui",
+      "category": "display",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.remember",
+        "val check = remember { kuiIcon(\"Check\") { path(\"M20 6 9 17l-5-5\") } }",
+        "KuiIcon(check, contentDescription = \"Done\")"
+      ],
+      "files": [
+        {
+          "path": "components/icon/files/KuiIcon.kt",
+          "target": "ui/components/icon/KuiIcon.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/icon/files/KuiIcons.kt",
+          "target": "ui/components/icon/KuiIcons.kt",
           "type": "registry:file"
         }
       ]

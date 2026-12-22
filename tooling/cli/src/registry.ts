@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { hasControlCharacter, isInside, parseTarget } from "./paths";
+import { suggestIcons, suggestNames } from "./suggest";
 
 export type RegistryFile = { path: string; target: string; type?: string; content: string };
 
@@ -38,8 +39,13 @@ export type RegistryIndex = {
   name: string;
   version: string;
   compose?: ComposeRequirement;
+  /** Set when single icons can be added as `icon/<name>`. They are not in `items`. */
+  icons?: { name: string; version: string; count: number; homepage?: string };
   items: RegistryIndexItem[];
 };
+
+/** `icon/index.json`: every icon with the words it can be found by, and the old names of icons. */
+export type IconIndex = { icons: Map<string, string[]>; aliases: Map<string, string> };
 
 export type RegistrySource = {
   kind: "remote" | "local-artifacts" | "local-source";
@@ -63,7 +69,8 @@ export const limits = {
 };
 
 const supportedSchemaVersion = 1;
-const itemName = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const iconPrefix = "icon/";
+const itemName = /^(?:icon\/)?[a-z0-9][a-z0-9-]{0,63}$/;
 const gradleModule = /^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+(:[A-Za-z0-9_.+-]+)?$/;
 
 // --- Location -------------------------------------------------------------
@@ -272,7 +279,7 @@ function validateMetadata(value: unknown, source: string): RegistryIndexItem {
   const record = asRecord(value, `${source}: registry item`);
   const name = requireText(record, "name", `${source}: registry item`);
   // "index" would collide with index.json.
-  if (!itemName.test(name) || name === "index") {
+  if (!itemName.test(name) || name === "index" || name === `${iconPrefix}index`) {
     throw new Error(`${source}: invalid registry item name ${JSON.stringify(name)}`);
   }
   const what = `${source}: item "${name}"`;
@@ -312,6 +319,38 @@ function validateCompose(value: unknown, what: string): ComposeRequirement {
   };
 }
 
+function validateIcons(value: unknown, source: string): RegistryIndex["icons"] {
+  const what = `${source}: "icons"`;
+  const record = asRecord(value, what);
+  if (!Number.isSafeInteger(record.count)) throw new Error(`${what} is missing a "count" number`);
+  return {
+    name: requireText(record, "name", what),
+    version: requireText(record, "version", what),
+    count: record.count as number,
+    ...(record.homepage !== undefined ? { homepage: requireText(record, "homepage", what) } : {}),
+  };
+}
+
+export function validateIconIndex(value: unknown, source: string): IconIndex {
+  const what = `${source}: icon index`;
+  const record = asRecord(value, what);
+  const icons = new Map<string, string[]>();
+  for (const [name, tags] of Object.entries(asRecord(record.icons, `${what}: "icons"`))) {
+    if (!itemName.test(iconPrefix + name) || !Array.isArray(tags) || tags.some((tag) => typeof tag !== "string")) {
+      throw new Error(`${what} has an invalid entry: ${JSON.stringify(name)}`);
+    }
+    icons.set(name, tags);
+  }
+  const aliases = new Map<string, string>();
+  for (const [name, target] of Object.entries(asRecord(record.aliases ?? {}, `${what}: "aliases"`))) {
+    if (typeof target !== "string" || !icons.has(target)) {
+      throw new Error(`${what} has an invalid entry: ${JSON.stringify(name)}`);
+    }
+    aliases.set(name, target);
+  }
+  return { icons, aliases };
+}
+
 function validateExample(value: unknown, what: string): string[] {
   const lines = requireList({ example: value }, "example", what, limits.exampleLines);
   return lines.map((line) => {
@@ -343,6 +382,7 @@ export function validateIndex(value: unknown, source: string): RegistryIndex {
     name: requireText(record, "name", what),
     version: requireText(record, "version", what),
     ...(record.compose !== undefined ? { compose: validateCompose(record.compose, what) } : {}),
+    ...(record.icons !== undefined ? { icons: validateIcons(record.icons, what) } : {}),
     items,
   };
 }
@@ -419,8 +459,78 @@ export async function openRegistry(base: string, allowHttp: boolean): Promise<Re
   throw new Error(`No index.json or registry.json found in registry directory ${base}`);
 }
 
-async function loadItem(source: RegistrySource, listed: RegistryIndexItem): Promise<RegistryItem> {
-  const { name } = listed;
+async function loadIconIndex(source: RegistrySource): Promise<IconIndex> {
+  if (source.kind === "remote") {
+    const url = `${source.root}/icon/index.json`;
+    return validateIconIndex(await fetchJson(url, { allowHttp: source.allowHttp }), url);
+  }
+  const path = resolve(source.root, "icon/index.json");
+  if (!existsSync(path)) {
+    throw new Error(
+      source.kind === "local-source"
+        ? `Icons are made when the registry is built, so ${source.root} has none. ` +
+          "Run `bun run registry:build` there and add --registry dist/registry."
+        : `Registry file missing: ${path}`,
+    );
+  }
+  return validateIconIndex(readLocalJson(path), path);
+}
+
+/**
+ * Checks the names someone typed before anything is fetched. Old names of icons become the new
+ * ones, and a wrong name gets the closest ones that exist.
+ */
+export async function resolveNames(
+  source: RegistrySource,
+  names: string[],
+  listCommand = "kui list",
+): Promise<{ names: string[]; renamed: [from: string, to: string][] }> {
+  const items = new Set(source.index.items.map(({ name }) => name));
+  const unlisted = names.filter((name) => !items.has(name));
+  if (unlisted.length === 0) return { names, renamed: [] };
+  if (!source.index.icons && source.kind !== "local-source" && unlisted.some((name) => name.startsWith(iconPrefix))) {
+    throw new Error("This registry has no icons. Nothing was written.");
+  }
+
+  const wantsIcons = unlisted.some((name) => name.startsWith(iconPrefix));
+  // Someone who types `search` may mean the icon. That is only a hint, so failing to load it is fine.
+  const icons = wantsIcons ? await loadIconIndex(source) : source.index.icons && (await loadIconIndex(source).catch(() => undefined));
+  const renamed: [string, string][] = [];
+  const problems: string[] = [];
+  const resolved = names.map((name) => {
+    if (items.has(name)) return name;
+    const icon = name.startsWith(iconPrefix) ? name.slice(iconPrefix.length) : undefined;
+    if (icon !== undefined && icons?.icons.has(icon)) return name;
+    const current = icon !== undefined ? icons?.aliases.get(icon) : undefined;
+    if (current !== undefined) {
+      renamed.push([name, iconPrefix + current]);
+      return iconPrefix + current;
+    }
+    let closest: string[];
+    if (icon !== undefined) closest = suggestIcons(icon, icons!).map((found) => iconPrefix + found);
+    else {
+      closest = suggestNames(name, items);
+      if (icons?.icons.has(name) || icons?.aliases.has(name)) closest.push(iconPrefix + (icons.aliases.get(name) ?? name));
+    }
+    problems.push(
+      `No ${icon === undefined ? "registry item" : "icon"} named ${JSON.stringify(icon ?? name)}.` +
+        (closest.length > 0 ? ` Did you mean ${closest.join(", ")}?` : ""),
+    );
+    return name;
+  });
+  if (problems.length > 0) {
+    const { homepage } = source.index.icons ?? {};
+    const help = [
+      ...(unlisted.some((name) => !name.startsWith(iconPrefix)) ? [`Run \`${listCommand}\` to see what is available.`] : []),
+      ...(wantsIcons && homepage ? [`Search all icons: ${homepage}`] : []),
+      "Nothing was written.",
+    ];
+    throw new Error([...problems, ...help].join("\n"));
+  }
+  return { names: [...new Set(resolved)], renamed };
+}
+
+async function loadItem(source: RegistrySource, name: string, listed?: RegistryIndexItem): Promise<RegistryItem> {
   if (source.kind === "remote") {
     const url = `${source.root}/${name}.json`;
     return validateItem(await fetchJson(url, { allowHttp: source.allowHttp }), name, url);
@@ -430,6 +540,7 @@ async function loadItem(source: RegistrySource, listed: RegistryIndexItem): Prom
     if (!existsSync(path)) throw new Error(`Registry file missing for "${name}": ${path}`);
     return validateItem(readLocalJson(path), name, path);
   }
+  if (!listed) throw new Error(`"${name}" is not in ${source.root}`);
   const files = listed.files.map((file) => {
     const path = resolve(source.root, file.path);
     if (!isInside(source.root, path) || !existsSync(path)) {
@@ -458,7 +569,7 @@ export async function resolveInstallOrder(
       throw new Error(`Registry dependency cycle detected: ${cycle}.`);
     }
     const entry = listed.get(name);
-    if (!entry) {
+    if (!entry && !(name.startsWith(iconPrefix) && source.index.icons)) {
       const parent = trail[trail.length - 1];
       throw new Error(
         parent === undefined
@@ -469,7 +580,7 @@ export async function resolveInstallOrder(
     if (done.size + trail.length >= limits.installItems) {
       throw new Error(`Refusing to install more than ${limits.installItems} registry items at once.`);
     }
-    const item = await loadItem(source, entry);
+    const item = await loadItem(source, name, entry);
     for (const file of item.files) bytes += Buffer.byteLength(file.content, "utf8");
     if (bytes > limits.installBytes) {
       throw new Error(`Refusing to install more than ${limits.installBytes} bytes at once.`);

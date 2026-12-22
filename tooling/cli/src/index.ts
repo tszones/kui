@@ -17,7 +17,8 @@ import { adviseGradle, usageExample } from "./guide";
 import { commitInstall, planInstall } from "./install";
 import { parseConfigDir } from "./paths";
 import { isInteractive } from "./prompt";
-import { openRegistry, resolveInstallOrder, resolveRegistryBase } from "./registry";
+import { isLocalSvg, readLocalSvg } from "./local-svg";
+import { openRegistry, resolveInstallOrder, resolveNames, resolveRegistryBase } from "./registry";
 import { createPackageMapping } from "./rewrite";
 import { detectRunner, quote } from "./runner";
 import { resolveSetup, type Setup } from "./setup";
@@ -68,6 +69,8 @@ Commands:
                     project. The first run also does what init does. Existing
                     files with different content are left untouched and reported
                     as conflicts (non-zero exit).
+                    icon/<name> adds a single icon, for example icon/search.
+                    ./logo.svg turns an SVG file of yours into an icon.
   init              Write kui.json in the current directory. Never overwrites.
                     Finds the module and package in the Gradle files. With
                     several modules to choose from it asks, or fails with the
@@ -215,6 +218,10 @@ async function runList(options: Options): Promise<void> {
   for (const item of index.items) {
     console.log(`${item.name}\t${item.type}\t${item.title}\t${item.description}`);
   }
+  if (index.icons) {
+    const { name, count, homepage } = index.icons;
+    console.log(`icon/<name>\tregistry:icon\t${count} ${name} icons${homepage ? `\t${homepage}` : ""}`);
+  }
 }
 
 /** Checks setup options against an existing kui.json, which stays the only source of truth. */
@@ -238,13 +245,14 @@ function rejectOtherSetup(options: Options, config: KuiConfig): void {
 }
 
 async function runAdd(options: Options): Promise<void> {
-  const { names, dryRun } = options;
-  if (names.length === 0) {
+  const { dryRun } = options;
+  if (options.names.length === 0) {
     throw new Error(
       `Usage: kui add <item...>, for example:\n  ${runner} add button\n\nTo see every item:\n  ${runner} list`,
     );
   }
   const projectRoot = process.cwd();
+  const ownIcons = options.names.filter(isLocalSvg).map((path) => readLocalSvg(path, projectRoot));
   const saved = readConfig(projectRoot);
   if (saved) rejectOtherSetup(options, saved);
   const base = selectRegistry(options, saved?.registry);
@@ -258,7 +266,14 @@ async function runAdd(options: Options): Promise<void> {
 
   if (base !== defaultRegistry) console.log(`Registry: ${base}`);
   const source = await openRegistry(base, options.allowHttp);
-  const items = await resolveInstallOrder(source, names, `${runner} list`);
+  const { names: listed, renamed } = await resolveNames(
+    source,
+    options.names.filter((name) => !isLocalSvg(name)),
+    `${runner} list`,
+  );
+  const needed = [...listed, ...ownIcons.flatMap((item) => item.registryDependencies)];
+  const items = [...(await resolveInstallOrder(source, needed, `${runner} list`)), ...ownIcons];
+  const names = [...listed, ...ownIcons.map(({ name }) => name)];
   const entries = planInstall(projectRoot, config, mapping, items);
 
   if (!dryRun) {
@@ -282,6 +297,7 @@ async function runAdd(options: Options): Promise<void> {
         : `  Not the right place? Edit ${configFileName}, delete the new files, and run add again.\n`,
     );
   }
+  for (const [from, to] of renamed) console.log(`${from} is called ${to} now.`);
   console.log(
     `${dryRun ? "Dry run: " : ""}Installing ${names.join(", ")} (${items.map((item) => item.name).join(" -> ")})`,
   );
@@ -330,8 +346,8 @@ async function runAdd(options: Options): Promise<void> {
   }
   if (counts.conflict > 0) {
     throw new Error(
-      `\nConflict: ${counts.conflict} existing file(s) differ from the registry and were not overwritten.\n` +
-        `To take the registry version of a file, delete yours and run this again:\n  ${rerun("add", options)}`,
+      `\nConflict: ${counts.conflict} existing file(s) differ from what would be installed and were not overwritten.\n` +
+        `To take the new version of a file, delete yours and run this again:\n  ${rerun("add", options)}`,
     );
   }
   if (dryRun) return;

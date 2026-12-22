@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import dev.kui.components.spinner.KuiSpinner
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
@@ -173,6 +174,7 @@ fun KuiButton(
     ) {
         CompositionLocalProvider(
             LocalKuiButtonContentColor provides contentColor,
+            LocalKuiContentColor provides contentColor,
             LocalKuiButtonTextStyle provides textStyle,
         ) {
             if (loading) {

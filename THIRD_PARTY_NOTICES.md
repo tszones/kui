@@ -7,6 +7,7 @@ The [MIT license](LICENSE) covers the original work in this repository. The mate
 | Material | Where | License |
 | --- | --- | --- |
 | Gradle Wrapper | `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` | Apache License 2.0. The text is in the jar at `META-INF/LICENSE`. |
+| Lucide icons, Copyright (c) 2026 Lucide Icons and Contributors | `tooling/icons/lucide.json`, and the icons made from it: `/r/icon/` on the site and what `kui add icon/<name>` writes | ISC, with portions from Feather under MIT, in [tooling/icons/LICENSE](tooling/icons/LICENSE) |
 
 The names of variants and semantic colors follow the conventions of [shadcn/ui](https://github.com/shadcn-ui/ui) (MIT, Copyright (c) 2023 shadcn). The neutral colors use values from the [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss) palette (MIT, Copyright (c) Tailwind Labs, Inc.).
 

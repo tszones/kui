@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiRadius
 import dev.kui.theme.LocalKuiSpacing
 import dev.kui.theme.destructiveFill
@@ -83,7 +84,10 @@ fun KuiBadge(
             .padding(horizontal = spacing.sm, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalKuiBadgeContentColor provides contentColor) {
+        CompositionLocalProvider(
+            LocalKuiBadgeContentColor provides contentColor,
+            LocalKuiContentColor provides contentColor,
+        ) {
             content()
         }
     }

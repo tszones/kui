@@ -26,9 +26,11 @@ Remote registries are static directories built by `bun run registry:build` and s
 ## Commands
 
 - `kui add <item...> [--source-dir <dir>] [--package <name>] [--registry <url-or-dir>] [--allow-http] [--dry-run]` fetches each item, recursively resolves `registryDependencies` (deduplicated, cycle-checked, dependency first), and copies files into the project. Without `kui.json` it first works out the same values as `init` and writes them along with the files. With `kui.json`, `--source-dir` and `--package` must agree with it.
+- `kui add icon/<name>` adds a single Lucide icon as one Kotlin file, together with `KuiIcon`. An old Lucide name installs the icon that replaced it. A name that does not exist is an error with the closest ones, found by name and by tag.
+- `kui add ./logo.svg` converts an SVG file of the project the same way. The icon is named after the file. See [Your own SVG files](#your-own-svg-files).
 - `kui add <item...> --dry-run` prints what would be written, skipped, or treated as a conflict, including the package mapping, without changing disk.
 - `kui init [--source-dir <dir>] [--package <name>] [--registry <url-or-dir>] [--allow-http]` writes `kui.json` in the current directory and never overwrites an existing file or link. It does not use the network. `--registry` is saved in the file.
-- `kui list [--registry <url-or-dir>] [--allow-http]` prints the items in the registry index.
+- `kui list [--registry <url-or-dir>] [--allow-http]` prints the items in the registry index, and one line for all icons.
 - `kui help`, `--help`, `-h` (also after a command) print usage.
 
 Options go after the command. Unknown commands, options, and extra arguments are errors.
@@ -115,9 +117,15 @@ Existing files are never overwritten:
 - Same content: skipped, and only counted in the output. CRLF and LF line endings count as the same, because Git for Windows checks files out with CRLF by default.
 - Different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
 
+## Your own SVG files
+
+`svg.ts` reads the file and writes a Kotlin file with the same shapes and numbers. It is also what makes the Lucide icons, so both look alike. It understands paths, circles, ellipses, rectangles, lines, polygons, groups, solid colors, opacity, and `style` attributes. Everything it would draw wrong is an error, and nothing is written: gradients, patterns, masks, filters, text, `<style>`, `<use>`, dashed lines, clip paths, and `transform`. For `transform`, run the file through `npx svgo` first.
+
+An icon with colors of its own keeps them with `KuiIcon(..., color = Color.Unspecified)`. Otherwise `KuiIcon` draws it in the content color.
+
 ## Network behavior
 
-- Only `<base>/index.json` and `<base>/<name>.json` for the needed items are requested. No telemetry.
+- Only `<base>/index.json` and `<base>/<name>.json` for the needed items are requested, and `<base>/icon/index.json` when a name is not in the index. No telemetry.
 - `https://` is expected. Plain `http://` is accepted only for this machine (`localhost`, `127.0.0.0/8`, `[::1]`); any other host needs `--allow-http` on each command. URLs with credentials, a query, or a fragment are refused.
 - Redirects are followed up to 5 times and only on the same origin, or from `http` to `https` on the same host.
 - Each request, including its redirects and body, has 10 seconds in total.

@@ -26,6 +26,7 @@ import dev.kui.components.surface.KuiSurface
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiSpacing
 import dev.kui.theme.LocalKuiTypography
 
@@ -79,7 +80,10 @@ fun KuiAlert(
             .fillMaxWidth(),
         border = BorderStroke(1.dp, borderColor),
     ) {
-        CompositionLocalProvider(LocalKuiAlertContentColor provides contentColor) {
+        CompositionLocalProvider(
+            LocalKuiAlertContentColor provides contentColor,
+            LocalKuiContentColor provides contentColor,
+        ) {
             Row(
                 modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.md),
                 horizontalArrangement = Arrangement.spacedBy(spacing.md),

@@ -65,6 +65,7 @@ fun KuiTheme(
         LocalKuiMotion provides motion,
         LocalKuiTypography provides typography,
         LocalKuiControlSizes provides controlSizes,
+        LocalKuiContentColor provides resolvedColors.foreground,
         content = content,
     )
 }

@@ -37,7 +37,13 @@ fun App() {
 
 ## Components
 
-Button, IconButton, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Dialog, Progress, Skeleton, and Spinner.
+Button, IconButton, Icon, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Dialog, Progress, Skeleton, and Spinner.
+
+Icons are added one by one, so an app contains only those it uses. There are more than 2,000, all from [Lucide](https://lucide.dev/icons):
+
+```bash
+npx kui-kt@latest add icon/search icon/chevron-down
+```
 
 ## Status
 

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kui.components.spinner.KuiSpinner
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
@@ -145,7 +146,10 @@ fun KuiIconButton(
             },
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalKuiIconButtonContentColor provides contentColor) {
+        CompositionLocalProvider(
+            LocalKuiIconButtonContentColor provides contentColor,
+            LocalKuiContentColor provides contentColor,
+        ) {
             if (loading) {
                 KuiSpinner(size = spinnerSize, color = contentColor, contentDescription = null)
             } else {
