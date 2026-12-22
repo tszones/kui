@@ -1,0 +1,128 @@
+---
+title: Command
+description: A search field above a list of commands, on a page or in a dialog that a shortcut opens.
+---
+
+<ComponentPreview name="CommandExample" height={420} />
+
+## Installation
+
+<Installation name="command" />
+
+## Usage
+
+<ComponentUsage name="Command" />
+
+What is typed filters the list. A command is shown when its text and `keywords` have every word that was typed, in any order. `matches` replaces this rule.
+
+- It has no border of its own. Put it in a [Surface](/docs/components/surface) or a [Card](/docs/components/card), or in a `KuiCommandDialog`.
+- To pick a value in a form use a [Combobox](/docs/components/combobox). For the actions of one thing use a [Dropdown Menu](/docs/components/dropdown-menu).
+
+## Examples
+
+### In a dialog
+
+`KuiCommandDialog` is a [Dialog](/docs/components/dialog) that the list fills from edge to edge. The search field has the focus and is empty each time it opens. A command does not close the dialog by itself, so set `open` in `onSelect`.
+
+<ComponentPreview name="CommandInDialog" height={420} />
+
+### Open it with a shortcut
+
+Compose sends keys to what has the focus, so a shortcut for the whole app belongs on its window:
+
+```kotlin
+var open by remember { mutableStateOf(false) }
+
+Window(
+    onCloseRequest = ::exitApplication,
+    onPreviewKeyEvent = { event ->
+        val pressed = event.type == KeyEventType.KeyDown &&
+            event.key == Key.K &&
+            (event.isCtrlPressed || event.isMetaPressed)
+        if (pressed) open = !open
+        pressed
+    },
+) {
+    App(commandsOpen = open, onCommandsOpenChange = { open = it })
+}
+```
+
+On Android and iOS put the same code in `Modifier.onPreviewKeyEvent` around the app.
+
+### Search on a server
+
+Pass a `state`, load the commands in a `LaunchedEffect(state.query)`, set `loading` until they are there, and let `matches` return `true`. The page of [Combobox](/docs/components/combobox#search-on-a-server) has an example.
+
+## Keyboard
+
+| Key | Function |
+| --- | --- |
+| Letters | Search. The first match is marked. |
+| Down, Up | Mark the next or previous command. |
+| Page Up, Page Down | Mark the first or last command. |
+| Enter | Run the marked command. |
+| Escape | Closes the dialog. |
+
+The focus stays in the search field. Pinyin and other text that an input method is still working on is not searched for, and the arrow keys and Enter then belong to the input method. See [Combobox](/docs/components/combobox#input-methods) for the details.
+
+## Accessibility
+
+Commands are buttons, read with their shortcut. A command that is reached with the arrow keys, and the text for no results, are live regions, because the focus stays in the search field. `title` is the name of the dialog.
+
+## Platform differences
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+
+## Known limitations
+
+- `shortcut` is only a text. The app has to handle the keys.
+- Matches are in the order in which you declare them. There is no ranking.
+- Not tried with a screen reader yet.
+
+## API Reference
+
+### KuiCommand
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the search field and the list together. |
+| `searchPlaceholder` | `String` | `"Search"` | Shown in the empty search field, and its name for screen readers. |
+| `emptyText` | `String` | `"No results"` | Shown when no command matches. |
+| `loading` | `Boolean` | `false` | Shows a spinner in the search field, and `loadingText` while there is no command. |
+| `loadingText` | `String` | `"Loading"` | Shown instead of `emptyText`. |
+| `autoFocus` | `Boolean` | `true` in a `KuiCommandDialog` | Moves the focus to the search field when it appears. |
+| `matches` | `(text: String, query: String) -> Boolean` | `kuiCommandMatches` | Whether a command is shown. `text` includes the keywords. |
+| `state` | `KuiCommandState` | `remember { KuiCommandState() }` | `query` is what was typed, and `listState` how far the list is scrolled. |
+| `maxHeight` | `Dp` | 320dp | The commands scroll when they are higher than this. |
+| `listPadding` | `PaddingValues` | 4dp | Space between the edge and the commands. |
+| `itemPadding` | `PaddingValues` | 8dp by 6dp | Space in each command around its icon and text. |
+| `content` | `KuiCommandScope.() -> Unit` | Required | The commands. |
+
+### KuiCommandScope.item
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | What the command says. |
+| `onSelect` | `() -> Unit` | Required | Called for Enter, a click, and a tap. |
+| `keywords` | `String` | `""` | Other words that find the command. |
+| `enabled` | `Boolean` | `true` | A disabled command is dimmed and skipped. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the text, usually a `KuiIcon`. |
+| `shortcut` | `String?` | `null` | Keys that do the same, shown at the end. |
+
+`label(text)` adds a heading, and `separator()` a line. Both are only shown while their group has commands.
+
+### KuiCommandDialog
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the dialog is shown. |
+| `onDismissRequest` | `() -> Unit` | Required | Called for Escape, back, and a click outside. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the dialog box. |
+| `title` | `String` | `"Commands"` | Name of the dialog for screen readers. It is not drawn. |
+| `content` | `@Composable () -> Unit` | Required | A `KuiCommand`. |
+
+## Source
+
+<ComponentSource name="command" />

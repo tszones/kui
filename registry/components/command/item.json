@@ -1,0 +1,42 @@
+{
+  "name": "command",
+  "title": "Command",
+  "description": "A search field above a list of commands with groups and shortcuts, on a page or in a dialog.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "action",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "dialog",
+    "menu",
+    "overlay",
+    "option-list"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var command by remember { mutableStateOf(\"\") }",
+    "KuiCommand {",
+    "    label(\"Go to\")",
+    "    item(\"Inbox\", onSelect = { command = \"inbox\" }, shortcut = \"Ctrl+I\")",
+    "    item(\"Settings\", onSelect = { command = \"settings\" }, keywords = \"preferences\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/command/files/KuiCommand.kt",
+      "target": "ui/components/command/KuiCommand.kt",
+      "type": "registry:file"
+    }
+  ]
+}

@@ -85,7 +85,7 @@ fun KuiMenuItem(
         enabled = enabled,
         destructive = destructive,
         leadingIcon = leadingIcon,
-        trailing = shortcut?.let { { Shortcut(it) } },
+        trailing = shortcut?.let { { KuiMenuShortcut(it) } },
         semantics = { role = Role.Button },
     )
 }
@@ -329,8 +329,9 @@ private fun rememberEntry(
     return entry
 }
 
+/** Keys at the end of a row that do the same. */
 @Composable
-private fun Shortcut(text: String) {
+internal fun KuiMenuShortcut(text: String) {
     BasicText(
         text = text,
         // Apart from the text of the item, also in the row that sets the width of the menu.
