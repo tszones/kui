@@ -59,6 +59,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Compose's `Dialog` has more parameters on each platform than in common code; from `commonMain` its scrim stays black at 60% on desktop and iOS, and its 200ms animation cannot be turned off. That is why the layer is a `Popup`.
 - On Android a popup takes its direction and density from the system. The layer passes on those of the page, so an app that sets its own language or text size gets the same in a dialog.
 - `KuiAlertDialog` is one function and not a set of parts, so that there is always a cancel button, it is always first, and it has focus.
+- `KuiDrawer` has one position, in pixels, that dragging, settling, and closing all change. A list inside passes on what it does not use through nested scroll, but only while a finger is down: Compose reports the mouse wheel as user input, too, and a list that is still coasting must not pull the drawer along.
 - On Android a popup takes back before the software keyboard does, and Compose asks for the lowest 200dp of each screen edge to be kept free of the back gesture. The layer therefore closes the keyboard first, and treats an edge swipe that arrives as touch input as back.
 - `components/overlay` is the shared base of what floats next to a control. It is a registry item of the type `registry:lib`, like `modal`. See [Floating components](#floating-components).
 - `KuiInput` is at least as high as a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.

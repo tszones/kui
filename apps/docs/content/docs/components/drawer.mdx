@@ -1,0 +1,112 @@
+---
+title: Drawer
+description: A panel at the bottom of the window that follows the finger.
+---
+
+<ComponentPreview name="DrawerExample" height={420} />
+
+## Installation
+
+<Installation name="drawer" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.drawer.KuiDrawer
+import com.example.app.ui.components.drawer.KuiDrawerContent
+import com.example.app.ui.components.drawer.KuiDrawerDescription
+import com.example.app.ui.components.drawer.KuiDrawerFooter
+import com.example.app.ui.components.drawer.KuiDrawerHeader
+import com.example.app.ui.components.drawer.KuiDrawerTitle
+import com.example.app.ui.components.drawer.rememberKuiDrawerState
+```
+
+You own `open`. Pulling the drawer down, Escape, the back action, and a click on the scrim call `onDismissRequest`. If you do not set `open` to `false` there, the drawer returns to where it was.
+
+- Keep `KuiDrawer` in the composition and pass `open = false`. Inside `if (open)` it disappears without its animation.
+- The content is still visible while the drawer slides out. Clear the data it shows when you open it the next time, not when you close it.
+- In a `Row` or `Column` with spacing, put it in a `Box` together with its button.
+
+Where the drawer goes when it is let go depends on its position and speed. A flick is enough from anywhere. A finger on a moving drawer stops it.
+
+## Examples
+
+### Several heights
+
+`rememberKuiDrawerState(0.5f, 0.9f)` lists the heights as parts of the window. The drawer opens at the lowest one. `state.height` is the current one, and `state.moveTo(0.9f)` goes to another.
+
+A list inside takes the drawer up first and then scrolls. When it is back at its start, pulling further moves the drawer. For a `LazyColumn`, pass `scrollable = false` to `KuiDrawerContent`.
+
+<ComponentPreview name="DrawerHeights" height={480} />
+
+### With a form
+
+The drawer stays above the software keyboard.
+
+<ComponentPreview name="DrawerForm" height={480} />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab, Shift+Tab | Move through the controls of the drawer and start over at the end. The page behind is out of reach. |
+| Escape | Calls `onDismissRequest`, also from a text field. |
+| Up, Down | On the handle of a drawer with several heights: go to the next one. |
+| Enter, Space | On the handle: go up, and from the top back to the lowest height. |
+
+A mouse can drag the drawer like a finger. The wheel only scrolls what is inside.
+
+## Accessibility
+
+The drawer has Compose's `dialog` semantics, and `KuiDrawerTitle` and `KuiDrawerDescription` are its name. It has the dismiss action, so nobody has to drag. With several heights the handle is a button called `handleDescription`, and its state is the height in percent; pass a translation.
+
+## Appearance
+
+A drawer is as wide as the window, up to 640dp. It leaves at least 24dp of the page visible below the status bar. Opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`; after a flick it goes on at the speed of the finger. With both at 0 there is no animation.
+
+## API Reference
+
+### KuiDrawer
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the drawer is shown. |
+| `onDismissRequest` | `() -> Unit` | Required | Called when the drawer is pulled down, on Escape, back, and a click on the scrim. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the panel. `Modifier.width` replaces the default width. |
+| `state` | `KuiDrawerState` | `rememberKuiDrawerState()` | The heights it rests at. By default it is as high as its content. |
+| `dismissOnBackPress` | `Boolean` | `true` | Whether Escape and back call `onDismissRequest`. |
+| `dismissOnClickOutside` | `Boolean` | `true` | Whether a click on the scrim calls `onDismissRequest`. |
+| `dismissOnDrag` | `Boolean` | `true` | Whether pulling it down calls `onDismissRequest`. With `false` it gives way only a little. |
+| `handleDescription` | `String` | `"Resize"` | What screen readers call the handle of a drawer with several heights. |
+| `content` | `@Composable () -> Unit` | Required | Header, content, and footer, stacked. |
+
+### KuiDrawerState
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `rememberKuiDrawerState(vararg heights)` | `KuiDrawerState` | Parts of the window height, above 0 and up to 1. None means as high as the content. |
+| `heights` | `List<Float>` | The heights from low to high. |
+| `height` | `Float?` | The one it rests at or is moving to. `null` without heights. |
+| `moveTo(height)` | `Unit` | Moves an open drawer to the closest of its heights. |
+
+### KuiDrawerTitle, KuiDrawerDescription
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The heading, or the text under it. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `cardForeground`, `mutedForeground` | Text color. |
+
+### KuiDrawerHeader, KuiDrawerContent, KuiDrawerFooter
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the part. |
+| `scrollable` | `Boolean` | `true` | Only for the content. `false` when it scrolls by itself. |
+| `content` | `@Composable () -> Unit` | Required | The content stacks its children 16dp apart. The footer is a row aligned to the end; actions that do not fit continue on the next line. |
+
+Call all three directly in `KuiDrawer`. Wrapped in another layout, the content cannot leave room for the footer.
+
+## Source
+
+<ComponentSource name="drawer" />
