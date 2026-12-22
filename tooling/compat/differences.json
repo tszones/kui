@@ -24,5 +24,10 @@
     "test": "KuiContextMenuTest.aTextFieldKeepsItsOwnMenu",
     "before": "1.13.0",
     "why": "Only the test: before it shows its own menu, a text field looks at the clipboard, and Compose 1.10 throws there on a computer without a screen, as in CI."
+  },
+  {
+    "test": "KuiTabsTest.aLabelThatIsWiderThanTheBarEndsInAnEllipsis",
+    "before": "1.13.0",
+    "why": "Only the test: on desktop, TextLayoutResult.isLineEllipsized is always false before 1.13."
   }
 ]

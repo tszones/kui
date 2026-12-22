@@ -79,6 +79,8 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiTabBar` stays behind the software keyboard. Above it, the bar would take space from the text and put tabs next to the keys.
 - `KuiSidebar` animates its width in the layout phase. Labels are laid out at the open width the whole time and fade, so their lines do not break differently while the width changes.
 - On the desktop, Compose moves focus with Tab only. `KuiSidebar` and `KuiTabBar` handle the arrow keys and leave Tab alone.
+- `components/rovingfocus` is for groups that are one stop for Tab, like `KuiTabs`. All controls but one refuse the focus (`canFocus`), and an arrow key makes another one the stop before it asks for the focus. The order is the one of the layout nodes, so there is no list to keep. In a scroll container the group goes inside, because the container takes Page Up and Page Down.
+- The mark of `KuiTabs` is drawn, not laid out: it reads where the selected tab is, and slides there from where it was drawn last. The first selected tab is scrolled into view while the bar is measured, because an effect would do it one frame later.
 
 ### Floating components
 

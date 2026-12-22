@@ -1,0 +1,125 @@
+---
+title: Tabs
+description: Several views in the same place, one at a time.
+---
+
+<ComponentPreview name="TabsExample" height={320} />
+
+## Installation
+
+<Installation name="tabs" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.tabs.KuiTab
+import com.example.app.ui.components.tabs.KuiTabContent
+import com.example.app.ui.components.tabs.KuiTabs
+```
+
+```kotlin
+var tab by remember { mutableStateOf(Section.Account) }
+
+KuiTabs {
+    KuiTab(tab == Section.Account, onClick = { tab = Section.Account }, label = "Account")
+    KuiTab(tab == Section.Password, onClick = { tab = Section.Password }, label = "Password")
+}
+KuiTabContent(tab) { shown ->
+    when (shown) {
+        Section.Account -> AccountForm()
+        Section.Password -> PasswordForm()
+    }
+}
+```
+
+You own the selected tab. The bar is as wide as its tabs; with `Modifier.fillMaxWidth()` they share the width.
+
+For the main pages of a phone app, use a [Tab Bar](/docs/components/tab-bar). To pick a value rather than a view, use a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select).
+
+The examples on this page also use [Card](/docs/components/card), [Input](/docs/components/input), [Icon](/docs/components/icon), and [Badge](/docs/components/badge).
+
+## Examples
+
+### Line
+
+<ComponentPreview name="TabsLine" />
+
+### Icons and counts
+
+<ComponentPreview name="TabsWithIcons" />
+
+### Many tabs
+
+Tabs that do not fit scroll sideways. The selected one is scrolled into view, with a part of the next one, so that a mouse without a sideways wheel gets there by clicking.
+
+<ComponentPreview name="TabsScrolling" />
+
+### With a pager
+
+`position` moves the mark with the finger. It counts in tabs: `1.5f` is halfway between the second and the third.
+
+<ComponentPreview name="TabsPager" />
+
+### Keep what was typed
+
+`KuiTabContent` composes only the selected view, and each visit starts again. With `keepState = true`, everything in a `rememberSaveable` comes back: scroll positions, the text of a `rememberTextFieldState()`, open sections. What is only in a `remember` does not.
+
+<ComponentPreview name="TabsKeepState" />
+
+You can also leave `KuiTabContent` out and use `when`. Keep the state above it if it has to outlive the view in every detail.
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab | Moves to the selected tab, and from there out of the bar. |
+| Left, Right | Selects the previous or next tab. Goes round at the ends. |
+| Home, Page Up | Selects the first tab. |
+| End, Page Down | Selects the last tab. |
+| Enter, Space | Selects the focused tab. |
+
+In right-to-left layouts the left and right arrows are swapped. Disabled tabs are skipped. With `activateOnFocus = false` the arrows, Home, and End only move the focus, and Enter or Space selects. Use that when a view takes time to load.
+
+These are the keys of [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs#keyboard-interactions), with two differences. In Radix, Tab goes from the bar to the view itself; here it goes to the first control in the view, because Compose scrolls and reads a view without focus. Vertical tabs are not supported: use a [Sidebar](/docs/components/sidebar).
+
+## API Reference
+
+### KuiTabs
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the bar. |
+| `variant` | `KuiTabsVariant` | `Default` | `Default` is a bar with a field behind the selected tab, `Line` a line under it. |
+| `activateOnFocus` | `Boolean` | `true` | Whether the arrow keys select a tab at once. |
+| `position` | `(() -> Float)?` | `null` | Where the mark is, counted in tabs. Without it, the mark slides to the selected tab. |
+| `scrollState` | `ScrollState` | `rememberScrollState()` | How far the tabs are scrolled. |
+| `content` | `@Composable () -> Unit` | Required | One `KuiTab` for each view. |
+
+### KuiTab
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Boolean` | Required | Whether this view is shown. |
+| `onClick` | `() -> Unit` | Required | Called on click, Enter, or Space, also when the tab is selected, and when an arrow key selects it. |
+| `label` | `String` | Required | One or two words. Stays on one line, and ends in an ellipsis when it is wider than the bar. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the tab. |
+| `enabled` | `Boolean` | `true` | Dims the tab and ignores input when false. |
+| `badge` | `(@Composable () -> Unit)?` | `null` | Shown after the label. |
+| `icon` | `(@Composable () -> Unit)?` | `null` | Shown before the label. |
+
+### KuiTabContent
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `T` | Required | The selected tab. With `keepState` on Android, something that fits in a `Bundle`, such as an enum or a string. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the view. |
+| `keepState` | `Boolean` | `false` | Whether a view comes back as it was left. |
+| `content` | `@Composable (T) -> Unit` | Required | Shows the tab it is given. |
+
+## Platforms
+
+A tab is 36dp high, and 40dp with `KuiControlSizes.Touch`. On Android and iOS the bar scrolls with a finger. On the desktop it scrolls with a trackpad, or with the wheel while Shift is held.
+
+## Source
+
+<ComponentSource name="tabs" />
