@@ -16,14 +16,14 @@ import com.example.app.ui.components.pagination.KuiPagination
 ```
 
 ```kotlin
-var page by remember { mutableIntStateOf(1) }
+var page by remember { mutableIntStateOf(0) }
 
 KuiPagination(page = page, pageCount = 20, onPageChange = { page = it })
 ```
 
-Pages are counted from 1. The first, the last, and the pages around the current one are shown. There are always as many places, so the buttons do not move while you click through.
+Like an index, `page` starts at 0; people see it as page 1. The first, the last, and the pages around the current one are shown. There are always as many places, so the buttons do not move while you click through.
 
-A list on a phone usually loads more while it scrolls. Use pages when people need to come back to a place, or want to go to the end.
+A list on a phone usually loads more while it scrolls. Use pages when people need to come back to a place, or want to go to the end. A [Data Table](/docs/components/data-table) has smaller buttons of its own, `KuiDataTablePagination`.
 
 ## Examples
 
@@ -70,15 +70,15 @@ A number is read as "Page 3, button", and the current one is selected. In a narr
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `page` | `Int` | Required | The current page, starting at 1. One that does not exist counts as the nearest one. |
+| `page` | `Int` | Required | The current page. The first one is 0. One that does not exist counts as the nearest one. |
 | `pageCount` | `Int` | Required | How many pages there are. |
 | `onPageChange` | `(Int) -> Unit` | Required | Called with the page to go to, never with the current one. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the row. |
 | `siblings` | `Int` | `1` | How many pages to show on each side of the current one. |
 | `previousLabel` | `String` | `"Previous"` | Name of the button that goes back. |
 | `nextLabel` | `String` | `"Next"` | Name of the button that goes forward. |
-| `pageDescription` | `(Int) -> String` | `"Page 3"` | What screen readers say for a number. |
-| `summary` | `(Int, Int) -> String` | `"Page 3 of 20"` | What replaces the numbers in a narrow space. |
+| `pageDescription` | `(Int) -> String` | `"Page 3"` | What screen readers say for a number. Gets the number on the button. |
+| `summary` | `(Int, Int) -> String` | `"Page 3 of 20"` | What replaces the numbers in a narrow space. Gets the number of the page and of all pages. |
 
 ## Source
 

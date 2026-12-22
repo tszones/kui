@@ -64,6 +64,10 @@ class KuiPaginationTest {
         }
     }
 
+    /** With the numbers that people see. */
+    @Composable
+    private fun Pages(number: Int, count: Int, onChange: (Int) -> Unit) = KuiPagination(number - 1, count, { onChange(it + 1) })
+
     private fun ComposeUiTest.isPlaced(description: String) =
         onNodeWithContentDescription(description).fetchSemanticsNode().layoutInfo.isPlaced
 
@@ -101,7 +105,7 @@ class KuiPaginationTest {
     fun clicksGoToAPageBackAndForward() = runComposeUiTest {
         var page by mutableIntStateOf(1)
         val calls = mutableListOf<Int>()
-        setPage { KuiPagination(page, 20, { page = it; calls += it }) }
+        setPage { Pages(page, 20, { page = it; calls += it }) }
         onNodeWithContentDescription("Previous").assertIsNotEnabled().performClick()
         onNodeWithContentDescription("Page 1").assertIsSelected().performClick()
         assertEquals(emptyList(), calls)
@@ -118,7 +122,7 @@ class KuiPaginationTest {
     @Test
     fun theButtonsStayWhereTheyAre() = runComposeUiTest {
         var page by mutableIntStateOf(1)
-        setPage { KuiPagination(page, 120, { page = it }) }
+        setPage { Pages(page, 120, { page = it }) }
         val next = bounds("Next")
         val last = bounds("Page 120")
         repeat(119) {
@@ -135,7 +139,7 @@ class KuiPaginationTest {
     @Test
     fun focusStaysOnThePageAndOnTheButtonThatWasPressed() = runComposeUiTest {
         var page by mutableIntStateOf(1)
-        setPage { KuiPagination(page, 20, { page = it }) }
+        setPage { Pages(page, 20, { page = it }) }
         onNodeWithContentDescription("Page 5").focusFromKeyboard()
         press(Key.Enter)
         waitForIdle()
@@ -157,7 +161,7 @@ class KuiPaginationTest {
 
     @Test
     fun tabSkipsAButtonThatLeadsNowhere() = runComposeUiTest {
-        setPage { KuiPagination(1, 3, {}) }
+        setPage { Pages(1, 3, {}) }
         onNodeWithContentDescription("Page 1").focusFromKeyboard()
         press(Key.Tab)
         onNodeWithContentDescription("Page 2").assertIsFocused()
@@ -173,7 +177,7 @@ class KuiPaginationTest {
         setContent {
             TestWindow {
                 KuiTheme(KuiAppearance.Light, motion = KuiMotion(0, 0)) {
-                    Box(Modifier.requiredWidth(width).testTag("space")) { KuiPagination(page, 20, { page = it }) }
+                    Box(Modifier.requiredWidth(width).testTag("space")) { Pages(page, 20, { page = it }) }
                 }
             }
         }
@@ -200,7 +204,7 @@ class KuiPaginationTest {
     @Test
     fun largeTextOnASmallPhoneFits() {
         for (direction in LayoutDirection.entries) runComposeUiTest {
-            setPage(width = 288.dp, fontScale = 2f, direction = direction) { KuiPagination(3, 20, {}) }
+            setPage(width = 288.dp, fontScale = 2f, direction = direction) { Pages(3, 20, {}) }
             val (first, last) = if (direction == LayoutDirection.Ltr) "Previous" to "Next" else "Next" to "Previous"
             val text = onNodeWithText("Page 3 of 20").getUnclippedBoundsInRoot()
             assertTrue(text.left >= bounds(first).right && text.right <= bounds(last).left, "$direction $text")
@@ -209,10 +213,24 @@ class KuiPaginationTest {
 
     @Test
     fun buttonsAreLargeEnoughForAFinger() = runComposeUiTest {
-        setPage(sizes = KuiControlSizes.Touch) { KuiPagination(3, 20, {}) }
+        setPage(sizes = KuiControlSizes.Touch) { Pages(3, 20, {}) }
         for (name in listOf("Previous", "Page 1", "Next")) {
             assertTrue(bounds(name).width >= 40.dp && bounds(name).height >= 40.dp, name)
         }
+    }
+
+    @Test
+    fun theCallerCountsFromZero() = runComposeUiTest {
+        var page by mutableIntStateOf(0)
+        setPage { KuiPagination(page, 20, { page = it }) }
+        onNodeWithContentDescription("Page 1").assertIsSelected()
+        onNodeWithContentDescription("Next").performClick()
+        assertEquals(1, page)
+        onNodeWithContentDescription("Page 20").performClick()
+        assertEquals(19, page)
+        onNodeWithContentDescription("Page 20").assertIsSelected()
+        onNodeWithContentDescription("Previous").performClick()
+        assertEquals(18, page)
     }
 
     @Test
@@ -223,7 +241,10 @@ class KuiPaginationTest {
         onNodeWithContentDescription("Page 3").assertIsSelected()
         onNodeWithContentDescription("Next").assertIsNotEnabled()
         onNodeWithContentDescription("Previous").performClick()
-        assertEquals(2, page)
+        assertEquals(1, page)
+        page = -4
+        waitForIdle()
+        onNodeWithContentDescription("Page 1").assertIsSelected()
         count = 0
         waitForIdle()
         onNodeWithContentDescription("Next").assertIsNotEnabled()

@@ -21,7 +21,7 @@
   ],
   "example": [
     "import androidx.compose.runtime.*",
-    "var pageNumber by remember { mutableStateOf(1) }",
+    "var pageNumber by remember { mutableStateOf(0) }",
     "KuiPagination(page = pageNumber, pageCount = 20, onPageChange = { pageNumber = it })"
   ],
   "files": [

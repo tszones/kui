@@ -62,6 +62,8 @@ import dev.kui.theme.kuiFocusRing
  * Goes through a list that is split into pages.
  *
  * ```
+ * var page by remember { mutableStateOf(0) }
+ *
  * KuiPagination(page = page, pageCount = 20, onPageChange = { page = it })
  * ```
  *
@@ -71,15 +73,15 @@ import dev.kui.theme.kuiFocusRing
  *
  * Every button is a stop for the Tab key.
  *
- * @param page the current page, starting at 1. A page that does not exist counts as the nearest one.
+ * @param page the current page. The first one is 0. A page that does not exist counts as the nearest one.
  * @param pageCount how many pages there are.
  * @param onPageChange called with the page to go to. It is never the current one.
  * @param modifier applied to the row.
  * @param siblings how many pages to show on each side of the current one.
  * @param previousLabel name of the button that goes back.
  * @param nextLabel name of the button that goes forward.
- * @param pageDescription what accessibility services say for a page number.
- * @param summary what replaces the numbers in a narrow space.
+ * @param pageDescription what accessibility services say for a page number. It gets the number on the button.
+ * @param summary what replaces the numbers in a narrow space. It gets the number of the page and of all pages.
  */
 @Composable
 fun KuiPagination(
@@ -94,20 +96,22 @@ fun KuiPagination(
     summary: (page: Int, pageCount: Int) -> String = { current, count -> "Page $current of $count" },
 ) {
     val count = maxOf(1, pageCount)
-    val current = page.coerceIn(1, count)
+    // From here on, pages have the numbers that people see.
+    val current = page.coerceIn(0, count - 1) + 1
+    val goTo = { number: Int -> onPageChange(number - 1) }
     val spacing = LocalKuiSpacing.current
     val colors = LocalKuiColors.current
 
     Layout(
         contents = listOf(
-            { StepButton(previousLabel, forward = false, enabled = current > 1) { onPageChange(current - 1) } },
-            { StepButton(nextLabel, forward = true, enabled = current < count) { onPageChange(current + 1) } },
+            { StepButton(previousLabel, forward = false, enabled = current > 1) { goTo(current - 1) } },
+            { StepButton(nextLabel, forward = true, enabled = current < count) { goTo(current + 1) } },
             {
                 pagesToShow(current, count, siblings).forEach { shown ->
                     // Focus stays on a page that moves to another place.
                     key(shown) {
                         if (shown > 0) {
-                            PageButton(shown, shown == current, pageDescription(shown)) { if (shown != current) onPageChange(shown) }
+                            PageButton(shown, shown == current, pageDescription(shown)) { if (shown != current) goTo(shown) }
                         } else {
                             Ellipsis()
                         }

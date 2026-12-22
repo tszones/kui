@@ -13,21 +13,21 @@ import dev.kui.components.pagination.KuiPagination
 
 @Composable
 fun PaginationExample() {
-    var page by remember { mutableIntStateOf(3) }
+    var page by remember { mutableIntStateOf(2) }
 
     KuiPagination(page = page, pageCount = 20, onPageChange = { page = it }, modifier = Modifier.fillMaxWidth())
 }
 
 @Composable
 fun PaginationNarrow() {
-    var page by remember { mutableIntStateOf(3) }
+    var page by remember { mutableIntStateOf(2) }
 
     KuiPagination(page = page, pageCount = 20, onPageChange = { page = it }, modifier = Modifier.widthIn(max = 320.dp))
 }
 
 @Composable
 fun PaginationFewPages() {
-    var page by remember { mutableIntStateOf(1) }
+    var page by remember { mutableIntStateOf(0) }
 
     KuiPagination(page = page, pageCount = 3, onPageChange = { page = it })
 }
