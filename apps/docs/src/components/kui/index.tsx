@@ -12,6 +12,7 @@ export type ButtonVariant = ActionVariant | "link";
 export type ButtonSize = "small" | "medium" | "large" | "icon";
 export type IconButtonSize = "small" | "medium" | "large";
 export type BadgeVariant = "default" | "secondary" | "outline" | "destructive";
+export type AlertVariant = "default" | "destructive";
 export type TextVariant = "display" | "heading" | "title" | "body" | "label" | "caption";
 
 const action =
@@ -40,11 +41,22 @@ const iconButtonSizes: Record<IconButtonSize, string> = {
   large: "size-10",
 };
 
-function Spinner({ size }: { size: number }) {
+/** Without a `label` it is decorative, like `contentDescription = null` in Kotlin. The stroke is 2px at every size. */
+export function KuiSpinner({ size = 16, label, className }: { size?: number; label?: string; className?: string }) {
+  const center = size / 2;
+  const radius = center - 1;
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true" className="animate-spin [animation-duration:800ms]">
-      <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
-      <path d="M8 1a7 7 0 0 1 7 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      role={label ? "progressbar" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      className={cn("shrink-0 animate-spin text-foreground [animation-duration:800ms]", className)}
+    >
+      <circle cx={center} cy={center} r={radius} fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="2" />
+      <path d={`M${center} 1a${radius} ${radius} 0 0 1 ${radius} ${radius}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
@@ -72,7 +84,7 @@ export function KuiButton({ variant = "default", size = "medium", loading, disab
         className,
       )}
     >
-      {loading ? <Spinner size={size === "icon" ? 16 : 14} /> : null}
+      {loading ? <KuiSpinner size={size === "icon" ? 16 : 14} className="text-current" /> : null}
       {loading && size === "icon" ? null : children}
     </button>
   );
@@ -95,7 +107,7 @@ export function KuiIconButton({ label, variant = "default", size = "medium", loa
       disabled={disabled || loading}
       className={cn(action, actionVariants[variant], iconButtonSizes[size], "[&_svg]:size-4", className)}
     >
-      {loading ? <Spinner size={size === "small" ? 14 : size === "medium" ? 16 : 18} /> : children}
+      {loading ? <KuiSpinner size={size === "small" ? 14 : size === "medium" ? 16 : 18} className="text-current" /> : children}
     </button>
   );
 }
@@ -296,4 +308,51 @@ export function KuiToggleRow({ label, disabled, className, children }: { label: 
       {label}
     </KuiLabel>
   );
+}
+
+/** `progress` runs from 0 to 1. The full-width bar slides in under the clip, so its end is always round. */
+export function KuiProgress({ progress, label, className }: { progress: number; label: string; className?: string }) {
+  const value = Math.min(1, Math.max(0, progress || 0));
+  return (
+    <div
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={Math.round(value * 100)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-primary/20", className)}
+    >
+      <div
+        className="size-full rounded-full bg-primary transition-transform duration-(--kui-base) ease-[cubic-bezier(0.4,0,0.2,1)]"
+        style={{ transform: `translateX(${(value - 1) * 100}%)` }}
+      />
+    </div>
+  );
+}
+
+/** `animate-pulse` is the Kotlin animation: to 50% and back in 2s with the same easing. */
+export function KuiSkeleton({ className }: { className?: string }) {
+  return <div className={cn("animate-pulse rounded-kui-md bg-input", className)} />;
+}
+
+/** The Kotlin border is drawn over the 16 by 12dp padding; here it takes 1px of it. */
+export function KuiAlert({ variant = "default", icon, className, children }: { variant?: AlertVariant; icon?: ReactNode; className?: string; children: ReactNode }) {
+  const destructive = variant === "destructive";
+  return (
+    <KuiSurface
+      role="status"
+      className={cn("flex w-full gap-3 px-[15px] py-[11px] [--alert:var(--card-foreground)]", destructive && "border-destructive [--alert:var(--destructive)]", className)}
+    >
+      {icon ? <span className="flex h-5 shrink-0 items-center text-(--alert) [&_svg]:size-4">{icon}</span> : null}
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">{children}</div>
+    </KuiSurface>
+  );
+}
+
+export function KuiAlertTitle({ children }: { children: ReactNode }) {
+  return <KuiText variant="label" className="text-(--alert)">{children}</KuiText>;
+}
+
+export function KuiAlertDescription({ children }: { children: ReactNode }) {
+  return <KuiText muted>{children}</KuiText>;
 }

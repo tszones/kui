@@ -22,10 +22,14 @@ core/ui  →  registry  →  kui add  →  the user's project
 
 - Without `colors`, `Light` uses `neutralLightColors()`, `Dark` uses `neutralDarkColors()`, and `System` follows `isSystemInDarkTheme()`. With `colors`, that palette is used as it is.
 - Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
+- `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
+- `KuiMotion` with both durations at 0 turns animation off, including the spinner and the skeleton.
 
 ## Components
 
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
+- `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
+- `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
 - `KuiInput` is at least 36dp high, like a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.

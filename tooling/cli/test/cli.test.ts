@@ -133,7 +133,7 @@ describe("kui add", () => {
     const result = run(["add", "button"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("Installing button (theme -> button)");
+    expect(result.stdout).toContain("Installing button (theme -> spinner -> button)");
     expect(result.stdout.indexOf("ui/theme/KuiColors.kt")).toBeLessThan(
       result.stdout.indexOf("ui/components/button/KuiButton.kt"),
     );
@@ -179,7 +179,7 @@ describe("kui add", () => {
     const result = run(["add", "button"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0 written, 9 identical, 0 conflict(s)");
+    expect(result.stdout).toContain("0 written, 10 identical, 0 conflict(s)");
   });
 
   test("does not overwrite a modified file and reports the conflict", () => {
@@ -247,14 +247,14 @@ describe("kui add new component items", () => {
   test("installs icon-button, badge and separator with theme", () => {
     run(["init"]);
 
-    for (const [name, files] of [
-      ["icon-button", iconButtonFiles],
-      ["badge", badgeFiles],
-      ["separator", separatorFiles],
+    for (const [name, chain, files] of [
+      ["icon-button", "theme -> spinner -> icon-button", iconButtonFiles],
+      ["badge", "theme -> badge", badgeFiles],
+      ["separator", "theme -> separator", separatorFiles],
     ] as const) {
       const result = run(["add", name]);
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toContain(`Installing ${name} (theme -> ${name})`);
+      expect(result.stdout).toContain(`Installing ${name} (${chain})`);
       for (const file of [...themeFiles, ...files]) {
         expect(existsSync(join(workdir, file))).toBe(true);
       }

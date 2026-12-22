@@ -1,0 +1,142 @@
+---
+title: Alert
+description: A message in the page, next to what it is about.
+---
+
+<ComponentPreview name="alert">
+```kotlin
+KuiAlert(icon = { AlertIcon(InfoIcon) }) {
+    KuiAlertTitle("Scheduled maintenance")
+    KuiAlertDescription("Projects are read-only on Sunday from 02:00 to 03:00.")
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="alert" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.alert.KuiAlert
+import com.example.app.ui.components.alert.KuiAlertDescription
+import com.example.app.ui.components.alert.KuiAlertTitle
+import com.example.app.ui.components.alert.KuiAlertVariant
+import com.example.app.ui.components.alert.LocalKuiAlertContentColor
+```
+
+Bring any icon set. This helper draws an `ImageVector` in the color of the variant, and the examples on this page use it:
+
+```kotlin
+@Composable
+fun AlertIcon(icon: ImageVector) {
+    Image(
+        imageVector = icon,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+        colorFilter = ColorFilter.tint(LocalKuiAlertContentColor.current),
+    )
+}
+```
+
+The alert fills the available width. The icon is centered on the first line of the title.
+
+## Examples
+
+### Variants
+
+<ComponentPreview name="alert-variants">
+```kotlin
+KuiAlert(icon = { AlertIcon(InfoIcon) }) {
+    KuiAlertTitle("Your export is ready")
+    KuiAlertDescription("The link works for 24 hours.")
+}
+KuiAlert(
+    variant = KuiAlertVariant.Destructive,
+    icon = { AlertIcon(ErrorIcon) },
+) {
+    KuiAlertTitle("Payment failed")
+    KuiAlertDescription("Your card was declined. Update it before March 1 to keep the Team plan.")
+}
+```
+</ComponentPreview>
+
+### Title only
+
+<ComponentPreview name="alert-title-only">
+```kotlin
+KuiAlert(variant = KuiAlertVariant.Destructive) {
+    KuiAlertTitle("Connection lost")
+}
+```
+</ComponentPreview>
+
+### With an action
+
+<ComponentPreview name="alert-action">
+```kotlin
+KuiAlert(icon = { AlertIcon(InfoIcon) }) {
+    KuiAlertTitle("Version 2.4 is available")
+    KuiAlertDescription("Restart the app to update.")
+    KuiButton(
+        onClick = { restart() },
+        modifier = Modifier.padding(top = 8.dp),
+        variant = KuiButtonVariant.Outline,
+        size = KuiButtonSize.Small,
+    ) {
+        KuiButtonText("Restart")
+    }
+}
+```
+</ComponentPreview>
+
+This example also uses [Button](/docs/components/button).
+
+## Accessibility
+
+Title and description are read as one item. A button inside keeps its own focus.
+
+Compose has no alert role. `KuiAlert` is a live region with `LiveRegionMode.Polite`: when it appears or its text changes, a screen reader announces it after it finishes speaking. This matches `role="status"` on the web. For a message that has to interrupt, such as a session about to end, make it assertive, like `role="alert"`:
+
+```kotlin
+KuiAlert(
+    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+    variant = KuiAlertVariant.Destructive,
+) {
+    KuiAlertTitle("You will be signed out in one minute")
+}
+```
+
+Color is not announced, so say in the title that something failed.
+
+## API Reference
+
+### KuiAlert
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the outer container. |
+| `variant` | `KuiAlertVariant` | `KuiAlertVariant.Default` | `Default` or `Destructive`. |
+| `icon` | `(@Composable () -> Unit)?` | `null` | A 16dp icon before the title. |
+| `content` | `@Composable () -> Unit` | Required | Title, description, and any actions, stacked. |
+
+### KuiAlertTitle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The heading. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiAlertContentColor.current` | Text color. Follows the variant. |
+
+### KuiAlertDescription
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | Supporting text under the title. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.mutedForeground` | Text color. |
+
+## Source
+
+<ComponentSource name="alert" />
