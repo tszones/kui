@@ -1,0 +1,159 @@
+---
+title: Popover
+description: A card that opens next to a control, for example with a small form.
+---
+
+<ComponentPreview name="PopoverExample" height={400} />
+
+## Installation
+
+<Installation name="popover" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.overlay.kuiOpens
+import com.example.app.ui.components.popover.KuiPopover
+import com.example.app.ui.components.popover.KuiPopoverContent
+import com.example.app.ui.components.popover.KuiPopoverDescription
+import com.example.app.ui.components.popover.KuiPopoverHeader
+import com.example.app.ui.components.popover.KuiPopoverTitle
+```
+
+`KuiPopover` holds the control and a `KuiPopoverContent`. You own `open`: the control sets it to `true`, and Escape, back, and a press outside call `onOpenChange(false)`.
+
+- Keep `KuiPopoverContent` in the composition. Inside `if (open)` it disappears without its animation.
+- `Modifier.kuiOpens(open) { open = it }` on the control tells screen readers that it opens something, and whether it is open.
+- For a question that has to be answered first, use a [Dialog](/docs/components/dialog).
+
+The examples on this page also use [Button](/docs/components/button), [Input](/docs/components/input), and [Label](/docs/components/label).
+
+## Examples
+
+### Sides
+
+`side` is where the card opens if there is room. Otherwise it opens on the opposite side. If there is no room to the left and right either, as on a phone, it opens below or above. `Start` and `End` follow the reading direction.
+
+<ComponentPreview name="PopoverSides" height={280} />
+
+### Lined up with an edge
+
+`align` lines the card up with the start, the middle, or the end of the control. It gives way at the edge of the window.
+
+<ComponentPreview name="PopoverAlign" height={240} />
+
+### Start in a field
+
+Focus starts on the card, which keeps the keyboard of a phone closed. To start in the first field, ask for it:
+
+```kotlin
+KuiPopoverContent {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    KuiInput(name, { name = it }, Modifier.focusRequester(focus))
+}
+```
+
+### A list that scrolls
+
+The content scrolls when it is taller than the room there is. For a `LazyColumn`, pass `scrollState = null`, because one list cannot scroll inside another.
+
+```kotlin
+KuiPopoverContent(scrollState = null) {
+    LazyColumn(Modifier.heightIn(max = 240.dp)) {
+        items(members) { KuiText(it.name) }
+    }
+}
+```
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Enter, Space | Open the popover, when the control is a button. |
+| Tab, Shift+Tab | Move through the controls of the card and start over at the end. The page behind is out of reach. |
+| Escape | Calls `onOpenChange(false)`, also from a text field. |
+
+These are the keys of [Radix Popover](https://www.radix-ui.com/primitives/docs/components/popover#keyboard-interactions) with `modal` on. Without it, Radix leaves the page usable while the card is open. A Compose popup that takes keys takes all of them, so here the page always waits.
+
+Closing returns focus to the control that had it before. On a touch screen a tap does not focus a button, so there is nothing to return to.
+
+## Pointer
+
+A press of the mouse outside of the card closes it, also a press on the control. A finger closes it when it is lifted without having moved. Neither reaches what is below, so the first click on another button only closes the card.
+
+## Accessibility
+
+The card has Compose's `dialog` semantics. `KuiPopoverTitle` sets its pane title, and title and description together are its content description. Without a `KuiPopoverTitle`, set `contentDescription` in `modifier`.
+
+## Placement
+
+The card stays 8dp (`KuiSpacing.sm`) away from the edges of the window, the system bars, and the software keyboard, and 4dp away from the control. It follows the control when that moves. While it is open it stays on its side as long as it fits there, so a list that gets shorter does not make it jump. With less than 160dp above and below, it covers the control instead of becoming a slit.
+
+## Platform differences
+
+`KuiPopover` is a Compose `Popup` as large as the window, which places the card itself. A popup as large as the card would cut off its shadow on Android, where that is a window of its own.
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+| Drawn in | The same window, so it cannot leave it | A window of its own that covers the system bars | The same window | The canvas of the app |
+| Closes with | Escape, a press outside | Back button, back gesture, Escape on a hardware keyboard, a tap outside | A tap outside | Escape, a press outside |
+| Software keyboard | None | The card moves above it. Back closes the keyboard first, then the card. | Not checked | Not checked |
+
+On Android, open it from an ordinary screen or a [Dialog](/docs/components/dialog). Inside another floating window, such as a Compose `Dialog` that is smaller than the screen, it is placed from the corner of that window.
+
+## API Reference
+
+### KuiPopover
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the card is shown. |
+| `onOpenChange` | `(Boolean) -> Unit` | Required | Called with `false` on Escape, back, and a press outside. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the control. The card lines up with this box. |
+| `content` | `@Composable () -> Unit` | Required | The control and a `KuiPopoverContent`. |
+
+### KuiPopoverContent
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the card. `Modifier.width` replaces the default width of 288dp. |
+| `side` | `KuiSide` | `KuiSide.Bottom` | `Top`, `Bottom`, `Start`, or `End`. |
+| `align` | `KuiAlign` | `KuiAlign.Center` | `Start`, `Center`, or `End`. |
+| `scrollState` | `ScrollState?` | `rememberScrollState()` | Scrolls the content. `null` for content that scrolls on its own. |
+| `content` | `@Composable ColumnScope.() -> Unit` | Required | Stacked 16dp apart. |
+
+### KuiPopoverHeader
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the part. |
+| `content` | `@Composable () -> Unit` | Required | Title and description, stacked 4dp apart. |
+
+### KuiPopoverTitle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The heading, and the name of the card. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.cardForeground` | Text color. |
+
+### KuiPopoverDescription
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | Supporting text under the title. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.mutedForeground` | Text color. |
+
+### Modifier.kuiOpens
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether what the control opens is open. |
+| `onOpenChange` | `(Boolean) -> Unit` | Required | Called when a screen reader opens or closes it. |
+
+## Source
+
+<ComponentSource name="popover" />

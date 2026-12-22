@@ -30,7 +30,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
 - `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. An outline button uses `border`, because its label or icon identifies it. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
 - `Modifier.kuiFocusRing` draws the focus ring of every control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control. When it appears it scrolls all of itself into view; otherwise Tab would scroll the control just to the edge of the window and cut the ring off.
-- `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, and the dialog.
+- `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, the dialog, and the popover.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
 
@@ -39,7 +39,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - An icon is an `ImageVector`, so it also works with `Image` and with the `Icon` of Material.
 - Each icon is a file with an extension property of `KuiIcons`. What is not installed is not in the project, and therefore neither in code completion nor in the app.
 - The file keeps the shapes and numbers of the SVG instead of one long path, so it can be read and edited. `kuiIcon` builds the vector the first time the icon is used.
-- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, and the icon slots of text fields set it, and `KuiIcon` reads it.
+- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, Popover, and the icon slots of text fields set it, and `KuiIcon` reads it.
 - The size comes from `KuiControlSizes.icon`: 16dp, and 20dp with `Touch`. It does not grow with the system font size, like the icons of Android and of Material.
 - `strokeWidth` copies the vector with other lines. Lucide lines are 2 units wide on a grid of 24, so at 16dp they are 1.33dp.
 - `autoMirror` flips arrows, lists, and layout parts in right-to-left layouts. The list is in `tooling/icons/mirrored.ts`.
@@ -59,11 +59,34 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Compose's `Dialog` has more parameters on each platform than in common code; from `commonMain` its scrim stays black at 60% on desktop and iOS, and its 200ms animation cannot be turned off. That is why the layer is a `Popup`.
 - On Android a popup takes its direction and density from the system. The layer passes on those of the page, so an app that sets its own language or text size gets the same in a dialog.
 - On Android a popup takes back before the software keyboard does, and Compose asks for the lowest 200dp of each screen edge to be kept free of the back gesture. The layer therefore closes the keyboard first, and treats an edge swipe that arrives as touch input as back.
+- `components/overlay` is the shared base of what floats next to a control. It is a registry item of the type `registry:lib`, like `modal`. See [Floating components](#floating-components).
 - `KuiInput` is at least as high as a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
 - Compose text fields tell scroll containers only where the cursor is, so an on-screen keyboard would cover the lower border. `kuiTextFieldIntoView()` reports the whole field. A field above 200dp may not fit above the keyboard, and on a phone in landscape a small one may not either. For a field that is taller than 200dp or than the space it scrolls in, it reports the cursor with some space around it.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
 - Checkbox, Switch, and RadioButton: with a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.
+
+### Floating components
+
+A popover is a layer as large as the window (`KuiFloatingLayer`, which is a `KuiModalLayer` without a scrim) that places its card itself. Compose's `Popup` can place a card too, but it behaves differently on each platform:
+
+| | Desktop, iOS, web | Android |
+| --- | --- | --- |
+| Is | A layer in the same window | A window of its own, as large as its content |
+| Shadow | Drawn whole | Cut off 8dp around the content |
+| Input outside of it | A focusable popup takes all of it, and reports a press only | The same |
+| A drag that began on the page | Stays with the page while the popup opens | The same |
+| Back | Escape, unless something in the popup used it | Back button and gesture, before the software keyboard gets it |
+| When the page scrolls | Moves in the same frame | The window moves a frame later |
+| When it closes | Keys go back to the page, whose focused control has not changed | The same |
+
+With a layer as large as the window, shadows are whole, the card follows its control in the same frame everywhere, and one function decides where it goes.
+
+- `KuiAnchoredPlacement` is that function, and knows nothing about Compose's layout. In this order: the wanted side, the opposite side if there is not enough room, then a shift along the control to stay in the window. `Start` and `End` fall back to below and above. The height is limited to the room there is. With less than 160dp on both sides, the card covers the control.
+- An open card stays on its side while it fits there. Otherwise a list that is being filtered would jump from one side to the other.
+- `KuiAnchored` measures the card and places it in the same layout pass, so no frame shows it in the wrong place. It is invisible until the position of the control is known.
+- System bars, cutouts, and the software keyboard count as edges of the window (`WindowInsets.safeDrawing`).
+- A mouse closes the card when it is pressed outside, a finger when it is lifted without having moved.
 
 ### Text fields with `value` and `onValueChange`
 

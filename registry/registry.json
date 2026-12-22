@@ -824,6 +824,84 @@
           "type": "registry:file"
         }
       ]
+    },
+    {
+      "name": "overlay",
+      "title": "Overlay",
+      "description": "Shared base of Popover and other components that float next to a control: where they go, how they stay inside the window, and what closes them.",
+      "type": "registry:lib",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "surface",
+        "modal"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/overlay/files/KuiAnchored.kt",
+          "target": "ui/components/overlay/KuiAnchored.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/overlay/files/KuiAnchoredPlacement.kt",
+          "target": "ui/components/overlay/KuiAnchoredPlacement.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "title": "Popover",
+      "description": "Card that opens next to a control, for example with a small form. Stays inside the window; closes on Escape, back, or a click outside.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text",
+        "modal",
+        "overlay"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var open by remember { mutableStateOf(true) }",
+        "KuiPopover(open = open, onOpenChange = { open = it }) {",
+        "    KuiText(\"Size\")",
+        "    KuiPopoverContent {",
+        "        KuiPopoverHeader {",
+        "            KuiPopoverTitle(\"Size\")",
+        "            KuiPopoverDescription(\"Applies to every page.\")",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "components/popover/files/KuiPopover.kt",
+          "target": "ui/components/popover/KuiPopover.kt",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }
