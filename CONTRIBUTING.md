@@ -39,6 +39,7 @@ bun run docs:build       # needs `bun run docs:install` once; also compiles the 
 | [Older Compose](.github/workflows/compat.yml) | `main` every two hours, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. See [tooling/compat](tooling/compat/README.md) |
 | [Window](.github/workflows/window.yml) | By hand on a branch | Real windows on Windows, macOS, and Linux, used with a real pointer |
 | [Try on Android](.github/workflows/try-on-android.yml) | By hand | Operates the Showcase app on an emulator with a script, and keeps the screenshots and recordings. For what a test cannot judge. [`phone.py`](.github/scripts/phone.py) has the actions |
+| [Gradle](.github/workflows/gradle.yml) | By hand on a commit | Any Gradle task on Linux, Windows, or macOS, when your computer is busy or has another system. Its artifact has the output and the test results |
 
 A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Then wait for `CI passed`. Jobs that a change cannot affect are skipped. The other workflows are not part of it, but fix what fails there. A pull request gets only this from them:
 

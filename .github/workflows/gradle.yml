@@ -1,0 +1,88 @@
+name: Gradle
+
+# Runs Gradle tasks on a commit, for people whose computer is busy or has another system. Started by hand:
+#   gh workflow run gradle.yml -f commit=<commit> -f on=linux -f args=":core:ui:jvmTest"
+# The artifact `result` has the output, the test results, and the files that `collect` names.
+run-name: Gradle on ${{ inputs.on }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit, in full
+        type: string
+        required: true
+      on:
+        description: The system. Only an Apple silicon Mac runs iOS tests, and GitHub often has none to spare
+        type: choice
+        options: [linux, windows, mac-intel, mac-arm]
+        default: linux
+      args:
+        description: Tasks and options for Gradle, one on each line
+        type: string
+        required: true
+      collect:
+        description: Files or directories to keep, one on each line
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gradle:
+    name: Gradle
+    runs-on: ${{ fromJSON('{"linux":"ubuntu-latest","windows":"windows-latest","mac-intel":"macos-26-intel","mac-arm":"macos-26"}')[inputs.on] }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: true
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: inputs.on == 'mac-arm'
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Run Gradle
+        env:
+          ARGS: ${{ inputs.args }}
+        run: |
+          mkdir .result
+          args=()
+          while IFS= read -r arg; do if [ -n "$arg" ]; then args+=("$arg"); fi; done <<< "$ARGS"
+          ./gradlew "${args[@]}" 2>&1 | tee .result/output.txt
+      - name: Gather the results
+        if: ${{ !cancelled() }}
+        env:
+          COLLECT: ${{ inputs.collect }}
+        run: |
+          {
+            find . -path '*/build/test-results/*.xml' -type f
+            if [ "${{ job.status }}" = failure ]; then
+              find . -type f \( -path '*/build/reports/tests/*' -o -path './examples/build/screenshots/*' \)
+            fi
+            while IFS= read -r pattern; do
+              if [ -z "$pattern" ]; then continue; fi
+              found=$(compgen -G "./$pattern" || true)
+              if [ -z "$found" ]; then echo "::warning::Nothing is at $pattern" >&2; continue; fi
+              while IFS= read -r path; do find "$path" -type f; done <<< "$found"
+            done <<< "$COLLECT"
+          } | sort -u > .result/files.txt
+          tar -cf - -T .result/files.txt | tar -xf - -C .result
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: result
+          path: .result
+          include-hidden-files: true
+          retention-days: 3
