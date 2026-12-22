@@ -1,59 +1,86 @@
 #!/usr/bin/env node
 
+import { lstatSync, unlinkSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { version } from "../package.json";
 import {
   configFileName,
-  defaultConfig,
   type KuiConfig,
   readConfig,
   readConfiguredRegistry,
   writeNewConfig,
 } from "./config";
+import { kindNames, moduleForSourceDir } from "./detect";
+import { type GradleModule, type GradleProject, readGradleProject } from "./gradle";
+import { adviseGradle, usageExample } from "./guide";
 import { commitInstall, planInstall } from "./install";
+import { parseConfigDir } from "./paths";
+import { isInteractive } from "./prompt";
 import { openRegistry, resolveInstallOrder, resolveRegistryBase } from "./registry";
-import { createPackageMapping, validatePackageName } from "./rewrite";
+import { createPackageMapping } from "./rewrite";
+import { detectRunner, quote } from "./runner";
+import { resolveSetup, type Setup } from "./setup";
 
 const scriptPath = fileURLToPath(import.meta.url);
 const isRepoSource = scriptPath.endsWith(`${sep}tooling${sep}cli${sep}src${sep}index.ts`);
 const defaultRegistry = isRepoSource
   ? resolve(dirname(scriptPath), "../../../registry")
   : "https://kui.tszones.com/r";
+const componentDocs = "https://kui.tszones.com/docs/components";
+const runner = detectRunner(
+  isRepoSource ? scriptPath : (process.argv[1] ?? ""),
+  process.env,
+  process.cwd(),
+  isRepoSource,
+);
 
 type Options = {
   names: string[];
   registry?: string;
   package?: string;
+  sourceDir?: string;
   allowHttp: boolean;
   dryRun: boolean;
 };
 
+const valueOptions = {
+  "--registry": "registry",
+  "--package": "package",
+  "--source-dir": "sourceDir",
+} as const;
+
 const commandOptions: Record<string, string[]> = {
-  init: ["--package", "--registry", "--allow-http"],
-  add: ["--registry", "--allow-http", "--dry-run"],
+  init: ["--source-dir", "--package", "--registry", "--allow-http"],
+  add: ["--source-dir", "--package", "--registry", "--allow-http", "--dry-run"],
   list: ["--registry", "--allow-http"],
 };
 
-const help = `Kui CLI (v0.1)
+const help = `Kui CLI ${version}
 
 Usage:
-  kui init [--package <name>] [--registry <url-or-dir>] [--allow-http]
-  kui add <item...> [--registry <url-or-dir>] [--allow-http] [--dry-run]
-  kui list [--registry <url-or-dir>] [--allow-http]
-  kui help
+  ${runner} add <item...> [--source-dir <dir>] [--package <name>] [--dry-run]
+  ${runner} init [--source-dir <dir>] [--package <name>]
+  ${runner} list
 
 Commands:
+  add <item...>     Copy one or more items and everything they need into the
+                    project. The first run also does what init does. Existing
+                    files with different content are left untouched and reported
+                    as conflicts (non-zero exit).
   init              Write kui.json in the current directory. Never overwrites.
-  add <item...>     Copy one or more items and their registryDependencies into
-                    the project. Existing files with different content are left
-                    untouched and reported as conflicts (non-zero exit).
+                    Finds the module and package in the Gradle files. With
+                    several modules to choose from it asks, or fails with the
+                    commands to run when there is no terminal.
   list              List available registry items.
   help              Show this help. Also: --help, -h.
 
 Options:
+  --source-dir <dir>
+                    Where Kotlin sources go, relative to the current directory,
+                    for example app/src/main/java. Saved in kui.json.
   --package <name>  Your Kotlin package, for example com.example.app. Saved in
-                    kui.json; add then rewrites dev.kui.* to your package.
-                    Without it, installed files keep dev.kui.*.
+                    kui.json; add rewrites dev.kui.* to your package.
   --registry <url-or-dir>
                     Registry to use. init saves it in kui.json.
   --allow-http      Allow a plain http:// registry that is not on this machine.
@@ -80,12 +107,12 @@ function parseOptions(command: string, args: string[]): Options {
     const equals = arg.indexOf("=");
     const flag = equals < 0 ? arg : arg.slice(0, equals);
     if (!allowed.includes(flag)) throw new Error(`Unknown option for kui ${command}: ${flag}`);
-    if (flag === "--registry" || flag === "--package") {
+    if (Object.hasOwn(valueOptions, flag)) {
       const value = equals < 0 ? args[(i += 1)] : arg.slice(equals + 1);
       if (!value?.trim() || (equals < 0 && value.startsWith("-"))) {
         throw new Error(`${flag} requires a value`);
       }
-      options[flag === "--registry" ? "registry" : "package"] = value.trim();
+      options[valueOptions[flag as keyof typeof valueOptions]] = value.trim();
     } else {
       if (equals >= 0) throw new Error(`${flag} does not take a value`);
       options[flag === "--dry-run" ? "dryRun" : "allowHttp"] = true;
@@ -100,26 +127,84 @@ function selectRegistry(options: Options, configured?: string): string {
   return resolveRegistryBase(value, process.cwd(), options.allowHttp);
 }
 
-function runInit(options: Options): void {
-  if (options.package !== undefined) validatePackageName(options.package);
-  const registry = selectRegistry(options);
-  const { style, platform, ...directories } = defaultConfig;
-  const config: KuiConfig = {
-    style,
-    platform,
-    ...(options.package !== undefined ? { package: options.package } : {}),
-    ...directories,
-    ...(options.registry !== undefined ? { registry: options.registry } : {}),
-  };
-  if (!writeNewConfig(process.cwd(), config)) {
-    throw new Error(
-      `${configFileName} already exists in ${process.cwd()}.\n` +
+/** This command again, in words the user can paste, with `setup` on top of the options that were given. */
+function rerun(command: "init" | "add", options: Options, setup: { sourceDir?: string; package?: string } = {}) {
+  const sourceDir = setup.sourceDir ?? options.sourceDir;
+  const packageName = setup.package ?? options.package;
+  return [
+    runner,
+    command,
+    ...options.names,
+    ...(sourceDir !== undefined ? ["--source-dir", quote(sourceDir)] : []),
+    ...(packageName !== undefined ? ["--package", quote(packageName)] : []),
+    ...(options.registry !== undefined ? ["--registry", quote(options.registry)] : []),
+    ...(options.allowHttp ? ["--allow-http"] : []),
+    ...(options.dryRun ? ["--dry-run"] : []),
+  ].join(" ");
+}
+
+function setUp(command: "init" | "add", options: Options, project: GradleProject | null): Promise<Setup> {
+  return resolveSetup({
+    command,
+    projectRoot: process.cwd(),
+    project,
+    sourceDir: options.sourceDir,
+    package: options.package,
+    registry: options.registry,
+    interactive: isInteractive(),
+    rerun: (setup) => rerun(command, options, setup),
+  });
+}
+
+function describeModule(module: GradleModule | null): string {
+  if (!module?.kind) return "";
+  return `, ${module.path === ":" ? "the root project" : module.path} (${kindNames[module.kind]})`;
+}
+
+function printConfig(title: string, config: KuiConfig, module: GradleModule | null): void {
+  console.log(`${title}${describeModule(module)}`);
+  console.log(`  sourceDir  ${config.sourceDir}`);
+  if (config.package !== undefined) console.log(`  package    ${config.package}`);
+}
+
+/** The problem with a source directory that Gradle does not compile, or null. */
+function sourceDirWarning(project: GradleProject | null, config: KuiConfig): string | null {
+  const root = process.cwd();
+  if (!project) {
+    return `Warning: there is no Gradle project in ${root}, so nothing compiles ${config.sourceDir} yet.`;
+  }
+  if (moduleForSourceDir(project, root, parseConfigDir(config.sourceDir, "sourceDir"))) return null;
+  const modules = project.modules.filter(({ kind }) => kind !== null).map(({ path }) => path);
+  return (
+    `Warning: ${config.sourceDir} is not in any module of this Gradle project, so Gradle will not compile these files.\n` +
+    (modules.length > 0 ? `  Modules with Kotlin sources: ${modules.join(", ")}\n` : "") +
+    `  Set "sourceDir" in ${configFileName} to a directory in one of your modules.`
+  );
+}
+
+async function runInit(options: Options): Promise<void> {
+  const root = process.cwd();
+  const exists = () =>
+    new Error(
+      `${configFileName} already exists in ${root}.\n` +
         "Left unchanged. Edit it, or delete it first if you want to regenerate it.",
     );
+  if (lstatSync(resolve(root, configFileName), { throwIfNoEntry: false })) throw exists();
+  // Reject a bad --registry before it is saved.
+  selectRegistry(options);
+  const project = readGradleProject(root);
+  const { config, module, detected } = await setUp("init", options, project);
+  if (!writeNewConfig(root, config)) throw exists();
+
+  printConfig(`Created ${configFileName}`, config, module);
+  if (config.registry !== undefined) console.log(`  registry   ${config.registry}`);
+  if (!detected) {
+    console.log("\nThere is no Gradle project here, so sourceDir is only the usual default.");
   }
-  console.log(`Created ${configFileName}:`);
-  for (const [key, value] of Object.entries(config)) console.log(`  ${key}: ${value}`);
-  console.log(`Registry: ${registry}`);
+  console.log(`\nTo use another place, edit ${configFileName}.`);
+  const warning = detected ? sourceDirWarning(project, config) : null;
+  if (warning) console.log(`\n${warning}`);
+  console.log(`\nNext:\n  ${runner} add button`);
 }
 
 async function runList(options: Options): Promise<void> {
@@ -132,58 +217,133 @@ async function runList(options: Options): Promise<void> {
   }
 }
 
+/** Checks setup options against an existing kui.json, which stays the only source of truth. */
+function rejectOtherSetup(options: Options, config: KuiConfig): void {
+  const given = {
+    sourceDir: options.sourceDir && parseConfigDir(options.sourceDir, "sourceDir").join("/"),
+    package: options.package,
+  };
+  const saved = {
+    sourceDir: parseConfigDir(config.sourceDir, "sourceDir").join("/"),
+    package: config.package,
+  };
+  for (const key of ["sourceDir", "package"] as const) {
+    if (given[key] !== undefined && given[key] !== saved[key]) {
+      throw new Error(
+        `${configFileName} already has "${key}": ${JSON.stringify(saved[key] ?? null)}. ` +
+          `Edit it there to use ${JSON.stringify(given[key])}. Nothing was written.`,
+      );
+    }
+  }
+}
+
 async function runAdd(options: Options): Promise<void> {
   const { names, dryRun } = options;
   if (names.length === 0) {
-    throw new Error("Usage: kui add <item...> [--registry <url-or-dir>] [--allow-http] [--dry-run]");
+    throw new Error(
+      `Usage: kui add <item...>, for example:\n  ${runner} add button\n\nTo see every item:\n  ${runner} list`,
+    );
   }
   const projectRoot = process.cwd();
-  const config = readConfig(projectRoot);
+  const saved = readConfig(projectRoot);
+  if (saved) rejectOtherSetup(options, saved);
+  const base = selectRegistry(options, saved?.registry);
+  const project = readGradleProject(projectRoot);
+  const setup = saved ? null : await setUp("add", options, project);
+  const config = saved ?? setup!.config;
   const mapping =
     config.package === undefined
       ? null
       : createPackageMapping({ ...config, package: config.package });
-  const base = selectRegistry(options, config.registry);
 
-  console.log(`Registry: ${base}`);
+  if (base !== defaultRegistry) console.log(`Registry: ${base}`);
   const source = await openRegistry(base, options.allowHttp);
-  const items = await resolveInstallOrder(source, names);
+  const items = await resolveInstallOrder(source, names, `${runner} list`);
   const entries = planInstall(projectRoot, config, mapping, items);
 
+  if (!dryRun) {
+    // kui.json goes first, so a repeated run finds the same place. It is part of the install: undo both or none.
+    if (setup && !writeNewConfig(projectRoot, config)) {
+      throw new Error(`${configFileName} appeared during the install. Nothing was written. Run the command again.`);
+    }
+    try {
+      commitInstall(entries);
+    } catch (error) {
+      if (setup) unlinkSync(resolve(projectRoot, configFileName));
+      throw error;
+    }
+  }
+
+  if (setup) {
+    printConfig(`${dryRun ? "Would create" : "Created"} ${configFileName}`, config, setup.module);
+    console.log(
+      dryRun
+        ? "  To use another place, add --source-dir and --package.\n"
+        : `  Not the right place? Edit ${configFileName}, delete the new files, and run add again.\n`,
+    );
+  }
   console.log(
     `${dryRun ? "Dry run: " : ""}Installing ${names.join(", ")} (${items.map((item) => item.name).join(" -> ")})`,
   );
-  if (mapping) {
-    console.log(`Package: dev.kui.components -> ${mapping.components}`);
-    console.log(`Package: dev.kui.theme -> ${mapping.theme}`);
-  }
-  if (!dryRun) commitInstall(entries);
-
   const counts = { write: 0, skip: 0, conflict: 0 };
-  const labels = {
-    write: dryRun ? "would write" : "write      ",
-    skip: "skip       ",
-    conflict: "conflict   ",
-  };
-  const notes = { write: "", skip: " (identical)", conflict: " (differs; left unchanged)" };
-  for (const { status, displayPath, item } of entries) {
-    counts[status] += 1;
-    console.log(`  ${labels[status]}  ${displayPath}  [${item}]${notes[status]}`);
+  for (const { status } of entries) counts[status] += 1;
+  if (dryRun) {
+    if (mapping) {
+      console.log(`Package: dev.kui.components -> ${mapping.components}`);
+      console.log(`Package: dev.kui.theme -> ${mapping.theme}`);
+    }
+    const labels = { write: "would write", skip: "skip       ", conflict: "conflict   " };
+    const notes = { write: "", skip: " (identical)", conflict: " (differs; left unchanged)" };
+    for (const { status, displayPath, item } of entries) {
+      console.log(`  ${labels[status]}  ${displayPath}  [${item}]${notes[status]}`);
+    }
+  } else if (counts.write + counts.conflict > 0) {
+    // Identical files only show up in the count.
+    const prefix = parseConfigDir(config.sourceDir, "sourceDir").join("/");
+    console.log(`Into ${prefix}:`);
+    for (const { status, displayPath } of entries) {
+      const path = prefix ? displayPath.slice(prefix.length + 1) : displayPath;
+      if (status === "write") console.log(`  write     ${path}`);
+      if (status === "conflict") console.log(`  conflict  ${path} (differs; left unchanged)`);
+    }
   }
   console.log(
     `${dryRun ? "Dry run complete" : "Done"}: ${counts.write} ${dryRun ? "to write" : "written"}, ` +
       `${counts.skip} identical, ${counts.conflict} conflict(s).${dryRun ? " No files changed." : ""}`,
   );
 
-  const dependencies = [...new Set(items.flatMap((item) => item.dependencies))];
-  console.log("Gradle dependencies:");
-  for (const dependency of dependencies.length > 0 ? dependencies : ["(none)"]) {
-    console.log(`  ${dependency}`);
-  }
+  const warning = sourceDirWarning(project, config);
+  if (warning) console.log(`\n${warning}`);
 
+  const module =
+    setup?.module ??
+    (project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")));
+  const dependencies = [...new Set(items.flatMap((item) => item.dependencies))];
+  const advice = adviseGradle(projectRoot, project, module, dependencies, source.index.compose);
+  if (advice.requirements.length > 0) {
+    console.log("\nChange these first:");
+    for (const line of advice.requirements) console.log(`  - ${line}`);
+  }
+  if (advice.snippet.length > 0) {
+    console.log(`\nAdd at the end of ${advice.buildFile}:\n`);
+    for (const line of advice.snippet) console.log(`  ${line}`);
+  }
   if (counts.conflict > 0) {
     throw new Error(
-      `Conflict: ${counts.conflict} existing file(s) differ from the registry and were not overwritten.`,
+      `\nConflict: ${counts.conflict} existing file(s) differ from the registry and were not overwritten.\n` +
+        `To take the registry version of a file, delete yours and run this again:\n  ${rerun("add", options)}`,
+    );
+  }
+  if (dryRun) return;
+  const requested = items.filter((item) => names.includes(item.name));
+  const usage = usageExample(requested, entries.map(({ content }) => content.toString("utf8")));
+  if (usage.length > 0) {
+    console.log("\nUse it:\n");
+    for (const line of usage) console.log(line ? `  ${line}` : "");
+  }
+  if (base === defaultRegistry && requested.some((item) => item.type === "registry:ui")) {
+    console.log(
+      `\nDocs: ${requested.length === 1 ? `${componentDocs}/${requested[0].name}` : componentDocs}`,
     );
   }
 }
@@ -195,14 +355,14 @@ async function main([command = "help", ...args]: string[]): Promise<void> {
     return;
   }
   if (!Object.hasOwn(commandOptions, command)) {
-    throw new Error(`Unknown command: ${command}\nRun \`kui help\` for usage.`);
+    throw new Error(`Unknown command: ${command}\nRun \`${runner} help\` for usage.`);
   }
   if (wantsHelp) {
     console.log(help);
     return;
   }
   const options = parseOptions(command, args);
-  if (command === "init") runInit(options);
+  if (command === "init") await runInit(options);
   else if (command === "list") await runList(options);
   else await runAdd(options);
 }

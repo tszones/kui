@@ -36,6 +36,10 @@ export function validatePackageName(name: string): void {
   }
 }
 
+export function isPackageName(name: string): boolean {
+  return name.split(".").every((segment) => packageSegmentProblem(segment) === null);
+}
+
 export function createPackageMapping(config: {
   package: string;
   componentsDir: string;

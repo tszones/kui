@@ -14,12 +14,30 @@ export type RegistryIndexItem = {
   files: Omit<RegistryFile, "content">[];
 };
 
-export type RegistryItem = Omit<RegistryIndexItem, "files"> & { files: RegistryFile[] };
+export type RegistryItem = Omit<RegistryIndexItem, "files"> & {
+  files: RegistryFile[];
+  /** Lines of Kotlin that use the item inside KuiTheme. Shown after an install. */
+  example?: string[];
+};
+
+/** The oldest versions the components of a registry compile with. */
+export type ComposeRequirement = {
+  /** Compose Multiplatform. */
+  version: string;
+  /** Its Gradle plugin refuses anything older. */
+  kotlin: string;
+  /** The androidx.compose artifacts with the same API. */
+  androidxVersion: string;
+  androidxBom: string;
+  androidCompileSdk: string;
+  androidGradlePlugin: string;
+};
 
 export type RegistryIndex = {
   schemaVersion?: number;
   name: string;
   version: string;
+  compose?: ComposeRequirement;
   items: RegistryIndexItem[];
 };
 
@@ -28,6 +46,8 @@ export type RegistrySource = {
   root: string;
   allowHttp: boolean;
   index: RegistryIndex;
+  /** Unvalidated examples by item name, only for "local-source": its index is the whole registry. */
+  examples?: Map<string, unknown>;
 };
 
 export const limits = {
@@ -39,6 +59,7 @@ export const limits = {
   fileBytes: 512 * 1024,
   installItems: 200,
   installBytes: 16 * 1024 * 1024,
+  exampleLines: 40,
 };
 
 const supportedSchemaVersion = 1;
@@ -272,6 +293,35 @@ function validateMetadata(value: unknown, source: string): RegistryIndexItem {
   };
 }
 
+function validateCompose(value: unknown, what: string): ComposeRequirement {
+  const record = asRecord(value, `${what}: "compose"`);
+  const read = (key: keyof ComposeRequirement) => {
+    const version = requireText(record, key, `${what}: "compose"`);
+    if (!/^\d+(\.\d+)*(-[A-Za-z0-9.]+)?$/.test(version)) {
+      throw new Error(`${what}: "compose" has an invalid "${key}": ${JSON.stringify(version)}`);
+    }
+    return version;
+  };
+  return {
+    version: read("version"),
+    kotlin: read("kotlin"),
+    androidxVersion: read("androidxVersion"),
+    androidxBom: read("androidxBom"),
+    androidCompileSdk: read("androidCompileSdk"),
+    androidGradlePlugin: read("androidGradlePlugin"),
+  };
+}
+
+function validateExample(value: unknown, what: string): string[] {
+  const lines = requireList({ example: value }, "example", what, limits.exampleLines);
+  return lines.map((line) => {
+    if (typeof line !== "string" || line.length > 200 || hasControlCharacter(line)) {
+      throw new Error(`${what} has an invalid line in "example"`);
+    }
+    return line;
+  });
+}
+
 export function validateIndex(value: unknown, source: string): RegistryIndex {
   const what = `${source}: registry index`;
   const record = asRecord(value, what);
@@ -292,6 +342,7 @@ export function validateIndex(value: unknown, source: string): RegistryIndex {
   return {
     name: requireText(record, "name", what),
     version: requireText(record, "version", what),
+    ...(record.compose !== undefined ? { compose: validateCompose(record.compose, what) } : {}),
     items,
   };
 }
@@ -301,7 +352,7 @@ export function validateItem(value: unknown, expectedName: string, source: strin
   if (metadata.name !== expectedName) {
     throw new Error(`${source}: expected item "${expectedName}" but got "${metadata.name}"`);
   }
-  const rawFiles = (value as { files: Record<string, unknown>[] }).files;
+  const { files: rawFiles, example } = value as { files: Record<string, unknown>[]; example?: unknown };
   const files = metadata.files.map((file, index) => {
     const what = `${source}: ${file.target}`;
     parseTarget(file.target);
@@ -315,7 +366,11 @@ export function validateItem(value: unknown, expectedName: string, source: strin
     }
     return { ...file, content };
   });
-  return { ...metadata, files };
+  return {
+    ...metadata,
+    files,
+    ...(example !== undefined ? { example: validateExample(example, `${source}: item "${expectedName}"`) } : {}),
+  };
 }
 
 // --- Loading --------------------------------------------------------------
@@ -354,8 +409,12 @@ export async function openRegistry(base: string, allowHttp: boolean): Promise<Re
   }
   const source = resolve(base, "registry.json");
   if (existsSync(source)) {
-    const index = validateIndex(withSourceDefaults(readLocalJson(source)), source);
-    return { kind: "local-source", root: base, allowHttp, index };
+    const raw = withSourceDefaults(readLocalJson(source));
+    const index = validateIndex(raw, source);
+    const examples = new Map(
+      (raw as { items: { name: string; example?: unknown }[] }).items.map((item) => [item.name, item.example]),
+    );
+    return { kind: "local-source", root: base, allowHttp, index, examples };
   }
   throw new Error(`No index.json or registry.json found in registry directory ${base}`);
 }
@@ -378,13 +437,14 @@ async function loadItem(source: RegistrySource, listed: RegistryIndexItem): Prom
     }
     return { ...file, content: readLocal(path, limits.fileBytes) };
   });
-  return validateItem({ ...listed, files }, name, source.root);
+  return validateItem({ ...listed, files, example: source.examples?.get(name) }, name, source.root);
 }
 
 /** Dependencies first, each item once, in the order the registry lists them. */
 export async function resolveInstallOrder(
   source: RegistrySource,
   rootNames: string[],
+  listCommand = "kui list",
 ): Promise<RegistryItem[]> {
   const listed = new Map(source.index.items.map((item) => [item.name, item]));
   const order: RegistryItem[] = [];
@@ -402,7 +462,7 @@ export async function resolveInstallOrder(
       const parent = trail[trail.length - 1];
       throw new Error(
         parent === undefined
-          ? `No registry item named ${JSON.stringify(name)}. Run \`kui list\` to see what is available.`
+          ? `No registry item named ${JSON.stringify(name)}. Run \`${listCommand}\` to see what is available.`
           : `Registry item "${parent}" depends on unknown item "${name}".`,
       );
     }

@@ -12,7 +12,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `registry/`: the files that are distributed, and `registry.json`. `dependencies` are Gradle modules; `registryDependencies` are other items.
 - `tooling/sync-registry.ts`: copies `core/ui` into `registry/`, or compares them with `--check`.
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
-- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`.
+- `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
 - `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page of examples for each, and three complete screens. `Catalog.kt` is the list everything else follows from.

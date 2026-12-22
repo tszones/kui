@@ -28,6 +28,7 @@ type SourceRegistry = {
   version: string;
   style?: string;
   description?: string;
+  compose?: Record<string, string>;
   items: SourceItem[];
 };
 
@@ -207,6 +208,7 @@ const index = {
   ...(sourceRegistry.description !== undefined
     ? { description: sourceRegistry.description }
     : {}),
+  ...(sourceRegistry.compose !== undefined ? { compose: sourceRegistry.compose } : {}),
   items: outputItems.map((item) => {
     const { name, title, description, type, category, dependencies, registryDependencies } = item;
     const entry: Record<string, unknown> = {

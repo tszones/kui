@@ -1,8 +1,16 @@
 {
   "name": "kui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "style": "neutral",
-  "description": "Source-first Compose Multiplatform components. v0.1 index; the CLI copies these files into a project.",
+  "description": "Source-first Compose Multiplatform components. The CLI copies these files into a project.",
+  "compose": {
+    "version": "1.13.0",
+    "kotlin": "2.2.0",
+    "androidxVersion": "1.13.0",
+    "androidxBom": "2026.11.01",
+    "androidCompileSdk": "37.1",
+    "androidGradlePlugin": "9.1.0"
+  },
   "items": [
     {
       "name": "theme",
@@ -93,6 +101,11 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "KuiButton(onClick = { println(\"Saved\") }) {",
+        "    KuiButtonText(\"Save changes\")",
+        "}"
+      ],
       "files": [
         {
           "path": "components/button/files/KuiButton.kt",
@@ -125,6 +138,9 @@
       "registryDependencies": [
         "theme"
       ],
+      "example": [
+        "KuiText(\"Hello\")"
+      ],
       "files": [
         {
           "path": "components/text/files/KuiText.kt",
@@ -151,6 +167,12 @@
       ],
       "registryDependencies": [
         "theme"
+      ],
+      "example": [
+        "import androidx.compose.foundation.text.BasicText",
+        "KuiSurface {",
+        "    BasicText(\"Hello\")",
+        "}"
       ],
       "files": [
         {
@@ -192,6 +214,12 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "import androidx.compose.foundation.text.BasicText",
+        "KuiIconButton(contentDescription = \"Add\", onClick = { println(\"Added\") }) {",
+        "    BasicText(\"+\", style = LocalKuiTypography.current.label.copy(color = LocalKuiIconButtonContentColor.current))",
+        "}"
       ],
       "files": [
         {
@@ -236,6 +264,12 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "import androidx.compose.foundation.text.BasicText",
+        "KuiBadge {",
+        "    BasicText(\"New\", style = LocalKuiTypography.current.caption.copy(color = LocalKuiBadgeContentColor.current))",
+        "}"
+      ],
       "files": [
         {
           "path": "components/badge/files/KuiBadge.kt",
@@ -270,6 +304,14 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "KuiCard {",
+        "    KuiCardHeader {",
+        "        KuiCardTitle(\"Create project\")",
+        "        KuiCardDescription(\"You can change the name later.\")",
+        "    }",
+        "}"
+      ],
       "files": [
         {
           "path": "components/card/files/KuiCard.kt",
@@ -296,6 +338,9 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "KuiSeparator()"
       ],
       "files": [
         {
@@ -330,6 +375,9 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "KuiLabel(\"Email\")"
+      ],
       "files": [
         {
           "path": "components/label/files/KuiLabel.kt",
@@ -357,6 +405,11 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var email by remember { mutableStateOf(\"\") }",
+        "KuiInput(value = email, onValueChange = { email = it }, placeholder = \"you@example.com\")"
       ],
       "files": [
         {
@@ -396,6 +449,11 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var notes by remember { mutableStateOf(\"\") }",
+        "KuiTextarea(value = notes, onValueChange = { notes = it }, placeholder = \"Notes\")"
+      ],
       "files": [
         {
           "path": "components/textarea/files/KuiTextarea.kt",
@@ -423,6 +481,11 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var checked by remember { mutableStateOf(false) }",
+        "KuiCheckbox(checked = checked, onCheckedChange = { checked = it })"
       ],
       "files": [
         {
@@ -452,6 +515,11 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var enabled by remember { mutableStateOf(false) }",
+        "KuiSwitch(checked = enabled, onCheckedChange = { enabled = it })"
+      ],
       "files": [
         {
           "path": "components/switch/files/KuiSwitch.kt",
@@ -478,6 +546,15 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "import androidx.compose.runtime.*",
+        "var plan by remember { mutableStateOf(\"Free\") }",
+        "KuiRadioGroup {",
+        "    for (name in listOf(\"Free\", \"Pro\")) {",
+        "        KuiRadioButton(selected = plan == name, onClick = { plan = name })",
+        "    }",
+        "}"
       ],
       "files": [
         {
@@ -512,6 +589,9 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "KuiSpinner()"
+      ],
       "files": [
         {
           "path": "components/spinner/files/KuiSpinner.kt",
@@ -540,6 +620,9 @@
         "ios",
         "desktop"
       ],
+      "example": [
+        "KuiProgress(progress = 0.4f)"
+      ],
       "files": [
         {
           "path": "components/progress/files/KuiProgress.kt",
@@ -567,6 +650,12 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "import androidx.compose.foundation.layout.size",
+        "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.unit.dp",
+        "KuiSkeleton(Modifier.size(width = 160.dp, height = 20.dp))"
       ],
       "files": [
         {
@@ -600,6 +689,12 @@
         "android",
         "ios",
         "desktop"
+      ],
+      "example": [
+        "KuiAlert {",
+        "    KuiAlertTitle(\"Scheduled maintenance\")",
+        "    KuiAlertDescription(\"Projects are read-only on Sunday from 02:00 to 03:00.\")",
+        "}"
       ],
       "files": [
         {

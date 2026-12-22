@@ -1,22 +1,28 @@
 # Kui
 
-Copies Compose Multiplatform components into your project as Kotlin source you own.
+Copies Compose components into your project as Kotlin source you own. Works in multiplatform, Android, and desktop projects.
 
-Run these in the root of a Compose Multiplatform project, with your own package name:
+Run this in the root of your project, the directory with `settings.gradle.kts`:
 
 ```bash
-npx kui-kt@latest init --package com.example.app
-npx kui-kt@latest add button card
-npx kui-kt@latest list
+npx kui-kt@latest add button
 ```
 
-- `init` writes `kui.json`, which says where source files go.
-- `add` copies components together with everything they need. It never overwrites a file you have changed.
-- `list` shows the available components.
+It finds your module and package in the Gradle files, copies the button with everything it needs, and prints the code to use it. Your choices are saved in `kui.json`. It never overwrites a file you have changed, and never edits your Gradle files.
 
-Android builds need `compileSdk` 37.1 or later, because Compose 1.13.0 requires it.
+```bash
+npx kui-kt@latest list                    # every component
+npx kui-kt@latest add card input          # several at once
+npx kui-kt@latest add button --dry-run    # show the plan, write nothing
+```
 
-The command is called `kui`. `bunx kui-kt@latest` works too.
+To choose the place yourself, add both options to the first command:
+
+```bash
+npx kui-kt@latest add button --source-dir app/src/main/java --package com.example.app
+```
+
+`bunx kui-kt@latest` and `pnpm dlx kui-kt@latest` work too. Components need Compose 1.13.0 and Kotlin 2.2.0, or later; on Android that means `compileSdk` 37.1 and Android Gradle Plugin 9.1.0. `add` tells you when your project is older.
 
 Components target Android, iOS, and Desktop and do not depend on Material. They are tested on Linux, Windows, macOS, an iOS simulator, and Android emulators, not yet on a phone.
 

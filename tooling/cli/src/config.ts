@@ -25,7 +25,12 @@ export const defaultConfig: KuiConfig = {
 
 function readConfigObject(projectRoot: string): Record<string, unknown> | null {
   const configPath = resolve(projectRoot, configFileName);
-  if (!existsSync(configPath)) return null;
+  if (!existsSync(configPath)) {
+    if (lstatSync(configPath, { throwIfNoEntry: false })) {
+      throw new Error(`${configPath} is a broken symbolic link.`);
+    }
+    return null;
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(configPath, "utf8"));
@@ -47,13 +52,10 @@ export function readConfiguredRegistry(projectRoot: string): string | undefined 
   return readConfigObject(projectRoot)?.registry as string | undefined;
 }
 
-export function readConfig(projectRoot: string): KuiConfig {
+/** Null when there is no kui.json. */
+export function readConfig(projectRoot: string): KuiConfig | null {
   const record = readConfigObject(projectRoot);
-  if (!record) {
-    throw new Error(
-      `No ${configFileName} found in ${projectRoot}.\nRun \`kui init\` first to create it.`,
-    );
-  }
+  if (!record) return null;
   for (const key of ["style", "platform", "sourceDir", "componentsDir", "themeDir"] as const) {
     const value = record[key];
     if (typeof value !== "string" || value.trim() === "") {

@@ -26,9 +26,17 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "style": "neutral",
   "description": "...",
+  "compose": {
+    "version": "1.13.0",
+    "kotlin": "2.2.0",
+    "androidxVersion": "1.13.0",
+    "androidxBom": "2026.11.01",
+    "androidCompileSdk": "37.1",
+    "androidGradlePlugin": "9.1.0"
+  },
   "items": [
     {
       "name": "card",
@@ -48,6 +56,14 @@ runs `registry:build` before the Kotlin and CLI checks.
 
 `index.json` contains item metadata and file paths/targets only, never file
 contents. `items` is sorted by `name`; each item's `files` is sorted by `path`.
+
+`compose` is optional and names the oldest versions the components compile with:
+Compose Multiplatform, the Kotlin its Gradle plugin accepts, the
+`androidx.compose` artifacts with the same API, the first Compose BOM that has
+them, and the `compileSdk` and Android Gradle Plugin those artifacts require. `kui add` checks projects against it. Update it
+together with `compose` in `gradle/libs.versions.toml`; a test compares the two.
+`version` is the version of the CLI release the registry was published with.
+
 Optional item metadata such as `variants`, `sizes`, and `platforms` is preserved.
 
 ## `<name>.json`
@@ -76,6 +92,13 @@ the exact UTF-8 file contents in `files[].content`:
 }
 ```
 
+An item can also have `example`, up to 40 lines of Kotlin that use it inside
+`KuiTheme`. `kui add` prints it after an install and adds the imports for every
+`Kui...` name; other imports are lines in `example` that start with `import `.
+Use only the item itself and what is in its `registryDependencies`, and names
+that do not clash with other examples, because `kui add card input` prints both.
+A test checks that every component has one.
+
 The CLI reads `<registry>/index.json` for `list` and fetches
 `<registry>/<name>.json` recursively for `add`. `content` is byte-for-byte the
 source file from `registry/`, so it always says `dev.kui.*`. The CLI rewrites it
@@ -103,8 +126,7 @@ path on the live domain.
 To check a local build, run `bun run docs:preview` and, in an empty directory:
 
 ```bash
-bun <repo>/tooling/cli/src/index.ts init --package com.example.app
-bun <repo>/tooling/cli/src/index.ts add card input --registry http://127.0.0.1:4317/r
+bun <repo>/tooling/cli/src/index.ts add card input --source-dir src --package com.example.app --registry http://127.0.0.1:4317/r
 ```
 
 This writes 13 files with no `dev.kui` left in them.
@@ -118,7 +140,7 @@ they assume an alias to a checkout. The package name is read from
 
 ## Imports in documentation examples
 
-Examples use `com.example.app.ui...`, the same placeholder as the `init`
-command. The last package segment is the directory name, not the item name:
+Examples use `com.example.app.ui...`, the same placeholder as the `--package`
+option. The last package segment is the directory name, not the item name:
 `icon-button` is imported from `...components.iconbutton`. Without `package` in
 `kui.json`, imports start with `dev.kui.components` and `dev.kui.theme`.
