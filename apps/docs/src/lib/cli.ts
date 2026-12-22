@@ -4,7 +4,7 @@ import { name as packageName } from "../../../../tooling/cli/package.json";
  * The one switch for how the site tells people to get `kui`.
  * Set it to true only once `tooling/cli` is on npm: every command and the setup text on the site follow.
  */
-export const CLI_PUBLISHED: boolean = false;
+export const CLI_PUBLISHED: boolean = true;
 
 export const CLI_PACKAGE = packageName;
 

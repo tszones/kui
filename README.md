@@ -10,18 +10,11 @@ Documentation: https://kui.tszones.com
 
 ## Quick start
 
-The CLI is not on npm yet, so it runs from a clone of this repository with [Bun](https://bun.sh). Clone it and point an alias at it:
+You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of a Compose Multiplatform project, with your own package name:
 
 ```bash
-git clone https://github.com/tszones/kui.git
-alias kui="bun $PWD/kui/tooling/cli/src/index.ts"
-```
-
-Then, in the root of a Compose Multiplatform project, with your own package name:
-
-```bash
-kui init --package com.example.app
-kui add button card
+npx kui-kt@latest init --package com.example.app
+npx kui-kt@latest add button card
 ```
 
 ```kotlin

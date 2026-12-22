@@ -27,6 +27,8 @@ Other targets, which `check` does not cover:
 ./gradlew :core:ui:compileKotlinIosArm64
 ```
 
+To try the CLI from source, run `bun <clone>/tooling/cli/src/index.ts` in another project. It installs from the `registry/` of the clone. [docs/cli.md](docs/cli.md) has the details.
+
 ## Change a component
 
 1. Edit it in `core/ui/src/commonMain/kotlin/dev/kui/`, never in `registry/`.
