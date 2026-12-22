@@ -56,7 +56,7 @@ CompositionLocalProvider(LocalKuiDateLocale provides systemDateLocale()) {
 }
 ```
 
-These are the two functions for each system. They know all of its languages, the first day of the week, and digits such as those of Arabic. The words that only a screen reader says, like "Next month", are in `labels`.
+These are the two functions for each system. They know all of its languages, the first day of the week, and digits such as those of Arabic. Words like "Next month", most of them only for screen readers, are in `labels`.
 
 #### Android
 
@@ -101,6 +101,9 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
         firstDayOfWeek = KuiWeekday.entries[(firstDay + 5) % 7],
         monthPattern = pattern("yMMMM"),
         datePattern = pattern("yMMMMEEEEd"),
+        inputPattern = pattern("yMd"),
+        timePattern = pattern("jm"),
+        amPm = names.amPmStrings.toList(),
         digits = digits.concatToString(),
     )
 }
@@ -111,6 +114,7 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
 `monthPattern` stays "month year" here. Java 19 and later also know the order for Chinese, Japanese, and Korean: `monthPattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern("yMMMM", IsoChronology.INSTANCE, locale)`.
 
 ```kotlin
+import java.text.DateFormatSymbols
 import java.text.DecimalFormatSymbols
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -130,6 +134,10 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
         Month.entries.map { it.getDisplayName(style, locale) }
     fun weekdays(style: TextStyle) =
         DayOfWeek.entries.map { it.getDisplayName(style, locale) }
+    fun pattern(date: FormatStyle?, time: FormatStyle?) =
+        DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+            date, time, IsoChronology.INSTANCE, locale,
+        )
     val firstDay = WeekFields.of(locale).firstDayOfWeek
     val zero = DecimalFormatSymbols.getInstance(locale).zeroDigit
 
@@ -140,9 +148,12 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
         weekdays = weekdays(TextStyle.FULL),
         weekdayTitles = weekdays(TextStyle.NARROW_STANDALONE),
         firstDayOfWeek = KuiWeekday.entries[firstDay.ordinal],
-        datePattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-            FormatStyle.FULL, null, IsoChronology.INSTANCE, locale,
-        ),
+        datePattern = pattern(FormatStyle.FULL, null),
+        // Not the years with two digits that Java writes.
+        inputPattern = pattern(FormatStyle.SHORT, null)
+            .replace(Regex("y+"), "y"),
+        timePattern = pattern(null, FormatStyle.SHORT),
+        amPm = DateFormatSymbols.getInstance(locale).amPmStrings.toList(),
         digits = (0..9).joinToString("") { (zero + it).toString() },
     )
 }
@@ -196,6 +207,9 @@ fun systemDateLocale(
             KuiWeekday.entries[(calendar.firstWeekday.toInt() + 5) % 7],
         monthPattern = pattern("yMMMM"),
         datePattern = pattern("yMMMMEEEEd"),
+        inputPattern = pattern("yMd"),
+        timePattern = pattern("jmm"),
+        amPm = listOf(calendar.AMSymbol, calendar.PMSymbol),
         digits = (0..9).joinToString("") {
             numbers.stringFromNumber(NSNumber(int = it))!!
         },
@@ -310,8 +324,14 @@ Patterns are written as for `java.time`, `SimpleDateFormat`, and `NSDateFormatte
 | `firstDayOfWeek` | `KuiWeekday.Sunday` | The first column. |
 | `monthPattern` | `LLLL yyyy` | Title of a month. |
 | `datePattern` | `EEEE, MMMM d, yyyy` | What a screen reader says for a day. |
+| `inputPattern` | `MM/dd/yyyy` | A date in numbers, for a [Date Picker](/docs/components/date-picker). |
+| `inputHint` | Made from `inputPattern` | How to write one, such as `TT.MM.JJJJ`. |
+| `inputMonthPattern` | `inputPattern` without the day | For a [Month Picker](/docs/components/month-picker). |
+| `inputMonthHint` | Made from `inputMonthPattern` | How to write a month. |
+| `timePattern` | `h:mm a` | For a [Time Picker](/docs/components/time-picker). |
+| `amPm` | `AM`, `PM` | The halves of a day. |
 | `digits` | `0123456789` | The ten digits from zero. |
-| `labels` | English | Words that a screen reader says. |
+| `labels` | English | Titles, messages, and words that a screen reader says. |
 
 ## Source
 
