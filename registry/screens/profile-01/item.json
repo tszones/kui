@@ -1,0 +1,60 @@
+{
+  "name": "profile-01",
+  "title": "Profile",
+  "description": "A person, what they did, and a sheet to edit it.",
+  "type": "registry:screen",
+  "minCompose": "1.10.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "field",
+    "icon",
+    "input",
+    "item",
+    "scaffold",
+    "sheet",
+    "skeleton",
+    "text",
+    "textarea",
+    "top-bar",
+    "icon/calendar",
+    "icon/cloud-off",
+    "icon/link",
+    "icon/map-pin"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "val profile = Profile(\"Maya Chen\", \"Potter\", \"I make mugs and bowls.\", \"Lisbon\", \"example.com\", \"March 2024\")",
+    "var state by remember { mutableStateOf(ProfileState(profile)) }",
+    "ProfileScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/profile-01/files/ProfileEditSheet.kt",
+      "target": "ui/screens/profile01/ProfileEditSheet.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/profile-01/files/ProfileScreen.kt",
+      "target": "ui/screens/profile01/ProfileScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/profile-01/files/ProfileState.kt",
+      "target": "ui/screens/profile01/ProfileState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
