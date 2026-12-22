@@ -1,0 +1,70 @@
+---
+title: Toggle
+description: A button that stays on until it is pressed again.
+---
+
+<ComponentPreview name="ToggleExample" />
+
+## Installation
+
+<Installation name="toggle" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.toggle.KuiToggle
+```
+
+```kotlin
+var muted by remember { mutableStateOf(false) }
+
+KuiToggle(checked = muted, onCheckedChange = { muted = it }, label = "Mute")
+```
+
+The label is always the name of the toggle for screen readers. With `showLabel = false` only the icon is drawn. Keep the label the same in both states: "Mute" that is on says enough, and "Unmute" that is on says the opposite.
+
+For a setting with its name next to it, use a [Switch](/docs/components/switch) or a [Checkbox](/docs/components/checkbox). For several toggles in a row, use a [Toggle Group](/docs/components/toggle-group). The examples on this page also use [Icon](/docs/components/icon).
+
+## Examples
+
+### Variants
+
+<ComponentPreview name="ToggleVariants" />
+
+### Sizes
+
+<ComponentPreview name="ToggleSizes" />
+
+### Disabled
+
+<ComponentPreview name="ToggleDisabled" />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Enter, Space | Turns the toggle on or off. |
+
+These are the keys of [Radix Toggle](https://www.radix-ui.com/primitives/docs/components/toggle#keyboard-interactions).
+
+## API Reference
+
+### KuiToggle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `checked` | `Boolean` | Required | Whether it is on. |
+| `onCheckedChange` | `(Boolean) -> Unit` | Required | Called with the new state. |
+| `label` | `String` | Required | Name of the toggle. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the toggle. |
+| `enabled` | `Boolean` | `true` | Dims the toggle and ignores input when false. |
+| `variant` | `KuiToggleVariant` | `Default` | `Default` has no border, `Outline` has one. |
+| `size` | `KuiToggleSize` | `Medium` | `Small`, `Medium`, or `Large`, as high as a button of that size. |
+| `showLabel` | `Boolean` | `true` | Whether the label is drawn, or only read by screen readers. |
+| `icon` | `(@Composable () -> Unit)?` | `null` | Shown before the label. |
+
+Inside a `KuiToggleGroup`, the group decides about `variant` and `size`.
+
+## Source
+
+<ComponentSource name="toggle" />

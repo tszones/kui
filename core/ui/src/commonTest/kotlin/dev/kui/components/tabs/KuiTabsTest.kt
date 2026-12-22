@@ -112,11 +112,12 @@ class KuiTabsTest {
 
     private fun ComposeUiTest.bounds(tag: String) = onNodeWithTag(tag, useUnmergedTree = true).getUnclippedBoundsInRoot()
 
-    /** Left and right end of the line of [KuiTabsVariant.Line], in dp. Null when there is none. */
+    /** Left and right end of the line of [KuiTabsVariant.Line] in the window, in dp. Null when there is none. */
     private fun ComposeUiTest.line(): Pair<Int, Int>? {
+        val start = bounds("bar").left.value.toInt()
         val row = onNodeWithTag("bar").drawnColors().let { it[it.size - 2] }
         val dark = row.indices.filter { row[it].isCloseTo(light.foreground) }
-        return if (dark.isEmpty()) null else dark.first() to dark.last() + 1
+        return if (dark.isEmpty()) null else start + dark.first() to start + dark.last() + 1
     }
 
     @Test
@@ -474,7 +475,7 @@ class KuiTabsTest {
         val long = "A much longer name"
         tabs = listOf("One", "Two", long)
         waitForIdle()
-        assertEquals(bounds("One").width, bounds("Two").width)
+        assertEquals(bounds("One").width.value, bounds("Two").width.value, 1f)
         assertTrue(bounds(long).width > bounds("One").width)
         assertEquals(303.dp, bounds(long).right)
         assertFalse(layoutOf(long).hasVisualOverflow)

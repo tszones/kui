@@ -23,14 +23,14 @@
     "import androidx.compose.foundation.layout.Column",
     "import androidx.compose.foundation.text.BasicText",
     "import androidx.compose.runtime.*",
-    "var tab by remember { mutableStateOf(\"Account\") }",
+    "var view by remember { mutableStateOf(\"Account\") }",
     "Column {",
     "    KuiTabs {",
     "        for (name in listOf(\"Account\", \"Password\")) {",
-    "            KuiTab(selected = tab == name, onClick = { tab = name }, label = name)",
+    "            KuiTab(selected = view == name, onClick = { view = name }, label = name)",
     "        }",
     "    }",
-    "    KuiTabContent(tab) { BasicText(\"$it settings\") }",
+    "    KuiTabContent(view) { BasicText(\"$it settings\") }",
     "}"
   ],
   "files": [

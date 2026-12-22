@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.kui.components.rovingfocus.KuiRovingKeys
 import dev.kui.components.rovingfocus.kuiRovingFocusGroup
 import dev.kui.components.rovingfocus.kuiRovingFocusItem
 import dev.kui.theme.LocalKuiColors
@@ -151,7 +152,6 @@ fun KuiTabs(
         modifier = modifier
             .selectableGroup()
             .semantics { isTraversalGroup = true }
-            .kuiRovingFocusGroup()
             .then(
                 if (filled) {
                     Modifier.clip(shape).background(colors.muted)
@@ -168,6 +168,8 @@ fun KuiTabs(
                 layout(placeable.width, placeable.height) { placeable.place(0, 0) }
             }
             .horizontalScroll(scrollState)
+            // Inside of the scroll container, which would take Page Up and Page Down.
+            .kuiRovingFocusGroup(KuiRovingKeys.LeftRight)
             .onPlaced { state.coordinates = it }
             .kuiTabIndicator(state, position, motion.baseMillis) { tab ->
                 if (filled) drawField(tab, colors.background, colors.border, radius.lg) else drawLine(tab, colors.foreground)

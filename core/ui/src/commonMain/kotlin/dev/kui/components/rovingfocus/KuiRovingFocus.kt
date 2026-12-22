@@ -30,6 +30,13 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 
+/** The arrow keys that move the focus in a [kuiRovingFocusGroup]. */
+internal enum class KuiRovingKeys(val horizontal: Boolean, val vertical: Boolean) {
+    LeftRight(true, false),
+    UpDown(false, true),
+    All(true, true),
+}
+
 /**
  * Makes the controls inside one stop for the Tab key, like a tab list or a toolbar on the web.
  *
@@ -40,10 +47,12 @@ import androidx.compose.ui.unit.LayoutDirection
  * The order is the one in which the controls are laid out, so it is right in right-to-left layouts
  * and when they wrap to a second line. Each control needs a [kuiRovingFocusItem].
  *
- * @param upAndDown whether the up and down arrow keys move as well.
+ * @param keys the arrow keys that move. The others are left to what is around the group.
+ * @param oneStop when false, Tab stops at every control, and Page Up and Page Down scroll the page
+ *   as usual. The headers of an accordion do that.
  */
-internal fun Modifier.kuiRovingFocusGroup(upAndDown: Boolean = false): Modifier =
-    this then RovingGroupElement(upAndDown)
+internal fun Modifier.kuiRovingFocusGroup(keys: KuiRovingKeys, oneStop: Boolean = true): Modifier =
+    this then RovingGroupElement(keys, oneStop)
 
 /**
  * One control in a [kuiRovingFocusGroup]. Put it before the `clickable`, `selectable`, or
@@ -58,20 +67,29 @@ internal fun Modifier.kuiRovingFocusItem(selected: Boolean, enabled: Boolean, on
 
 private object RovingFocusKey
 
-private data class RovingGroupElement(val upAndDown: Boolean) : ModifierNodeElement<RovingGroupNode>() {
-    override fun create() = RovingGroupNode(upAndDown)
+private data class RovingGroupElement(
+    val keys: KuiRovingKeys,
+    val oneStop: Boolean,
+) : ModifierNodeElement<RovingGroupNode>() {
+    override fun create() = RovingGroupNode(keys, oneStop)
 
     override fun update(node: RovingGroupNode) {
-        node.upAndDown = upAndDown
+        node.keys = keys
+        node.oneStop = oneStop
     }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "kuiRovingFocusGroup"
-        properties["upAndDown"] = upAndDown
+        properties["keys"] = keys
+        properties["oneStop"] = oneStop
     }
 }
 
-private class RovingGroupNode(var upAndDown: Boolean) : Modifier.Node(), KeyInputModifierNode, TraversableNode {
+private class RovingGroupNode(var keys: KuiRovingKeys, var oneStop: Boolean) :
+    Modifier.Node(),
+    KeyInputModifierNode,
+    TraversableNode {
+
     override val traverseKey: Any get() = RovingFocusKey
 
     /** The control that has the focus, or is about to get it. */
@@ -103,12 +121,14 @@ private class RovingGroupNode(var upAndDown: Boolean) : Modifier.Node(), KeyInpu
         if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed || event.isShiftPressed) return false
         val rtl = requireLayoutDirection() == LayoutDirection.Rtl
         val move: (at: Int, count: Int) -> Int = when (event.key) {
-            Key.DirectionRight -> if (rtl) ::previous else ::next
-            Key.DirectionLeft -> if (rtl) ::next else ::previous
-            Key.DirectionDown -> if (upAndDown) ::next else return false
-            Key.DirectionUp -> if (upAndDown) ::previous else return false
-            Key.MoveHome, Key.PageUp -> { _, _ -> 0 }
-            Key.MoveEnd, Key.PageDown -> { _, count -> count - 1 }
+            Key.DirectionRight -> if (!keys.horizontal) return false else if (rtl) ::previous else ::next
+            Key.DirectionLeft -> if (!keys.horizontal) return false else if (rtl) ::next else ::previous
+            Key.DirectionDown -> if (keys.vertical) ::next else return false
+            Key.DirectionUp -> if (keys.vertical) ::previous else return false
+            Key.MoveHome -> ::first
+            Key.MoveEnd -> ::last
+            Key.PageUp -> if (oneStop) ::first else return false
+            Key.PageDown -> if (oneStop) ::last else return false
             else -> return false
         }
         val items = items()
@@ -126,6 +146,12 @@ private class RovingGroupNode(var upAndDown: Boolean) : Modifier.Node(), KeyInpu
     private fun next(at: Int, count: Int) = (at + 1) % count
 
     private fun previous(at: Int, count: Int) = (at + count - 1) % count
+
+    @Suppress("UNUSED_PARAMETER")
+    private fun first(at: Int, count: Int) = 0
+
+    @Suppress("UNUSED_PARAMETER")
+    private fun last(at: Int, count: Int) = count - 1
 }
 
 private data class RovingItemElement(
@@ -164,7 +190,7 @@ private class RovingItemNode(var selected: Boolean, var enabled: Boolean, var on
 
     override fun applyFocusProperties(focusProperties: FocusProperties) {
         val group = group() ?: return
-        if (!pressed && group.stop() !== this) focusProperties.canFocus = false
+        if (group.oneStop && !pressed && group.stop() !== this) focusProperties.canFocus = false
     }
 
     override fun onFocusEvent(focusState: FocusState) {

@@ -1,0 +1,104 @@
+---
+title: Toggle Group
+description: A row of toggles, for one choice or for several.
+---
+
+<ComponentPreview name="ToggleGroupExample" />
+
+## Installation
+
+<Installation name="toggle-group" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.toggle.KuiToggle
+import com.example.app.ui.components.toggle.KuiToggleVariant
+import com.example.app.ui.components.togglegroup.KuiToggleGroup
+import com.example.app.ui.components.togglegroup.KuiToggleGroupItem
+```
+
+What you put into the group decides how many can be on. A `KuiToggleGroupItem` is one of several options:
+
+```kotlin
+var range by remember { mutableStateOf(Range.Week) }
+
+KuiToggleGroup(variant = KuiToggleVariant.Outline) {
+    KuiToggleGroupItem(range == Range.Day, onClick = { range = Range.Day }, label = "Day")
+    KuiToggleGroupItem(range == Range.Week, onClick = { range = Range.Week }, label = "Week")
+}
+```
+
+A [Toggle](/docs/components/toggle) is on or off by itself:
+
+```kotlin
+KuiToggleGroup {
+    KuiToggle(bold, { bold = it }, label = "Bold")
+    KuiToggle(italic, { italic = it }, label = "Italic")
+}
+```
+
+- Say what the group is for with `Modifier.semantics { contentDescription = "Text style" }`.
+- To switch between views, use [Tabs](/docs/components/tabs). For long names or more than five options, use a [Radio Group](/docs/components/radio-group) or a [Select](/docs/components/select).
+
+The examples on this page also use [Icon](/docs/components/icon).
+
+## Examples
+
+### Several at once
+
+<ComponentPreview name="ToggleGroupSeveral" />
+
+### No choice at all
+
+`onClick` is also called for the option that is chosen, so you can clear it.
+
+<ComponentPreview name="ToggleGroupIcons" />
+
+### A fixed width
+
+Joined toggles share the width. A label that needs more than its share gets it, as long as there is room, and wraps when there is not.
+
+<ComponentPreview name="ToggleGroupFullWidth" />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab | Moves to the first toggle that is on, and from there out of the group. |
+| Right, Down | Moves to the next toggle. Goes round at the end. |
+| Left, Up | Moves to the previous toggle. Goes round at the start. |
+| Home, Page Up | Moves to the first toggle. |
+| End, Page Down | Moves to the last toggle. |
+| Enter, Space | Presses the toggle. |
+
+In right-to-left layouts the left and right arrows are swapped. Disabled toggles are skipped. These are the keys of [Radix Toggle Group](https://www.radix-ui.com/primitives/docs/components/toggle-group#keyboard-interactions). The arrows only move the focus, also in a group with one choice, where the radio buttons of a browser would change it.
+
+## API Reference
+
+### KuiToggleGroup
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the group. |
+| `variant` | `KuiToggleVariant` | `Default` | `Outline` joins the toggles in one border. `Default` leaves some space between them, and continues on the next line when there is no room. |
+| `size` | `KuiToggleSize` | `Medium` | Height of the toggles. |
+| `content` | `@Composable () -> Unit` | Required | The toggles. |
+
+### KuiToggleGroupItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Boolean` | Required | Whether this option is chosen. |
+| `onClick` | `() -> Unit` | Required | Called on click, Enter, or Space, also when it is already chosen. |
+| `label` | `String` | Required | Name of the option. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the item. |
+| `enabled` | `Boolean` | `true` | Dims the item and ignores input when false. |
+| `showLabel` | `Boolean` | `true` | Whether the label is drawn, or only read by screen readers. |
+| `icon` | `(@Composable () -> Unit)?` | `null` | Shown before the label. |
+
+`KuiToggle` is on the page of [Toggle](/docs/components/toggle#kuitoggle).
+
+## Source
+
+<ComponentSource name="toggle-group" />
