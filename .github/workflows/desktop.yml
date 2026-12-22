@@ -1,6 +1,7 @@
 name: Desktop
 
-# The checks that depend on the operating system. ci.yml calls this for Windows, and platforms.yml for macOS.
+# The checks that depend on the operating system. platforms.yml calls this for macOS and Windows, and windows.yml for a
+# pull request that changes the source for the desktop.
 on:
   workflow_call:
     inputs:

@@ -1,0 +1,28 @@
+name: Windows
+
+# A pull request that changes the source for the desktop is tested on Windows too. Everything else gets there every two
+# hours on main, with Platforms.
+on:
+  pull_request:
+    branches: [main]
+    # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
+    paths: [core/ui/src/jvmMain/**, .github/workflows/desktop.yml, .github/workflows/windows.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
+    uses: ./.github/workflows/desktop.yml
+    with:
+      name: Windows
+      runner: windows-latest
+      kotlin: true
+      cli: false

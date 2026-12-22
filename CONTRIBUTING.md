@@ -33,30 +33,36 @@ bun run docs:build       # needs `bun run docs:install` once; also compiles the 
 
 | Workflow | Runs | What |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android app on Linux; the JVM and CLI tests on Windows |
-| [Platforms](.github/workflows/platforms.yml) | `main` every two hours, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on Android emulators (API 24 and 36) |
+| [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Two jobs on Linux: the registry, the CLI, and the documentation site in one; everything in Kotlin and the Android app in the other. Together they are `bun run check` and more |
+| [Platforms](.github/workflows/platforms.yml) | `main` every two hours, or by hand on a branch | The JVM and CLI tests on macOS and Windows; `commonTest` on Android emulators (API 24 and 36) |
 | [iOS](.github/workflows/ios.yml) | `main` every two hours, or by hand on a branch | `commonTest` on an iOS simulator. When GitHub has no Mac for it, the run ends as cancelled without a step; start it again |
 | [Older Compose](.github/workflows/compat.yml) | `main` every two hours, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. See [tooling/compat](tooling/compat/README.md) |
+| [Windows](.github/workflows/windows.yml) | Pull requests that change `jvmMain` | The JVM tests on Windows |
 | [Window](.github/workflows/window.yml) | By hand on a branch | Real windows on Windows, macOS, and Linux, used with a real pointer |
 | [Try on Android](.github/workflows/try-on-android.yml) | By hand | Operates the Showcase app on an emulator with a script, and keeps the screenshots and recordings. For what a test cannot judge. [`phone.py`](.github/scripts/phone.py) has the actions |
 | [Gradle](.github/workflows/gradle.yml) | By hand on a commit | Any Gradle task on Linux, Windows, or macOS, when your computer is busy or has another system. Its artifact has the output and the test results |
 
-A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Then wait for `CI passed`. Jobs that a change cannot affect are skipped. The other workflows are not part of it, but fix what fails there. A pull request gets only this from them:
+A draft runs nothing, so mark a pull request as ready when it should be checked. Of pull requests that build on each other, keep all but the lowest one as drafts until it is merged: they contain its changes, which would be checked once for each. Wait until every check has passed. A pull request has at most these jobs, which all start at once:
 
-- An emulator with API 24, for the tests of the components it changes. All tests run when it changes the theme, `overlay`, `modal`, the helpers of the tests, or the Gradle files. [device-tests.ts](tooling/device-tests.ts) decides.
+- `Site, registry, and CLI` and `Kotlin and Android`. Each finds out what the change can affect, and does only that.
+- An emulator with API 24, for the tests of the components it changes. All tests run when it changes the theme, `overlay`, `modal`, the helpers of the tests, or the Gradle files. [device-tests.ts](tooling/device-tests.ts) decides. A class of tests that hangs is stopped after five minutes, and the job says which test it was in.
 - One older Compose version: the oldest that a component it changes works with.
-- macOS, for `jvmMain`, `appleMain`, and `desktop.yml`.
+- Windows, only for `jvmMain`.
+
+Everything else runs on `main` every two hours. Fix what fails there too.
 
 Start the rest by hand when you need it, for example before a change to what every component uses:
 
 ```bash
 gh workflow run platforms.yml --ref <branch>               # everything
-gh workflow run platforms.yml --ref <branch> -f run=macos  # or android
+gh workflow run platforms.yml --ref <branch> -f run=macos  # or android, windows
 gh workflow run ios.yml --ref <branch>
 gh workflow run compat.yml --ref <branch>
 ```
 
-The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main` CI checks every commit, but when the pull request has passed with the same commit, only the jobs that it skipped run. The site is deployed from the build that CI has made of that commit. The other workflows look at `main` every two hours, and run when something they test has changed since their last scheduled run. Whoever changed it repairs what fails there. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
+The project shares 20 machines, 5 of them Macs, and uses at most ten. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. Do not split a job in two to make it faster: each job waits for a machine of its own.
+
+On `main` one round of CI runs at a time, and only the newest commit waits behind it. That round tests everything since the last one that passed, so a commit in between shows as cancelled and is still tested. When a pull request has passed with the very commit that reaches `main`, its jobs do not run again. The site is deployed from the build that CI has made. The other workflows look at `main` every two hours, and run when something they test has changed since their last scheduled run. Whoever changed it repairs what fails there. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
 
 The run page of each job on a device or another system shows how many tests ran. To run the device tests yourself:
 

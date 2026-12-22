@@ -29,6 +29,8 @@ export function testsFor(files: string[], tests: string[], items: Item[]): strin
     for (const item of items) if (name && item.registryDependencies.includes(name)) choose(directory(item.name));
   };
   for (const file of files) {
+    // A small one, to try the workflow itself.
+    if (/^\.github\/(?:workflows\/platforms\.yml|scripts\/device-tests\.sh)$/.test(file)) choose("separator");
     if (/^(?:core\/ui\/|)(?:build|settings)\.gradle\.kts$|^gradle\.properties$|^gradle\//.test(file)) return "all";
     const [, source, path] = file.match(/^core\/ui\/src\/([^/]+)\/(?:kotlin\/dev\/kui\/)?(.+)$/) ?? [];
     if (!source || !/^(?:common|android)/.test(source)) continue;

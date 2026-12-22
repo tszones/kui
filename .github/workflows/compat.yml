@@ -38,11 +38,48 @@ concurrency:
 jobs:
   versions:
     name: Versions
-    if: github.event.action != 'closed' && !github.event.pull_request.draft
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       compose: ${{ steps.versions.outputs.compose }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - id: versions
+        env:
+          ALWAYS: ${{ github.event_name == 'workflow_dispatch' && !inputs.if-changed }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          versions='[]'
+          if [ "$ALWAYS" = true ] || [ "$(.github/scripts/changed-since-last-run.sh \
+            '^(core/ui/src/(common|jvm)|registry/(registry|.*/item)\.json$|tooling/compat/|\.github/workflows/compat\.yml$)')" != false ]; then
+            versions=$(bun tooling/compat/versions.ts)
+          fi
+          echo "compose=$versions" | tee -a "$GITHUB_OUTPUT"
+
+  compose:
+    # A pull request has one job, which finds the version itself, so that it waits for a machine only once.
+    name: Compose ${{ matrix.compose }}
+    needs: versions
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'pull_request'
+        && github.event.action != 'closed' && !github.event.pull_request.draft
+        || needs.versions.result == 'success' && needs.versions.outputs.compose != '[]') }}
+    strategy:
+      fail-fast: false
+      # They all start together on main, and the project uses at most ten machines.
+      max-parallel: 2
+      matrix:
+        compose: ${{ fromJSON(github.event_name == 'pull_request' && '["of the change"]' || needs.versions.outputs.compose) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: ${{ matrix.compose }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,65 +88,41 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - id: versions
-        env:
-          EVENT: ${{ github.event_name }}
-          ALWAYS: ${{ github.event_name == 'workflow_dispatch' && !inputs.if-changed }}
-          GH_TOKEN: ${{ github.token }}
+      - name: Choose the version
+        if: github.event_name == 'pull_request'
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            # registry.json also has the version of the CLI. Only its list of Compose versions matters here.
-            versions=$({
-              git diff --name-only --no-renames HEAD^1 HEAD -- . ':!registry/registry.json'
-              git diff --name-only -G androidxVersion HEAD^1 HEAD -- registry/registry.json
-            } | bun tooling/compat/versions.ts --changed)
-          elif [ "$ALWAYS" = true ] || [ "$(.github/scripts/changed-since-last-run.sh \
-            '^(core/ui/src/(common|jvm)|registry/(registry|.*/item)\.json$|tooling/compat/|\.github/workflows/compat\.yml$)')" != false ]; then
-            versions=$(bun tooling/compat/versions.ts)
-          else
-            versions='[]'
-          fi
-          echo "compose=$versions" | tee -a "$GITHUB_OUTPUT"
-
-  compose:
-    name: Compose ${{ matrix.compose }}
-    needs: versions
-    if: needs.versions.outputs.compose != '[]'
-    strategy:
-      fail-fast: false
-      matrix:
-        compose: ${{ fromJSON(needs.versions.outputs.compose) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      COMPOSE: ${{ matrix.compose }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
+          # registry.json also has the version of the CLI. Only its list of Compose versions matters here.
+          versions=$({
+            git diff --name-only --no-renames HEAD^1 HEAD -- . ':!registry/registry.json'
+            git diff --name-only -G androidxVersion HEAD^1 HEAD -- registry/registry.json
+          } | bun tooling/compat/versions.ts --changed)
+          echo "COMPOSE=$(jq -r '.[0] // ""' <<< "$versions")" | tee -a "$GITHUB_ENV" "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: env.COMPOSE != ''
         with:
           distribution: temurin
           java-version: 17
       - id: row
+        if: env.COMPOSE != ''
         run: jq -r --arg v "$COMPOSE" '.composeVersions[] | select(.version == $v) | "gradle=\(.gradle)"' registry/registry.json | tee -a "$GITHUB_OUTPUT"
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: env.COMPOSE != ''
         with:
           gradle-version: ${{ steps.row.outputs.gradle }}
       # Stops here when the build itself is broken.
       - run: bash tooling/compat/retry.sh gradle -p tooling/compat "-Pcompose=$COMPOSE" help
+        if: env.COMPOSE != ''
       # What fails here is judged by the next step, which knows what each component promises.
       - run: bash tooling/compat/retry.sh gradle -p tooling/compat "-Pcompose=$COMPOSE" compiled test --continue || true
+        if: env.COMPOSE != ''
       # Main does not fail when a component could ask for less. The pull request that adds it does.
       - run: bun tooling/compat/report.ts "$COMPOSE" --out "results/$COMPOSE.json" $STRICT | tee -a "$GITHUB_STEP_SUMMARY"
+        if: env.COMPOSE != ''
         shell: bash
         env:
           STRICT: ${{ github.event_name == 'pull_request' && '--strict' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.COMPOSE != '' }}
         with:
-          name: compose-${{ matrix.compose }}
+          name: compose-${{ env.COMPOSE }}
           path: results

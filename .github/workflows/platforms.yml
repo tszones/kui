@@ -2,11 +2,11 @@ name: Platforms
 # changed-since-last-run.sh does not count a run of only one part.
 run-name: ${{ inputs.run && inputs.run != 'all' && format('Platforms, only {0}', inputs.run) || github.event.pull_request.title || 'Platforms' }}
 
-# macOS and Android emulators. iOS has a workflow of its own. They are slow or scarce, so main gets them every two hours
-# when there is something new, and any branch by hand:
+# Windows, macOS, and Android emulators. iOS has a workflow of its own. They are slow or scarce, so main gets them every
+# two hours when there is something new, and any branch by hand:
 #   gh workflow run platforms.yml --ref <branch> -f run=macos
-# A pull request gets an emulator with the tests of the components it changes (tooling/device-tests.ts), and macOS only
-# for code that is there for the desktop.
+# A pull request gets only an emulator, with the tests of the components it changes (tooling/device-tests.ts). That job
+# chooses them itself, so that it waits for a machine only once.
 on:
   schedule:
     - cron: "7 */2 * * *"
@@ -14,13 +14,13 @@ on:
     branches: [main]
     # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
-    paths: [core/ui/src/**, core/ui/build.gradle.kts, build.gradle.kts, settings.gradle.kts, gradle.properties, gradle/**, .github/workflows/desktop.yml]
+    paths: [core/ui/src/**, core/ui/build.gradle.kts, build.gradle.kts, settings.gradle.kts, gradle.properties, gradle/**, .github/workflows/platforms.yml, .github/scripts/device-tests.sh]
   workflow_dispatch:
     inputs:
       run:
         description: What to run
         type: choice
-        options: [all, android, macos]
+        options: [all, android, macos, windows]
         default: all
       if-changed:
         description: Only when something it tests has changed since the last run on main, as on the schedule
@@ -40,14 +40,67 @@ concurrency:
 jobs:
   changes:
     name: Changes
-    # An emulator is busy for ten minutes, so a draft waits until it is ready for review.
-    if: github.event.action != 'closed' && !github.event.pull_request.draft
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      tests: ${{ steps.choose.outputs.tests }}
-      kotlin: ${{ steps.choose.outputs.kotlin }}
-      cli: ${{ steps.choose.outputs.cli }}
+      run: ${{ steps.choose.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: choose
+        env:
+          ALWAYS: ${{ github.event_name == 'workflow_dispatch' && !inputs.if-changed }}
+          RUN: ${{ inputs.run || 'all' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=''
+          if [ "$ALWAYS" = true ] || [ "$(.github/scripts/changed-since-last-run.sh \
+            '^(core/ui/(src/|build)|registry/|tooling/|apps/showcase/|gradle|(build|settings)\.gradle\.kts$|package\.json$|\.github/workflows/(desktop|platforms)\.yml$|\.github/scripts/device-tests\.sh$)')" != false ]; then
+            run=$RUN
+          fi
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS
+    needs: changes
+    if: contains(fromJSON('["all", "macos"]'), needs.changes.outputs.run)
+    uses: ./.github/workflows/desktop.yml
+    with:
+      name: macOS
+      # GitHub often has no Apple silicon to spare and gives up on the job, so only the iOS simulator uses it.
+      # A release starts the app on both.
+      runner: macos-26-intel
+      kotlin: true
+      cli: true
+
+  windows:
+    name: Windows
+    needs: changes
+    if: contains(fromJSON('["all", "windows"]'), needs.changes.outputs.run)
+    uses: ./.github/workflows/desktop.yml
+    with:
+      name: Windows
+      runner: windows-latest
+      kotlin: true
+      cli: true
+
+  android:
+    name: Android API ${{ matrix.api }} emulator
+    needs: changes
+    # On a pull request the job before it is skipped, so this one starts at once. An emulator is busy for minutes, so a
+    # draft waits until it is ready for review.
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'pull_request'
+        && github.event.action != 'closed' && !github.event.pull_request.draft
+        || contains(fromJSON('["all", "android"]'), needs.changes.outputs.run)) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[24, 36]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 25 || 45 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -57,67 +110,32 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           bun-version-file: package.json
-      - id: choose
+      - name: Choose the tests
         env:
           EVENT: ${{ github.event_name }}
-          ALWAYS: ${{ github.event_name == 'workflow_dispatch' && !inputs.if-changed }}
-          RUN: ${{ inputs.run || 'all' }}
-          GH_TOKEN: ${{ github.token }}
         run: |
-          tests='' kotlin=false cli=false
+          tests=all
           if [ "$EVENT" = pull_request ]; then
-            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
-            tests=$(bun tooling/device-tests.ts <<< "$files")
-            if grep -E '^core/ui/src/(jvm|apple|macos)Main/|^\.github/workflows/desktop\.yml$' <<< "$files"; then kotlin=true; fi
-            if grep -E '^\.github/workflows/desktop\.yml$' <<< "$files"; then cli=true; fi
-          elif [ "$ALWAYS" = true ] || [ "$(.github/scripts/changed-since-last-run.sh \
-            '^(core/ui/(src/|build)|registry/|tooling/|apps/showcase/|gradle|(build|settings)\.gradle\.kts$|package\.json$|\.github/workflows/(desktop|platforms)\.yml$|\.github/scripts/device-tests\.sh$)')" != false ]; then
-            if [ "$RUN" != macos ]; then tests=all; fi
-            if [ "$RUN" != android ]; then kotlin=true cli=true; fi
+            tests=$(git diff --name-only --no-renames HEAD^1 HEAD | bun tooling/device-tests.ts)
           fi
-          printf 'tests=%s\nkotlin=%s\ncli=%s\n' "$tests" "$kotlin" "$cli" | tee -a "$GITHUB_OUTPUT"
-
-  macos:
-    name: macOS
-    needs: changes
-    if: needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true'
-    uses: ./.github/workflows/desktop.yml
-    with:
-      name: macOS
-      # GitHub often has no Apple silicon to spare and gives up on the job, so only the iOS simulator uses it.
-      # A release starts the app on both.
-      runner: macos-26-intel
-      kotlin: ${{ needs.changes.outputs.kotlin == 'true' }}
-      cli: ${{ needs.changes.outputs.cli == 'true' }}
-
-  android:
-    name: Android API ${{ matrix.api }} emulator
-    needs: changes
-    if: needs.changes.outputs.tests != ''
-    strategy:
-      fail-fast: false
-      matrix:
-        api: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[24, 36]') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      TESTS: ${{ needs.changes.outputs.tests }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          echo "TESTS=$tests" | tee -a "$GITHUB_ENV" "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: env.TESTS != ''
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: env.TESTS != ''
       - name: Let the emulator use KVM
+        if: env.TESTS != ''
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: ./gradlew :core:ui:assembleAndroidDeviceTest
+        if: env.TESTS != ''
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        if: env.TESTS != ''
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.api == 24 && 'default' || 'google_apis' }}
@@ -127,7 +145,7 @@ jobs:
           disable-animations: true
           script: .github/scripts/device-tests.sh "$TESTS"
       - name: Count the tests
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && env.TESTS != '' }}
         run: python3 -I .github/scripts/test-summary.py "Android API ${{ matrix.api }}" core/ui/build/device-tests
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

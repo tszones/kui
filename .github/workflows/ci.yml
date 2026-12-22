@@ -1,5 +1,9 @@
 name: CI
 
+# Two jobs, so that a pull request waits for a machine once and not once for each step. Each one finds out itself what a
+# change can affect, and does only that. The run as a whole is the result to wait for.
+# What needs another system or takes long is in Platforms, Older Compose, Windows, and iOS.
+
 on:
   pull_request:
     branches: [main]
@@ -13,21 +17,21 @@ permissions:
   contents: read
 
 concurrency:
-  # Only the newest commit of a pull request is checked. On main every commit is, without waiting for the one before it:
-  # the site is deployed from the build in this run, and GitHub shows a commit with a cancelled job as failed.
+  # Only the newest commit of a pull request is checked. On main the jobs have groups of their own.
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  registry-cli:
-    # Also decides whether the jobs after it run, so that they take no runner when a change cannot affect them.
-    name: Registry and CLI
+  site:
+    name: Site, registry, and CLI
     if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      kotlin: ${{ steps.filter.outputs.kotlin }}
-      cli: ${{ steps.filter.outputs.cli }}
+    timeout-minutes: 25
+    concurrency:
+      # On main a job that has started is finished, and only the one of the newest commit waits behind it. It tests what
+      # has changed since the last run that passed, so nothing is missed. The ones in between show as cancelled.
+      group: ${{ github.event_name == 'push' && 'ci-site-main' || format('ci-site-{0}', github.run_id) }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,42 +48,18 @@ jobs:
         run: '"$GITHUB_WORKSPACE/.github/scripts/choose-jobs.sh"'
       # The registry offers every version its files have had, and they come from git.
       - name: Get the older commits
-        if: steps.filter.outputs.registry == 'true'
+        if: steps.filter.outputs.registry == 'true' || steps.filter.outputs.docs == 'true'
         run: git fetch -q --unshallow origin
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        if: steps.filter.outputs.registry == 'true'
+        if: steps.filter.outputs.registry == 'true' || steps.filter.outputs.docs == 'true'
         with:
           bun-version-file: package.json
       - if: steps.filter.outputs.registry == 'true'
         run: bun run check:registry
-      - if: steps.filter.outputs.registry == 'true'
+      - if: ${{ !cancelled() && steps.filter.outputs.registry == 'true' }}
         run: bun run registry:build
-      - if: steps.filter.outputs.registry == 'true'
+      - if: ${{ !cancelled() && steps.filter.outputs.registry == 'true' }}
         run: bun run check:cli
-
-  docs:
-    name: Documentation site
-    # The longest job, and a deploy waits for it. So it does not wait for the first one, and chooses for itself.
-    if: github.event.action != 'closed' && !github.event.pull_request.draft
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: apps/docs
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - *choose
-      # The registry offers every version its files have had, and they come from git.
-      - name: Get the older commits
-        if: steps.filter.outputs.docs == 'true'
-        run: git fetch -q --unshallow origin
-      - if: steps.filter.outputs.docs == 'true'
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: package.json
       - if: steps.filter.outputs.docs == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -96,20 +76,26 @@ jobs:
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - if: steps.filter.outputs.docs == 'true'
         run: bun install --frozen-lockfile
+        working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
         run: bun run typecheck
+        working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
         run: bun run test
+        working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
         run: bun run build
+        working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
         run: bun run deploy:dry-run
+        working-directory: apps/docs
       - if: steps.filter.outputs.docs == 'true'
         name: Say what this was built from
         # HEAD is a merge commit on a pull request. It has the files of the commit itself when main has nothing newer.
         env:
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: jq -n --arg commit "$COMMIT" --arg tree "$(git rev-parse 'HEAD^{tree}')" '{$commit, $tree}' | tee dist/commit.json
+        working-directory: apps/docs
       # What gets deployed, when this commit is on main. Nothing builds the site a second time.
       - if: steps.filter.outputs.docs == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -121,24 +107,31 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
-  jvm:
-    name: JVM tests and Showcase
-    needs: registry-cli
-    if: needs.registry-cli.outputs.kotlin == 'true'
+  kotlin:
+    name: Kotlin and Android
+    if: github.event.action != 'closed' && !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    concurrency:
+      group: ${{ github.event_name == 'push' && 'ci-kotlin-main' || format('ci-kotlin-{0}', github.run_id) }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2
           persist-credentials: false
+      - *choose
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.filter.outputs.kotlin == 'true'
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew :core:ui:jvmTest :examples:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin --continue
+        if: steps.filter.outputs.kotlin == 'true'
+      - if: steps.filter.outputs.kotlin == 'true'
+        run: ./gradlew :core:ui:jvmTest :examples:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin :apps:android:assembleRelease --continue
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
+        if: ${{ failure() && steps.filter.outputs.kotlin == 'true' }}
         with:
           name: jvm-test-report
           # For every example that looks different: what it looks like now, and where it changed.
@@ -148,53 +141,11 @@ jobs:
             examples/build/reports/tests
             examples/build/screenshots
           if-no-files-found: ignore
-
-  android:
-    # Apart from the JVM tests, because shrinking the app takes as long as all of them.
-    name: Android Showcase
-    needs: registry-cli
-    if: needs.registry-cli.outputs.kotlin == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew :apps:android:assembleRelease
       # To try this commit on an emulator without building it again: try-on-android.yml.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.filter.outputs.kotlin == 'true'
         with:
           name: showcase-apk
           path: apps/android/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 3
-
-  windows:
-    name: Windows
-    needs: registry-cli
-    if: needs.registry-cli.outputs.kotlin == 'true' || needs.registry-cli.outputs.cli == 'true'
-    uses: ./.github/workflows/desktop.yml
-    with:
-      name: Windows
-      runner: windows-latest
-      kotlin: ${{ needs.registry-cli.outputs.kotlin == 'true' }}
-      cli: ${{ needs.registry-cli.outputs.cli == 'true' }}
-
-  passed:
-    # The one result to wait for: green only when nothing in `needs` failed. A skipped job is fine.
-    name: CI passed
-    needs: [registry-cli, docs, jvm, android, windows]
-    if: ${{ !cancelled() && github.event.action != 'closed' && !github.event.pull_request.draft }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - env:
-          RESULTS: ${{ toJSON(needs.*.result) }}
-        run: |
-          echo "$RESULTS"
-          jq -e 'all(. == "success" or . == "skipped")' <<< "$RESULTS"
