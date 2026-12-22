@@ -315,7 +315,7 @@ describe.each(["bun", "node"])("network limits under %s", (runtime) => {
     await expect(fetchVia(`${url}/scheme`)).rejects.toThrow(/Refusing registry redirect/);
     await expect(fetchVia(`${url}/nowhere`)).rejects.toThrow(/without a location/);
     await expect(fetchVia(`${url}/loop`)).rejects.toThrow(/more than 5 times/);
-  });
+  }, 30_000); // Starts Node five times, which is slow on Windows.
 
   test("times out on stalled headers and stalled bodies", async () => {
     const url = serve((request) =>
