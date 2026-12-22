@@ -2,6 +2,7 @@
   "pages": [
     "---Getting Started---",
     "index",
+    "compare",
     "installation",
     "cli",
     "---Theming---",
