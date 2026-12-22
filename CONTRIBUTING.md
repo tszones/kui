@@ -16,7 +16,7 @@ git config core.hooksPath .githooks
 bun run check            # everything below
 bun run check:registry   # registry/ matches core/ui
 bun run registry:build   # the registry builds into valid static JSON
-bun run check:kotlin     # JVM tests, and the Showcase compiles
+bun run check:kotlin     # JVM and screenshot tests, and the Showcase compiles
 bun run check:cli        # CLI tests; these need node and npm on PATH
 ```
 
@@ -26,6 +26,7 @@ Other targets, which `check` does not cover. CI builds the Android ones:
 ./gradlew :core:ui:compileAndroidMain
 ./gradlew :core:ui:compileKotlinIosArm64
 ./gradlew :apps:android:assembleRelease    # minified, signed with your debug key
+bun run docs:build       # needs `bun run docs:install` once; also compiles the examples to WebAssembly
 ```
 
 ### CI
@@ -66,17 +67,45 @@ To try the CLI from source, run `bun <clone>/tooling/cli/src/index.ts` in anothe
 
 1. Edit it in `core/ui/src/commonMain/kotlin/dev/kui/`, never in `registry/`.
 2. Add or update its tests in `core/ui/src/commonTest`.
-3. Run `bun run registry:sync`, then `bun run check`.
-4. Look at it in light and dark with `./gradlew :apps:showcase:run`. For touch, the on-screen keyboard, or large system fonts, use `./gradlew :apps:android:installDebug`.
+3. If it should look different, run `./gradlew :examples:recordScreenshots` and look at what changed in `examples/screenshots`. See [Screenshots](#screenshots).
+4. Run `bun run registry:sync`, then `bun run check`.
 
 ## Add a component
 
-1. Create it under `core/ui/src/commonMain/kotlin/dev/kui/components/<name>/`, with tests. The directory name has no hyphens.
-2. Add an item to `registry/registry.json`. List its files, its Gradle modules in `dependencies`, and the items it builds on in `registryDependencies`.
-3. Run `bun run registry:sync`.
-4. Show it in `apps/showcase`, and add a line with its examples to `Catalog.kt` in `apps/mobile`.
-5. Add its documentation page. [apps/docs/README.md](apps/docs/README.md) has the steps.
-6. Run `bun run check`.
+Take a component named `DatePicker`. Everything is a new file except the two places in step 6.
+
+1. **Component.** Create `core/ui/src/commonMain/kotlin/dev/kui/components/datepicker/KuiDatePicker.kt`, with tests in `core/ui/src/commonTest`. The directory name has no hyphens.
+2. **Examples.** Create `examples/src/commonMain/kotlin/dev/kui/examples/DatePicker.kt`:
+
+   ```kotlin
+   package dev.kui.examples
+
+   @Composable
+   fun DatePickerExample() {
+       var date by remember { mutableStateOf<LocalDate?>(null) }
+       KuiDatePicker(value = date, onValueChange = { date = it })
+   }
+
+   @Composable
+   fun DatePickerDisabled() {
+       KuiDatePicker(value = null, onValueChange = {}, enabled = false)
+   }
+   ```
+
+   Every public `@Composable` function without parameters is an example, found by its name. The first one is the main example, which is also the tile on the site. Private functions are helpers. Do not add a theme or padding around an example, use sizes in whole `dp`, and take icons from `Icons.kt`.
+3. **Screenshots.** Run `./gradlew :examples:recordScreenshots` and look at the new files in `examples/screenshots`.
+4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
+5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.
+6. **Lists.** Add an item to `registry/registry.json`: its files, its Gradle modules in `dependencies`, and the items it builds on in `registryDependencies`. Add the name to the list in `README.md`.
+7. Run `bun run registry:sync`, which creates the copies in `registry`, then `bun run check` and `bun run docs:build`.
+
+The sidebar, the overview, search, both Showcase apps, and the screenshot test pick the new files up by themselves.
+
+## Screenshots
+
+`examples/screenshots` has one picture per example: light, dark, text at 200%, and right to left, from top to bottom. `./gradlew :examples:jvmTest` draws the examples again and fails when a pixel changed. For each difference, `examples/build/screenshots` then shows the old picture, the new one, and the pixels that differ, side by side. On a pull request, CI attaches them to the run as `jvm-test-report`.
+
+If the change is intended, run `./gradlew :examples:recordScreenshots` and commit the new pictures. The test and the recording need Linux, because text is drawn slightly differently on macOS and Windows; there the test passes without comparing anything. Push instead, and copy the pictures in the folder `new` of `jvm-test-report` to `examples/screenshots`.
 
 ## Release
 
@@ -94,7 +123,7 @@ npm accepts the workflow itself instead of a token ([trusted publishing](https:/
 - Components use Compose Runtime, Foundation, UI, and Animation. No Material or Material 3.
 - Component source stays in `commonMain`, without `expect` / `actual`. The registry installs only `.kt` files.
 - Use Bun for JavaScript and TypeScript. `apps/docs` has its own `package.json` and lockfile and is not part of a workspace.
-- The React previews in `apps/docs` imitate the Kotlin components. When they disagree, the Kotlin source is right.
+- The home page demo in `apps/docs` imitates some components in React. When they disagree, the Kotlin source is right.
 - State only what you have run. If something was only compiled, say so.
 
 Commit titles look like `feat(input): add a clear button`. Say why in the body, and list what you ran to check it.

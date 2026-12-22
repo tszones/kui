@@ -3,24 +3,7 @@ title: Progress
 description: A bar that shows how much of a task is done.
 ---
 
-<ComponentPreview name="progress">
-```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row {
-        KuiText(
-            text = "Uploading photos",
-            modifier = Modifier.weight(1f),
-            variant = KuiTextVariant.Label,
-        )
-        KuiText("64%", color = LocalKuiColors.current.mutedForeground)
-    }
-    KuiProgress(
-        progress = 0.64f,
-        modifier = Modifier.semantics { contentDescription = "Uploading photos" },
-    )
-}
-```
-</ComponentPreview>
+<ComponentPreview name="ProgressExample" />
 
 ## Installation
 
@@ -51,52 +34,13 @@ When you do not know how long something takes, use [Spinner](/docs/components/sp
 
 ### Values
 
-<ComponentPreview name="progress-values">
-```kotlin
-KuiProgress(progress = 0f)
-KuiProgress(progress = 0.25f)
-KuiProgress(progress = 0.64f)
-KuiProgress(progress = 1f)
-```
-</ComponentPreview>
+<ComponentPreview name="ProgressValues" />
 
 ### Changing value
 
 The bar moves to a new value. Screen readers get it right away.
 
-<ComponentPreview name="progress-animated">
-```kotlin
-var percent by remember { mutableIntStateOf(40) }
-
-Column(
-    verticalArrangement = Arrangement.spacedBy(16.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-) {
-    KuiProgress(
-        progress = percent / 100f,
-        modifier = Modifier.semantics { contentDescription = "Upload" },
-    )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        KuiButton(
-            onClick = { percent -= 20 },
-            variant = KuiButtonVariant.Outline,
-            size = KuiButtonSize.Small,
-            enabled = percent > 0,
-        ) {
-            KuiButtonText("Back")
-        }
-        KuiButton(
-            onClick = { percent += 20 },
-            variant = KuiButtonVariant.Outline,
-            size = KuiButtonSize.Small,
-            enabled = percent < 100,
-        ) {
-            KuiButtonText("Next")
-        }
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="ProgressChanging" />
 
 ## API Reference
 

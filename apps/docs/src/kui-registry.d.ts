@@ -22,3 +22,21 @@ declare module "virtual:kui-cli-run" {
   const run: import("../vite-plugins/cli-run").CliRun;
   export default run;
 }
+
+/** `examples/src/wasmJsMain/kotlin/dev/kui/examples/web/Main.kt` */
+declare module "@examples/app/kui-examples.mjs" {
+  export function start(geist: Int8Array): void;
+  export function setDark(dark: boolean): void;
+  export function mount(host: Element, name: string, onReady: () => void): void;
+  export function focus(host: Element): void;
+}
+
+declare module "@examples/app/*?url" {
+  const url: string;
+  export default url;
+}
+
+declare module "virtual:kui-example-tiles" {
+  const tiles: Record<string, Omit<import("./components/docs/example-picture").Example, "name">>;
+  export default tiles;
+}

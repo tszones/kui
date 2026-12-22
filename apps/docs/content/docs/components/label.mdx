@@ -3,19 +3,7 @@ title: Label
 description: Names a form control.
 ---
 
-<ComponentPreview name="label">
-```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    KuiLabel("Project name")
-    KuiInput(
-        value = name,
-        onValueChange = { name = it },
-        modifier = Modifier.semantics { contentDescription = "Project name" },
-        placeholder = "kui",
-    )
-}
-```
-</ComponentPreview>
+<ComponentPreview name="LabelExample" />
 
 ## Installation
 
@@ -41,37 +29,13 @@ A label is text only. It does not move focus to the field next to it, and screen
 
 Disable the label together with its control.
 
-<ComponentPreview name="label-states">
-```kotlin
-KuiLabel("Enabled")
-KuiLabel("Disabled", enabled = false)
-```
-</ComponentPreview>
+<ComponentPreview name="LabelStates" />
 
 ### Clickable row
 
 For a checkbox, switch, or radio button, let the row own the click. The label then toggles the control and names it for screen readers.
 
-<ComponentPreview name="label-row">
-```kotlin
-val source = remember { MutableInteractionSource() }
-
-Row(
-    modifier = Modifier.toggleable(
-        value = notifications,
-        interactionSource = source,
-        indication = null,
-        role = Role.Switch,
-        onValueChange = { notifications = it },
-    ),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiSwitch(checked = notifications, onCheckedChange = null, interactionSource = source)
-    KuiLabel("Email notifications")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="LabelRow" />
 
 ## API Reference
 

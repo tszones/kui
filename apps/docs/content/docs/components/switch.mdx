@@ -3,27 +3,7 @@ title: Switch
 description: Turns a setting on or off, effective immediately.
 ---
 
-<ComponentPreview name="switch">
-```kotlin
-var notifications by remember { mutableStateOf(true) }
-val source = remember { MutableInteractionSource() }
-
-Row(
-    modifier = Modifier.toggleable(
-        value = notifications,
-        interactionSource = source,
-        indication = null,
-        role = Role.Switch,
-        onValueChange = { notifications = it },
-    ),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiSwitch(checked = notifications, onCheckedChange = null, interactionSource = source)
-    KuiLabel("Email notifications")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SwitchExample" />
 
 ## Installation
 
@@ -53,72 +33,13 @@ KuiSwitch(
 
 ### States
 
-<ComponentPreview name="switch-states">
-```kotlin
-SwitchRow("On", checked = first, onCheckedChange = { first = it })
-SwitchRow("Off", checked = second, onCheckedChange = { second = it })
-SwitchRow("Disabled, on", checked = true, onCheckedChange = {}, enabled = false)
-SwitchRow("Disabled, off", checked = false, onCheckedChange = {}, enabled = false)
-```
-</ComponentPreview>
-
-`SwitchRow` wraps the row from the first example:
-
-```kotlin
-@Composable
-fun SwitchRow(
-    label: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
-) {
-    val source = remember { MutableInteractionSource() }
-    Row(
-        modifier = Modifier.toggleable(
-            value = checked,
-            interactionSource = source,
-            indication = null,
-            enabled = enabled,
-            role = Role.Switch,
-            onValueChange = onCheckedChange,
-        ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        KuiSwitch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            interactionSource = source,
-        )
-        KuiLabel(label, enabled = enabled)
-    }
-}
-```
+<ComponentPreview name="SwitchStates" />
 
 ### Settings list
 
 Put the label first and let it take the free space, so the switches line up at the end.
 
-<ComponentPreview name="switch-settings">
-```kotlin
-Row(
-    modifier = Modifier
-        .fillMaxWidth()
-        .toggleable(
-            value = summary,
-            interactionSource = source,
-            indication = null,
-            role = Role.Switch,
-            onValueChange = { summary = it },
-        ),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiLabel("Weekly summary", modifier = Modifier.weight(1f))
-    KuiSwitch(checked = summary, onCheckedChange = null, interactionSource = source)
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SwitchSettings" />
 
 ## API Reference
 

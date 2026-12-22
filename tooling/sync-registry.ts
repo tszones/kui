@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,20 +44,21 @@ for (const item of registry.items) {
       mismatched += 1;
       continue;
     }
-    if (!existsSync(registryPath)) {
+    if (checkOnly && !existsSync(registryPath)) {
       console.error(`Missing registry file: ${registryPath}`);
       mismatched += 1;
       continue;
     }
 
     const source = readFileSync(sourcePath, "utf8");
-    const copy = readFileSync(registryPath, "utf8");
+    const copy = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : undefined;
     if (source === copy) continue;
 
     if (checkOnly) {
       console.error(`Out of sync: ${file.path} differs from ${sourcePath}`);
       mismatched += 1;
     } else {
+      mkdirSync(dirname(registryPath), { recursive: true });
       writeFileSync(registryPath, source);
       console.log(`Synced: ${file.path}`);
       changed += 1;

@@ -3,19 +3,7 @@ title: Surface
 description: A themed container with a background, border, and rounded corners.
 ---
 
-<ComponentPreview name="surface">
-```kotlin
-KuiSurface(modifier = Modifier.width(320.dp)) {
-    Column(Modifier.padding(16.dp)) {
-        KuiText("Storage", variant = KuiTextVariant.Label)
-        KuiText(
-            "Backups run nightly and are kept for 30 days.",
-            color = LocalKuiColors.current.mutedForeground,
-        )
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SurfaceExample" />
 
 ## Installation
 
@@ -41,18 +29,7 @@ Surface adds no padding. For a container that spaces its content, use [Card](/do
 
 Change the color, border, or shape. Pass `border = null` to remove the outline.
 
-<ComponentPreview name="surface-styles">
-```kotlin
-KuiSurface { Label("Default") }
-KuiSurface(color = LocalKuiColors.current.muted, border = null) { Label("Muted") }
-KuiSurface(
-    color = Color.Transparent,
-    shape = RoundedCornerShape(LocalKuiRadius.current.sm),
-) {
-    Label("Outlined")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SurfaceStyles" />
 
 ## API Reference
 

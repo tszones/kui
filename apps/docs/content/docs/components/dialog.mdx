@@ -3,26 +3,7 @@ title: Dialog
 description: A box over the page that has to be answered or closed first.
 ---
 
-<ComponentPreview name="dialog">
-```kotlin
-var open by remember { mutableStateOf(false) }
-
-KuiButton(onClick = { open = true }, variant = KuiButtonVariant.Outline) {
-    KuiButtonText("Share")
-}
-KuiDialog(open = open, onDismissRequest = { open = false }) {
-    KuiDialogHeader {
-        KuiDialogTitle("Share this project")
-        KuiDialogDescription("Anyone with the link can view it. Only members can make changes.")
-    }
-    KuiDialogFooter {
-        KuiButton(onClick = { open = false }) {
-            KuiButtonText("Copy link")
-        }
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="DialogExample" height={320} />
 
 ## Installation
 
@@ -51,42 +32,7 @@ The examples on this page also use [Button](/docs/components/button), [Input](/d
 
 ### With a form
 
-<ComponentPreview name="dialog-form">
-```kotlin
-KuiDialog(open = open, onDismissRequest = { open = false }) {
-    KuiDialogHeader {
-        KuiDialogTitle("Edit profile")
-        KuiDialogDescription("Other members see this next to your comments.")
-    }
-    KuiDialogContent {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            KuiLabel("Name")
-            KuiInput(name, { name = it }, Modifier.semantics { contentDescription = "Name" })
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            KuiLabel("About")
-            KuiTextarea(
-                value = about,
-                onValueChange = { about = it },
-                modifier = Modifier.semantics { contentDescription = "About" },
-                placeholder = "What do you work on?",
-            )
-        }
-        PublicProfileRow(public, onChange = { public = it })
-    }
-    KuiDialogFooter {
-        KuiButton(onClick = { open = false }, variant = KuiButtonVariant.Outline) {
-            KuiButtonText("Cancel")
-        }
-        KuiButton(onClick = { save(); open = false }) {
-            KuiButtonText("Save")
-        }
-    }
-}
-```
-</ComponentPreview>
-
-`PublicProfileRow` is the clickable row from [Checkbox](/docs/components/checkbox).
+<ComponentPreview name="DialogForm" height={480} />
 
 Focus starts on the dialog, which keeps the keyboard of a phone closed. To start in the first field, ask for it:
 
@@ -102,51 +48,13 @@ KuiDialogContent {
 
 `dismissOnClickOutside = false` keeps a stray click from answering the question. Escape and back still cancel.
 
-<ComponentPreview name="dialog-confirm">
-```kotlin
-KuiDialog(
-    open = open,
-    onDismissRequest = { open = false },
-    dismissOnClickOutside = false,
-) {
-    KuiDialogHeader {
-        KuiDialogTitle("Delete Aurora?")
-        KuiDialogDescription("The project and its 48 files are removed for everyone. This cannot be undone.")
-    }
-    KuiDialogFooter {
-        KuiButton(onClick = { open = false }, variant = KuiButtonVariant.Outline) {
-            KuiButtonText("Cancel")
-        }
-        KuiButton(onClick = { delete(); open = false }, variant = KuiButtonVariant.Destructive) {
-            KuiButtonText("Delete")
-        }
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="DialogConfirm" height={320} />
 
 ### Long content
 
 `KuiDialogContent` scrolls between the header and the footer. If less than 96dp is left for it, as on a phone on its side with the keyboard open, the whole dialog scrolls instead.
 
-<ComponentPreview name="dialog-long">
-```kotlin
-KuiDialog(open = open, onDismissRequest = { open = false }) {
-    KuiDialogHeader {
-        KuiDialogTitle("Terms of service")
-        KuiDialogDescription("Last changed on March 1.")
-    }
-    KuiDialogContent {
-        terms.forEach { KuiText(it) }
-    }
-    KuiDialogFooter {
-        KuiButton(onClick = { open = false }) {
-            KuiButtonText("Accept")
-        }
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="DialogLong" height={420} />
 
 ## Keyboard
 
@@ -169,12 +77,12 @@ The scrim is black at 50% in both appearances. The theme has no token for it, an
 
 `KuiDialog` is built on Compose's `Popup`. From common code, Compose's own `Dialog` cannot change the color of its scrim or turn off its own animation.
 
-| | Desktop | Android | iOS |
-| --- | --- | --- | --- |
-| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand |
-| Drawn in | The same window, so it cannot leave it | A window of its own that covers the system bars | The same window |
-| Closes with | Escape | Back button, back gesture, Escape on a hardware keyboard | A tap outside or your own button |
-| Software keyboard | None | The dialog moves above it. Back closes the keyboard first, then the dialog. | Not checked |
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand | In the previews on this page, in Chromium, Firefox, and WebKit on Linux |
+| Drawn in | The same window, so it cannot leave it | A window of its own that covers the system bars | The same window | The canvas of the app |
+| Closes with | Escape | Back button, back gesture, Escape on a hardware keyboard | A tap outside or your own button | Escape. Compose does not pass it on from a text field; these previews do. |
+| Software keyboard | None | The dialog moves above it. Back closes the keyboard first, then the dialog. | Not checked | Not checked |
 
 On Android, open it from an ordinary screen. Inside another floating window, such as a Compose `Dialog` that is smaller than the screen, it is placed from the corner of that window.
 

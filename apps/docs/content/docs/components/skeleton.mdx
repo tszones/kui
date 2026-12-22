@@ -3,21 +3,7 @@ title: Skeleton
 description: Holds the place of content that is still loading.
 ---
 
-<ComponentPreview name="skeleton">
-```kotlin
-Row(
-    modifier = Modifier.semantics { contentDescription = "Loading profile" },
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiSkeleton(Modifier.size(40.dp), shape = CircleShape)
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        KuiSkeleton(Modifier.size(width = 200.dp, height = 16.dp))
-        KuiSkeleton(Modifier.size(width = 140.dp, height = 16.dp))
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SkeletonExample" />
 
 ## Installation
 
@@ -45,32 +31,11 @@ Screen readers skip skeletons. Put one `contentDescription` on the container, as
 
 ### Shapes
 
-<ComponentPreview name="skeleton-shapes">
-```kotlin
-KuiSkeleton(Modifier.size(48.dp), shape = CircleShape)
-KuiSkeleton(Modifier.size(width = 96.dp, height = 48.dp))
-KuiSkeleton(Modifier.size(width = 96.dp, height = 48.dp), shape = RectangleShape)
-```
-</ComponentPreview>
+<ComponentPreview name="SkeletonShapes" />
 
 ### In a card
 
-<ComponentPreview name="skeleton-card">
-```kotlin
-KuiCard(
-    modifier = Modifier
-        .width(320.dp)
-        .semantics { contentDescription = "Loading article" },
-) {
-    KuiSkeleton(Modifier.fillMaxWidth().height(144.dp))
-    KuiSkeleton(Modifier.size(width = 160.dp, height = 20.dp))
-    KuiCardContent {
-        KuiSkeleton(Modifier.fillMaxWidth().height(16.dp))
-        KuiSkeleton(Modifier.size(width = 208.dp, height = 16.dp))
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SkeletonCard" />
 
 This example also uses [Card](/docs/components/card).
 

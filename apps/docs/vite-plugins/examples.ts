@@ -1,0 +1,213 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
+import sharp from "sharp";
+import type { Plugin } from "vite";
+
+/** What `./gradlew :examples:web` writes to `examples/build/web/pictures/examples.json`. The hash covers the file and `Icons.kt`. */
+type Group = { file: string; sha256: string; examples: Record<string, { alt: string; pictures: Picture[] }> };
+type Picture = {
+  /** The narrowest preview that shows this picture. */
+  container: number;
+  /** Width and height in CSS pixels. These three lists are for screens at 1x, 2x, and 3x. */
+  sizes: [number, number][];
+  light: string[];
+  dark: string[];
+};
+
+/** The parts of a Markdown syntax tree used here. */
+type MdxNode = { type: string; name?: string; attributes?: { type: string; name: string; value: unknown }[]; children?: object[] };
+
+const PREFIX = "virtual:kui-example/";
+const TILES_ID = "virtual:kui-example-tiles";
+const PACKAGE = "com.example.app.ui";
+
+/** Every example may use what is in here. Its declarations are shown with the examples that need them. */
+const SHARED = "Icons.kt";
+
+type Declaration = { name: string; code: string; imports: string[] };
+
+/**
+ * Cuts a Kotlin file into its top-level declarations. It relies on the code style of the examples: a declaration starts at
+ * column 0 after a blank line, and everything inside it is indented.
+ */
+function parseKotlin(path: string): Declaration[] {
+  const lines = readFileSync(path, "utf8").replaceAll("\r\n", "\n").trimEnd().split("\n");
+  const imports = lines.filter((line) => line.startsWith("import "));
+  const blocks: string[][] = [];
+  let blank = true;
+  for (const line of lines) {
+    if (/^(package|import|\/\/) ?/.test(line)) continue;
+    if (blank && /^[^\s)}]/.test(line)) blocks.push([]);
+    blank = line === "";
+    blocks.at(-1)?.push(line);
+  }
+  return blocks.map((block) => {
+    const code = block.join("\n").trimEnd();
+    const name = code.match(/^(?:\w+ )*(?:fun(?: <.+?>)?|val|var|class|object|interface|typealias) (?:[\w.<>]+\.)?(\w+)/m)?.[1];
+    if (!name) throw new Error(`Cannot read this declaration in ${path}:\n${code}`);
+    return { name, code, imports };
+  });
+}
+
+const uses = (code: string, name: string) => new RegExp(`\\b${name}\\b`).test(code);
+
+/**
+ * What a reader has to copy: the example, whatever it uses from its own file and from `Icons.kt`, and the imports of all that,
+ * with the package of the reader's project in place of `dev.kui`.
+ */
+function exampleCode(directory: string, file: string, name: string): string {
+  const read = (entry: string) => parseKotlin(resolve(directory, entry));
+  const own = read(file);
+  const available = [...own, ...(file === SHARED ? [] : read(SHARED))];
+  const example = own.find((declaration) => declaration.name === name);
+  if (!example) throw new Error(`No example ${name} in ${file}`);
+
+  const needed = new Set([example]);
+  for (const { code } of needed) for (const other of available) if (uses(code, other.name)) needed.add(other);
+  const shown = [example, ...available.filter((declaration) => declaration !== example && needed.has(declaration))];
+  const code = shown.map((declaration) => declaration.code).join("\n\n");
+
+  for (const other of readdirSync(directory).filter((entry) => entry.endsWith(".kt") && entry !== file && entry !== SHARED)) {
+    const outside = read(other).find((declaration) => uses(code, declaration.name));
+    if (outside) throw new Error(`${name} in ${file} uses ${outside.name} from ${other}, which its code block would not show`);
+  }
+
+  const imports = [...new Set(shown.flatMap((declaration) => declaration.imports))].sort().filter((line) => {
+    const symbol = line.match(/(\w+)$/)![1]!;
+    return symbol === "getValue" || symbol === "setValue" ? / by /.test(code) : uses(code, symbol);
+  });
+  return `${imports.join("\n")}\n\n${code}`.replaceAll("import dev.kui.", `import ${PACKAGE}.`).trim();
+}
+
+export function kuiExamples(repoRoot: string) {
+  const sources = resolve(repoRoot, "examples/src/commonMain/kotlin/dev/kui/examples");
+  const output = resolve(repoRoot, "examples/build/web/pictures");
+  const index = resolve(output, "examples.json");
+  const app = resolve(repoRoot, "examples/build/web/app");
+  let cache: string;
+
+  function readGroups(): Group[] {
+    if (!existsSync(index)) throw new Error("The examples have not been built. Run `bun run examples` in apps/docs.");
+    return JSON.parse(readFileSync(index, "utf8"));
+  }
+
+  /** The build stops here when the pictures and the live version were made from other source than the code on the page. */
+  function find(name: string) {
+    for (const group of readGroups()) {
+      const example = group.examples[name];
+      if (!example) continue;
+      const hash = createHash("sha256");
+      for (const file of [group.file, SHARED]) hash.update(readFileSync(resolve(sources, file)));
+      if (hash.digest("hex") !== group.sha256) throw new Error(`${group.file} has changed since the examples were built. Run \`bun run examples\` in apps/docs.`);
+      return { file: group.file, ...example };
+    }
+    throw new Error(`No example named "${name}" in examples/`);
+  }
+
+  /** The same pixels in a third of the bytes. Compose can write WebP too, but only with losses. */
+  async function toWebp(file: string) {
+    const png = readFileSync(resolve(output, file));
+    const path = resolve(cache, createHash("sha256").update(png).digest("hex").slice(0, 16), file.replace(".png", ".webp"));
+    if (!existsSync(path)) {
+      const webp = await sharp(png).webp({ lossless: true, effort: 6 }).toBuffer();
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, webp);
+    }
+    return path;
+  }
+
+  async function pictureModule(examples: Record<string, { alt: string; pictures: Picture[] }>) {
+    const files = [...new Set(Object.values(examples).flatMap(({ pictures }) => pictures.flatMap(({ light, dark }) => [...light, ...dark])))];
+    const paths = await Promise.all(files.map(toWebp));
+    const imports = paths.map((path, index) => `import p${index} from ${JSON.stringify(`${path}?url&no-inline`)};`);
+    const urls = (list: string[]) => `[${list.map((file) => `p${files.indexOf(file)}`).join(",")}]`;
+    const entries = Object.entries(examples).map(([key, { alt, pictures }]) => {
+      const list = pictures.map(({ light, dark, ...rest }) => `{...${JSON.stringify(rest)},light:${urls(light)},dark:${urls(dark)}}`);
+      return `${JSON.stringify(key)}:{alt:${JSON.stringify(alt)},pictures:[${list.join(",")}]}`;
+    });
+    return { imports: imports.join("\n"), entries };
+  }
+
+  const plugin: Plugin = {
+    name: "kui-examples",
+    enforce: "pre",
+    configResolved(config) {
+      cache = resolve(config.cacheDir, "kui-pictures");
+    },
+    transform(code, id) {
+      // Kotlin's loader looks for Node, and takes the `process.env` that Vite defines in development for it.
+      if (id.startsWith(app) && id.endsWith(".mjs")) return { code: code.replace(/\btypeof process\b/g, '"undefined"'), map: null };
+    },
+    resolveId(id) {
+      if (id === TILES_ID || id.startsWith(PREFIX)) return `\0${id}`;
+    },
+    async load(id) {
+      if (id.startsWith(`\0${PREFIX}`)) {
+        this.addWatchFile(index);
+        const name = id.slice(PREFIX.length + 1);
+        const { alt, pictures } = find(name);
+        const { imports, entries } = await pictureModule({ [name]: { alt, pictures } });
+        return `${imports}\nexport default {name:${JSON.stringify(name)},...{${entries[0]}}[${JSON.stringify(name)}]};`;
+      }
+      if (id === `\0${TILES_ID}`) {
+        this.addWatchFile(index);
+        // The narrowest picture of the first example of every component, by the slug of its page.
+        const { imports, entries } = await pictureModule(
+          Object.fromEntries(
+            readGroups().map(({ file, examples }) => {
+              const { alt, pictures } = Object.values(examples)[0]!;
+              return [basename(file, ".kt").replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase(), { alt, pictures: pictures.slice(0, 1) }];
+            }),
+          ),
+        );
+        return `${imports}\nexport default {${entries.join(",")}};`;
+      }
+    },
+  };
+
+  /** Gives every `<ComponentPreview name="ButtonSizes" />` its pictures and, as its only child, the source of the example. */
+  const remark = () => (tree: { children: object[] }, file: { data: { _compiler?: { addDependency(path: string): void } } }) => {
+    const names = new Set<string>();
+    const visit = (node: MdxNode) => {
+      if (node.name !== "ComponentPreview") return (node.children as MdxNode[] | undefined)?.forEach(visit);
+      const attribute = node.attributes?.find((entry) => entry.name === "name");
+      const name = attribute?.value;
+      if (!attribute || typeof name !== "string") throw new Error("<ComponentPreview> needs the name of an example");
+      const example = find(name);
+      for (const source of [example.file, SHARED]) file.data._compiler?.addDependency(resolve(sources, source));
+      names.add(name);
+      attribute.name = "example";
+      attribute.value = { type: "mdxJsxAttributeValueExpression", value: name, data: { estree: expression(name) } };
+      node.children = [{ type: "code", lang: "kotlin", value: exampleCode(sources, example.file, name) }];
+    };
+    (tree.children as MdxNode[]).forEach(visit);
+    for (const name of names) tree.children.unshift(importOf(name));
+  };
+
+  return { plugin, remark };
+}
+
+const expression = (name: string) =>
+  ({ type: "Program", sourceType: "module", body: [{ type: "ExpressionStatement", expression: { type: "Identifier", name } }], comments: [] });
+
+const importOf = (name: string) =>
+  ({
+    type: "mdxjsEsm",
+    value: "",
+    data: {
+      estree: {
+        type: "Program",
+        sourceType: "module",
+        comments: [],
+        body: [
+          {
+            type: "ImportDeclaration",
+            attributes: [],
+            specifiers: [{ type: "ImportDefaultSpecifier", local: { type: "Identifier", name } }],
+            source: { type: "Literal", value: `${PREFIX}${name}`, raw: JSON.stringify(`${PREFIX}${name}`) },
+          },
+        ],
+      },
+    },
+  });

@@ -3,22 +3,7 @@ title: Input
 description: A single-line text field, with a variant that masks passwords.
 ---
 
-<ComponentPreview name="input">
-```kotlin
-var email by remember { mutableStateOf("") }
-
-Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    KuiLabel("Email")
-    KuiInput(
-        value = email,
-        onValueChange = { email = it },
-        modifier = Modifier.semantics { contentDescription = "Email" },
-        placeholder = "you@example.com",
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-    )
-}
-```
-</ComponentPreview>
+<ComponentPreview name="InputExample" />
 
 ## Installation
 
@@ -70,13 +55,7 @@ LaunchedEffect(search) {
 
 ### States
 
-<ComponentPreview name="input-states">
-```kotlin
-KuiInput(value = text, onValueChange = { text = it }, placeholder = "Placeholder")
-KuiInput(value = "Read-only value", onValueChange = {}, readOnly = true)
-KuiInput(value = "Disabled value", onValueChange = {}, enabled = false)
-```
-</ComponentPreview>
+<ComponentPreview name="InputStates" />
 
 Read-only text can still be focused, selected, and copied. A focused field shows the focus ring from the [theme](/docs/theming#focus-ring).
 
@@ -84,90 +63,23 @@ Read-only text can still be focused, selected, and copied. A focused field shows
 
 `isError` changes the border. `errorDescription` is announced by screen readers and not drawn, so show the message yourself:
 
-<ComponentPreview name="input-error">
-```kotlin
-var email by remember { mutableStateOf("ada.example.com") }
-val invalid = '@' !in email
-
-Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    KuiLabel("Email")
-    KuiInput(
-        value = email,
-        onValueChange = { email = it },
-        modifier = Modifier.semantics { contentDescription = "Email" },
-        isError = invalid,
-        errorDescription = "Enter a valid email address",
-    )
-    if (invalid) {
-        KuiText(
-            text = "Enter a valid email address",
-            variant = KuiTextVariant.Caption,
-            color = LocalKuiColors.current.destructive,
-        )
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="InputError" />
 
 ### Icons and text
 
-<ComponentPreview name="input-icons">
-```kotlin
-val muted = LocalKuiColors.current.mutedForeground
-
-KuiInput(
-    value = handle,
-    onValueChange = { handle = it },
-    leadingIcon = { KuiText("@", color = muted) },
-)
-KuiInput(
-    value = price,
-    onValueChange = { price = it },
-    trailingIcon = { KuiText("USD", color = muted) },
-)
-```
-</ComponentPreview>
+<ComponentPreview name="InputIcons" />
 
 ### Password
 
 Copy and cut are disabled. `value` holds the real text, not the mask.
 
-<ComponentPreview name="input-password">
-```kotlin
-var password by remember { mutableStateOf("") }
-var visible by remember { mutableStateOf(false) }
-
-KuiPasswordInput(
-    value = password,
-    onValueChange = { password = it },
-    modifier = Modifier.semantics { contentDescription = "Password" },
-    textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.System,
-    trailingIcon = {
-        KuiText(
-            text = if (visible) "Hide" else "Show",
-            modifier = Modifier.clickable(role = Role.Button) { visible = !visible },
-            color = LocalKuiColors.current.mutedForeground,
-        )
-    },
-)
-```
-</ComponentPreview>
+<ComponentPreview name="InputPassword" />
 
 `rememberTextFieldState()` writes its text to saved instance state. To keep a password out of it, use `value` or `remember { TextFieldState() }`.
 
 ### Filter input
 
-<ComponentPreview name="input-filter">
-```kotlin
-var port by remember { mutableStateOf("1024") }
-
-KuiInput(
-    value = port,
-    onValueChange = { text -> port = text.filter(Char::isDigit) },
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-)
-```
-</ComponentPreview>
+<ComponentPreview name="InputDigits" />
 
 ### Submit on Enter
 

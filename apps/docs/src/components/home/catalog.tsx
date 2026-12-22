@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import tokens from "virtual:kui-tokens";
 import type { CSSProperties } from "react";
-import { previews, thumbnails } from "@/components/docs/previews";
+import { ExampleTile } from "@/components/docs/example-picture";
 import { cn } from "@/lib/cn";
 import { components } from "@/lib/registry";
 
@@ -23,24 +23,21 @@ export function Catalog() {
       className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border md:grid-cols-3 xl:grid-cols-4"
       style={{ "--rest-2": rest(2), "--rest-3": rest(3), "--rest-4": rest(4) } as CSSProperties}
     >
-      {components.map(({ name, title }) => {
-        const Thumbnail = thumbnails[name] ?? previews[name];
-        return (
-          <li key={name} className="group relative flex flex-col bg-background transition-colors hover:bg-subtle has-focus-visible:bg-subtle">
-            <div inert className="flex h-36 items-center justify-center overflow-hidden px-3 pt-4 md:h-44">
-              <div className="flex w-full justify-center max-sm:scale-90">{Thumbnail ? <Thumbnail /> : null}</div>
-            </div>
-            <Link
-              to="/docs/$"
-              params={{ _splat: `components/${name}` }}
-              className="flex items-center justify-between px-4 pt-2 pb-3.5 text-sm font-medium -outline-offset-2 after:absolute after:inset-0"
-            >
-              {title}
-              <ArrowRight aria-hidden="true" className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,translate] group-hover:translate-x-0 group-hover:opacity-100 group-has-focus-visible:translate-x-0 group-has-focus-visible:opacity-100" />
-            </Link>
-          </li>
-        );
-      })}
+      {components.map(({ name, title }) => (
+        <li key={name} className="group relative flex flex-col bg-background transition-colors hover:bg-subtle has-focus-visible:bg-subtle">
+          <div className="flex h-36 items-center justify-center overflow-hidden pt-2 md:h-44">
+            <ExampleTile slug={name} />
+          </div>
+          <Link
+            to="/docs/$"
+            params={{ _splat: `components/${name}` }}
+            className="flex items-center justify-between px-4 pt-2 pb-3.5 text-sm font-medium -outline-offset-2 after:absolute after:inset-0"
+          >
+            {title}
+            <ArrowRight aria-hidden="true" className="size-4 -translate-x-1 text-muted-foreground opacity-0 transition-[opacity,translate] group-hover:translate-x-0 group-hover:opacity-100 group-has-focus-visible:translate-x-0 group-has-focus-visible:opacity-100" />
+          </Link>
+        </li>
+      ))}
       <li className="relative col-[span_var(--rest-2)] flex bg-background transition-colors hover:bg-subtle md:col-[span_var(--rest-3)] xl:col-[span_var(--rest-4)]">
         <Link
           to="/docs/$"
