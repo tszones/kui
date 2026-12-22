@@ -37,7 +37,7 @@ fun App() {
 
 ## Components
 
-Button, IconButton, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Progress, Skeleton, and Spinner.
+Button, IconButton, Badge, Card, Surface, Separator, Text, Label, Input, PasswordInput, Textarea, Checkbox, Switch, RadioGroup, Alert, Dialog, Progress, Skeleton, and Spinner.
 
 ## Status
 

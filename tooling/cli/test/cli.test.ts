@@ -121,10 +121,10 @@ describe("kui add", () => {
 
   test("fails for an unknown item", () => {
     run(["init"]);
-    const result = run(["add", "dialog"]);
+    const result = run(["add", "no-such-item"]);
 
     expect(result.exitCode).not.toBe(0);
-    expect(result.stderr).toContain('No registry item named "dialog"');
+    expect(result.stderr).toContain('No registry item named "no-such-item"');
   });
 
   test("installs theme before button and copies registry contents", () => {

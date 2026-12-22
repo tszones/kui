@@ -215,7 +215,7 @@ internal fun FormControlStates() {
 }
 
 @Composable
-private fun Field(label: String, enabled: Boolean = true, content: @Composable () -> Unit) {
+internal fun Field(label: String, enabled: Boolean = true, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.sm)) {
         KuiLabel(label, enabled = enabled)
         content()
@@ -224,7 +224,7 @@ private fun Field(label: String, enabled: Boolean = true, content: @Composable (
 
 /** The row owns the toggle, so the label is clickable and names the checkbox. */
 @Composable
-private fun CheckboxRow(
+internal fun CheckboxRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,

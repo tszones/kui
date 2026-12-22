@@ -3,6 +3,7 @@ package dev.kui
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Build
+import android.view.KeyEvent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.Key
@@ -40,3 +41,9 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
 }
 
 actual val shortcutKey: Key = Key.CtrlLeft
+
+actual val popupsAreInTheSameWindow: Boolean = false
+
+actual val pressBackKey: (() -> Unit)? = {
+    InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+}

@@ -37,6 +37,7 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.compose.ui.test)
+            implementation(libs.navigationevent.compose)
         }
 
         getByName("androidDeviceTest").dependencies {

@@ -28,7 +28,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
 - `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
 - `Modifier.kuiFocusRing` draws the focus ring of every control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control.
-- `KuiMotion` with both durations at 0 turns animation off, including the spinner and the skeleton.
+- `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, and the dialog.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
 
@@ -39,6 +39,9 @@ core/ui  →  registry  →  kui add  →  the user's project
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
 - `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
+- `KuiDialog` is a `Popup` as large as the window, with its own scrim and animation. Compose's `Dialog` has more parameters on each platform than in common code; from `commonMain` its scrim stays black at 60% on desktop and iOS, and its 200ms animation cannot be turned off.
+- On Android a popup takes back before the software keyboard does, and Compose asks for the lowest 200dp of each screen edge to be kept free of the back gesture. `KuiDialog` therefore closes the keyboard first, and treats an edge swipe that arrives as touch input as back.
+- While `KuiDialog` fades out it takes no more input.
 - `KuiInput` is at least as high as a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
 - Compose text fields tell scroll containers only where the cursor is, so an on-screen keyboard would cover the lower border. `kuiTextFieldIntoView()` reports the whole field. Above 200dp it reports the cursor with some space around it, because such a field may not fit above the keyboard.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.

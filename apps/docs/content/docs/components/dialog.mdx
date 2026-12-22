@@ -1,0 +1,221 @@
+---
+title: Dialog
+description: A box over the page that has to be answered or closed first.
+---
+
+<ComponentPreview name="dialog">
+```kotlin
+var open by remember { mutableStateOf(false) }
+
+KuiButton(onClick = { open = true }, variant = KuiButtonVariant.Outline) {
+    KuiButtonText("Share")
+}
+KuiDialog(open = open, onDismissRequest = { open = false }) {
+    KuiDialogHeader {
+        KuiDialogTitle("Share this project")
+        KuiDialogDescription("Anyone with the link can view it. Only members can make changes.")
+    }
+    KuiDialogFooter {
+        KuiButton(onClick = { open = false }) {
+            KuiButtonText("Copy link")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="dialog" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.dialog.KuiDialog
+import com.example.app.ui.components.dialog.KuiDialogContent
+import com.example.app.ui.components.dialog.KuiDialogDescription
+import com.example.app.ui.components.dialog.KuiDialogFooter
+import com.example.app.ui.components.dialog.KuiDialogHeader
+import com.example.app.ui.components.dialog.KuiDialogTitle
+```
+
+You own `open`. Escape, the back action, and a click on the scrim call `onDismissRequest`, and nothing closes until you set `open` to `false`.
+
+- Keep `KuiDialog` in the composition and pass `open = false`. Inside `if (open)` it disappears without its animation.
+- The content is still visible while the dialog fades out. Clear the data it shows when you open it the next time, not when you close it.
+- In a `Row` or `Column` with spacing, put it in a `Box` together with its button. On its own it counts as one empty child there and adds a gap.
+
+The examples on this page also use [Button](/docs/components/button), [Input](/docs/components/input), [Textarea](/docs/components/textarea), [Checkbox](/docs/components/checkbox), and [Label](/docs/components/label).
+
+## Examples
+
+### With a form
+
+<ComponentPreview name="dialog-form">
+```kotlin
+KuiDialog(open = open, onDismissRequest = { open = false }) {
+    KuiDialogHeader {
+        KuiDialogTitle("Edit profile")
+        KuiDialogDescription("Other members see this next to your comments.")
+    }
+    KuiDialogContent {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            KuiLabel("Name")
+            KuiInput(name, { name = it }, Modifier.semantics { contentDescription = "Name" })
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            KuiLabel("About")
+            KuiTextarea(
+                value = about,
+                onValueChange = { about = it },
+                modifier = Modifier.semantics { contentDescription = "About" },
+                placeholder = "What do you work on?",
+            )
+        }
+        PublicProfileRow(public, onChange = { public = it })
+    }
+    KuiDialogFooter {
+        KuiButton(onClick = { open = false }, variant = KuiButtonVariant.Outline) {
+            KuiButtonText("Cancel")
+        }
+        KuiButton(onClick = { save(); open = false }) {
+            KuiButtonText("Save")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+`PublicProfileRow` is the clickable row from [Checkbox](/docs/components/checkbox).
+
+Focus starts on the dialog, which keeps the keyboard of a phone closed. To start in the first field, ask for it:
+
+```kotlin
+KuiDialogContent {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    KuiInput(name, { name = it }, Modifier.focusRequester(focus))
+}
+```
+
+### Confirm something destructive
+
+`dismissOnClickOutside = false` keeps a stray click from answering the question. Escape and back still cancel.
+
+<ComponentPreview name="dialog-confirm">
+```kotlin
+KuiDialog(
+    open = open,
+    onDismissRequest = { open = false },
+    dismissOnClickOutside = false,
+) {
+    KuiDialogHeader {
+        KuiDialogTitle("Delete Aurora?")
+        KuiDialogDescription("The project and its 48 files are removed for everyone. This cannot be undone.")
+    }
+    KuiDialogFooter {
+        KuiButton(onClick = { open = false }, variant = KuiButtonVariant.Outline) {
+            KuiButtonText("Cancel")
+        }
+        KuiButton(onClick = { delete(); open = false }, variant = KuiButtonVariant.Destructive) {
+            KuiButtonText("Delete")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+### Long content
+
+`KuiDialogContent` scrolls between the header and the footer. If less than 96dp is left for it, as on a phone on its side with the keyboard open, the whole dialog scrolls instead.
+
+<ComponentPreview name="dialog-long">
+```kotlin
+KuiDialog(open = open, onDismissRequest = { open = false }) {
+    KuiDialogHeader {
+        KuiDialogTitle("Terms of service")
+        KuiDialogDescription("Last changed on March 1.")
+    }
+    KuiDialogContent {
+        terms.forEach { KuiText(it) }
+    }
+    KuiDialogFooter {
+        KuiButton(onClick = { open = false }) {
+            KuiButtonText("Accept")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab, Shift+Tab | Move through the controls of the dialog and start over at the end. The page behind is out of reach. |
+| Escape | Calls `onDismissRequest`, also from a text field. |
+
+Closing returns focus to the control that had it before. On a touch screen a tap does not focus a button, so there is nothing to return to.
+
+## Accessibility
+
+The dialog has Compose's `dialog` semantics. `KuiDialogTitle` sets its pane title, and title and description together are its content description. A dialog without a `KuiDialogTitle` has no name, so set `contentDescription` in `modifier`.
+
+## Appearance
+
+The scrim is black at 50% in both appearances. The theme has no token for it, and a color of the palette would lighten a dark page or tint a light one. It is the constant `ScrimColor` at the top of the file. Opening takes `KuiMotion.baseMillis` and closing `fastMillis`; with both at 0 there is no animation.
+
+## Platform differences
+
+`KuiDialog` is built on Compose's `Popup`. From common code, Compose's own `Dialog` cannot change the color of its scrim or turn off its own animation.
+
+| | Desktop | Android | iOS |
+| --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand |
+| Drawn in | The same window, so it cannot leave it | A window of its own that covers the system bars | The same window |
+| Closes with | Escape | Back button, back gesture, Escape on a hardware keyboard | A tap outside or your own button |
+| Software keyboard | None | The dialog moves above it. Back closes the keyboard first, then the dialog. | Not checked |
+
+On Android, open it from an ordinary screen. Inside another floating window, such as a Compose `Dialog` that is smaller than the screen, it is placed from the corner of that window.
+
+## API Reference
+
+### KuiDialog
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the dialog is shown. |
+| `onDismissRequest` | `() -> Unit` | Required | Called on Escape, back, and a click on the scrim. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box. `Modifier.width` replaces the default width, which is 512dp at most. |
+| `dismissOnBackPress` | `Boolean` | `true` | Whether Escape and back call `onDismissRequest`. |
+| `dismissOnClickOutside` | `Boolean` | `true` | Whether a click on the scrim calls `onDismissRequest`. |
+| `content` | `@Composable () -> Unit` | Required | Header, content, and footer, stacked. |
+
+### KuiDialogTitle
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The heading, and the name of the dialog. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.cardForeground` | Text color. |
+
+### KuiDialogDescription
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | Supporting text under the title. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `LocalKuiColors.current.mutedForeground` | Text color. |
+
+### KuiDialogHeader, KuiDialogContent, KuiDialogFooter
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the part. |
+| `content` | `@Composable () -> Unit` | Required | The header stacks title and description. The content stacks its children 16dp apart and scrolls. The footer is a row aligned to the end. |
+
+Call all three directly in `KuiDialog`. Wrapped in another layout, the content cannot leave room for the footer.
+
+## Source
+
+<ComponentSource name="dialog" />

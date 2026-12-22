@@ -17,3 +17,7 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
 
 actual val shortcutKey: Key =
     if (System.getProperty("os.name").startsWith("Mac")) Key.MetaLeft else Key.CtrlLeft
+
+actual val popupsAreInTheSameWindow: Boolean = true
+
+actual val pressBackKey: (() -> Unit)? = null

@@ -13,6 +13,12 @@ import {
   KuiCardHeader,
   KuiCardTitle,
   KuiCheckbox,
+  KuiDialog,
+  KuiDialogContent,
+  KuiDialogDescription,
+  KuiDialogFooter,
+  KuiDialogHeader,
+  KuiDialogTitle,
   KuiIconButton,
   KuiInput,
   KuiLabel,
@@ -147,6 +153,32 @@ function PersonSkeleton() {
   );
 }
 
+type DialogDemoProps = {
+  trigger: string;
+  destructive?: boolean;
+  dismissOnBackPress?: boolean;
+  dismissOnClickOutside?: boolean;
+  children: (close: () => void) => ReactNode;
+};
+
+/** A button and the dialog it opens. */
+function DialogDemo({ trigger, destructive, children, ...props }: DialogDemoProps) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <KuiButton variant={destructive ? "destructive" : "outline"} onClick={() => setOpen(true)}>{trigger}</KuiButton>
+      <KuiDialog open={open} onDismissRequest={close} {...props}>{children(close)}</KuiDialog>
+    </>
+  );
+}
+
+const terms = [
+  "You keep the rights to everything you upload. We store it and show it to the people you share it with.",
+  "You can export or delete your projects at any time. Backups are removed after 30 days.",
+  "Do not upload anything that you are not allowed to share.",
+];
+
 /** Used by `<ComponentPreview name="…">` in MDX. */
 export const previews: Record<string, () => ReactNode> = {
   alert: () => (
@@ -257,6 +289,79 @@ export const previews: Record<string, () => ReactNode> = {
         <KuiButton size="small">Promote</KuiButton>
       </KuiCardFooter>
     </KuiCard>
+  ),
+
+  dialog: () => (
+    <DialogDemo trigger="Share">
+      {(close) => (
+        <>
+          <KuiDialogHeader>
+            <KuiDialogTitle>Share this project</KuiDialogTitle>
+            <KuiDialogDescription>Anyone with the link can view it. Only members can make changes.</KuiDialogDescription>
+          </KuiDialogHeader>
+          <KuiDialogFooter>
+            <KuiButton onClick={close}>Copy link</KuiButton>
+          </KuiDialogFooter>
+        </>
+      )}
+    </DialogDemo>
+  ),
+  "dialog-form": () => (
+    <DialogDemo trigger="Edit profile">
+      {(close) => (
+        <>
+          <KuiDialogHeader>
+            <KuiDialogTitle>Edit profile</KuiDialogTitle>
+            <KuiDialogDescription>Other members see this next to your comments.</KuiDialogDescription>
+          </KuiDialogHeader>
+          <KuiDialogContent>
+            <Field label="Name">{(id) => <KuiInput id={id} defaultValue="Ada Park" autoComplete="off" />}</Field>
+            <Field label="About">{(id) => <KuiTextarea id={id} placeholder="What do you work on?" />}</Field>
+            <KuiToggleRow label="Show my profile to everyone"><KuiCheckbox defaultChecked /></KuiToggleRow>
+          </KuiDialogContent>
+          <KuiDialogFooter>
+            <KuiButton variant="outline" onClick={close}>Cancel</KuiButton>
+            <KuiButton onClick={close}>Save</KuiButton>
+          </KuiDialogFooter>
+        </>
+      )}
+    </DialogDemo>
+  ),
+  "dialog-confirm": () => (
+    <DialogDemo trigger="Delete project" destructive dismissOnClickOutside={false}>
+      {(close) => (
+        <>
+          <KuiDialogHeader>
+            <KuiDialogTitle>Delete Aurora?</KuiDialogTitle>
+            <KuiDialogDescription>The project and its 48 files are removed for everyone. This cannot be undone.</KuiDialogDescription>
+          </KuiDialogHeader>
+          <KuiDialogFooter>
+            <KuiButton variant="outline" onClick={close}>Cancel</KuiButton>
+            <KuiButton variant="destructive" onClick={close}>Delete</KuiButton>
+          </KuiDialogFooter>
+        </>
+      )}
+    </DialogDemo>
+  ),
+  "dialog-long": () => (
+    <DialogDemo trigger="Terms">
+      {(close) => (
+        <>
+          <KuiDialogHeader>
+            <KuiDialogTitle>Terms of service</KuiDialogTitle>
+            <KuiDialogDescription>Last changed on March 1.</KuiDialogDescription>
+          </KuiDialogHeader>
+          <KuiDialogContent>
+            {Array.from({ length: 24 }, (_, index) => (
+              <KuiText key={index}>{index + 1}. {terms[index % terms.length]}</KuiText>
+            ))}
+          </KuiDialogContent>
+          <KuiDialogFooter>
+            <KuiButton onClick={close}>Accept</KuiButton>
+          </KuiDialogFooter>
+        </>
+      )}
+    </DialogDemo>
   ),
 
   "icon-button": () => (
@@ -529,8 +634,8 @@ export const thumbnails: Record<string, () => ReactNode> = {
     <div className="flex items-center gap-3">
       <KuiSkeleton className="size-10 shrink-0 rounded-full" />
       <div className="flex flex-col gap-2">
-        <KuiSkeleton className="h-4 w-28" />
-        <KuiSkeleton className="h-4 w-20" />
+        <KuiSkeleton className="h-4 w-28 max-sm:w-22" />
+        <KuiSkeleton className="h-4 w-20 max-sm:w-16" />
       </div>
     </div>
   ),
@@ -559,6 +664,18 @@ export const thumbnails: Record<string, () => ReactNode> = {
       </KuiCardFooter>
     </KuiCard>
   ),
+  dialog: () => (
+    <div className="flex w-52 max-w-full flex-col gap-3 rounded-kui-lg border bg-card p-4 shadow-lg max-sm:p-3">
+      <div className="flex flex-col gap-1">
+        <KuiText variant="label">Delete Aurora?</KuiText>
+        <KuiText variant="caption" muted>This cannot be undone.</KuiText>
+      </div>
+      <div className="flex justify-end gap-2">
+        <KuiButton size="small" variant="outline" className="max-sm:hidden">Cancel</KuiButton>
+        <KuiButton size="small" variant="destructive">Delete</KuiButton>
+      </div>
+    </div>
+  ),
   separator: () => (
     <div className="flex w-40 flex-col gap-3">
       <KuiText variant="caption">Profile</KuiText>
@@ -585,7 +702,7 @@ export const thumbnails: Record<string, () => ReactNode> = {
       <KuiToggleRow label="Send updates"><KuiCheckbox /></KuiToggleRow>
     </div>
   ),
-  input: () => <KuiInput className="w-44" aria-label="Email" placeholder="you@example.com" />,
+  input: () => <KuiInput className="w-44 max-w-full" aria-label="Email" placeholder="you@example.com" />,
   label: () => (
     <div className="flex w-44 flex-col gap-2">
       <KuiLabel>Project name</KuiLabel>

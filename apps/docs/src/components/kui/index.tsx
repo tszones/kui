@@ -4,6 +4,7 @@
  * Every number here mirrors `registry/components/<name>/files`: heights, paddings, type sizes, hover alphas and
  * the 50% alpha shared by disabled and loading. Colors and radii come from the parsed theme tokens.
  */
+import { Dialog } from "@base-ui/react/dialog";
 import { type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useRef } from "react";
 import { cn } from "@/lib/cn";
 
@@ -355,4 +356,67 @@ export function KuiAlertTitle({ children }: { children: ReactNode }) {
 
 export function KuiAlertDescription({ children }: { children: ReactNode }) {
   return <KuiText muted>{children}</KuiText>;
+}
+
+type DialogProps = {
+  open: boolean;
+  onDismissRequest: () => void;
+  dismissOnBackPress?: boolean;
+  dismissOnClickOutside?: boolean;
+  children: ReactNode;
+};
+
+/**
+ * Focus, Tab, Escape, and the scrim come from Base UI, set up like the Kotlin dialog: focus starts on the box, and the
+ * caller closes it. The box is 512px wide at most, 16px from the edges, with the content scrolling between the rest.
+ */
+export function KuiDialog({ open, onDismissRequest, dismissOnBackPress = true, dismissOnClickOutside = true, children }: DialogProps) {
+  const popup = useRef<HTMLDivElement>(null);
+  return (
+    <Dialog.Root
+      open={open}
+      disablePointerDismissal={!dismissOnClickOutside}
+      onOpenChange={(next, { reason }) => {
+        if (!next && (reason !== "escape-key" || dismissOnBackPress)) onDismissRequest();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/50 transition-opacity duration-(--kui-base) ease-[cubic-bezier(0.4,0,0.2,1)] data-ending-style:opacity-0 data-ending-style:duration-(--kui-fast) data-starting-style:opacity-0" />
+        <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <Dialog.Popup
+            ref={popup}
+            initialFocus={popup}
+            className={
+              "flex max-h-full w-full max-w-128 flex-col gap-4 overflow-y-auto rounded-kui-lg border border-border bg-card p-[23px] text-card-foreground outline-none " +
+              "shadow-[0_10px_15px_-3px_rgb(0_0_0/0.1),0_4px_6px_-4px_rgb(0_0_0/0.1)] transition-[opacity,scale] duration-(--kui-base) ease-[cubic-bezier(0.4,0,0.2,1)] " +
+              "data-ending-style:scale-95 data-ending-style:opacity-0 data-ending-style:duration-(--kui-fast) data-starting-style:scale-95 data-starting-style:opacity-0"
+            }
+          >
+            {children}
+          </Dialog.Popup>
+        </Dialog.Viewport>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
+export function KuiDialogHeader({ children }: { children: ReactNode }) {
+  return <div className="flex shrink-0 flex-col gap-1">{children}</div>;
+}
+
+export function KuiDialogTitle({ children }: { children: ReactNode }) {
+  return <Dialog.Title render={<KuiText variant="title" />}>{children}</Dialog.Title>;
+}
+
+export function KuiDialogDescription({ children }: { children: ReactNode }) {
+  return <Dialog.Description render={<KuiText muted />}>{children}</Dialog.Description>;
+}
+
+/** The 4px around the content make room for focus rings, like in Kotlin. Under 96px the whole box scrolls. */
+export function KuiDialogContent({ children }: { children: ReactNode }) {
+  return <div className="-mx-1 -my-1 flex min-h-24 flex-col gap-4 overflow-y-auto p-1">{children}</div>;
+}
+
+export function KuiDialogFooter({ children }: { children: ReactNode }) {
+  return <div className="flex shrink-0 items-center justify-end gap-2">{children}</div>;
 }
