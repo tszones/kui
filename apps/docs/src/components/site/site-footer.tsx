@@ -17,6 +17,7 @@ const columns = [
     links: [
       { to: "/docs/components", label: "Overview" },
       { to: "/icons", label: "Icons" },
+      { to: "/themes", label: "Themes" },
       { to: "/docs/components/button", label: "Button" },
       { to: "/docs/components/input", label: "Input" },
       { to: "/docs/components/card", label: "Card" },

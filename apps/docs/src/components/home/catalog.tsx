@@ -40,8 +40,7 @@ export function Catalog() {
       ))}
       <li className="relative col-[span_var(--rest-2)] flex bg-background transition-colors hover:bg-subtle md:col-[span_var(--rest-3)] xl:col-[span_var(--rest-4)]">
         <Link
-          to="/docs/$"
-          params={{ _splat: "theming" }}
+          to="/themes"
           className="flex w-full flex-col text-sm font-medium -outline-offset-2"
         >
           {(["light", "dark"] as const).map((mode) => (
@@ -52,7 +51,7 @@ export function Catalog() {
             </span>
           ))}
           <span className="flex items-center justify-between gap-3 px-4 pt-2 pb-3.5">
-            One theme for all {components.length} components
+            Choose a theme for all {components.length} components
             <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </span>
         </Link>
