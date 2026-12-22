@@ -127,6 +127,7 @@ class KuiBreadcrumbTest {
 
         width = 180.dp
         waitForIdle()
+        val inMenu = names.filter { !isShown(it) }
         onNodeWithContentDescription("Hidden pages").performClick()
         waitForIdle()
         onNodeWithTag("trail").assertExists()
@@ -137,7 +138,7 @@ class KuiBreadcrumbTest {
             onNode(isPopup()).performKeyInput { pressKey(key) }
             waitForIdle()
         }
-        assertEquals("Website", opened)
+        assertEquals(inMenu[1], opened)
     }
 
     private fun ComposeUiTest.onAllNodesPlaced(text: String): Int {

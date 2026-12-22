@@ -155,7 +155,8 @@ fun KuiAccordionItem(
             }
         }
         KuiCollapsible(open) {
-            Box(Modifier.fillMaxWidth().padding(bottom = spacing.lg)) { content() }
+            // At the top, room for the focus ring of the title.
+            Box(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = spacing.lg)) { content() }
         }
     }
 }

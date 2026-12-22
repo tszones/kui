@@ -176,9 +176,11 @@ class KuiAccordionTest {
 
     @Test
     fun titlesAreTallEnoughForAFingerAndTheRingIsAroundThem() = runComposeUiTest {
-        setPage { Sections(emptySet()) }
+        setPage { Sections(setOf("One")) }
         val title = onNodeWithText("One")
         assertTrue(title.getUnclippedBoundsInRoot().height >= 48.dp)
+        // The ring is 4dp around the title, and must not touch the section.
+        assertTrue(onNodeWithTag("One-button").getUnclippedBoundsInRoot().top >= title.getUnclippedBoundsInRoot().bottom + 4.dp)
         fun ring() = onNodeWithTag("page").drawnColors()[8 + 24][5]
         assertTrue(ring().isCloseTo(Color.White))
         title.focusFromKeyboard()
