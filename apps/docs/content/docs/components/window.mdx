@@ -3,7 +3,7 @@ title: Window
 description: A desktop window with a title bar of your own, which the system still moves and snaps.
 ---
 
-<Screenshot name="window" alt="A mail window. The list of folders reaches the top edge, and next to it a button, a search field, and the buttons to minimize, maximize, and close share one bar." width={704} height={432} />
+<Screenshot name="window" alt="A mail window. The list of folders reaches the top edge, and next to it a button, a search field, and the buttons to minimize, maximize, and close share one bar." width={709} height={433} />
 
 This is a real window on Windows. It cannot run on this page.
 
@@ -54,6 +54,8 @@ KuiTitleBar(
     )
 }
 ```
+
+Controls in the bar are smaller than usual, so that they fit: 28dp in a bar of 40dp, and their usual size from `height = 48.dp` on. The text in them stays the same. A dialog or popover gets these sizes too if it is in the bar, so put it next to the bar instead.
 
 ### Sidebar up to the top edge
 
@@ -109,6 +111,7 @@ The system does the moving and snapping, so it depends on the system what works.
 | | Windows | macOS | GNOME | KDE |
 | --- | --- | --- | --- | --- |
 | Tried on | Windows 11 and Windows Server 2025 | macOS 26 | mutter 46 on X11 | KWin 5.27 on X11 |
+| Scale of the screen | 100%, 150%, 200% | 100% | 100%, 200% | 100%, 200% |
 | `KuiTitleBar` follows the theme | Yes | Yes | Yes | Yes |
 | So does a title bar of the system, with `KuiWindowAppearance` | Yes | Yes | No, it follows the setting of the system | Yes |
 | Window buttons | Drawn by Kui | Drawn by macOS | Drawn by Kui | Drawn by Kui |
@@ -119,7 +122,7 @@ The system does the moving and snapping, so it depends on the system what works.
 | Right-click on the bar | System menu | Nothing, as in other apps | Needs GNOME Shell, not tried | Window menu of KDE |
 | Snap layouts at the maximize button | Yes, on Windows 11 | Does not exist | Does not exist | Does not exist |
 
-Other window managers on Linux get the same requests, but not each of them can snap windows. A Wayland session, a screen with a scale other than 100%, and several screens were not tried.
+Other window managers on Linux get the same requests, but not each of them can snap windows. A Wayland session, a Mac with a Retina screen, and several screens were not tried. On Linux, Java knows only whole scales: at 150% a window is drawn as at 100%.
 
 In a right-to-left layout your content in the bar is mirrored, and the window buttons stay at the right end.
 
@@ -159,7 +162,7 @@ The parameters of Compose's `Window`, except `undecorated` and `transparent`.
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modifier` | `Modifier` | `Modifier` | Applied to the bar. |
-| `height` | `Dp` | `40.dp` | Height of the bar. |
+| `height` | `Dp` | `40.dp` | Height of the bar. Controls in it adapt to it. |
 | `windowControls` | `Boolean` | `true` | Whether the window buttons are at the right end. macOS has its own and ignores this. |
 | `windowControlLabels` | `KuiWindowControlLabels` | English | What a screen reader says: `minimize`, `maximize`, `restore`, and `close`. Translate it with your app. |
 | `showDivider` | `Boolean` | `true` | Draws a line at the bottom. |

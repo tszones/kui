@@ -60,6 +60,7 @@ import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiContentColor
+import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiSpacing
 import java.awt.MouseInfo
@@ -94,6 +95,11 @@ data class KuiWindowControlLabels(
  * Next to a sidebar that reaches the top edge, use two of them: one above the sidebar with
  * `windowControls = false`, and one above the page. On macOS each leaves space for the buttons of
  * the system if it is below them.
+ *
+ * Buttons, fields, and other controls in it are smaller than usual, so that they fit: 28dp in a bar of
+ * 40dp, and as in the rest of the app from 48dp on. The text in them stays the same. A dialog or popover
+ * gets these sizes too if it is in the bar, so put it next to the bar instead. For other sizes, provide
+ * [LocalKuiControlSizes] in the content.
  *
  * @param modifier applied to the bar.
  * @param height of the bar. On macOS the system draws its buttons for a height of 28dp, near the top.
@@ -136,6 +142,11 @@ fun KuiTitleBar(
         LaunchedEffect(info, height, placement) { info.frame.setTitleBar(height, placement == WindowPlacement.Fullscreen) }
     }
 
+    val room = (height - 12.dp).coerceAtLeast(24.dp)
+    val sizes = LocalKuiControlSizes.current.let {
+        it.copy(small = minOf(it.small, room), medium = minOf(it.medium, room), large = minOf(it.large, room + 4.dp))
+    }
+
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = modifier
@@ -156,6 +167,7 @@ fun KuiTitleBar(
             CompositionLocalProvider(
                 LocalLayoutDirection provides layoutDirection,
                 LocalKuiContentColor provides contentColor,
+                LocalKuiControlSizes provides sizes,
             ) {
                 Row(
                     modifier = Modifier.weight(1f).padding(start = spacing.md, end = spacing.sm),

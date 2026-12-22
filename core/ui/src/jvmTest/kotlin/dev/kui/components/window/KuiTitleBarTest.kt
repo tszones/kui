@@ -1,10 +1,11 @@
 package dev.kui.components.window
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.height
 import dev.kui.TestWindow
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
+import dev.kui.components.input.KuiInput
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
@@ -116,6 +118,24 @@ class KuiTitleBarTest {
         onNodeWithText("File").performClick()
         assertEquals(1, clicks)
         assertEquals(40.dp, onNodeWithTag("bar").getUnclippedBoundsInRoot().height)
+    }
+
+    @Test
+    fun controlsLeaveRoomAboveAndBelow() = runComposeUiTest {
+        setContent {
+            KuiTheme(KuiAppearance.Light) {
+                Column(Modifier.width(400.dp)) {
+                    for (height in listOf(40, 48)) {
+                        KuiTitleBar(height = height.dp, leading = { KuiButton({}, Modifier.testTag("button $height")) { KuiButtonText("File") } }) {
+                            KuiInput("", {}, Modifier.testTag("field $height"))
+                        }
+                    }
+                }
+            }
+        }
+        for ((tag, height) in listOf("button 40" to 28, "field 40" to 28, "button 48" to 36, "field 48" to 36)) {
+            assertEquals(height.dp, onNodeWithTag(tag).getUnclippedBoundsInRoot().height, tag)
+        }
     }
 
     @Test

@@ -4,7 +4,7 @@ type Shot = { name: string; width: number; height: number };
 
 /** Screenshots of components that cannot run on this site, by the slug of their page. The files are in `public/images`. */
 export const screenshots: Record<string, Shot> = {
-  window: { name: "window", width: 704, height: 432 },
+  window: { name: "window", width: 709, height: 433 },
 };
 
 function Pictures({ shot, alt, className }: { shot: Shot; alt: string; className?: string }) {
@@ -22,7 +22,7 @@ function Pictures({ shot, alt, className }: { shot: Shot; alt: string; className
   ));
 }
 
-/** `<Screenshot name="window-windows" alt="…" width={704} height={432} />`: `<name>-light.webp` or `<name>-dark.webp`, like the page. */
+/** `<Screenshot name="window-windows" alt="…" width={709} height={433} />`: `<name>-light.webp` or `<name>-dark.webp`, like the page. */
 export function Screenshot({ alt, ...shot }: Shot & { alt: string }) {
   if (asMarkdown()) return <p>{`Screenshot: ${alt}`}</p>;
   return (
