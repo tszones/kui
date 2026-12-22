@@ -1,0 +1,55 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "description": "A month to pick a day, several days, or a range from. Limits, days that are off, months and years to jump to, arrow keys, and other languages. Comes with a small date type, so no library for dates is needed.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "icon-button"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var date by remember { mutableStateOf<KuiDate?>(null) }",
+    "KuiCalendar(date, { date = it }, today = KuiDate(2026, 12, 23))"
+  ],
+  "files": [
+    {
+      "path": "components/calendar/files/KuiCalendar.kt",
+      "target": "ui/components/calendar/KuiCalendar.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/calendar/files/KuiCalendarLayout.kt",
+      "target": "ui/components/calendar/KuiCalendarLayout.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/calendar/files/KuiCalendarState.kt",
+      "target": "ui/components/calendar/KuiCalendarState.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/calendar/files/KuiDate.kt",
+      "target": "ui/components/calendar/KuiDate.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/calendar/files/KuiDateLocale.kt",
+      "target": "ui/components/calendar/KuiDateLocale.kt",
+      "type": "registry:file"
+    }
+  ]
+}

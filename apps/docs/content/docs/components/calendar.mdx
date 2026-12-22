@@ -1,0 +1,318 @@
+---
+title: Calendar
+description: A month to pick a day, several days, or a range from.
+---
+
+<ComponentPreview name="CalendarExample" height={400} />
+
+## Installation
+
+<Installation name="calendar" />
+
+This also installs [Button](/docs/components/button) and [Icon Button](/docs/components/icon-button). The previews on this page use [Surface](/docs/components/surface) and [Text](/docs/components/text) as well.
+
+## Usage
+
+<ComponentUsage name="Calendar" />
+
+You own the selected day. The calendar remembers the month; pass a `KuiCalendarState` to read or set it.
+
+A click on the title goes to the months of the year, another one to the years, and a third one back to the days. The calendar is always six weeks high, so nothing below it moves.
+
+### Dates
+
+A date is a `KuiDate`, a small type that comes with the calendar, so you need no library for dates. It has a year, a month, and a day, no time and no time zone, and it goes from the year 1 to 9999.
+
+```kotlin
+val date = KuiDate(2026, 12, 23)
+
+date.weekday                 // Wednesday
+date.plusDays(10)            // 2027-01-02
+date.plusMonths(2)           // 2027-02-23
+date < KuiDate(2027, 1, 1)   // true
+date.toString()              // 2026-12-23
+KuiDate.parse("2026-02-30")  // null
+```
+
+If your app uses `java.time` or `kotlinx-datetime`, converting takes a line:
+
+```kotlin
+// java.time
+fun LocalDate.toKui() = KuiDate(year, monthValue, dayOfMonth)
+fun KuiDate.toJava(): LocalDate = LocalDate.of(year, month, day)
+
+// kotlinx-datetime
+fun LocalDate.toKui() = KuiDate.fromEpochDays(toEpochDays().toLong())
+fun KuiDate.toKotlinx() = LocalDate(year, month, day)
+```
+
+### Today and other languages
+
+Common code can ask the system neither for the day nor for the names of the months. So you pass `today`, and `LocalKuiDateLocale` holds everything about the language. Without it the calendar is English as in the United States, and a week starts with Sunday.
+
+```kotlin
+CompositionLocalProvider(LocalKuiDateLocale provides systemDateLocale()) {
+    App()
+}
+```
+
+These are the two functions for each system. They know all of its languages, the first day of the week, and digits such as those of Arabic. The words that only a screen reader says, like "Next month", are in `labels`.
+
+#### Android
+
+```kotlin
+import android.icu.text.DateFormatSymbols
+import android.icu.text.DateFormatSymbols.ABBREVIATED
+import android.icu.text.DateFormatSymbols.FORMAT
+import android.icu.text.DateFormatSymbols.NARROW
+import android.icu.text.DateFormatSymbols.STANDALONE
+import android.icu.text.DateFormatSymbols.WIDE
+import android.icu.text.DecimalFormatSymbols
+import android.icu.util.Calendar
+import android.icu.util.Calendar.DAY_OF_MONTH
+import android.icu.util.Calendar.MONTH
+import android.icu.util.Calendar.YEAR
+import android.icu.util.GregorianCalendar
+import android.text.format.DateFormat
+import java.util.Locale
+
+fun today(): KuiDate = GregorianCalendar().run {
+    KuiDate(get(YEAR), get(MONTH) + 1, get(DAY_OF_MONTH))
+}
+
+fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
+    val names = DateFormatSymbols.getInstance(locale)
+    // Android starts with an empty name, and then with Sunday.
+    fun weekdays(context: Int, width: Int) =
+        names.getWeekdays(context, width).let { it.drop(2) + it[1] }
+
+    val firstDay = Calendar.getInstance(locale).firstDayOfWeek
+    val digits = DecimalFormatSymbols.getInstance(locale).digits
+    fun pattern(parts: String) =
+        DateFormat.getBestDateTimePattern(locale, parts)
+
+    return KuiDateLocale(
+        months = names.months.toList(),
+        monthTitles = names.getMonths(STANDALONE, WIDE).toList(),
+        shortMonths = names.getMonths(STANDALONE, ABBREVIATED).toList(),
+        weekdays = weekdays(FORMAT, WIDE),
+        weekdayTitles = weekdays(STANDALONE, NARROW),
+        // 1 is Sunday.
+        firstDayOfWeek = KuiWeekday.entries[(firstDay + 5) % 7],
+        monthPattern = pattern("yMMMM"),
+        datePattern = pattern("yMMMMEEEEd"),
+        digits = digits.concatToString(),
+    )
+}
+```
+
+#### Desktop
+
+`monthPattern` stays "month year" here. Java 19 and later also know the order for Chinese, Japanese, and Korean: `monthPattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern("yMMMM", IsoChronology.INSTANCE, locale)`.
+
+```kotlin
+import java.text.DecimalFormatSymbols
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.Month
+import java.time.chrono.IsoChronology
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
+import java.util.Locale
+
+fun today(): KuiDate =
+    LocalDate.now().let { KuiDate(it.year, it.monthValue, it.dayOfMonth) }
+
+fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
+    fun months(style: TextStyle) =
+        Month.entries.map { it.getDisplayName(style, locale) }
+    fun weekdays(style: TextStyle) =
+        DayOfWeek.entries.map { it.getDisplayName(style, locale) }
+    val firstDay = WeekFields.of(locale).firstDayOfWeek
+    val zero = DecimalFormatSymbols.getInstance(locale).zeroDigit
+
+    return KuiDateLocale(
+        months = months(TextStyle.FULL),
+        monthTitles = months(TextStyle.FULL_STANDALONE),
+        shortMonths = months(TextStyle.SHORT_STANDALONE),
+        weekdays = weekdays(TextStyle.FULL),
+        weekdayTitles = weekdays(TextStyle.NARROW_STANDALONE),
+        firstDayOfWeek = KuiWeekday.entries[firstDay.ordinal],
+        datePattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+            FormatStyle.FULL, null, IsoChronology.INSTANCE, locale,
+        ),
+        digits = (0..9).joinToString("") { (zero + it).toString() },
+    )
+}
+```
+
+#### iOS
+
+```kotlin
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
+import platform.Foundation.NSCalendarUnitDay
+import platform.Foundation.NSCalendarUnitMonth
+import platform.Foundation.NSCalendarUnitYear
+import platform.Foundation.NSDate
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSLocale
+import platform.Foundation.NSNumber
+import platform.Foundation.NSNumberFormatter
+import platform.Foundation.currentLocale
+
+fun today(): KuiDate {
+    val now = NSCalendar(NSCalendarIdentifierGregorian).components(
+        NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay,
+        fromDate = NSDate(),
+    )
+    return KuiDate(now.year.toInt(), now.month.toInt(), now.day.toInt())
+}
+
+@Suppress("UNCHECKED_CAST")
+fun systemDateLocale(
+    locale: NSLocale = NSLocale.currentLocale,
+): KuiDateLocale {
+    val calendar = NSCalendar(NSCalendarIdentifierGregorian)
+    calendar.locale = locale
+    val numbers = NSNumberFormatter().also { it.locale = locale }
+    fun pattern(parts: String) =
+        NSDateFormatter.dateFormatFromTemplate(parts, 0u, locale)!!
+    // iOS starts with Sunday.
+    fun weekdays(names: List<*>) =
+        (names.drop(1) + names.first()) as List<String>
+
+    return KuiDateLocale(
+        months = calendar.monthSymbols as List<String>,
+        monthTitles = calendar.standaloneMonthSymbols as List<String>,
+        shortMonths = calendar.shortStandaloneMonthSymbols as List<String>,
+        weekdays = weekdays(calendar.weekdaySymbols),
+        weekdayTitles =
+            weekdays(calendar.veryShortStandaloneWeekdaySymbols),
+        // 1 is Sunday.
+        firstDayOfWeek =
+            KuiWeekday.entries[(calendar.firstWeekday.toInt() + 5) % 7],
+        monthPattern = pattern("yMMMM"),
+        datePattern = pattern("yMMMMEEEEd"),
+        digits = (0..9).joinToString("") {
+            numbers.stringFromNumber(NSNumber(int = it))!!
+        },
+    )
+}
+```
+
+To change only the first day of the week, `KuiDateLocale(firstDayOfWeek = KuiWeekday.Monday)` is enough.
+
+### Keyboard
+
+The days are one stop for <kbd>Tab</kbd>. Inside them:
+
+| Key | What it does |
+| --- | --- |
+| Left, right | One day back or forward |
+| Up, down | One week back or forward |
+| <kbd>Home</kbd>, <kbd>End</kbd> | First or last day of the week |
+| <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | One month back or forward |
+| <kbd>Shift</kbd> with <kbd>Page Up</kbd>, <kbd>Page Down</kbd> | One year back or forward |
+| <kbd>Enter</kbd>, <kbd>Space</kbd> | Selects the day |
+| <kbd>Escape</kbd> | Takes back the first day of a range |
+
+The same keys work for the months and the years. In right-to-left layouts the left arrow goes forward. The keys also reach days that are off, so that a screen reader can say so.
+
+## Examples
+
+### Range
+
+`KuiRangeCalendar` reports a range after the second click. `isRangeEnabled` limits its length, or keeps it clear of days that are taken: `{ range -> booked.none { it in range } }`. After the first click, days that would break the rule are off. A click on the first day takes it back.
+
+With `months = 2`, two months are side by side where there is room, and one on a phone.
+
+<ComponentPreview name="CalendarRange" height={440} />
+
+### Several days
+
+<ComponentPreview name="CalendarSeveralDays" height={400} />
+
+To allow at most five: `isDateEnabled = { it in days || days.size < 5 }`.
+
+### Days that are off
+
+`min` and `max` limit the calendar, and `isDateEnabled` decides about every other day. Here only the working days of the next four weeks can be selected.
+
+<ComponentPreview name="CalendarDisabledDays" height={400} />
+
+### Another language
+
+<ComponentPreview name="CalendarInGerman" height={400} />
+
+### Known limitations
+
+- Only the Gregorian calendar. Others, such as the Buddhist or the Islamic one, are not supported.
+- No numbers of weeks.
+- Swiping does not change the month.
+
+## API Reference
+
+### KuiCalendar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `KuiDate?` | Required | The chosen day. |
+| `onSelectedChange` | `(KuiDate) -> Unit` | Required | Called with the day that was clicked. |
+| `today` | `KuiDate` | Required | Marked, and the month that is shown when nothing is selected. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the calendar. With a width, the days share it. |
+| `state` | `KuiCalendarState` | Month of `selected` or `today` | The month that is shown. |
+| `min`, `max` | `KuiDate` | Years 1 and 9999 | First and last day that can be selected. |
+| `isDateEnabled` | `(KuiDate) -> Boolean` | All | Whether a day can be selected. |
+| `months` | `Int` | `1` | How many months to show side by side, if they fit. |
+| `enabled` | `Boolean` | `true` | Whether anything can be selected. |
+| `locale` | `KuiDateLocale` | `LocalKuiDateLocale` | Names, order, and first day of the week. |
+
+### KuiMultiCalendar
+
+As `KuiCalendar`, except:
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `Set<KuiDate>` | Required | The chosen days. |
+| `onSelectedChange` | `(Set<KuiDate>) -> Unit` | Required | Called with all chosen days after a click. |
+
+### KuiRangeCalendar
+
+As `KuiCalendar`, except:
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `selected` | `KuiDateRange?` | Required | The chosen range. `start` and `end` both belong to it. |
+| `onSelectedChange` | `(KuiDateRange) -> Unit` | Required | Called with a complete range. |
+| `isRangeEnabled` | `(KuiDateRange) -> Boolean` | All | Whether a range can be selected. |
+
+### KuiCalendarState
+
+| Member | Description |
+| --- | --- |
+| `month` | The month that is shown, or the first of them. Set it to go to another one. |
+| `requestFocus()` | Moves the focus to the days. |
+
+### KuiDateLocale
+
+Patterns are written as for `java.time`, `SimpleDateFormat`, and `NSDateFormatter`.
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `months` | English | Names from January to December, as they follow a day. |
+| `monthTitles` | `months` | Names on their own. Polish and Russian, for example, have another form for that. |
+| `shortMonths` | First three letters | For `MMM`, and to choose a month. |
+| `weekdays` | English | Names from Monday to Sunday. |
+| `weekdayTitles` | First two letters | Above the days, from Monday to Sunday. |
+| `firstDayOfWeek` | `KuiWeekday.Sunday` | The first column. |
+| `monthPattern` | `LLLL yyyy` | Title of a month. |
+| `datePattern` | `EEEE, MMMM d, yyyy` | What a screen reader says for a day. |
+| `digits` | `0123456789` | The ten digits from zero. |
+| `labels` | English | Words that a screen reader says. |
+
+## Source
+
+<ComponentSource name="calendar" />
