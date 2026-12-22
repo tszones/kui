@@ -1,0 +1,52 @@
+{
+  "name": "signup-01",
+  "title": "Sign up",
+  "description": "Name, email, and password, and then a link by email. What the app offers is next to it.",
+  "type": "registry:screen",
+  "minCompose": "1.8.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "alert",
+    "button",
+    "field",
+    "icon",
+    "icon-button",
+    "input",
+    "text",
+    "icon/anchor",
+    "icon/check",
+    "icon/circle-exclamation-point",
+    "icon/eye",
+    "icon/eye-off",
+    "icon/mail-check"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var state by remember { mutableStateOf(SignUpState()) }",
+    "SignUpScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/signup-01/files/SignUpScreen.kt",
+      "target": "ui/screens/signup01/SignUpScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/signup-01/files/SignUpState.kt",
+      "target": "ui/screens/signup01/SignUpState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
