@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import dev.kui.components.checkbox.KuiCheckbox
 import dev.kui.components.input.KuiInput
 import dev.kui.components.input.KuiPasswordInput
 import dev.kui.theme.KuiTheme
@@ -40,11 +42,13 @@ class KuiFieldTest {
         onNode(hasSetTextAction()).performTextInput("a@b.c")
         waitForIdle()
         assertEquals("a@b.c", email)
-        onNodeWithContentDescription("Email").assertExists()
-        onNodeWithText("Only to sign you in.").assertExists()
-        // The label is drawn, and hidden from a screen reader.
-        val label = onNodeWithText("Email").fetchSemanticsNode().config
-        assertTrue(SemanticsProperties.HideFromAccessibility in label)
+        // With the description, as a screen reader reads both when the focus arrives.
+        onNodeWithContentDescription("Email, Only to sign you in.").assertExists()
+        // The texts are drawn, and hidden from a screen reader.
+        for (text in listOf("Email", "Only to sign you in.")) {
+            val config = onNodeWithText(text).fetchSemanticsNode().config
+            assertTrue(SemanticsProperties.HideFromAccessibility in config, text)
+        }
     }
 
     @Test
@@ -63,7 +67,39 @@ class KuiFieldTest {
         waitForIdle()
         // And not "Invalid input", which the control has for a missing description.
         assertEquals("At least 4 digits", control.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Error))
-        onNodeWithText("At least 4 digits").assertExists()
+        val message = onNodeWithText("At least 4 digits").fetchSemanticsNode().config
+        assertEquals(LiveRegionMode.Polite, message.getOrNull(SemanticsProperties.LiveRegion))
+    }
+
+    @Test
+    fun aRequiredFieldIsMarkedAndSaysSo() = runComposeUiTest {
+        setContent {
+            KuiTheme {
+                KuiField("Email", required = true, requiredDescription = "Pflichtfeld") { field ->
+                    KuiInput("", onValueChange = {}, modifier = field)
+                }
+            }
+        }
+        onNodeWithContentDescription("Email, Pflichtfeld").assertExists()
+        onNodeWithText("*", substring = true).performClick()
+        onNodeWithContentDescription("Email, Pflichtfeld").assertIsFocused()
+    }
+
+    @Test
+    fun namesACheckbox() = runComposeUiTest {
+        var checked by mutableStateOf(false)
+        setContent {
+            KuiTheme {
+                KuiField("Newsletter", description = "Once a month.", error = "Choose one") { field ->
+                    KuiCheckbox(checked, onCheckedChange = { checked = it }, modifier = field)
+                }
+            }
+        }
+        val control = onNodeWithContentDescription("Newsletter, Once a month.")
+        control.performClick()
+        waitForIdle()
+        assertTrue(checked)
+        assertEquals("Choose one", control.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Error))
     }
 
     @Test

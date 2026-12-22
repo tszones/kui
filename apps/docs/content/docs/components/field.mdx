@@ -17,8 +17,9 @@ The examples on this page also use [Input](/docs/components/input), [Select](/do
 
 The control gets a modifier, here called `field`. Pass it on, and the texts belong to the control:
 
-- Screen readers use the label as the name of the control, and read it once.
-- They announce `error` as the error of the control.
+- Screen readers read the label and the description as the name of the control, and read them once.
+- They read `error` when it appears, and again as the error of the control.
+- `required` adds a red asterisk, and "Required" to the name. Checking that there is a value is up to you.
 - A click on the label moves focus to the control.
 
 For a switch, a checkbox, or a radio button, the label goes beside the control, and the whole row is clickable. Use an [Item](/docs/components/item) or the row on the page of the control.
@@ -41,10 +42,12 @@ Pass `isError` to the control as well. It draws the border, and the field shows 
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `String` | Required | The label, and the name of the control. |
+| `label` | `String` | Required | The label, and the start of the name of the control. |
 | `modifier` | `Modifier` | `Modifier` | Applied to the whole field. |
-| `description` | `String?` | `null` | Help below the control. |
+| `description` | `String?` | `null` | Help below the control. Part of its name. |
 | `error` | `String?` | `null` | What is wrong. Shown below the description. |
+| `required` | `Boolean` | `false` | Marks the label with an asterisk. |
+| `requiredDescription` | `String` | `"Required"` | What screen readers say for `required`. |
 | `enabled` | `Boolean` | `true` | Dims the label when false. Disable the control as well. |
 | `control` | `@Composable (Modifier) -> Unit` | Required | The control, with the modifier it has to use. |
 

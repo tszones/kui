@@ -65,7 +65,7 @@ fun FieldForm() {
         modifier = Modifier.width(320.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        KuiField("Topic") { field ->
+        KuiField("Topic", required = true) { field ->
             KuiSelect(value = topic, onValueChange = { topic = it }, modifier = field, placeholder = "Choose a topic") {
                 item("order", "An order")
                 item("account", "My account")
