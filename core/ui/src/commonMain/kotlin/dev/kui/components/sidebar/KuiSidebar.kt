@@ -5,6 +5,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +20,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -27,9 +37,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
@@ -46,7 +62,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +84,7 @@ import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiSpacing
+import dev.kui.theme.collectIsFocusVisibleAsState
 import kotlin.math.roundToInt
 
 /**
@@ -120,6 +140,8 @@ internal val LocalSidebarLayout = compositionLocalOf<SidebarLayout?> { null }
  * @param modifier applied to the sidebar.
  * @param collapsed whether only icons are shown.
  * @param width width while it is open, without insets.
+ * @param onWidthChange lets people drag the edge of the open sidebar, or move it with the left and
+ *   right arrow keys. Called with the new width, from 192 to 400dp. Set [width] to it.
  * @param header app name or a workspace switcher.
  * @param footer usually the signed-in user.
  * @param windowInsets space to keep clear at the top, the bottom, and the start.
@@ -130,6 +152,7 @@ fun KuiSidebar(
     modifier: Modifier = Modifier,
     collapsed: Boolean = false,
     width: Dp = 256.dp,
+    onWidthChange: ((Dp) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     windowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -149,7 +172,7 @@ fun KuiSidebar(
     val layout = remember(progress, width, spacing) { SidebarLayout(progress, width - spacing.sm * 2) }
 
     CompositionLocalProvider(LocalSidebarLayout provides layout) {
-        Column(
+        Box(
             modifier = modifier
                 .semantics { isTraversalGroup = true }
                 .background(colors.sidebar)
@@ -168,33 +191,99 @@ fun KuiSidebar(
                     val placeable = measurable.measure(constraints.copy(minWidth = fixed, maxWidth = fixed))
                     layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
                 }
-                .clipToBounds()
-                .focusProperties {
-                    onExit = {
-                        // The arrow keys stay in the sidebar; Tab leaves it.
-                        if (requestedFocusDirection.isVertical) cancelFocusChange()
-                    }
-                }
-                .focusGroup()
-                .onKeyEvent { event ->
-                    event.type == KeyEventType.KeyDown && focusManager.moveInSidebar(event.key)
-                },
+                .clipToBounds(),
         ) {
-            if (header != null) SidebarEdge(header)
             Column(
                 modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .selectableGroup()
-                    .padding(vertical = spacing.sm),
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                    .fillMaxSize()
+                    .focusProperties {
+                        onExit = {
+                            // The arrow keys stay in the sidebar; Tab leaves it.
+                            if (requestedFocusDirection.isVertical) cancelFocusChange()
+                        }
+                    }
+                    .focusGroup()
+                    .onKeyEvent { event ->
+                        event.type == KeyEventType.KeyDown && focusManager.moveInSidebar(event.key)
+                    },
             ) {
-                content()
+                if (header != null) SidebarEdge(header)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .selectableGroup()
+                        .padding(vertical = spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    content()
+                }
+                if (footer != null) SidebarEdge(footer)
             }
-            if (footer != null) SidebarEdge(footer)
+            if (onWidthChange != null && !collapsed) {
+                SidebarHandle(width, onWidthChange, Modifier.align(Alignment.CenterEnd))
+            }
         }
     }
 }
+
+/** The end edge of the sidebar, to drag with a mouse or a finger, or to move with the arrow keys. */
+@Composable
+private fun SidebarHandle(width: Dp, onWidthChange: (Dp) -> Unit, modifier: Modifier) {
+    val density = LocalDensity.current
+    val toEnd = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    val currentWidth by rememberUpdatedState(width)
+    val source = remember { MutableInteractionSource() }
+    val hovered by source.collectIsHoveredAsState()
+    val dragged by source.collectIsDraggedAsState()
+    val focusVisible by source.collectIsFocusVisibleAsState()
+    val color = LocalKuiColors.current.ring
+
+    // How far the edge would be without the limits, so that it meets the mouse again on the way back.
+    var reached by remember { mutableStateOf(width) }
+    fun changeTo(value: Dp) = onWidthChange(value.coerceIn(MinWidth, MaxWidth))
+
+    Box(
+        modifier
+            .fillMaxHeight()
+            .width(8.dp)
+            .hoverable(source)
+            .draggable(
+                state = rememberDraggableState { delta ->
+                    reached += with(density) { delta.toDp() } * toEnd
+                    changeTo(reached)
+                },
+                orientation = Orientation.Horizontal,
+                interactionSource = source,
+                startDragImmediately = true,
+                onDragStarted = { reached = currentWidth },
+            )
+            .onKeyEvent { event ->
+                val step = when (event.key) {
+                    Key.DirectionRight -> KeyStep * toEnd
+                    Key.DirectionLeft -> KeyStep * -toEnd
+                    else -> return@onKeyEvent false
+                }
+                if (event.type == KeyEventType.KeyDown) changeTo(currentWidth + step)
+                true
+            }
+            .focusable(interactionSource = source)
+            // The width is only something to see.
+            .clearAndSetSemantics { }
+            .drawBehind {
+                if (!hovered && !dragged && !focusVisible) return@drawBehind
+                val line = 2.dp.toPx()
+                val x = if (layoutDirection == LayoutDirection.Ltr) size.width - line else 0f
+                drawRect(color, Offset(x, 0f), Size(line, size.height))
+            },
+    )
+}
+
+/** The labels need the smaller one, and the page beside the sidebar is squeezed by more than the larger one. */
+private val MinWidth = 192.dp
+private val MaxWidth = 400.dp
+
+private val KeyStep = 16.dp
 
 /** The background, also behind the system bars. */
 internal val KuiColors.sidebar: Color

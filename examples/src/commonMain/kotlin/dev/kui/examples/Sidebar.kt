@@ -48,11 +48,13 @@ import dev.kui.theme.LocalKuiRadius
 fun SidebarExample() {
     var page by remember { mutableStateOf("Inbox") }
     var collapsed by remember { mutableStateOf(false) }
+    var width by remember { mutableStateOf(224.dp) }
 
     Row(Modifier.fillMaxWidth().height(440.dp).windowFrame()) {
         KuiSidebar(
             collapsed = collapsed,
-            width = 224.dp,
+            width = width,
+            onWidthChange = { width = it },
             header = {
                 KuiSidebarItem("Postbox", description = "Team plan") { Avatar("Postbox") }
             },

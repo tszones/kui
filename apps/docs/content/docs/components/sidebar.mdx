@@ -61,6 +61,18 @@ A collapsed sidebar shows icons only. They stay in place while the width changes
 
 `KuiSidebarToggle` is a button for the state. It can be anywhere, for example in a [Top Bar](/docs/components/top-bar).
 
+### Changing the width
+
+Pass `onWidthChange` to let people drag the edge of the open sidebar, from 192 to 400dp. You keep the width:
+
+```kotlin
+var width by remember { mutableStateOf(256.dp) }
+
+KuiSidebar(width = width, onWidthChange = { width = it }) { … }
+```
+
+With the keyboard, Tab reaches the edge after the last item, and the left and right arrow keys move it.
+
 ### In a narrow window
 
 `KuiSidebarSheet` slides the sidebar in from the start of the window, over a scrim. Escape, the back action, and a click beside it call `onDismissRequest`. A click on a page does not close it, so set `open` to `false` there too.
@@ -93,6 +105,7 @@ Click the button in the top bar.
 | Home, End | Moves to the first or the last item. |
 | Tab, Shift+Tab | Moves to the next or previous item, and out of the sidebar. |
 | Enter, Space | Opens the focused item. |
+| Left, Right | On the edge, changes the width. |
 
 A slid-in sidebar keeps the focus until it closes, and Escape closes it.
 
@@ -107,6 +120,7 @@ Moving the focus does not open a page. There is no shortcut for collapsing, beca
 | `modifier` | `Modifier` | `Modifier` | Applied to the sidebar. |
 | `collapsed` | `Boolean` | `false` | Shows icons only. |
 | `width` | `Dp` | `256.dp` | Width while it is open, without insets. |
+| `onWidthChange` | `((Dp) -> Unit)?` | `null` | Lets people change the width. |
 | `header` | `(@Composable () -> Unit)?` | `null` | Stays at the top. |
 | `footer` | `(@Composable () -> Unit)?` | `null` | Stays at the bottom. |
 | `windowInsets` | `WindowInsets` | System bars and cutout, start, top, and bottom | Space to keep clear. |
@@ -158,6 +172,7 @@ On a tablet, the background reaches behind the system bars and a camera cutout, 
 
 ## Known limitations
 
+- The mouse pointer does not change over the edge that can be dragged, because Compose has no resize pointer that works on every platform. A line shows there instead.
 - A slid-in sidebar does not follow a finger. Close it with a click beside it, the back action, or Escape.
 
 ## Source

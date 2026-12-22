@@ -338,6 +338,53 @@ class KuiSidebarTest {
     }
 
     @Test
+    fun theEdgeCanBeDraggedAndMovedWithTheArrowKeys() = runComposeUiTest {
+        var width by mutableStateOf(256.dp)
+        var direction by mutableStateOf(LayoutDirection.Ltr)
+        setContent {
+            TestWindow(direction = direction) {
+                KuiTheme(KuiAppearance.Light, motion = KuiMotion(0, 0)) {
+                    Row(Modifier.testTag("page").width(700.dp).requiredHeight(400.dp)) {
+                        KuiSidebar(Modifier.testTag("sidebar"), width = width, onWidthChange = { width = it }) {
+                            KuiSidebarGroup { KuiSidebarItem(true, {}, "Inbox", Modifier.testTag("Inbox")) { Box(Modifier.size(20.dp)) } }
+                        }
+                    }
+                }
+            }
+        }
+        fun drag(from: Float, by: Float) {
+            onNodeWithTag("page").performMouseInput {
+                moveTo(Offset(from, 200f))
+                press()
+                repeat(5) { moveBy(Offset(by / 5, 0f)) }
+                release()
+            }
+            waitForIdle() // The last movement arrives in a coroutine.
+        }
+        drag(from = 252f, by = 50f)
+        assertEquals(306.dp, width)
+        onNodeWithTag("sidebar").assertWidthIsEqualTo(306.dp)
+        drag(from = 302f, by = 300f)
+        assertEquals(400.dp, width)
+        drag(from = 396f, by = -390f)
+        assertEquals(192.dp, width)
+
+        onNodeWithTag("Inbox").focusFromKeyboard()
+        press(Key.DirectionDown)
+        onNodeWithTag("Inbox").assertIsFocused()
+        onNodeWithTag("Inbox").performKeyInput {
+            pressKey(Key.Tab)
+            pressKey(Key.DirectionRight)
+        }
+        assertEquals(208.dp, width)
+
+        direction = LayoutDirection.Rtl
+        waitForIdle()
+        drag(from = 700f - 204f, by = -40f)
+        assertEquals(248.dp, width)
+    }
+
+    @Test
     fun selectedItemAndFocusRingAreVisible() = runComposeUiTest {
         setSidebar { Mail() }
         fun pixel(tag: String, x: Int) = onNodeWithTag(tag).drawnColors()[18][x]
