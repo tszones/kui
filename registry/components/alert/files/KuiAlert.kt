@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -18,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kui.components.surface.KuiSurface
@@ -84,7 +86,7 @@ fun KuiAlert(
             ) {
                 if (icon != null) {
                     Box(
-                        modifier = Modifier.heightIn(min = titleLineHeight()),
+                        modifier = Modifier.heightIn(min = titleHeight()),
                         contentAlignment = Alignment.Center,
                     ) {
                         icon()
@@ -131,8 +133,13 @@ fun KuiAlertDescription(
     )
 }
 
+/** Height of a one-line title. Text is trimmed to its font, so this is not the line height of the label. */
 @Composable
-private fun titleLineHeight(): Dp {
-    val lineHeight = LocalKuiTypography.current.label.lineHeight
-    return if (lineHeight.isSp) with(LocalDensity.current) { lineHeight.toDp() } else 0.dp
+private fun titleHeight(): Dp {
+    val style = LocalKuiTypography.current.label
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    return remember(measurer, style, density) {
+        with(density) { measurer.measure("A", style).size.height.toDp() }
+    }
 }

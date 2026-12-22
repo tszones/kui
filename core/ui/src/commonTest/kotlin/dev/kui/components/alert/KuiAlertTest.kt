@@ -25,13 +25,16 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.drawnColors
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiTypography
 import dev.kui.theme.neutralDarkColors
 import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
@@ -92,8 +95,12 @@ class KuiAlertTest {
         runOnIdle { assertEquals(1, clicks) }
     }
 
-    private fun ComposeUiTest.setAlert(colors: KuiColors, variant: KuiAlertVariant) = setContent {
-        KuiTheme(colors = colors) {
+    private fun ComposeUiTest.setAlert(
+        colors: KuiColors,
+        variant: KuiAlertVariant,
+        typography: KuiTypography = KuiTypography.Default,
+    ) = setContent {
+        KuiTheme(colors = colors, typography = typography) {
             Box(Modifier.width(320.dp).background(colors.background)) {
                 KuiAlert(
                     modifier = Modifier.testTag("alert"),
@@ -130,14 +137,25 @@ class KuiAlertTest {
     }
 
     @Test
-    fun fillsTheWidthAndCentersTheIconOnTheTitle() = runComposeUiTest {
+    fun fillsTheWidth() = runComposeUiTest {
         setAlert(neutralLightColors(), KuiAlertVariant.Default)
         onNodeWithTag("alert").assertWidthIsEqualTo(320.dp)
         val icon = onNodeWithTag("icon", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val title = onNodeWithTag("title", useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertEquals(16.dp, icon.left)
         assertEquals(12.dp, title.left - icon.right)
-        val offset = (icon.top + icon.bottom - title.top - title.bottom).value / 2
-        assertTrue(abs(offset) <= 1f, "icon is ${offset}dp off the title center")
+    }
+
+    /** The title is trimmed to the height of its font, so the line height alone says nothing about its center. */
+    @Test
+    fun centersTheIconOnTheTitleWhateverTheFontHeight() {
+        for (lineHeight in listOf(TextUnit.Unspecified, 20.sp, 40.sp)) runComposeUiTest {
+            val label = KuiTypography.Default.label.copy(fontSize = 20.sp, lineHeight = lineHeight)
+            setAlert(neutralLightColors(), KuiAlertVariant.Default, KuiTypography(label = label))
+            val icon = onNodeWithTag("icon", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            val title = onNodeWithTag("title", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            val offset = (icon.top + icon.bottom - title.top - title.bottom).value / 2
+            assertTrue(abs(offset) <= 1f, "with line height $lineHeight the icon is ${offset}dp off the title center")
+        }
     }
 }
