@@ -11,7 +11,7 @@ See what your project needs before anything is written:
 
 <Kui>add button --dry-run</Kui>
 
-An app from 2024 often has a Compose that is too old. The output then starts its last part with *Change these first* and names the version to go to. If it asks for a newer Kotlin and you use KSP, for example with Hilt or Room, raise KSP in the same step: a version such as `2.1.21-2.0.2` belongs to Kotlin 2.1.21.
+An app from 2024 often has a Compose that is too old. The output then starts its last part with *Change these first* and names the version to go to. If it asks for a newer Kotlin and you use KSP, for example with Hilt or Room, raise KSP in the same step: a version such as `2.1.21-2.0.2` belongs to Kotlin 2.1.21. Hilt has to follow too: with that KSP, 2.53 stops with a `DaggerSuperficialValidation` error, and 2.56.2 works.
 
 Then run it without `--dry-run`:
 
