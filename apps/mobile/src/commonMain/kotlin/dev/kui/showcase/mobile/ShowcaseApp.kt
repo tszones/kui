@@ -14,13 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import dev.kui.showcase.mobile.screens.HomeScreen
+import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiTheme
 import dev.kui.theme.LocalKuiColors
 
 /** The phone showcase. The host connects its back gesture to [ShowcaseState.back]. */
 @Composable
 fun ShowcaseApp(state: ShowcaseState) {
-    KuiTheme(appearance = state.appearance) {
+    KuiTheme(appearance = state.appearance, controlSizes = KuiControlSizes.Touch) {
         val saved = rememberSaveableStateHolder()
         Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
             AnimatedContent(

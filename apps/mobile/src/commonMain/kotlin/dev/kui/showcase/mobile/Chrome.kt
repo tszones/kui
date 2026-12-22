@@ -129,7 +129,7 @@ internal fun ScrollingPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Page(title, state, onBack, divider = scroll.value > 0) {
-        ScrollFieldsClearOfKeyboard { ScrollingContent(scroll, content) }
+        ScrollingContent(scroll, content)
     }
 }
 
@@ -153,7 +153,7 @@ private fun ThemeMenu(state: ShowcaseState) {
         if (open) {
             Popup(
                 alignment = Alignment.TopEnd,
-                offset = with(LocalDensity.current) { IntOffset(-8.dp.roundToPx(), 44.dp.roundToPx()) },
+                offset = with(LocalDensity.current) { IntOffset(-8.dp.roundToPx(), 48.dp.roundToPx()) },
                 onDismissRequest = { open = false },
                 properties = PopupProperties(focusable = true),
             ) {

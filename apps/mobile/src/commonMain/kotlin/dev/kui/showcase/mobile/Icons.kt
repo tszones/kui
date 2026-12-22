@@ -35,6 +35,7 @@ internal object Icons {
     val Close = outline("Close", "M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5")
     val Plus = outline("Plus", "M12 5V19M5 12H19")
     val Minus = outline("Minus", "M5 12H19")
+    val Alert = outline("Alert", circle(12f, 12f, 8.5f), "M12 7.5V12.5M12 16V16.01")
     val Search = outline("Search", circle(10.5f, 10.5f, 6.5f), "M15.5 15.5L20.5 20.5")
     val Sun = outline(
         "Sun",

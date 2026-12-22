@@ -1,7 +1,14 @@
 package dev.kui.showcase.mobile
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -10,7 +17,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import dev.kui.theme.KuiAppearance
+import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiTypography
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -80,5 +92,38 @@ class ShowcaseAppTest {
         assertEquals(KuiAppearance.Dark, state.appearance)
         assertEquals(listOf(KuiAppearance.Dark), stored)
         onNodeWithText("System").assertDoesNotExist()
+    }
+
+    @Test
+    fun allTextFollowsTheFontOfTheTheme() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        fun TextStyle.monospace() = copy(fontFamily = FontFamily.Monospace)
+        val typography = with(KuiTypography.Default) {
+            KuiTypography(
+                display.monospace(), heading.monospace(), title.monospace(),
+                body.monospace(), label.monospace(), caption.monospace(),
+            )
+        }
+        var example by mutableStateOf<@Composable () -> Unit>({})
+        setContent { KuiTheme(KuiAppearance.Light, typography = typography) { key(example) { example() } } }
+
+        val texts = SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult)
+        Components.forEach { page ->
+            var checked = 0
+            page.examples.forEach {
+                runOnUiThread { example = it }
+                mainClock.advanceTimeBy(500)
+                onAllNodes(texts, useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    runOnUiThread { node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) }
+                    layouts.forEach { layout ->
+                        val input = layout.layoutInput
+                        assertEquals(FontFamily.Monospace, input.style.fontFamily, "${page.name}: ${input.text}")
+                        checked++
+                    }
+                }
+            }
+            println("${page.name}: $checked texts")
+        }
     }
 }

@@ -46,6 +46,7 @@ import dev.kui.components.switch.KuiSwitch
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.LocalKuiControlSizes
 import dev.kui.theme.LocalKuiSpacing
 
 /** Accent background while a row is pressed, hovered, or focused from a keyboard. */
@@ -70,16 +71,9 @@ internal fun Field(
         KuiLabel(label, enabled = enabled)
         content()
         if (error != null) {
-            KuiText(error, variant = KuiTextVariant.Caption, color = errorTextColor())
+            KuiText(error, variant = KuiTextVariant.Caption, color = LocalKuiColors.current.destructive)
         }
     }
-}
-
-/** The destructive color is a background color and too dark for small text on a dark surface. */
-@Composable
-private fun errorTextColor(): Color {
-    val colors = LocalKuiColors.current
-    return if (colors.background.red < 0.5f) Color(0xFFF87171) else colors.destructive
 }
 
 /** Names a text field for accessibility services. */
@@ -202,8 +196,8 @@ internal fun FieldAction(name: String, icon: ImageVector, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             // The field pads its content by 12dp; this puts the icon at the same distance.
-            .offset(x = 10.dp)
-            .size(36.dp)
+            .offset(x = 12.dp)
+            .size(LocalKuiControlSizes.current.medium)
             .clickable(source, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = name },
         contentAlignment = Alignment.Center,

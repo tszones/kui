@@ -38,6 +38,7 @@ private fun component(name: String, vararg examples: @Composable () -> Unit) =
 
 /** To add a component, add a line here. The home screen, search, and page follow from it. */
 internal val Components: List<ComponentPage> = listOf(
+    component("Alert", { AlertDefault() }, { AlertDestructive() }, { AlertRetry() }),
     component("Badge", { BadgeVariants() }, { BadgeOrders() }),
     component("Button", { ButtonVariants() }, { ButtonSizes() }, { ButtonIcons() }, { ButtonLoading() }, { ButtonDisabled() }),
     component("Card", { CardProject() }, { CardPlan() }, { CardInvitation() }),
@@ -46,8 +47,11 @@ internal val Components: List<ComponentPage> = listOf(
     component("Input", { InputDefault() }, { InputIcons() }, { InputError() }, { InputAddress() }, { InputStates() }),
     component("Label", { LabelField() }, { LabelChoice() }),
     component("Password Input", { PasswordReveal() }, { PasswordChange() }),
+    component("Progress", { ProgressUpload() }, { ProgressStorage() }),
     component("Radio Group", { RadioShipping() }, { RadioPlans() }, { RadioStates() }),
     component("Separator", { SeparatorHorizontal() }, { SeparatorVertical() }),
+    component("Skeleton", { SkeletonPeople() }, { SkeletonArticle() }),
+    component("Spinner", { SpinnerSizes() }, { SpinnerStatus() }),
     component("Surface", { SurfaceDefault() }, { SurfaceColors() }),
     component("Switch", { SwitchSingle() }, { SwitchList() }, { SwitchStates() }),
     component("Text", { TextVariants() }, { TextArticle() }),
