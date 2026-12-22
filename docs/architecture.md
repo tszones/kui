@@ -39,7 +39,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - An icon is an `ImageVector`, so it also works with `Image` and with the `Icon` of Material.
 - Each icon is a file with an extension property of `KuiIcons`. What is not installed is not in the project, and therefore neither in code completion nor in the app.
 - The file keeps the shapes and numbers of the SVG instead of one long path, so it can be read and edited. `kuiIcon` builds the vector the first time the icon is used.
-- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, Item, TopBar, TabBar, and the icon slots of text fields set it, and `KuiIcon` reads it.
+- `LocalKuiContentColor` is the color for content at a place in the tree. Button, IconButton, Badge, Alert, Card, Dialog, Item, TopBar, TabBar, Sidebar, and the icon slots of text fields set it, and `KuiIcon` reads it.
 - The size comes from `KuiControlSizes.icon`: 16dp, and 20dp with `Touch`. It does not grow with the system font size, like the icons of Android and of Material.
 - `strokeWidth` copies the vector with other lines. Lucide lines are 2 units wide on a grid of 24, so at 16dp they are 1.33dp.
 - `autoMirror` flips arrows, lists, and layout parts in right-to-left layouts. The list is in `tooling/icons/mirrored.ts`.
@@ -67,9 +67,11 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiItem` measures its slots without intrinsic sizes, so lazy lists work in them. The trailing slot moves below the text when it is wider than half of the row, or a quarter with large type, and the two do not fit side by side.
 - A row in a `KuiItemGroup` has the only click and focus, and its control gets `null` as callback. The focus ring is drawn inside the row, because the group clips what is outside.
 - Backgrounds that fade in start from `accent` with an alpha of 0, not from `Color.Transparent`. That is black, and Compose mixes colors before it applies the alpha, so the row would darken on the way.
-- `KuiTopBar` and `KuiTabBar` draw their background behind the system bars and pad their content with `windowInsetsPadding`, which leaves out what a parent has consumed. Their lines are drawn inside the bar, so nothing moves when a line appears.
+- `KuiTopBar`, `KuiTabBar`, and `KuiSidebar` draw their background behind the system bars and pad their content with `windowInsetsPadding`, which leaves out what a parent has consumed. Their lines are drawn inside the bar, so nothing moves when a line appears.
 - The labels of a `KuiTabBar` share one size, the largest at which the longest one fits. `TextAutoSize` cannot do that: its `performLayout` measures the text of the node and ignores the text it is given. Each label therefore measures all of them with a `TextMeasurer`.
 - `KuiTabBar` stays behind the software keyboard. Above it, the bar would take space from the text and put tabs next to the keys.
+- `KuiSidebar` animates its width in the layout phase. Labels are laid out at the open width the whole time and fade, so their lines do not break differently while the width changes.
+- On the desktop, Compose moves focus with Tab only. `KuiSidebar` and `KuiTabBar` handle the arrow keys and leave Tab alone.
 
 ### Text fields with `value` and `onValueChange`
 

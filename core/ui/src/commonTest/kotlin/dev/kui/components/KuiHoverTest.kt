@@ -2,6 +2,7 @@ package dev.kui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonVariant
 import dev.kui.components.iconbutton.KuiIconButton
 import dev.kui.components.iconbutton.KuiIconButtonVariant
+import dev.kui.components.sidebar.KuiSidebarItem
 import dev.kui.components.tabbar.KuiTabBar
 import dev.kui.components.tabbar.KuiTabBarItem
 import dev.kui.drawnColors
@@ -55,5 +57,6 @@ class KuiHoverTest {
         fadesInDirectly("Button") { KuiButton({}, it, variant = KuiButtonVariant.Ghost) { } }
         fadesInDirectly("IconButton") { KuiIconButton("Add", {}, it, variant = KuiIconButtonVariant.Ghost) { } }
         fadesInDirectly("TabBarItem") { KuiTabBar { KuiTabBarItem(false, {}, "", it) { } } }
+        fadesInDirectly("SidebarItem") { Row { KuiSidebarItem(selected = false, onClick = {}, label = "", modifier = it) { } } }
     }
 }
