@@ -1,0 +1,60 @@
+---
+title: Collapsible
+description: Content that opens and closes under a button.
+---
+
+<ComponentPreview name="CollapsibleExample" height={240} />
+
+## Installation
+
+<Installation name="collapsible" />
+
+## Usage
+
+<ComponentUsage name="Collapsible" />
+
+Any button can open it. `Modifier.kuiExpands` tells screen readers that the button shows and hides something, and whether that is open.
+
+- The height moves with the content. When you click again on the way, or the content grows, it goes on from where it is.
+- While it is closed, neither the Tab key nor a screen reader finds the content.
+- What the content keeps in a `rememberSaveable` comes back when it opens again. What is in a `remember` does not.
+- Put padding on the content and not on the `KuiCollapsible`, so that it closes completely.
+
+For a list of titles with a section each, use an [Accordion](/docs/components/accordion). The code above and the examples on this page also use [Text](/docs/components/text), [Icon Button](/docs/components/icon-button), [Button](/docs/components/button), [Input](/docs/components/input), and [Surface](/docs/components/surface).
+
+## Examples
+
+### An optional field
+
+The content is cut off at the edge while it moves, so leave 4dp for the focus ring of what is inside.
+
+<ComponentPreview name="CollapsibleForm" height={160} />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Enter, Space | On the button: opens or closes the content. |
+
+These are the keys of [Radix Collapsible](https://www.radix-ui.com/primitives/docs/components/collapsible#keyboard-interactions).
+
+## API Reference
+
+### KuiCollapsible
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the content is shown. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the content, which stays with a height of 0 when it is closed. |
+| `content` | `@Composable () -> Unit` | Required | What opens and closes. |
+
+### Modifier.kuiExpands
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the content is shown. |
+| `onOpenChange` | `(Boolean) -> Unit` | Required | Called when a screen reader opens or closes it. |
+
+## Source
+
+<ComponentSource name="collapsible" />

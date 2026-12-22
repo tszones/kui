@@ -82,6 +82,9 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `components/rovingfocus` is for groups that are one stop for Tab, like `KuiTabs`. All controls but one refuse the focus (`canFocus`), and an arrow key makes another one the stop before it asks for the focus. The order is the one of the layout nodes, so there is no list to keep. In a scroll container the group goes inside, because the container takes Page Up and Page Down.
 - The mark of `KuiTabs` is drawn, not laid out: it reads where the selected tab is, and slides there from where it was drawn last. The first selected tab is scrolled into view while the bar is measured, because an effect would do it one frame later.
 - A `KuiToggleGroup` does not know whether one or several toggles can be on. What is put into it says so: screen readers read a `KuiToggleGroupItem` as a radio button and a `KuiToggle` as a button that is on or off.
+- `KuiCollapsible` keeps the height it shows and changes it while measuring. A new target starts from that height, so a click or content that grows on the way does not make it jump. The content is laid out at its full height the whole time and cut off.
+- `KuiCollapsible` answers a parent that asks for its height (`IntrinsicSize`) with the height of the moment, and remembers the height of the content. The parent then allows no more than the answer, which would keep a closed one closed.
+- What is closed is not composed, so neither the Tab key nor a screen reader can find it. A `SaveableStateHolder` keeps its `rememberSaveable`.
 
 ### Window
 
