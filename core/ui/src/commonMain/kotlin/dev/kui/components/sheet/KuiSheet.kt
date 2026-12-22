@@ -2,6 +2,7 @@ package dev.kui.components.sheet
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,6 +108,40 @@ fun KuiSheet(
     dismissOnBackPress: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     content: @Composable () -> Unit,
+) = KuiSheetFrame(
+    open = open,
+    onDismissRequest = onDismissRequest,
+    modifier = modifier,
+    side = side,
+    dismissOnBackPress = dismissOnBackPress,
+    dismissOnClickOutside = dismissOnClickOutside,
+) {
+    KuiModalStack(
+        viewportHeight = constraints.maxHeight,
+        fill = constraints.hasFixedHeight,
+        content = content,
+    )
+}
+
+/**
+ * A [KuiSheet] whose [content] reaches to the edges of the panel, for components that bring their
+ * own padding. The content gives the panel its name through [LocalKuiModalLabels].
+ *
+ * @param fill color of the panel, also behind the system bars.
+ * @param fillWidth whether a panel at the start or end takes the width it can have. When `false` it
+ *   is as wide as [content].
+ */
+@Composable
+internal fun KuiSheetFrame(
+    open: Boolean,
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    side: KuiSheetSide = KuiSheetSide.Auto,
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = true,
+    fill: Color = LocalKuiColors.current.card,
+    fillWidth: Boolean = true,
+    content: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
     val transition = rememberKuiModalTransition()
     KuiModalLayer(
@@ -134,7 +169,10 @@ fun KuiSheet(
                 side = edge,
                 hidden = { 1f - transition.progress },
                 modifier = if (edge == KuiSheetSide.Start || edge == KuiSheetSide.End) {
-                    modifier.widthIn(max = minOf(MaxWidth, maxWidth - PageSpace)).fillMaxWidth().fillMaxHeight()
+                    modifier
+                        .widthIn(max = minOf(MaxWidth, maxWidth - PageSpace))
+                        .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+                        .fillMaxHeight()
                 } else {
                     modifier.heightIn(max = maxHeight - PageSpace).fillMaxWidth()
                 },
@@ -144,6 +182,7 @@ fun KuiSheet(
                     KuiSheetSide.Top -> Modifier.align(Alignment.TopCenter)
                     else -> Modifier.align(Alignment.BottomCenter)
                 },
+                fill = fill,
                 content = content,
             )
         }
@@ -157,7 +196,8 @@ private fun SheetPanel(
     hidden: () -> Float,
     modifier: Modifier,
     align: Modifier,
-    content: @Composable () -> Unit,
+    fill: Color,
+    content: @Composable BoxWithConstraintsScope.() -> Unit,
 ) {
     val colors = LocalKuiColors.current
     val labels = remember { KuiModalLabels() }
@@ -178,7 +218,7 @@ private fun SheetPanel(
             }
             .then(modifier)
             .kuiModalPane(labels)
-            .drawBehind { drawPanel(vertical, outward, colors.card, colors.border) }
+            .drawBehind { drawPanel(vertical, outward, fill, colors.border) }
             .windowInsetsPadding(
                 kuiModalInsets().only(
                     when (side) {
@@ -191,13 +231,7 @@ private fun SheetPanel(
             )
             .then(if (vertical) Modifier else Modifier.kuiModalResize()),
     ) {
-        CompositionLocalProvider(LocalKuiModalLabels provides labels) {
-            KuiModalStack(
-                viewportHeight = constraints.maxHeight,
-                fill = constraints.hasFixedHeight,
-                content = content,
-            )
-        }
+        CompositionLocalProvider(LocalKuiModalLabels provides labels) { content() }
     }
 }
 
