@@ -3,17 +3,7 @@ title: Spinner
 description: Shows that something is loading when you cannot say how long it takes.
 ---
 
-<ComponentPreview name="spinner">
-```kotlin
-Row(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiSpinner(contentDescription = null)
-    KuiText("Loading invoices")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SpinnerExample" />
 
 ## Installation
 
@@ -41,25 +31,11 @@ When you know how much is done, use [Progress](/docs/components/progress). [Butt
 
 The stroke stays 2dp at every size.
 
-<ComponentPreview name="spinner-sizes">
-```kotlin
-KuiSpinner()
-KuiSpinner(size = 24.dp)
-KuiSpinner(size = 32.dp)
-```
-</ComponentPreview>
+<ComponentPreview name="SpinnerSizes" />
 
 ### Colors
 
-<ComponentPreview name="spinner-colors">
-```kotlin
-val colors = LocalKuiColors.current
-
-KuiSpinner(size = 24.dp)
-KuiSpinner(size = 24.dp, color = colors.mutedForeground)
-KuiSpinner(size = 24.dp, color = colors.destructive)
-```
-</ComponentPreview>
+<ComponentPreview name="SpinnerColors" />
 
 ## API Reference
 

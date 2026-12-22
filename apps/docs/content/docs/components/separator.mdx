@@ -3,24 +3,7 @@ title: Separator
 description: A thin line between groups of content.
 ---
 
-<ComponentPreview name="separator">
-```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    KuiText("Kui", variant = KuiTextVariant.Label)
-    KuiSeparator()
-    Row(
-        modifier = Modifier.height(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        KuiText("Docs")
-        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-        KuiText("Source")
-        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-        KuiText("Releases")
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SeparatorExample" />
 
 ## Installation
 
@@ -45,36 +28,13 @@ The line is decorative, so screen readers skip it.
 
 Fills the available width.
 
-<ComponentPreview name="separator-horizontal">
-```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    KuiText("Profile")
-    KuiSeparator()
-    KuiText("Billing")
-    KuiSeparator()
-    KuiText("Members")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SeparatorHorizontal" />
 
 ### Vertical
 
-Fills the available height, so give the row one.
+Fills the available height, so give the row one. `IntrinsicSize.Min` makes it as tall as its text.
 
-<ComponentPreview name="separator-vertical">
-```kotlin
-Row(
-    modifier = Modifier.height(20.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-) {
-    KuiText("Edit")
-    KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-    KuiText("Duplicate")
-    KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-    KuiText("Archive")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="SeparatorVertical" />
 
 ## API Reference
 

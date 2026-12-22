@@ -1,0 +1,22 @@
+package dev.kui
+
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.requestFocus
+
+@OptIn(ExperimentalTestApi::class)
+actual fun SemanticsNodeInteraction.captureImage(): ImageBitmap = captureToImage()
+
+@OptIn(ExperimentalTestApi::class)
+actual fun SemanticsNodeInteraction.focusFromKeyboard() {
+    requestFocus()
+}
+
+actual val shortcutKey: Key = Key.CtrlLeft
+
+actual val popupsAreInTheSameWindow: Boolean = true
+
+actual val pressBackKey: (() -> Unit)? = null

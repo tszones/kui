@@ -131,6 +131,38 @@
   }
 }
 
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The picture of an example, in the middle of its preview. */
+.kui-still {
+  --w: var(--w1);
+  --h: var(--h1);
+  position: absolute;
+  max-width: none;
+  left: calc((100% - var(--w)) / 2);
+  top: calc((100% - var(--h)) / 2);
+
+  @media (min-resolution: 1.01dppx) {
+    --w: var(--w2);
+    --h: var(--h2);
+  }
+
+  @media (min-resolution: 2.01dppx) {
+    --w: var(--w3);
+    --h: var(--h3);
+  }
+
+  /* On whole pixels, like the live version that takes its place. */
+  @supports (left: round(down, 1px, 1px)) {
+    left: round(down, calc((100% - var(--w)) / 2), 1px);
+    top: round(down, calc((100% - var(--h)) / 2), 1px);
+  }
+}
+
 /* ---------- Docs shell ---------- */
 
 #nd-docs-layout {

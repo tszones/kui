@@ -3,18 +3,7 @@ title: Button
 description: Triggers an action, such as saving a form or opening a dialog.
 ---
 
-<ComponentPreview name="button">
-```kotlin
-Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-    KuiButton(onClick = { save() }) {
-        KuiButtonText("Save changes")
-    }
-    KuiButton(onClick = { cancel() }, variant = KuiButtonVariant.Outline) {
-        KuiButtonText("Cancel")
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="ButtonExample" />
 
 ## Installation
 
@@ -45,39 +34,21 @@ KuiButton(
 
 Use one Default button for the main action on a screen and quieter variants around it.
 
-<ComponentPreview name="button-variants">
-```kotlin
-KuiButton(onClick = {}) { KuiButtonText("Default") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Secondary) { KuiButtonText("Secondary") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Outline) { KuiButtonText("Outline") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Ghost) { KuiButtonText("Ghost") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Destructive) { KuiButtonText("Destructive") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Link) { KuiButtonText("Link") }
-```
-</ComponentPreview>
+<ComponentPreview name="ButtonVariants" />
 
 ### Sizes
 
-<ComponentPreview name="button-sizes">
-```kotlin
-KuiButton(onClick = {}, size = KuiButtonSize.Small) { KuiButtonText("Small") }
-KuiButton(onClick = {}, size = KuiButtonSize.Medium) { KuiButtonText("Medium") }
-KuiButton(onClick = {}, size = KuiButtonSize.Large) { KuiButtonText("Large") }
-KuiButton(onClick = {}, size = KuiButtonSize.Icon) { KuiButtonText("+") }
-```
-</ComponentPreview>
+<ComponentPreview name="ButtonSizes" />
 
-### States
+### Loading
 
 A loading button shows a [Spinner](/docs/components/spinner) and ignores clicks until it is done. It keeps keyboard focus, and screen readers announce it as disabled with `loadingDescription`.
 
-<ComponentPreview name="button-states">
-```kotlin
-KuiButton(onClick = {}, enabled = false) { KuiButtonText("Disabled") }
-KuiButton(onClick = {}, loading = true) { KuiButtonText("Saving") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Outline, loading = true) { KuiButtonText("Loading") }
-```
-</ComponentPreview>
+<ComponentPreview name="ButtonLoading" />
+
+### States
+
+<ComponentPreview name="ButtonStates" />
 
 ## API Reference
 

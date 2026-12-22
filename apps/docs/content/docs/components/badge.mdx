@@ -3,14 +3,7 @@ title: Badge
 description: A small label for status, counts, or categories.
 ---
 
-<ComponentPreview name="badge">
-```kotlin
-KuiBadge { BadgeLabel("New") }
-KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Draft") }
-KuiBadge(variant = KuiBadgeVariant.Outline) { BadgeLabel("v2.4") }
-KuiBadge(variant = KuiBadgeVariant.Destructive) { BadgeLabel("Failed") }
-```
-</ComponentPreview>
+<ComponentPreview name="BadgeExample" />
 
 ## Installation
 
@@ -37,28 +30,11 @@ fun BadgeLabel(text: String) {
 
 ### Variants
 
-<ComponentPreview name="badge-variants">
-```kotlin
-KuiBadge { BadgeLabel("Default") }
-KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Secondary") }
-KuiBadge(variant = KuiBadgeVariant.Outline) { BadgeLabel("Outline") }
-KuiBadge(variant = KuiBadgeVariant.Destructive) { BadgeLabel("Destructive") }
-```
-</ComponentPreview>
+<ComponentPreview name="BadgeVariants" />
 
 ### Next to text
 
-<ComponentPreview name="badge-with-text">
-```kotlin
-Row(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiText("Production", variant = KuiTextVariant.Label)
-    KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Healthy") }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="BadgeWithText" />
 
 ## API Reference
 

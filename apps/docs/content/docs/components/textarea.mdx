@@ -3,21 +3,7 @@ title: Textarea
 description: A text field for several lines that grows with its content.
 ---
 
-<ComponentPreview name="textarea">
-```kotlin
-var notes by remember { mutableStateOf("") }
-
-Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    KuiLabel("Notes")
-    KuiTextarea(
-        value = notes,
-        onValueChange = { notes = it },
-        modifier = Modifier.semantics { contentDescription = "Notes" },
-        placeholder = "Anything we should know?",
-    )
-}
-```
-</ComponentPreview>
+<ComponentPreview name="TextareaExample" />
 
 ## Installation
 
@@ -53,19 +39,7 @@ The rules are the same as for [Input](/docs/components/input#value-or-state).
 
 ### States
 
-<ComponentPreview name="textarea-states">
-```kotlin
-KuiTextarea(
-    value = text,
-    onValueChange = { text = it },
-    isError = true,
-    errorDescription = "Write at least one sentence",
-    minLines = 2,
-)
-KuiTextarea(value = "Read-only value", onValueChange = {}, readOnly = true, minLines = 2)
-KuiTextarea(value = "Disabled value", onValueChange = {}, enabled = false, minLines = 2)
-```
-</ComponentPreview>
+<ComponentPreview name="TextareaStates" />
 
 `errorDescription` is announced by screen readers and not drawn. Show the message below the field yourself, in `LocalKuiColors.current.destructive`.
 
@@ -73,17 +47,7 @@ KuiTextarea(value = "Disabled value", onValueChange = {}, enabled = false, minLi
 
 The height starts at `minLines`, grows up to `maxLines`, and then the text scrolls.
 
-<ComponentPreview name="textarea-lines">
-```kotlin
-KuiTextarea(
-    value = message,
-    onValueChange = { message = it },
-    placeholder = "Grows from 2 to 4 lines",
-    minLines = 2,
-    maxLines = 4,
-)
-```
-</ComponentPreview>
+<ComponentPreview name="TextareaLines" />
 
 ## API Reference
 

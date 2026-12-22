@@ -1,27 +1,20 @@
 import type { ReactNode } from "react";
+import type { Example } from "./example-picture";
+import { LivePreview } from "./live-preview";
 import { UnderlineTabs } from "./tabs";
-import { previews } from "./previews";
 
 /**
- * <ComponentPreview name="button-variants">
- * ```kotlin … ```
- * </ComponentPreview>
+ * `<ComponentPreview name="ButtonVariants" />` shows an example from `examples/`. `vite-plugins/examples.ts` turns the name
+ * into the pictures of the example and puts its source inside.
+ *
+ * `height` leaves room for something the example opens, such as a dialog.
  */
-export function ComponentPreview({ name, children }: { name: string; children: ReactNode }) {
-  const Preview = previews[name];
-  if (!Preview) throw new Error(`No preview named "${name}" in previews.tsx`);
+export function ComponentPreview({ example, height, children }: { example: Example; height?: number; children: ReactNode }) {
   return (
     <UnderlineTabs
       className="my-6"
       tabs={[
-        {
-          label: "Preview",
-          content: (
-            <div data-preview={name} className="not-prose flex min-h-44 items-center justify-center rounded-xl border bg-background px-4 py-10 sm:px-10">
-              <Preview />
-            </div>
-          ),
-        },
+        { label: "Preview", keepMounted: true, content: <LivePreview example={example} height={height} /> },
         { label: "Code", keepMounted: true, content: <div className="*:my-0">{children}</div> },
       ]}
     />

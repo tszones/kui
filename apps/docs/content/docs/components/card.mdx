@@ -3,32 +3,7 @@ title: Card
 description: Groups related content and actions on one surface.
 ---
 
-<ComponentPreview name="card">
-```kotlin
-KuiCard(modifier = Modifier.width(360.dp)) {
-    KuiCardHeader {
-        KuiCardTitle("Create project")
-        KuiCardDescription("Pick a name and a region. You can change both later.")
-    }
-    KuiCardContent {
-        KuiText("New projects start on the Neutral theme.")
-    }
-    KuiSeparator()
-    KuiCardFooter {
-        KuiButton(
-            onClick = { cancel() },
-            variant = KuiButtonVariant.Outline,
-            size = KuiButtonSize.Small,
-        ) {
-            KuiButtonText("Cancel")
-        }
-        KuiButton(onClick = { create() }, size = KuiButtonSize.Small) {
-            KuiButtonText("Create")
-        }
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="CardExample" />
 
 ## Installation
 
@@ -65,39 +40,11 @@ Every part is optional. `KuiCard` spaces whatever you put in it.
 
 ### Header only
 
-<ComponentPreview name="card-header-only">
-```kotlin
-KuiCard(modifier = Modifier.width(360.dp)) {
-    KuiCardHeader {
-        KuiCardTitle("Weekly digest")
-        KuiCardDescription("Sent every Monday at 09:00.")
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="CardHeaderOnly" />
 
 ### With a badge
 
-<ComponentPreview name="card-badge">
-```kotlin
-KuiCard(modifier = Modifier.width(360.dp)) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        KuiCardHeader(modifier = Modifier.weight(1f)) {
-            KuiCardTitle("Release 2.4")
-            KuiCardDescription("Ready to roll out to everyone.")
-        }
-        KuiBadge(variant = KuiBadgeVariant.Secondary) { BadgeLabel("Staged") }
-    }
-    KuiCardFooter {
-        KuiButton(onClick = { promote() }, size = KuiButtonSize.Small) {
-            KuiButtonText("Promote")
-        }
-    }
-}
-```
-</ComponentPreview>
-
-`BadgeLabel` is the helper from the [Badge](/docs/components/badge) page.
+<ComponentPreview name="CardWithBadge" />
 
 ## API Reference
 

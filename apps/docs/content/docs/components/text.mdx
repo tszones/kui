@@ -3,20 +3,7 @@ title: Text
 description: Type in six roles, from display headings to captions.
 ---
 
-<ComponentPreview name="text">
-```kotlin
-Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-    KuiText("Release notes", variant = KuiTextVariant.Heading)
-    KuiText("Faster cold starts and a calmer settings screen.")
-    KuiText(
-        "Updated today",
-        modifier = Modifier.padding(top = 8.dp),
-        variant = KuiTextVariant.Caption,
-        color = LocalKuiColors.current.mutedForeground,
-    )
-}
-```
-</ComponentPreview>
+<ComponentPreview name="TextExample" />
 
 ## Installation
 
@@ -39,29 +26,11 @@ KuiText("Hello")
 
 Sizes and weights come from the [typography tokens](/docs/theming#typography).
 
-<ComponentPreview name="text-variants">
-```kotlin
-KuiText("Display", variant = KuiTextVariant.Display)
-KuiText("Heading", variant = KuiTextVariant.Heading)
-KuiText("Title", variant = KuiTextVariant.Title)
-KuiText("Body", variant = KuiTextVariant.Body)
-KuiText("Label", variant = KuiTextVariant.Label)
-KuiText("Caption", variant = KuiTextVariant.Caption)
-```
-</ComponentPreview>
+<ComponentPreview name="TextVariants" />
 
 ### Truncation
 
-<ComponentPreview name="text-overflow">
-```kotlin
-KuiText(
-    "A long title that stays on a single line",
-    modifier = Modifier.width(240.dp),
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-)
-```
-</ComponentPreview>
+<ComponentPreview name="TextTruncated" />
 
 ## API Reference
 

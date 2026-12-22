@@ -7,9 +7,11 @@ import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite";
 import { codeThemes } from "./vite-plugins/code-theme";
 import { kuiIcons } from "./vite-plugins/icons";
+import { kuiExamples } from "./vite-plugins/examples";
 import { kuiRegistry } from "./vite-plugins/registry-plugin";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
+const examples = kuiExamples(repoRoot);
 const registryDir = fileURLToPath(new URL("../../registry", import.meta.url));
 
 export default defineConfig({
@@ -17,14 +19,17 @@ export default defineConfig({
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
       "@registry": registryDir,
+      "@examples": fileURLToPath(new URL("../../examples/build/web", import.meta.url)),
     },
   },
   plugins: [
     kuiRegistry(registryDir),
     kuiIcons(),
+    examples.plugin,
     fumadocsMdx({
       globalOptions: {
         mdxOptions: {
+          remarkPlugins: [examples.remark],
           rehypeCodeOptions: { themes: codeThemes },
           // Index what readers see. The default also indexes component tags such as `<Installation>`.
           remarkStructureOptions: { types: ["heading", "paragraph", "blockquote", "table"] },

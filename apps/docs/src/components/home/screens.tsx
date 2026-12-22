@@ -7,8 +7,8 @@ type Appearance = "light" | "dark";
 function Desktop({ mode, alt }: { mode: Appearance; alt: string }) {
   return (
     <picture>
-      <source media="(width < 40rem)" srcSet={`/images/showcase-${mode}-narrow.webp`} width={428} height={401} />
-      <img src={`/images/showcase-${mode}.webp`} alt={alt} width={832} height={479} loading="lazy" decoding="async" className="block h-auto w-full" />
+      <source media="(width < 40rem)" srcSet={`/images/showcase-${mode}-narrow.webp`} width={428} height={415} />
+      <img src={`/images/showcase-${mode}.webp`} alt={alt} width={862} height={496} loading="lazy" decoding="async" className="block h-auto w-full" />
     </picture>
   );
 }

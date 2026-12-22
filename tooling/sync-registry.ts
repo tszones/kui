@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildIcons } from "./icons/build";
 
 type RegistryFile = {
   path: string;
@@ -44,24 +45,59 @@ for (const item of registry.items) {
       mismatched += 1;
       continue;
     }
-    if (!existsSync(registryPath)) {
+    if (checkOnly && !existsSync(registryPath)) {
       console.error(`Missing registry file: ${registryPath}`);
       mismatched += 1;
       continue;
     }
 
     const source = readFileSync(sourcePath, "utf8");
-    const copy = readFileSync(registryPath, "utf8");
+    const copy = existsSync(registryPath) ? readFileSync(registryPath, "utf8") : undefined;
     if (source === copy) continue;
 
     if (checkOnly) {
       console.error(`Out of sync: ${file.path} differs from ${sourcePath}`);
       mismatched += 1;
     } else {
+      mkdirSync(dirname(registryPath), { recursive: true });
       writeFileSync(registryPath, source);
       console.log(`Synced: ${file.path}`);
       changed += 1;
     }
+  }
+}
+
+// The examples use icons as a project does: one file for each, as `kui add icon/<name>` writes it.
+const examplesRoot = resolve(repoRoot, "examples/src/commonMain/kotlin/dev/kui");
+const iconRoot = resolve(examplesRoot, "components/icon");
+const examples = readdirSync(resolve(examplesRoot, "examples")).map((name) => readFileSync(resolve(examplesRoot, "examples", name), "utf8"));
+const iconFiles = new Map(buildIcons().icons.map(({ property, item }) => [property, item.files[0]!]));
+const wanted = new Map<string, string>();
+for (const property of new Set(examples.flatMap((code) => [...code.matchAll(/\bKuiIcons\.(\w+)/g)].map((match) => match[1]!)))) {
+  const file = iconFiles.get(property);
+  if (file) {
+    wanted.set(file.target.split("/").at(-1)!, file.content);
+  } else {
+    console.error(`The examples use KuiIcons.${property}, which is not a Lucide icon`);
+    mismatched += 1;
+  }
+}
+for (const name of new Set([...wanted.keys(), ...(existsSync(iconRoot) ? readdirSync(iconRoot) : [])])) {
+  const path = resolve(iconRoot, name);
+  const content = wanted.get(name);
+  if (content === (existsSync(path) ? readFileSync(path, "utf8") : undefined)) continue;
+  if (checkOnly) {
+    console.error(`${content ? "Out of sync" : "Not used by any example"}: ${path}`);
+    mismatched += 1;
+  } else {
+    if (content) {
+      mkdirSync(iconRoot, { recursive: true });
+      writeFileSync(path, content);
+    } else {
+      rmSync(path);
+    }
+    console.log(`Synced: ${name} for the examples`);
+    changed += 1;
   }
 }
 
