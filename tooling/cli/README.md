@@ -44,7 +44,7 @@ npx kui-kt@latest add theme --theme 7c3aed
 
 See https://kui.tszones.com/docs/theming.
 
-`bunx kui-kt@latest` works too. With pnpm, name the version: `pnpm dlx kui-kt@0.7.0`. By default pnpm passes over versions that are less than a day old, so `@latest` can run an older one. Yarn does the same and also refuses a version you name, so use `npx` there.
+`bunx kui-kt@latest` works too. With pnpm, name the version: `pnpm dlx kui-kt@0.8.0`. By default pnpm passes over versions that are less than a day old, so `@latest` can run an older one. Yarn does the same and also refuses a version you name, so use `npx` there.
 
 Almost all components work with Compose 1.8.0 and Kotlin 2.0.21, or later; on Android, `compileSdk` 35 is enough. When a component needs something newer, `add` names it and says what to raise.
 

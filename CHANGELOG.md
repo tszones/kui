@@ -4,6 +4,13 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.8.0
+
+- `--theme` chooses the colors, corners, and sizes of your app: `npx kui-kt@latest init --theme cool-blue-round` for a new project, and `npx kui-kt@latest add theme --theme cool-blue-round` for one that has components. A name is made of grays, a color, corners, and sizes, and leaves out what stays as it is. Six digits such as `7c3aed` give a color of your own. [Design tokens](https://kui.tszones.com/docs/theming#choose-a-theme) lists the names.
+- Only `KuiThemeDefaults.kt` changes. If you have edited it, `add` leaves it alone and prints the `kui update` that merges the new theme with your changes.
+- The theme is saved in `kui.json`, so later updates keep it.
+- For a color that is hard to read, the command says where, and names the nearest one that is not.
+
 ## 0.7.0
 
 - `add` can install whole pages, called [screens](https://kui.tszones.com/screens): `npx kui-kt@latest add login-01`. A screen comes with every component and icon it uses, and is made of a state class and a function that draws it, without network requests and without a library. [Screens](https://kui.tszones.com/docs/screens) shows how to connect one to your data.
