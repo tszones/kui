@@ -80,7 +80,14 @@ fun AlertDialogLoading() {
     var publishing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    KuiButton(onClick = { open = true }) { KuiButtonText("Publish") }
+    KuiButton(
+        onClick = {
+            publishing = false
+            open = true
+        },
+    ) {
+        KuiButtonText("Publish")
+    }
     KuiAlertDialog(
         open = open,
         title = "Publish version 2?",
@@ -90,7 +97,6 @@ fun AlertDialogLoading() {
             publishing = true
             scope.launch {
                 delay(1_500)
-                publishing = false
                 open = false
             }
         },
