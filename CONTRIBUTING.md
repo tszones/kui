@@ -33,7 +33,7 @@ Other targets, which `check` does not cover. CI builds the Android ones:
 | Workflow | Runs | What |
 | --- | --- | --- |
 | [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android compile on Linux; the JVM and CLI tests on Windows and macOS |
-| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | `commonTest` on an iOS simulator and on Android emulators |
+| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch with `gh workflow run platforms.yml --ref <branch>` | `commonTest` on an iOS simulator and on Android emulators (API 24 and 36). A pull request that touches `core/ui` gets API 24 |
 
 In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. macOS is not part of `CI passed`, because its runners can take long to arrive, but fix it when it fails. When you add a Gradle target or a check, add it to a workflow too.
 

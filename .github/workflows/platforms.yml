@@ -1,10 +1,14 @@
 name: Platforms
 
 # Slower than CI, so this runs after a change reaches main, or by hand on any branch.
+# Pull requests that touch the components get the quicker emulator only, and need not wait for it.
 # Windows and macOS are part of CI.
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    paths: [core/ui/**, gradle/**, .github/workflows/platforms.yml]
   workflow_dispatch:
 
 permissions:
@@ -12,11 +16,13 @@ permissions:
 
 concurrency:
   # On main a running check is finished, and of the ones waiting behind it only the newest is kept.
-  group: platforms-${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  group: platforms-${{ github.ref == 'refs/heads/main' && 'main' || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ios:
     name: iOS simulator
+    if: github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -48,9 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { api: 24, target: default }
-          - { api: 36, target: google_apis }
+        api: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[24, 36]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -71,7 +75,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api }}
-          target: ${{ matrix.target }}
+          target: ${{ matrix.api == 24 && 'default' || 'google_apis' }}
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect

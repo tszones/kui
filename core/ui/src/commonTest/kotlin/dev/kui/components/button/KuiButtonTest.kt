@@ -171,6 +171,6 @@ class KuiButtonTest {
         assertTrue(layout.lineCount > 1)
         assertEquals(TextAlign.Center, layout.layoutInput.style.textAlign)
         val button = onNodeWithTag("button").fetchSemanticsNode().size.height
-        assertEquals(with(density) { 8.dp.roundToPx() }, button - layout.size.height)
+        assertEquals(with(density) { 4.dp.roundToPx() * 2 }, button - layout.size.height)
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import dev.kui.components.textarea.KuiTextarea
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -38,7 +39,10 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiTextFieldScrollTest {
 
-    /** A 200dp tall viewport, 1px per dp, with [content] between spacers. */
+    /** Pixels in dp. Rounded, so comparisons allow 1dp. */
+    private fun ComposeUiTest.dp(px: Int): Int = (px / density.density).roundToInt()
+
+    /** A 200dp tall viewport with [content] between spacers. */
     private fun ComposeUiTest.scrolling(
         scroll: ScrollState,
         above: Int,
@@ -114,8 +118,9 @@ class KuiTextFieldScrollTest {
         waitForIdle()
         height = 200
         waitForIdle()
-        val lastLineBottom = 50 + onNodeWithTag("field").fetchSemanticsNode().size.height - 8
-        assertTrue(lastLineBottom in scroll.value..scroll.value + 200, "cursor hidden at ${scroll.value}")
+        val lastLineBottom = 50 + dp(onNodeWithTag("field").fetchSemanticsNode().size.height) - 8
+        val top = dp(scroll.value)
+        assertTrue(lastLineBottom in top..top + 201, "cursor at $lastLineBottom, hidden at $top")
     }
 
     @Test
@@ -125,13 +130,13 @@ class KuiTextFieldScrollTest {
         scrolling(scroll, above = 50) { KuiTextarea(state, Modifier.testTag("field")) }
         onNodeWithTag("field").requestFocus()
         waitForIdle()
-        assertTrue(scroll.value <= 60, "cursor on the first line, scrolled to ${scroll.value}")
+        assertTrue(dp(scroll.value) <= 60, "cursor on the first line, scrolled to ${dp(scroll.value)}")
 
         runOnIdle { state.edit { selection = TextRange(length) } }
         onNodeWithTag("field").performTextInput("!")
         waitForIdle()
-        val lastLineBottom = 50 + onNodeWithTag("field").fetchSemanticsNode().size.height - 8
-        assertTrue(lastLineBottom <= scroll.value + 200, "cursor below the viewport at ${scroll.value}")
+        val lastLineBottom = 50 + dp(onNodeWithTag("field").fetchSemanticsNode().size.height) - 8
+        assertTrue(lastLineBottom <= dp(scroll.value) + 201, "cursor at $lastLineBottom, below the viewport at ${dp(scroll.value)}")
         val settled = scroll.value
         onNodeWithTag("field").performTextInput("!")
         waitForIdle()
