@@ -18,7 +18,8 @@ import org.jetbrains.skia.Image
 
 /**
  * Compares every example with its sheet in `examples/screenshots`: light, dark, text at 200%, and right to left, from top to
- * bottom. `./gradlew :examples:recordScreenshots` replaces the sheets.
+ * bottom. An example whose first control opens something is drawn with that open. `./gradlew :examples:recordScreenshots`
+ * replaces the sheets.
  *
  * Text comes out slightly different on macOS and Windows, so this runs on Linux only.
  */
@@ -52,15 +53,13 @@ class ScreenshotTest {
         }
     }
 
-    private fun sheet(example: Example) = arrange(
-        listOf(
-            render(example, Width),
-            render(example, Width, KuiAppearance.Dark),
-            render(example, Width, density = Density(1f, fontScale = 2f)),
-            render(example, Width, layoutDirection = LayoutDirection.Rtl),
-        ).map { it.image },
-        vertically = true,
-    )
+    private fun sheet(example: Example): Image {
+        fun draw(appearance: KuiAppearance = KuiAppearance.Light, fontScale: Float = 1f, direction: LayoutDirection = LayoutDirection.Ltr): Image {
+            val density = Density(1f, fontScale)
+            return renderOpened(example, Width, appearance, density, direction)?.image ?: render(example, Width, appearance, density, direction).image
+        }
+        return arrange(listOf(draw(), draw(KuiAppearance.Dark), draw(fontScale = 2f), draw(direction = LayoutDirection.Rtl)), vertically = true)
+    }
 
     /** Returns what is wrong, or null when no channel of any pixel is off by more than [Tolerance]. */
     private fun compare(name: String, expected: Image, actual: Image): String? {

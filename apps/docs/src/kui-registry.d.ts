@@ -47,6 +47,6 @@ declare module "@examples/app/*?url" {
 }
 
 declare module "virtual:kui-example-tiles" {
-  const tiles: Record<string, Omit<import("./components/docs/example-picture").Example, "name">>;
+  const tiles: Record<string, { alt: string; pictures: [import("./components/docs/example-picture").Tile] }>;
   export default tiles;
 }

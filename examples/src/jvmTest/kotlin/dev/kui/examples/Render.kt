@@ -2,9 +2,11 @@ package dev.kui.examples
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.SemanticsActions
@@ -16,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.use
 import dev.kui.examples.preview.PreviewPadding
@@ -61,6 +64,56 @@ fun render(
         return Rendering(picture, nodes.flatMap(::describe).distinct().joinToString(", "))
     }
 }
+
+/** @param dims whether the rest of the window is darker, as behind a dialog. */
+class OpenedRendering(val image: Image, val dims: Boolean)
+
+/**
+ * Draws what a click on the first control of an example opens, such as a dialog or a menu, once it has stopped moving. Returns
+ * null when it opens nothing. A window that is dimmed is drawn from side to side, and otherwise the whole example is in the picture.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun renderOpened(
+    example: Example,
+    maxWidth: Dp,
+    appearance: KuiAppearance = KuiAppearance.Light,
+    density: Density = Density(1f),
+    layoutDirection: LayoutDirection = LayoutDirection.Ltr,
+): OpenedRendering? {
+    val padding = with(density) { PreviewPadding.roundToPx() }
+    val window = with(density) { IntRect(0, 0, (maxWidth + PreviewPadding * 2).roundToPx(), 640.dp.roundToPx()) }
+    var bounds = IntRect.Zero
+    ImageComposeScene(window.width, window.height, density, layoutDirection) {
+        Box(Modifier.fillMaxSize().background(appearance.background)) {
+            PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+        }
+    }.use { scene ->
+        var drawn = 0
+        fun frame() = scene.render(drawn++ * 16_000_000L)
+        repeat(4) { frame().close() }
+        val page = scene.semanticsOwners.single()
+        val control = page.rootSemanticsNode.all().firstOrNull { SemanticsActions.OnClick in it.config && SemanticsProperties.Disabled !in it.config }
+        control?.config?.get(SemanticsActions.OnClick)?.action?.invoke() ?: return null
+        repeat(4) { frame().close() }
+        if (scene.semanticsOwners.size == 1) return null
+
+        repeat(60) { frame().close() }
+        // The popup may fill the window, and so may what only arranges its content.
+        val opened = (scene.semanticsOwners - page).flatMap { it.rootSemanticsNode.all() }.filter { node -> node.config.any { it.key !in Arranging } }
+            .map { it.boundsInRoot.roundToIntRect() }.reduceOrNull(IntRect::union) ?: window
+        return frame().use { image ->
+            val dims = image.cut(IntRect(0, 0, 1, 1)).use { corner -> Bitmap.makeFromImage(corner).use { it.getColor(0, 0) } } != appearance.background.toArgb()
+            val shown = if (dims) IntRect(0, opened.top - padding, window.right, opened.bottom + padding) else opened.inflate(padding).union(bounds)
+            OpenedRendering(image.cut(shown.intersect(window)), dims)
+        }
+    }
+}
+
+private val Arranging = setOf(SemanticsProperties.IsPopup, SemanticsProperties.IsTraversalGroup)
+
+private fun SemanticsNode.all(): List<SemanticsNode> = listOf(this) + children.flatMap { it.all() }
+
+private fun IntRect.union(other: IntRect) = IntRect(minOf(left, other.left), minOf(top, other.top), maxOf(right, other.right), maxOf(bottom, other.bottom))
 
 private fun Image.cut(area: IntRect): Image = Bitmap().use { bitmap ->
     bitmap.allocN32Pixels(area.width, area.height)

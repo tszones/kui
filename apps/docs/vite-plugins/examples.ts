@@ -6,10 +6,14 @@ import sharp from "sharp";
 import type { Plugin } from "vite";
 
 /** What `./gradlew :examples:web` writes to `examples/build/web/pictures/examples.json`. The hash is that of the file. */
-type Group = { file: string; sha256: string; examples: Record<string, { alt: string; pictures: Picture[] }> };
+type Group = {
+  file: string;
+  sha256: string;
+  examples: Record<string, { alt: string; pictures: (Picture & { container: number })[] }>;
+  /** What the first example opens, if it does. `dims`: the rest of the window is darker, as behind a dialog. */
+  opened: (Picture & { dims: boolean }) | null;
+};
 type Picture = {
-  /** The narrowest preview that shows this picture. */
-  container: number;
   /** Width and height in CSS pixels. These three lists are for screens at 1x, 2x, and 3x. */
   sizes: [number, number][];
   light: string[];
@@ -152,12 +156,12 @@ export function kuiExamples(repoRoot: string) {
       }
       if (id === `\0${TILES_ID}`) {
         this.addWatchFile(index);
-        // The narrowest picture of the first example of every component, by the slug of its page.
+        // What the first example of every component opens, or else its narrowest picture, by the slug of the page.
         const { imports, entries } = await pictureModule(
           Object.fromEntries(
-            readGroups().map(({ file, examples }) => {
+            readGroups().map(({ file, examples, opened }) => {
               const { alt, pictures } = Object.values(examples)[0]!;
-              return [basename(file, ".kt").replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase(), { alt, pictures: pictures.slice(0, 1) }];
+              return [basename(file, ".kt").replace(/(?<=[a-z])(?=[A-Z])/g, "-").toLowerCase(), { alt, pictures: [opened ?? pictures[0]!] }];
             }),
           ),
         );

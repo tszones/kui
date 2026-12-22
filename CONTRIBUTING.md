@@ -105,7 +105,7 @@ The sidebar, the overview, search, the registry, both Showcase apps, and the scr
 
 ## Screenshots
 
-`examples/screenshots` has one picture per example: light, dark, text at 200%, and right to left, from top to bottom. `./gradlew :examples:jvmTest` draws the examples again and fails when a pixel changed. For each difference, `examples/build/screenshots` then shows the old picture, the new one, and the pixels that differ, side by side. On a pull request, CI attaches them to the run as `jvm-test-report`.
+`examples/screenshots` has one picture per example: light, dark, text at 200%, and right to left, from top to bottom. An example whose first control opens something, such as a dialog, is drawn with that open, and so is its tile on the site. `./gradlew :examples:jvmTest` draws the examples again and fails when a pixel changed. For each difference, `examples/build/screenshots` then shows the old picture, the new one, and the pixels that differ, side by side. On a pull request, CI attaches them to the run as `jvm-test-report`.
 
 If the change is intended, run `./gradlew :examples:recordScreenshots` and commit the new pictures. The test and the recording need Linux, because text is drawn slightly differently on macOS and Windows; there the test passes without comparing anything. Push instead, and copy the pictures in the folder `new` of `jvm-test-report` to `examples/screenshots`.
 

@@ -1,16 +1,19 @@
 import tiles from "virtual:kui-example-tiles";
 import type { CSSProperties } from "react";
+import { cn } from "@/lib/cn";
 
-/** How an example looks in previews at least `container` wide. Compose draws it when the site is built. */
+/** How an example looks. Compose draws it when the site is built. */
 export type Picture = {
-  container: number;
   /** In CSS pixels. These three lists are for screens at 1x, 2x, and 3x. */
   sizes: PerScale<[width: number, height: number]>;
   light: PerScale<string>;
   dark: PerScale<string>;
 };
 type PerScale<T> = [T, T, T];
-export type Example = { name: string; alt: string; pictures: Picture[] };
+/** Each picture is for previews at least `container` wide. */
+export type Example = { name: string; alt: string; pictures: (Picture & { container: number })[] };
+/** What the first example of a component opens, for example a dialog over a dimmed window, or else the example itself. */
+export type Tile = Picture & { dims?: boolean };
 
 /** The picture in light and in dark. The theme of the page decides which one is shown and downloaded. */
 export function ExamplePicture({ picture, alt, className, style }: { picture: Picture; alt: string; className?: string; style?: CSSProperties }) {
@@ -39,16 +42,19 @@ export function ExamplePicture({ picture, alt, className, style }: { picture: Pi
 
 /** The first example of a component, by the slug of its page, scaled down to fit. */
 export function ExampleTile({ slug }: { slug: string }) {
-  const tile = tiles[slug];
-  if (!tile) return null;
-  const picture = tile.pictures[0]!;
+  const picture = tiles[slug]?.pictures[0];
+  if (!picture) return null;
   // The background of the picture gives way to that of the tile, which may change under the pointer.
   return (
     <ExamplePicture
       picture={picture}
       alt=""
-      className="h-auto max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-lighten"
-      style={{ width: picture.sizes[0][0] }}
+      className={cn(
+        "h-auto object-contain mix-blend-multiply dark:mix-blend-lighten",
+        // As wide as the scaled picture, so that the corners of the dimmed window are round.
+        picture.dims ? "max-h-[calc(100%-2rem)] w-auto max-w-[calc(100%-2rem)] rounded-lg" : "max-h-full max-w-full",
+      )}
+      style={picture.dims ? undefined : { width: picture.sizes[0][0] }}
     />
   );
 }
