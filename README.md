@@ -46,7 +46,8 @@ This is v0.1, and the API can still change.
 | --- | --- |
 | Components | Covered by JVM tests |
 | Desktop | Runs in the Showcase app, checked on Linux |
-| Android, iOS | Compiled only, not yet run on a device or simulator |
+| Android | Runs in the Android showcase app, checked on an Android 15 (API 35) emulator, not on a physical device |
+| iOS | Compiled only, not yet run on a device or simulator |
 | CLI | Tested on Linux with Node 20, 22, and 24 and Bun, not on macOS or Windows |
 
 Built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0.
@@ -58,6 +59,7 @@ You need JDK 17 and Bun 1.4.3.
 ```bash
 bun run check                   # every check
 ./gradlew :apps:showcase:run    # the components in a desktop window
+./gradlew :apps:android:installDebug    # the showcase app on an Android device or emulator
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to change or add a component, and [docs/architecture.md](docs/architecture.md) how the pieces fit together.

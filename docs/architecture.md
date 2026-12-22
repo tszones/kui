@@ -15,6 +15,8 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
+- `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page of examples for each, and three complete screens. `Catalog.kt` is the list everything else follows from.
+- `apps/android`: the Android host for `apps/mobile`, with the Activity, the manifest, and the icon. It is separate because AGP 9 does not allow the multiplatform and `com.android.application` plugins in one module.
 
 ## Theme
 
@@ -27,6 +29,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 
 ## Components
 
+- `KuiButton` heights are minimums, so a label that wraps at a large system font size is not cut off.
 - Borders, focus rings, the spinner, and the check mark are drawn with Foundation and `Canvas`.
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
 - `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
@@ -56,4 +59,4 @@ As with the old API, `value` must be updated synchronously in `onValueChange`. I
 | Gradle | 9.8.1 |
 | Android Gradle Plugin | 9.4.1 |
 
-The Android target uses `com.android.kotlin.multiplatform.library` with a `kotlin { android { ... } }` block.
+The Android target uses `com.android.kotlin.multiplatform.library` with a `kotlin { android { ... } }` block. It compiles against API 37.2 because Compose 1.13.0 requires 37.1 or later.

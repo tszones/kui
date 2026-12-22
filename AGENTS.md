@@ -8,6 +8,8 @@ Compose Multiplatform components that are copied into the user's project as sour
 | `registry` | Generated copies plus the hand-written `registry.json` |
 | `tooling` | Registry sync and build scripts, and the CLI |
 | `apps/showcase` | Compose for Desktop app |
+| `apps/mobile` | Phone showcase UI, shared code |
+| `apps/android` | Android app that hosts `apps/mobile` |
 | `apps/docs` | Documentation site |
 
 - After changing `core/ui`, run `bun run registry:sync`. Before committing, run `bun run check`.
