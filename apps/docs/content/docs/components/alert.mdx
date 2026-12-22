@@ -3,14 +3,7 @@ title: Alert
 description: A message in the page, next to what it is about.
 ---
 
-<ComponentPreview name="alert">
-```kotlin
-KuiAlert(icon = { AlertIcon(InfoIcon) }) {
-    KuiAlertTitle("Scheduled maintenance")
-    KuiAlertDescription("Projects are read-only on Sunday from 02:00 to 03:00.")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="AlertExample" />
 
 ## Installation
 
@@ -26,19 +19,7 @@ import com.example.app.ui.components.alert.KuiAlertVariant
 import com.example.app.ui.components.alert.LocalKuiAlertContentColor
 ```
 
-Bring any icon set. This helper draws an `ImageVector` in the color of the variant, and the examples on this page use it:
-
-```kotlin
-@Composable
-fun AlertIcon(icon: ImageVector) {
-    Image(
-        imageVector = icon,
-        contentDescription = null,
-        modifier = Modifier.size(16.dp),
-        colorFilter = ColorFilter.tint(LocalKuiAlertContentColor.current),
-    )
-}
-```
+Bring any icon set. Draw the icon in `LocalKuiAlertContentColor.current`, so that it follows the variant.
 
 The alert fills the available width. The icon is centered on the first line of the title.
 
@@ -46,50 +27,15 @@ The alert fills the available width. The icon is centered on the first line of t
 
 ### Variants
 
-<ComponentPreview name="alert-variants">
-```kotlin
-KuiAlert(icon = { AlertIcon(InfoIcon) }) {
-    KuiAlertTitle("Your export is ready")
-    KuiAlertDescription("The link works for 24 hours.")
-}
-KuiAlert(
-    variant = KuiAlertVariant.Destructive,
-    icon = { AlertIcon(ErrorIcon) },
-) {
-    KuiAlertTitle("Payment failed")
-    KuiAlertDescription("Your card was declined. Update it before March 1 to keep the Team plan.")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="AlertVariants" />
 
 ### Title only
 
-<ComponentPreview name="alert-title-only">
-```kotlin
-KuiAlert(variant = KuiAlertVariant.Destructive) {
-    KuiAlertTitle("Connection lost")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="AlertTitleOnly" />
 
 ### With an action
 
-<ComponentPreview name="alert-action">
-```kotlin
-KuiAlert(icon = { AlertIcon(InfoIcon) }) {
-    KuiAlertTitle("Version 2.4 is available")
-    KuiAlertDescription("Restart the app to update.")
-    KuiButton(
-        onClick = { restart() },
-        modifier = Modifier.padding(top = 8.dp),
-        variant = KuiButtonVariant.Outline,
-        size = KuiButtonSize.Small,
-    ) {
-        KuiButtonText("Restart")
-    }
-}
-```
-</ComponentPreview>
+<ComponentPreview name="AlertAction" />
 
 This example also uses [Button](/docs/components/button).
 

@@ -65,7 +65,7 @@ jobs:
           matches() { if grep -q "$@" <<< "$files"; then echo true; else echo false; fi; }
           # Kotlin is skipped only when every file is known not to affect it, so new modules are covered.
           kotlin=$(matches -vE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/|\.github/workflows/(platforms|release)\.yml$)|\.md$|^(package\.json|LICENSE)$')
-          docs=$(matches -E '^(apps/docs/|registry/|tooling/|gradle/|package\.json$|\.github/workflows/ci\.yml$)')
+          docs=$(matches -E '^(apps/docs/|core/ui/|examples/|registry/|tooling/|gradle/|[^/]*\.gradle\.kts$|gradle\.properties$|package\.json$|\.github/workflows/ci\.yml$)')
           cli=$(matches -E '^(registry/|tooling/|package\.json$|\.gitattributes$|\.github/workflows/(ci|desktop)\.yml$)')
           if [ "$EVENT" = push ]; then
             echo "The pull request passed with this commit. Running only what it skipped." | tee -a "$GITHUB_STEP_SUMMARY"
@@ -89,7 +89,7 @@ jobs:
     needs: registry-cli
     if: needs.registry-cli.outputs.docs == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/docs
@@ -105,10 +105,21 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('apps/docs/bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
+      # The build compiles the examples to WebAssembly and draws their pictures.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run build
       - run: bun run deploy:dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: apps/docs/dist
+          retention-days: 3
 
   jvm:
     name: JVM tests and Showcase
@@ -125,14 +136,17 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew :core:ui:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin --continue
+      - run: ./gradlew :core:ui:jvmTest :examples:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin --continue
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: jvm-test-report
+          # For every example that looks different: what it looks like now, and where it changed.
           path: |
             core/ui/build/reports/tests
             apps/mobile/build/reports/tests
+            examples/build/reports/tests
+            examples/build/screenshots
           if-no-files-found: ignore
 
   android:

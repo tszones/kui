@@ -6,8 +6,9 @@
   "packageManager": "bun@1.4.3",
   "scripts": {
     "registry": "bun ../../tooling/build-registry.ts --out public/r",
-    "dev": "bun run registry && vite dev --port 4317 --host 127.0.0.1",
-    "build": "bun run registry && vite build",
+    "examples": "cd ../.. && ./gradlew :examples:web",
+    "dev": "bun run registry && bun run examples && vite dev --port 4317 --host 127.0.0.1",
+    "build": "bun run registry && bun run examples && vite build",
     "preview": "vite preview --port 4317 --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "deploy": "wrangler deploy --config dist/server/wrangler.json --strict",
@@ -39,6 +40,7 @@
     "@vitejs/plugin-react": "5.2.0",
     "fumadocs-mdx": "16.1.6",
     "hast-util-to-html": "9.0.7",
+    "sharp": "0.35.5",
     "typescript": "5.9.3",
     "vite": "7.3.6",
     "wrangler": "4.152.0"

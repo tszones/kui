@@ -3,20 +3,7 @@ title: Icon
 description: Draws an icon in the color and size of the place it is in.
 ---
 
-<ComponentPreview name="icon">
-```kotlin
-KuiButton(onClick = { search() }) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        KuiIcon(KuiIcons.Search, contentDescription = null)
-        KuiButtonText("Search")
-    }
-}
-KuiIconButton("Settings", onClick = { openSettings() }, variant = KuiIconButtonVariant.Outline) {
-    KuiIcon(KuiIcons.Settings, contentDescription = null)
-}
-KuiIcon(KuiIcons.CircleCheck, contentDescription = "Saved")
-```
-</ComponentPreview>
+<ComponentPreview name="IconExample" />
 
 ## Installation
 
@@ -66,27 +53,13 @@ KuiIcon(KuiIcons.Search, contentDescription = "Search")
 
 An icon has the color of the text around it: in buttons, alerts, badges, cards, dialogs, and text fields. Pass `color` for another one.
 
-<ComponentPreview name="icon-color">
-```kotlin
-KuiButton(onClick = {}) { KuiIcon(KuiIcons.Heart, "Like") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Secondary) { KuiIcon(KuiIcons.Heart, "Like") }
-KuiButton(onClick = {}, variant = KuiButtonVariant.Destructive) { KuiIcon(KuiIcons.Heart, "Like") }
-KuiIcon(KuiIcons.Heart, "Liked", color = LocalKuiColors.current.destructive)
-```
-</ComponentPreview>
+<ComponentPreview name="IconColors" />
 
 ### Size and line width
 
 The size comes from the theme: 16dp, and 20dp with [touch sizes](/docs/theming#touch-sizes). Lines grow with the icon. `strokeWidth` keeps large icons light; Lucide draws with 2.
 
-<ComponentPreview name="icon-size">
-```kotlin
-KuiIcon(KuiIcons.Bell, "Notifications")
-KuiIcon(KuiIcons.Bell, "Notifications", size = 24.dp)
-KuiIcon(KuiIcons.Bell, "Notifications", size = 48.dp)
-KuiIcon(KuiIcons.Bell, "Notifications", size = 48.dp, strokeWidth = 1f)
-```
-</ComponentPreview>
+<ComponentPreview name="IconSizes" />
 
 ### Your own SVG
 

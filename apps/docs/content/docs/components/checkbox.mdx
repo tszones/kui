@@ -3,27 +3,7 @@ title: Checkbox
 description: Turns one option on or off, alone or in a list.
 ---
 
-<ComponentPreview name="checkbox">
-```kotlin
-var checked by remember { mutableStateOf(true) }
-val source = remember { MutableInteractionSource() }
-
-Row(
-    modifier = Modifier.toggleable(
-        value = checked,
-        interactionSource = source,
-        indication = null,
-        role = Role.Checkbox,
-        onValueChange = { checked = it },
-    ),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    KuiCheckbox(checked = checked, onCheckedChange = null, interactionSource = source)
-    KuiLabel("Remember me")
-}
-```
-</ComponentPreview>
+<ComponentPreview name="CheckboxExample" />
 
 ## Installation
 
@@ -81,28 +61,13 @@ fun CheckboxRow(
 
 ### States
 
-<ComponentPreview name="checkbox-states">
-```kotlin
-CheckboxRow("Checked", checked = first, onCheckedChange = { first = it })
-CheckboxRow("Unchecked", checked = second, onCheckedChange = { second = it })
-CheckboxRow("Disabled, checked", checked = true, onCheckedChange = {}, enabled = false)
-CheckboxRow("Disabled, unchecked", checked = false, onCheckedChange = {}, enabled = false)
-```
-</ComponentPreview>
+<ComponentPreview name="CheckboxStates" />
 
 ### Without a label
 
 In a table row there may be no text beside the box. Pass `onCheckedChange` and describe the checkbox:
 
-<ComponentPreview name="checkbox-alone">
-```kotlin
-KuiCheckbox(
-    checked = selected,
-    onCheckedChange = { selected = it },
-    modifier = Modifier.semantics { contentDescription = "Select row" },
-)
-```
-</ComponentPreview>
+<ComponentPreview name="CheckboxWithoutLabel" />
 
 ## API Reference
 

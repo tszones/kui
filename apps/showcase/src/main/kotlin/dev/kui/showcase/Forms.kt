@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,7 +20,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.card.KuiCard
@@ -37,9 +35,7 @@ import dev.kui.components.label.KuiLabel
 import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.radiogroup.KuiRadioGroup
 import dev.kui.components.switch.KuiSwitch
-import dev.kui.components.text.KuiText
 import dev.kui.components.textarea.KuiTextarea
-import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiSpacing
 
 /** Email, masked password, and "Remember me". Enter in the password field submits. */
@@ -134,101 +130,20 @@ internal fun PreferencesForm(onSave: (String) -> Unit, modifier: Modifier = Modi
     }
 }
 
-/** Every form control in its default, selected, disabled, read-only, and error states. */
 @Composable
-internal fun FormControlStates() {
-    val colors = LocalKuiColors.current
-    val spacing = LocalKuiSpacing.current
-    var text by remember { mutableStateOf("") }
-    var handle by remember { mutableStateOf("kui") }
-    var invalid by remember { mutableStateOf("not-an-email") }
-    var notes by remember { mutableStateOf("") }
-    var checkedOn by remember { mutableStateOf(true) }
-    var checkedOff by remember { mutableStateOf(false) }
-    var switchOn by remember { mutableStateOf(true) }
-    var switchOff by remember { mutableStateOf(false) }
-    var option by remember { mutableStateOf("Selected") }
-
-    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xl)) {
-        Column(Modifier.width(300.dp), Arrangement.spacedBy(spacing.lg)) {
-            Field("Default") {
-                KuiInput(value = text, onValueChange = { text = it }, placeholder = "Placeholder")
-            }
-            Field("Leading icon") {
-                KuiInput(
-                    value = handle,
-                    onValueChange = { handle = it },
-                    leadingIcon = { KuiText("@", color = colors.mutedForeground) },
-                )
-            }
-            Field("Error") {
-                KuiInput(
-                    value = invalid,
-                    onValueChange = { invalid = it },
-                    isError = '@' !in invalid,
-                    errorDescription = "Enter a valid email address",
-                )
-            }
-        }
-        Column(Modifier.width(300.dp), Arrangement.spacedBy(spacing.lg)) {
-            Field("Disabled", enabled = false) {
-                KuiInput(value = "Disabled value", onValueChange = {}, enabled = false)
-            }
-            Field("Read-only") {
-                KuiInput(value = "Read-only value", onValueChange = {}, readOnly = true)
-            }
-            Field("Textarea") {
-                KuiTextarea(
-                    value = notes,
-                    onValueChange = { notes = it },
-                    placeholder = "Grows from 2 to 4 lines",
-                    minLines = 2,
-                    maxLines = 4,
-                )
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.xl)) {
-                Field("Checkbox") {
-                    CheckboxRow("Checked", checkedOn, { checkedOn = it })
-                    CheckboxRow("Unchecked", checkedOff, { checkedOff = it })
-                    CheckboxRow("Disabled", true, {}, enabled = false)
-                    CheckboxRow("Disabled", false, {}, enabled = false)
-                }
-                Field("Switch") {
-                    SwitchRow("On", switchOn, { switchOn = it })
-                    SwitchRow("Off", switchOff, { switchOff = it })
-                    SwitchRow("Disabled", true, {}, enabled = false)
-                    SwitchRow("Disabled", false, {}, enabled = false)
-                }
-            }
-            Field("Radio group") {
-                KuiRadioGroup {
-                    listOf("Selected", "Unselected").forEach {
-                        RadioRow(it, selected = option == it, onClick = { option = it })
-                    }
-                    RadioRow("Disabled", selected = false, onClick = {}, enabled = false)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun Field(label: String, enabled: Boolean = true, content: @Composable () -> Unit) {
+private fun Field(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.sm)) {
-        KuiLabel(label, enabled = enabled)
+        KuiLabel(label)
         content()
     }
 }
 
 /** The row owns the toggle, so the label is clickable and names the checkbox. */
 @Composable
-internal fun CheckboxRow(
+private fun CheckboxRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
 ) {
     val source = remember { MutableInteractionSource() }
     Row(
@@ -236,15 +151,14 @@ internal fun CheckboxRow(
             value = checked,
             interactionSource = source,
             indication = null,
-            enabled = enabled,
             role = Role.Checkbox,
             onValueChange = onCheckedChange,
         ),
         horizontalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KuiCheckbox(checked, onCheckedChange = null, enabled = enabled, interactionSource = source)
-        KuiLabel(label, enabled = enabled)
+        KuiCheckbox(checked, onCheckedChange = null, interactionSource = source)
+        KuiLabel(label)
     }
 }
 
@@ -253,7 +167,6 @@ private fun SwitchRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    enabled: Boolean = true,
 ) {
     val source = remember { MutableInteractionSource() }
     Row(
@@ -261,15 +174,14 @@ private fun SwitchRow(
             value = checked,
             interactionSource = source,
             indication = null,
-            enabled = enabled,
             role = Role.Switch,
             onValueChange = onCheckedChange,
         ),
         horizontalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KuiSwitch(checked, onCheckedChange = null, enabled = enabled, interactionSource = source)
-        KuiLabel(label, enabled = enabled)
+        KuiSwitch(checked, onCheckedChange = null, interactionSource = source)
+        KuiLabel(label)
     }
 }
 
@@ -278,7 +190,6 @@ private fun RadioRow(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    enabled: Boolean = true,
 ) {
     val source = remember { MutableInteractionSource() }
     Row(
@@ -286,14 +197,13 @@ private fun RadioRow(
             selected = selected,
             interactionSource = source,
             indication = null,
-            enabled = enabled,
             role = Role.RadioButton,
             onClick = onClick,
         ),
         horizontalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KuiRadioButton(selected, onClick = null, enabled = enabled, interactionSource = source)
-        KuiLabel(label, enabled = enabled)
+        KuiRadioButton(selected, onClick = null, interactionSource = source)
+        KuiLabel(label)
     }
 }

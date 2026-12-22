@@ -32,3 +32,21 @@ declare module "virtual:kui-first-icons" {
   const first: { icons: import("./components/icons/search").Icon[]; count: number; version: string };
   export default first;
 }
+
+/** `examples/src/wasmJsMain/kotlin/dev/kui/examples/web/Main.kt` */
+declare module "@examples/app/kui-examples.mjs" {
+  export function start(geist: Int8Array): void;
+  export function setDark(dark: boolean): void;
+  export function mount(host: Element, name: string, onReady: () => void): void;
+  export function focus(host: Element): void;
+}
+
+declare module "@examples/app/*?url" {
+  const url: string;
+  export default url;
+}
+
+declare module "virtual:kui-example-tiles" {
+  const tiles: Record<string, Omit<import("./components/docs/example-picture").Example, "name">>;
+  export default tiles;
+}

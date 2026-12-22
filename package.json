@@ -17,7 +17,7 @@
     "registry:build:check": "bun tooling/build-registry.ts --check",
     "cli:build": "bun --cwd tooling/cli build",
     "check:registry": "bun tooling/sync-registry.ts --check",
-    "check:kotlin": "./gradlew :core:ui:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin",
+    "check:kotlin": "./gradlew :core:ui:jvmTest :examples:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin",
     "check:cli": "bun test --timeout 30000 tooling/cli",
     "check": "bun run check:registry && bun run registry:build && bun run check:kotlin && bun run check:cli"
   }

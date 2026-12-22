@@ -14,9 +14,10 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
 - `tooling/icons`: the pinned Lucide icons and what turns them into registry items. See [its README](../tooling/icons/README.md).
 - `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
+- `examples/`: one Kotlin file per component with the examples that everything below shows. See [Examples](#examples).
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
-- `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page of examples for each, and three complete screens. `Catalog.kt` is the list everything else follows from.
+- `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page for each with the examples from `examples/`, and three complete screens.
 - `apps/android`: the Android host for `apps/mobile`, with the Activity, the manifest, and the icon. It is separate because AGP 9 does not allow the multiplatform and `com.android.application` plugins in one module.
 
 ## Theme
@@ -74,6 +75,19 @@ Compose 1.13.0 deprecates `BasicTextField(value, onValueChange)`, so the fields 
 - Edits are reported before an input method action runs, so a submit handler reads the latest text.
 
 As with the old API, `value` must be updated synchronously in `onValueChange`. If the text lives in asynchronous state, use the overload that takes a `TextFieldState`.
+
+## Examples
+
+An example is a public composable without parameters in `examples/src/commonMain`. Gradle lists them in the generated `ExampleGroups`, which has every example with its name. Four things are made from it:
+
+- Both Showcase apps, desktop and Android, show the running examples.
+- The screenshot test draws each one in light, dark, with text at 200%, and right to left, and compares it with `examples/screenshots`.
+- `renderPictures` draws each one for the site.
+- `wasmJs` compiles them all into one WebAssembly app for the site. It exports `start`, `mount`, `setDark`, and `focus`, and every preview on a page is a `ComposeViewport` in that app.
+
+The picture and the running version on the site have to match to the pixel, because one replaces the other while someone is looking at it. Three things make that work. Both lay the example out at one of three fixed widths (`PreviewWidths`) instead of the width of the page. Both use the font in `examples/font`, which has the characters of the Latin subset only; for anything else, such as Chinese or emoji, the running version downloads a Noto font from Google Fonts when it is typed. And the example sits on whole pixels in both.
+
+Compose for the web keeps the Tab key inside its canvas. `Focus.kt` in `wasmJsMain` lets it leave, so a keyboard user can move through a preview and on to the rest of the page.
 
 ## Versions
 

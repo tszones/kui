@@ -3,19 +3,7 @@ title: RadioGroup
 description: Picks exactly one option from a short list.
 ---
 
-<ComponentPreview name="radio-group">
-```kotlin
-var plan by remember { mutableStateOf("Pro") }
-
-KuiRadioGroup(modifier = Modifier.semantics { contentDescription = "Plan" }) {
-    listOf("Free", "Pro", "Team").forEach { option ->
-        RadioRow(option, selected = plan == option, onClick = { plan = option })
-    }
-}
-```
-</ComponentPreview>
-
-`RadioRow` is defined under [Usage](#usage).
+<ComponentPreview name="RadioGroupExample" />
 
 ## Installation
 
@@ -72,15 +60,7 @@ Tab moves from option to option and Space selects one. Arrow keys do not change 
 
 ### States
 
-<ComponentPreview name="radio-group-states">
-```kotlin
-KuiRadioGroup {
-    RadioRow("Selected", selected = option == 0, onClick = { option = 0 })
-    RadioRow("Unselected", selected = option == 1, onClick = { option = 1 })
-    RadioRow("Disabled", selected = false, onClick = {}, enabled = false)
-}
-```
-</ComponentPreview>
+<ComponentPreview name="RadioGroupStates" />
 
 ## API Reference
 

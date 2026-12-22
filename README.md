@@ -51,10 +51,11 @@ This is v0.2, and the API can still change.
 
 | Area | State |
 | --- | --- |
-| Components | One set of tests, which passes on every system below |
+| Components | One set of tests, which passes on desktop, iOS, and Android |
 | Desktop | Tested on Linux, Windows, and macOS |
 | iOS | Tested on a simulator with iOS 26, not on a device |
 | Android | Tested on emulators with Android 7 and 16, not on a device |
+| Web | The examples on the site, compiled to WebAssembly, tried by mouse and keyboard in Chromium, Firefox, and WebKit on Linux |
 | CLI | Tested on Linux with Node 20, 22, and 24 and Bun, and on Windows and macOS |
 
 [CI](https://github.com/tszones/kui/actions) runs these tests again for every change.
