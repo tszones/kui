@@ -1,0 +1,47 @@
+{
+  "name": "onboarding-01",
+  "title": "Onboarding",
+  "description": "A few questions, one at a time, before the app opens for the first time.",
+  "type": "registry:screen",
+  "minCompose": "1.8.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "field",
+    "input",
+    "item",
+    "progress",
+    "switch",
+    "text",
+    "toggle"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var state by remember { mutableStateOf(OnboardingState()) }",
+    "OnboardingScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/onboarding-01/files/OnboardingScreen.kt",
+      "target": "ui/screens/onboarding01/OnboardingScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/onboarding-01/files/OnboardingState.kt",
+      "target": "ui/screens/onboarding01/OnboardingState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
