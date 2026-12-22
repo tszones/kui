@@ -64,6 +64,11 @@ The drawer has Compose's `dialog` semantics, and `KuiDrawerTitle` and `KuiDrawer
 
 A drawer is as wide as the window, up to 640dp. It leaves at least 24dp of the page visible below the status bar. When its content grows or shrinks, it follows. Opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`; after a flick it goes on at the speed of the finger. With both at 0 there is no animation.
 
+## Known limitations
+
+- On Android 10 and older, the navigation bar can cover the lower edge of a drawer.
+- On a phone on its side with the software keyboard open, the footer scrolls with the content, because there is no room for both.
+
 ## API Reference
 
 ### KuiDrawer

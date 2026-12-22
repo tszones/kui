@@ -62,6 +62,11 @@ At the start or end a sheet is as high as the window and at most 384dp wide, and
 
 It moves a long way, so opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`. With both at 0 there is no animation.
 
+## Known limitations
+
+- On Android 10 and older, the status bar and the navigation bar can cover the edges of a sheet.
+- On a phone on its side with the software keyboard open, the footer scrolls with the content, because there is no room for both.
+
 ## API Reference
 
 ### KuiSheet

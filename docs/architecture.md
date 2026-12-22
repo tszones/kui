@@ -30,7 +30,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.
 - `input` and `ring` have a contrast of 3:1 with `background`, `card`, and `muted`; `border` is decoration and does not. An outline button uses `border`, because its label or icon identifies it. `KuiPaletteContrastTest` checks the palettes, and `KuiStateContrastTest` and `KuiFormControlContrastTest` check the drawn pixels of every control in every state.
 - `Modifier.kuiFocusRing` draws the focus ring of a control outside of it, with a gap. It is therefore seen against the page, not against the fill of the control. When it appears it scrolls all of itself into view; otherwise Tab would scroll the control just to the edge of the window and cut the ring off. Rows and tabs, which have no space around them, draw it inside instead.
-- `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, the dialog, and the popover.
+- `KuiMotion` with both durations at 0 turns animation off, including the spinner, the skeleton, the toasts, the popover, and everything modal.
 
 - `KuiControlSizes` has two sets. `Default` suits a mouse. `Touch` is one step larger, with 16sp text in fields and rows of 44dp in menus; the Android showcase uses it. The text size of fields is unspecified in `Default`, so that fields follow `typography.body`.
 
