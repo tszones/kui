@@ -17,6 +17,8 @@ import { Route as SearchDotjsonRouteImport } from './routes/search[.]json';
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
 import { Route as DocsSplatRouteImport } from './routes/docs/$';
 import { Route as DocsIntroductionRouteImport } from './routes/docs/introduction';
+import { Route as ScreensIndexRouteImport } from './routes/screens/index';
+import { Route as ScreensNameRouteImport } from './routes/screens/$name';
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +60,16 @@ const DocsIntroductionRoute = DocsIntroductionRouteImport.update({
   path: '/introduction',
   getParentRoute: () => DocsRouteRoute,
 } as any);
+const ScreensIndexRoute = ScreensIndexRouteImport.update({
+  id: '/screens/',
+  path: '/screens/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ScreensNameRoute = ScreensNameRouteImport.update({
+  id: '/screens/$name',
+  path: '/screens/$name',
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute;
@@ -68,6 +80,8 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
+  '/screens/$name': typeof ScreensNameRoute;
+  '/screens/': typeof ScreensIndexRoute;
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute;
@@ -78,6 +92,8 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
+  '/screens/$name': typeof ScreensNameRoute;
+  '/screens': typeof ScreensIndexRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -89,6 +105,8 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
+  '/screens/$name': typeof ScreensNameRoute;
+  '/screens/': typeof ScreensIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
@@ -100,7 +118,9 @@ export interface FileRouteTypes {
     | '/search.json'
     | '/sitemap.xml'
     | '/docs/$'
-    | '/docs/introduction';
+    | '/docs/introduction'
+    | '/screens/$name'
+    | '/screens/';
   fileRoutesByTo: FileRoutesByTo;
   to:
     | '/'
@@ -110,7 +130,9 @@ export interface FileRouteTypes {
     | '/search.json'
     | '/sitemap.xml'
     | '/docs/$'
-    | '/docs/introduction';
+    | '/docs/introduction'
+    | '/screens/$name'
+    | '/screens';
   id:
     | '__root__'
     | '/'
@@ -120,7 +142,9 @@ export interface FileRouteTypes {
     | '/search.json'
     | '/sitemap.xml'
     | '/docs/$'
-    | '/docs/introduction';
+    | '/docs/introduction'
+    | '/screens/$name'
+    | '/screens/';
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
@@ -130,6 +154,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute;
   SearchDotjsonRoute: typeof SearchDotjsonRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  ScreensNameRoute: typeof ScreensNameRoute;
+  ScreensIndexRoute: typeof ScreensIndexRoute;
 }
 
 declare module '@tanstack/react-router' {
@@ -190,6 +216,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsIntroductionRouteImport;
       parentRoute: typeof DocsRouteRoute;
     };
+    '/screens/': {
+      id: '/screens/';
+      path: '/screens';
+      fullPath: '/screens/';
+      preLoaderRoute: typeof ScreensIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/screens/$name': {
+      id: '/screens/$name';
+      path: '/screens/$name';
+      fullPath: '/screens/$name';
+      preLoaderRoute: typeof ScreensNameRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
@@ -214,6 +254,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SearchDotjsonRoute: SearchDotjsonRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ScreensNameRoute: ScreensNameRoute,
+  ScreensIndexRoute: ScreensIndexRoute,
 };
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
