@@ -197,7 +197,7 @@ function Control({ edits }: { edits: Edits }) {
 }
 
 const barButton =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4";
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground [&_svg]:size-4";
 
 export function SourceEditor({ edits, className }: { edits: Edits; className?: string }) {
   return (
@@ -208,7 +208,7 @@ export function SourceEditor({ edits, className }: { edits: Edits; className?: s
         <div className="flex min-w-0 flex-1 items-center">
           <Control edits={edits} />
         </div>
-        <button type="button" aria-label="Reset values" title="Reset values" disabled={!edits.changed} onClick={edits.reset} className={barButton}>
+        <button type="button" aria-label="Reset values" title="Reset values" aria-disabled={!edits.changed} onClick={edits.reset} className={barButton}>
           <RotateCcw aria-hidden="true" />
         </button>
         <button type="button" data-demo-toggle aria-label={edits.auto ? "Pause demo" : "Play demo"} title={edits.auto ? "Pause demo" : "Play demo"} onClick={edits.toggleAuto} className={barButton}>

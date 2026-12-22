@@ -1,4 +1,5 @@
 import { createRouter } from "@tanstack/react-router";
+import { LoadError } from "@/components/site/load-error";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -8,6 +9,7 @@ export function getRouter() {
     // `scroll-behavior: smooth` is for links within a page. A new page starts at its top.
     scrollRestorationBehavior: "instant",
     defaultPreload: "intent",
+    defaultErrorComponent: LoadError,
   });
 }
 
