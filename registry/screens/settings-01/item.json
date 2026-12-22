@@ -1,0 +1,66 @@
+{
+  "name": "settings-01",
+  "title": "Settings",
+  "description": "Profile, notifications, appearance, and security, one page at a time on a phone.",
+  "type": "registry:screen",
+  "minCompose": "1.10.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "alert-dialog",
+    "button",
+    "field",
+    "icon",
+    "input",
+    "item",
+    "radio-group",
+    "scaffold",
+    "select",
+    "skeleton",
+    "switch",
+    "text",
+    "top-bar",
+    "icon/bell",
+    "icon/cloud-off",
+    "icon/laptop",
+    "icon/log-out",
+    "icon/palette",
+    "icon/shield",
+    "icon/smartphone",
+    "icon/user"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "val account = SettingsAccount(\"Maya Chen\", \"maya@example.com\")",
+    "var state by remember { mutableStateOf(SettingsState().loaded(account)) }",
+    "SettingsScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/settings-01/files/SettingsScreen.kt",
+      "target": "ui/screens/settings01/SettingsScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/settings-01/files/SettingsSections.kt",
+      "target": "ui/screens/settings01/SettingsSections.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/settings-01/files/SettingsState.kt",
+      "target": "ui/screens/settings01/SettingsState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
