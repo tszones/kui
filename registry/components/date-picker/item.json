@@ -1,0 +1,35 @@
+{
+  "name": "date-picker",
+  "title": "Date Picker",
+  "description": "A text field for a date with a calendar. Dates can be typed in any usual form; on a phone a drawer opens instead of the keyboard.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "calendar",
+    "picker-field"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var birthday by remember { mutableStateOf<KuiDate?>(null) }",
+    "KuiDatePicker(birthday, { birthday = it }, today = KuiDate(2026, 12, 23))"
+  ],
+  "files": [
+    {
+      "path": "components/date-picker/files/KuiDatePicker.kt",
+      "target": "ui/components/datepicker/KuiDatePicker.kt",
+      "type": "registry:file"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+---
+title: Date Picker
+description: A text field for a date, with a calendar to pick it from.
+---
+
+<ComponentPreview name="DatePickerExample" height={480} />
+
+## Installation
+
+<Installation name="date-picker" />
+
+This also installs [Calendar](/docs/components/calendar), [Input](/docs/components/input), and [Drawer](/docs/components/drawer). The examples on this page use [Field](/docs/components/field) as well.
+
+## Usage
+
+<ComponentUsage name="DatePicker" />
+
+`KuiDate` comes with the [Calendar](/docs/components/calendar#dates). That page also has the functions for `today` and for the [language of the system](/docs/components/calendar#today-and-other-languages); without them, dates are written as in the United States.
+
+### Typing
+
+A date is typed in the order of the language. Between the numbers there can be anything, and with eight digits nothing. All of these are 23 December 2026 in English:
+
+`12/23/2026` · `12.23.26` · `12232026` · `2026-12-23`
+
+Two digits are a year that is at most 20 years ahead, and never after the year of `max`. In a field for birthdays with `max = today`, `30` is 1930. When the focus leaves the field, the date is written in full.
+
+The value is `null` as long as the text is no date that can be chosen. `null` for "nothing yet" is one way to use that; if your app always has a date, ignore it, and the field returns to the last one:
+
+```kotlin
+KuiDatePicker(date, { if (it != null) date = it }, today)
+```
+
+### Phones
+
+In a window narrower than 600dp the calendar opens as a drawer, where a thumb reaches it and nothing covers it. A finger opens it from anywhere in the field, because the keyboard would hide most of the screen. The drawer has a field to type in too.
+
+A mouse that clicks into the field starts typing, and the button opens the calendar.
+
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Alt</kbd> with down | Opens the calendar |
+| <kbd>Enter</kbd> | Completes what has been typed |
+| <kbd>Escape</kbd> | Closes the calendar and changes nothing |
+
+In the calendar, all of [its keys](/docs/components/calendar#keyboard) work.
+
+## Examples
+
+### Message below the field
+
+`onErrorChange` is called with a message when someone leaves the field and the text is no date, or one that is off. [Field](/docs/components/field) shows it below. Do not submit a form while there is one.
+
+<ComponentPreview name="DatePickerWithMessage" height={480} />
+
+### Another language
+
+`inputPattern` is how the field writes a date, and `inputHint` is what it shows while it is empty.
+
+<ComponentPreview name="DatePickerInGerman" height={480} />
+
+### Known limitations
+
+- Only dates in numbers can be typed, not names of months.
+- A phone shows its keyboard for numbers. Where that has no point or slash, eight digits do the same.
+
+## API Reference
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `KuiDate?` | Required | The chosen date. |
+| `onValueChange` | `(KuiDate?) -> Unit` | Required | Called with every other date, and with `null` when the text is none. |
+| `today` | `KuiDate` | Required | Marked in the calendar. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `enabled` | `Boolean` | `true` | Whether the field can be used. |
+| `isError` | `Boolean` | `false` | Red border for reasons of your own. The field has one by itself for a text that is no date. |
+| `errorDescription` | `String` | `"Invalid input"` | What a screen reader says while `isError` is true. |
+| `onErrorChange` | `(String?) -> Unit` | `{}` | Called with the message for a text that is no date, and with `null` when that is over. |
+| `min`, `max` | `KuiDate` | Years 1 and 9999 | First and last date that can be chosen. |
+| `isDateEnabled` | `(KuiDate) -> Boolean` | All | Whether a date can be chosen. |
+| `locale` | `KuiDateLocale` | `LocalKuiDateLocale` | How dates are written, and all words. |
+
+## Source
+
+<ComponentSource name="date-picker" />
