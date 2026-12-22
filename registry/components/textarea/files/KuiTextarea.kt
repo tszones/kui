@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import dev.kui.components.input.KuiTextFieldFrame
 import dev.kui.components.input.KuiTextFieldSelectionTheme
 import dev.kui.components.input.kuiTextFieldError
+import dev.kui.components.input.kuiTextFieldIntoView
 import dev.kui.components.input.kuiTextFieldTextStyle
 import dev.kui.components.input.rememberKuiControlledText
 import dev.kui.theme.LocalKuiColors
@@ -135,6 +136,7 @@ fun KuiTextarea(
             state = state,
             modifier = modifier
                 .fillMaxWidth()
+                .kuiTextFieldIntoView()
                 .kuiTextFieldError(isError, errorDescription)
                 .onPreviewKeyEvent { event ->
                     val plainTab = event.key == Key.Tab &&

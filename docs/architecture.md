@@ -37,6 +37,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiSpinner` is also the loading state of Button and IconButton, so installing either one brings it along.
 - `KuiAlert` is one node for screen readers and a polite live region. Set `liveRegion` to assertive in `modifier` for something urgent.
 - `KuiInput` is at least as high as a medium button. Border, padding, and icons are drawn in the text field's `decorator`, so the whole box is clickable and `modifier` applies to the input node.
+- Compose text fields tell scroll containers only where the cursor is, so an on-screen keyboard would cover the lower border. `kuiTextFieldIntoView()` reports the whole field. Above 200dp it reports the cursor with some space around it, because such a field may not fit above the keyboard.
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
 - Checkbox, Switch, and RadioButton draw a 2dp focus ring 2dp outside the control. With a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.

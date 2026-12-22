@@ -112,6 +112,7 @@ fun KuiPasswordInput(
             state = state,
             modifier = modifier
                 .fillMaxWidth()
+                .kuiTextFieldIntoView()
                 .kuiTextFieldError(isError, errorDescription),
             enabled = enabled,
             readOnly = readOnly,

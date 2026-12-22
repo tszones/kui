@@ -1,0 +1,155 @@
+package dev.kui.components.input
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
+import dev.kui.components.textarea.KuiTextarea
+import dev.kui.theme.KuiAppearance
+import dev.kui.theme.KuiTheme
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** A focused field is scrolled into view as a whole, not only its cursor. */
+@OptIn(ExperimentalTestApi::class)
+class KuiTextFieldScrollTest {
+
+    /** A 200dp tall viewport, 1px per dp, with [content] between spacers. */
+    private fun ComposeUiTest.scrolling(
+        scroll: ScrollState,
+        above: Int,
+        viewport: () -> Int = { 200 },
+        content: @Composable () -> Unit,
+    ) = setContent {
+        KuiTheme(appearance = KuiAppearance.Light) {
+            Column(Modifier.size(300.dp, viewport().dp).testTag("viewport").verticalScroll(scroll)) {
+                Spacer(Modifier.height(above.dp))
+                content()
+                Spacer(Modifier.height(600.dp))
+            }
+        }
+    }
+
+    private fun ComposeUiTest.assertWholeFieldVisible(tag: String = "field") {
+        waitForIdle()
+        val viewport = onNodeWithTag("viewport").fetchSemanticsNode().boundsInRoot
+        val node = onNodeWithTag(tag).fetchSemanticsNode()
+        val top = node.positionInRoot.y
+        val bottom = top + node.size.height
+        assertTrue(top >= viewport.top && bottom <= viewport.bottom, "field $top..$bottom in $viewport")
+    }
+
+    @Test
+    fun tappingAPartlyHiddenFieldShowsAllOfIt() = runComposeUiTest {
+        scrolling(ScrollState(0), above = 172) { KuiInput("Text", {}, Modifier.testTag("field")) }
+        onNodeWithTag("field").performTouchInput { click(Offset(20f, 20f)) }
+        assertWholeFieldVisible()
+    }
+
+    @Test
+    fun focusingAHiddenFieldShowsAllOfIt() = runComposeUiTest {
+        scrolling(ScrollState(0), above = 500) { KuiPasswordInput("Text", {}, Modifier.testTag("field")) }
+        onNodeWithTag("field").requestFocus()
+        assertWholeFieldVisible()
+    }
+
+    @Test
+    fun aShrinkingViewportKeepsTheFocusedFieldVisible() = runComposeUiTest {
+        var height by mutableStateOf(400)
+        scrolling(ScrollState(0), above = 250, viewport = { height }) {
+            KuiTextarea("One", {}, Modifier.testTag("field"))
+        }
+        onNodeWithTag("field").requestFocus()
+        waitForIdle()
+        // An on-screen keyboard opens over several frames.
+        for (step in listOf(360, 320, 280, 240, 200)) {
+            height = step
+            mainClock.advanceTimeByFrame()
+        }
+        assertWholeFieldVisible()
+    }
+
+    @Test
+    fun aGrowingTextareaKeepsItsLowerBorderVisible() = runComposeUiTest {
+        val state = TextFieldState("One")
+        scrolling(ScrollState(0), above = 100) { KuiTextarea(state, Modifier.testTag("field")) }
+        repeat(4) { onNodeWithTag("field").performTextInput("\nMore") }
+        assertWholeFieldVisible()
+    }
+
+    @Test
+    fun aShrinkingViewportKeepsTheCursorOfATallFieldVisible() = runComposeUiTest {
+        var height by mutableStateOf(800)
+        val scroll = ScrollState(0)
+        val state = TextFieldState(List(30) { "Line $it" }.joinToString("\n"), TextRange.Zero)
+        scrolling(scroll, above = 50, viewport = { height }) {
+            KuiTextarea(state, Modifier.testTag("field"))
+        }
+        onNodeWithTag("field").requestFocus()
+        runOnIdle { state.edit { selection = TextRange(length) } }
+        waitForIdle()
+        height = 200
+        waitForIdle()
+        val lastLineBottom = 50 + onNodeWithTag("field").fetchSemanticsNode().size.height - 8
+        assertTrue(lastLineBottom in scroll.value..scroll.value + 200, "cursor hidden at ${scroll.value}")
+    }
+
+    @Test
+    fun aFieldTallerThanTheViewportShowsItsCursor() = runComposeUiTest {
+        val scroll = ScrollState(0)
+        val state = TextFieldState(List(30) { "Line $it" }.joinToString("\n"), TextRange(0))
+        scrolling(scroll, above = 50) { KuiTextarea(state, Modifier.testTag("field")) }
+        onNodeWithTag("field").requestFocus()
+        waitForIdle()
+        assertTrue(scroll.value <= 60, "cursor on the first line, scrolled to ${scroll.value}")
+
+        runOnIdle { state.edit { selection = TextRange(length) } }
+        onNodeWithTag("field").performTextInput("!")
+        waitForIdle()
+        val lastLineBottom = 50 + onNodeWithTag("field").fetchSemanticsNode().size.height - 8
+        assertTrue(lastLineBottom <= scroll.value + 200, "cursor below the viewport at ${scroll.value}")
+        val settled = scroll.value
+        onNodeWithTag("field").performTextInput("!")
+        waitForIdle()
+        assertEquals(settled, scroll.value, "typing on the same line must not scroll")
+    }
+
+    @Test
+    fun aWideFieldDoesNotScrollSideways() = runComposeUiTest {
+        val horizontal = ScrollState(0)
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                Box(Modifier.size(200.dp).testTag("viewport").horizontalScroll(horizontal)) {
+                    KuiInput("Text", {}, Modifier.width(260.dp).testTag("field"))
+                }
+            }
+        }
+        onNodeWithTag("field").performTouchInput { click(Offset(20f, 20f)) }
+        waitForIdle()
+        assertEquals(0, horizontal.value)
+    }
+}

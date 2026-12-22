@@ -30,10 +30,21 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusProperties
+import androidx.compose.ui.focus.FocusPropertiesModifierNode
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.requireDensity
+import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import dev.kui.theme.LocalKuiColors
@@ -175,6 +186,66 @@ internal fun KeyboardOptions.withActionFor(handler: KeyboardActionHandler?): Key
 /** Marks the text field as invalid for accessibility services. */
 internal fun Modifier.kuiTextFieldError(isError: Boolean, errorDescription: String): Modifier =
     if (isError) semantics { error(errorDescription) } else this
+
+/**
+ * Keeps the whole field visible in scroll containers. On their own, text fields only report the
+ * cursor, so an on-screen keyboard covers the lower border.
+ */
+internal fun Modifier.kuiTextFieldIntoView(): Modifier = this then KuiTextFieldIntoViewElement
+
+private object KuiTextFieldIntoViewElement : ModifierNodeElement<KuiTextFieldIntoViewNode>() {
+    override fun create() = KuiTextFieldIntoViewNode()
+    override fun update(node: KuiTextFieldIntoViewNode) = Unit
+    override fun hashCode() = "KuiTextFieldIntoView".hashCode()
+    override fun equals(other: Any?) = other === this
+    override fun InspectorInfo.inspectableProperties() {
+        name = "kuiTextFieldIntoView"
+    }
+}
+
+private class KuiTextFieldIntoViewNode :
+    Modifier.Node(),
+    FocusPropertiesModifierNode,
+    BringIntoViewModifierNode {
+
+    /** Scroll containers keep this rectangle visible when they shrink. */
+    override fun applyFocusProperties(focusProperties: FocusProperties) {
+        if (isAttached) focusProperties.focusRect = focusProperties.focusRect.toField()
+    }
+
+    /** Runs when the field gains focus and when the cursor moves. */
+    override suspend fun bringIntoView(
+        childCoordinates: LayoutCoordinates,
+        boundsProvider: () -> Rect?,
+    ) = bringIntoView {
+        if (isAttached && childCoordinates.isAttached) {
+            boundsProvider()
+                ?.translate(requireLayoutCoordinates().localPositionOf(childCoordinates))
+                ?.toField()
+        } else {
+            null
+        }
+    }
+
+    /**
+     * Extends the height of a cursor rectangle to the field. A field that may not fit above a
+     * keyboard only gets some space around the cursor, so that the cursor stays visible.
+     */
+    private fun Rect.toField(): Rect {
+        val height = requireLayoutCoordinates().size.height.toFloat()
+        return with(requireDensity()) {
+            if (height <= WholeFieldMaxHeight.toPx()) {
+                Rect(left, 0f, right, height)
+            } else {
+                val space = CursorSpace.toPx()
+                Rect(left, (top - space).coerceAtLeast(0f), right, (bottom + space).coerceAtMost(height))
+            }
+        }
+    }
+}
+
+private val WholeFieldMaxHeight: Dp = 200.dp
+private val CursorSpace: Dp = 12.dp
 
 /**
  * Background, border, focus ring, placeholder, and icon slots around [innerTextField]. Runs
