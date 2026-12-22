@@ -2,12 +2,16 @@ name: Older Compose
 
 # Every component on its own, with the Compose versions a project may still have: compiled for the JVM and
 # for Android, and tested on the JVM. CI covers the newest version. See tooling/compat/README.md.
-# main gets every version. A pull request gets the oldest one, and the oldest one that each component it changes
-# works with; all of them for a component that does not say. See tooling/compat/versions.ts.
+# main gets every version, every two hours when there is something new. A pull request gets one: the oldest that a
+# component it changes works with. See tooling/compat/versions.ts.
 on:
-  push:
+  schedule:
+    - cron: "37 1-23/2 * * *"
+  pull_request:
     branches: [main]
-    paths: &paths
+    # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
+    paths:
       - core/ui/src/commonMain/**
       - core/ui/src/commonTest/**
       - core/ui/src/jvmTest/**
@@ -15,11 +19,6 @@ on:
       - registry/**/item.json
       - tooling/compat/**
       - .github/workflows/compat.yml
-  pull_request:
-    branches: [main]
-    # `closed` and drafts run no job. They are here to cancel what is still running for the pull request.
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
-    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -27,7 +26,7 @@ permissions:
 
 concurrency:
   group: compat-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
-  # On main a run that has started is finished, as in ci.yml.
+  # On main a run that has started is finished, as in platforms.yml.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
@@ -48,14 +47,27 @@ jobs:
           bun-version-file: package.json
       - id: versions
         env:
-          CHANGED: ${{ github.event_name == 'pull_request' && '--changed' || '' }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          versions=$(git diff --name-only --no-renames HEAD^1 HEAD | bun tooling/compat/versions.ts $CHANGED)
+          if [ "$EVENT" = pull_request ]; then
+            # registry.json also has the version of the CLI. Only its list of Compose versions matters here.
+            versions=$({
+              git diff --name-only --no-renames HEAD^1 HEAD -- . ':!registry/registry.json'
+              git diff --name-only -G androidxVersion HEAD^1 HEAD -- registry/registry.json
+            } | bun tooling/compat/versions.ts --changed)
+          elif [ "$EVENT" != schedule ] || [ "$(.github/scripts/changed-since-last-run.sh \
+            '^(core/ui/src/(common|jvm)|registry/(registry|.*/item)\.json$|tooling/compat/|\.github/workflows/compat\.yml$)')" != false ]; then
+            versions=$(bun tooling/compat/versions.ts)
+          else
+            versions='[]'
+          fi
           echo "compose=$versions" | tee -a "$GITHUB_OUTPUT"
 
   compose:
     name: Compose ${{ matrix.compose }}
     needs: versions
+    if: needs.versions.outputs.compose != '[]'
     strategy:
       fail-fast: false
       matrix:

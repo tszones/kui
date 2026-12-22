@@ -12,27 +12,30 @@ describe("Compose versions to run for a pull request", () => {
   const run = (...files: string[]) => versionsFor(files, versions, items);
   const tests = "core/ui/src/commonTest/kotlin/dev/kui";
 
-  test("the oldest one, and what each changed component promises", () => {
-    expect(run("docs/cli.md")).toEqual(["1.8.0"]);
-    expect(run("registry/components/alert-dialog/item.json")).toEqual(["1.8.0", "1.10.0"]);
-    expect(run(`${tests}/components/alertdialog/KuiAlertDialogTest.kt`)).toEqual(["1.8.0", "1.10.0"]);
+  test("the one that the changed component promises", () => {
+    expect(run("registry/components/alert-dialog/item.json")).toEqual(["1.10.0"]);
+    expect(run(`${tests}/components/alertdialog/KuiAlertDialogTest.kt`)).toEqual(["1.10.0"]);
+    expect(run("registry/theme/files/KuiTheme.kt")).toEqual(["1.8.0"]);
   });
 
-  test("also for what builds on a changed component", () => {
-    expect(run("core/ui/src/commonMain/kotlin/dev/kui/components/overlay/KuiAnchor.kt")).toEqual(["1.8.0", "1.9.0", "1.10.0"]);
-    expect(run("registry/components/button/files/KuiButton.kt")).toEqual(["1.8.0", "1.10.0"]);
-    expect(run("registry/theme/files/KuiTheme.kt")).toEqual(["1.8.0", "1.9.0", "1.10.0"]);
+  test("the oldest of several", () => {
+    expect(run("registry/components/alert-dialog/item.json", "core/ui/src/commonMain/kotlin/dev/kui/components/overlay/KuiAnchor.kt")).toEqual(["1.9.0"]);
   });
 
-  test("for every component when the tests or this build change", () => {
+  test("the oldest of all when the tests or this build change", () => {
     for (const file of [`${tests}/TestPlatform.kt`, "core/ui/src/jvmTest/kotlin/dev/kui/TestPlatform.jvm.kt", "tooling/compat/build.gradle.kts"]) {
-      expect(run(file)).toEqual(["1.8.0", "1.9.0", "1.10.0"]);
+      expect(run(file)).toEqual(["1.8.0"]);
     }
   });
 
-  test("every version while a changed component does not say what it needs", () => {
+  test("none for other files, and for a component that needs the newest version", () => {
+    expect(run("docs/cli.md", "core/ui/README.md")).toEqual([]);
+    const fresh = [...items, { name: "tooltip", minCompose: "1.11.0", registryDependencies: ["overlay"] }];
+    expect(versionsFor(["registry/components/tooltip/item.json"], versions, fresh)).toEqual([]);
+  });
+
+  test("the oldest one while a changed component does not say what it needs", () => {
     const fresh = [...items, { name: "tooltip", registryDependencies: ["overlay"] }];
-    expect(versionsFor(["registry/components/tooltip/item.json"], versions, fresh)).toEqual(["1.8.0", "1.9.0", "1.10.0"]);
-    expect(versionsFor(["registry/components/button/item.json"], versions, fresh)).toEqual(["1.8.0", "1.10.0"]);
+    expect(versionsFor(["registry/components/tooltip/item.json"], versions, fresh)).toEqual(["1.8.0"]);
   });
 });

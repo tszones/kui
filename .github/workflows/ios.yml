@@ -4,10 +4,10 @@ name: iOS
 # minutes: it then ends as cancelled without a single step. That says nothing about the code, so start it again:
 #   gh workflow run ios.yml --ref <branch or tag>
 # It is apart from Platforms, so that the results from Android and macOS neither wait for it nor look failed.
+# main gets it every two hours when there is something new.
 on:
-  push:
-    branches: [main]
-    paths: [core/ui/**, "*.gradle.kts", gradle/**, gradle.properties, .github/scripts/test-summary.py, .github/workflows/ios.yml]
+  schedule:
+    - cron: "7 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,8 +19,31 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.choose.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: choose
+        env:
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=true
+          if [ "$EVENT" = schedule ]; then
+            run=$(.github/scripts/changed-since-last-run.sh '^(core/ui/(src/|build)|gradle|(build|settings)\.gradle\.kts$|\.github/workflows/ios\.yml$)')
+          fi
+          echo "run=${run:-true}" | tee -a "$GITHUB_OUTPUT"
+
   ios:
     name: iOS simulator
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: macos-26
     timeout-minutes: 60
     steps:
