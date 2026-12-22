@@ -1,0 +1,177 @@
+---
+title: Using Kui with Material
+description: Add Kui to an app that uses Material 3, give it the same colors, and replace one control at a time.
+---
+
+Keep your `MaterialTheme` and put `KuiTheme` inside it. The two do not get in each other's way: Material components read one, Kui components read the other. You can replace a button today and leave the rest for later, or forever.
+
+## Add the first component
+
+See what your project needs before anything is written:
+
+<Kui>add button --dry-run</Kui>
+
+An app from 2024 often has a Compose that is too old. The output then starts its last part with *Change these first* and names the version to go to. If it asks for a newer Kotlin and you use KSP, for example with Hilt or Room, raise KSP in the same step: a version such as `2.1.21-2.0.2` belongs to Kotlin 2.1.21.
+
+Then run it without `--dry-run`:
+
+<Kui>add button</Kui>
+
+## Share your colors
+
+This file translates a Material color scheme into the roles of Kui. Put it next to your theme:
+
+```kotlin title="KuiMaterialColors.kt"
+package com.example.app.ui.theme
+
+import androidx.compose.material3.ColorScheme
+
+/** The colors of a Material theme, in the roles that Kui components ask for. */
+fun ColorScheme.toKuiColors(): KuiColors = KuiColors(
+    background = surface,
+    foreground = onSurface,
+    card = surfaceContainerLow,
+    cardForeground = onSurface,
+    primary = primary,
+    primaryForeground = onPrimary,
+    secondary = secondaryContainer,
+    secondaryForeground = onSecondaryContainer,
+    muted = surfaceContainerHigh,
+    mutedForeground = onSurfaceVariant,
+    accent = surfaceContainerHigh,
+    accentForeground = onSurface,
+    destructive = error,
+    destructiveForeground = onError,
+    border = outlineVariant,
+    input = outline,
+    ring = primary,
+)
+```
+
+In your theme, wrap the content once more:
+
+```kotlin title="Theme.kt"
+MaterialTheme(
+    colorScheme = colorScheme,
+    typography = Typography,
+) {
+    KuiTheme(
+        colors = MaterialTheme.colorScheme.toKuiColors(),
+        controlSizes = KuiControlSizes.Touch,
+        content = content,
+    )
+}
+```
+
+Light, dark, and dynamic color now come from the place they always came from.
+
+- `KuiTheme` goes inside `MaterialTheme`, once, at the root of the app. Without `colors` it uses the neutral palette, so do not put another `KuiTheme` around single controls: they would turn black and white.
+- `KuiControlSizes.Touch` makes buttons and fields the size people expect on a phone. See [Touch sizes](/docs/theming#touch-sizes).
+- The background stays with Material. `Scaffold` and `Surface` already paint it.
+- If your app has a typeface of its own, pass it on: `typography = KuiTypography(body = …)`. See [Typography](/docs/theming#typography).
+
+## Replace a control
+
+This is the sign-in button of a real app, before:
+
+```kotlin
+Button(
+    onClick = { vm.submit(onConnected) },
+    enabled = state.canSubmit,
+    modifier = Modifier.fillMaxWidth(),
+) {
+    if (state.submitting) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(20.dp),
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.onPrimary,
+        )
+        Text("  Connecting…")
+    } else {
+        Text("Connect")
+    }
+}
+```
+
+And after:
+
+```kotlin
+KuiButton(
+    onClick = { vm.submit(onConnected) },
+    enabled = state.canSubmit,
+    loading = state.submitting,
+    modifier = Modifier.fillMaxWidth(),
+) {
+    KuiButtonText(if (state.submitting) "Connecting…" else "Connect")
+}
+```
+
+What replaces what:
+
+| Material 3 | Kui |
+| --- | --- |
+| `Button`, `OutlinedButton`, `TextButton` | [Button](/docs/components/button) with `variant` `Default`, `Outline`, `Ghost` |
+| `IconButton` | [Icon Button](/docs/components/icon-button) with `variant` `Ghost` |
+| `OutlinedTextField` with `label` and `supportingText` | [Field](/docs/components/field) around an [Input](/docs/components/input) |
+| `ExposedDropdownMenuBox` | [Select](/docs/components/select) |
+| `DropdownMenu` | [Dropdown Menu](/docs/components/dropdown-menu) |
+| `ListItem`, or a `Row` with a `Switch` | [Item](/docs/components/item) |
+| `AlertDialog` | [Alert Dialog](/docs/components/alert-dialog) for a question, [Dialog](/docs/components/dialog) for anything else |
+| `ModalBottomSheet` | [Drawer](/docs/components/drawer) |
+| `SnackbarHost` | [Toast](/docs/components/toast) |
+| `HorizontalDivider` | [Separator](/docs/components/separator) |
+| `TopAppBar`, `Scaffold` | [Top Bar](/docs/components/top-bar), [Scaffold](/docs/components/scaffold) |
+
+Kui controls work in a Material `Scaffold`, `Card`, or `TopAppBar`, and the other way round. Two habits change:
+
+- **Text and icons.** In a Kui control, use `KuiButtonText` and `KuiIcon`. Material's `Text` and `Icon` take their color from Material, so on a filled Kui button they are hard to read. `KuiIcon` takes any `ImageVector`, also those you have: `KuiIcon(Icons.Outlined.Settings, contentDescription = null)`.
+- **Dialogs and drawers.** They stay in the composition and have an `open` parameter. Where the Material code says `if (showDialog) { AlertDialog(…) }`, write `KuiAlertDialog(open = showDialog, …)`. Inside the `if` it would disappear without its animation.
+
+## Take Material out
+
+You never have to. While a single file imports `androidx.compose.material3`, keep `MaterialTheme` and the dependency. To see what is left:
+
+```bash
+grep -rln "androidx.compose.material3" app/src
+```
+
+When only your theme and the frame of the app are left:
+
+1. Move your colors to a Kui palette, and paint the background, which `Scaffold` or `Surface` did until now:
+
+   ```kotlin title="Theme.kt"
+   @Composable
+   fun MyApplicationTheme(
+       darkTheme: Boolean = isSystemInDarkTheme(),
+       content: @Composable () -> Unit,
+   ) {
+       val colors = if (darkTheme) {
+           neutralDarkColors().copy(primary = PrimaryDark, primaryForeground = OnPrimaryDark)
+       } else {
+           neutralLightColors().copy(primary = Primary, primaryForeground = OnPrimary)
+       }
+       KuiTheme(colors = colors, controlSizes = KuiControlSizes.Touch) {
+           Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
+               content()
+           }
+       }
+   }
+   ```
+
+2. `Scaffold` also kept your content clear of the system bars. Without it, use `Modifier.safeDrawingPadding()`, or the [Scaffold](/docs/components/scaffold) of Kui.
+3. Delete `KuiMaterialColors.kt` and the `Typography` of Material.
+4. In the build script, put Foundation where Material was. Until now it came along with Material:
+
+   ```kotlin title="app/build.gradle.kts"
+   dependencies {
+       implementation("androidx.compose.foundation:foundation")
+   }
+   ```
+
+   The version comes from the Compose BOM. Without a BOM, add the one you use. `material-icons-extended` can stay. It holds only icons and does not need Material.
+
+Dynamic color is part of Material 3. An app that wants to keep it keeps the dependency and `toKuiColors()`.
+
+## Later
+
+Your theme file and your colors are yours, and `kui update` does not touch them. It brings [new versions of the components](/docs/updating) and keeps what you changed in those.

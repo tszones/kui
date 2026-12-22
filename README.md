@@ -33,7 +33,7 @@ fun App() {
 }
 ```
 
-You do not need the newest Compose: almost all components work with 1.8.0 or later, and on Android with `compileSdk` 35.
+You do not need the newest Compose: most components work with 1.8.0 or later, those that open over the page need 1.10.0, and on Android `compileSdk` 35 is enough.
 
 `add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. Later, `npx kui-kt@latest update` brings in new versions and [keeps your changes](https://kui.tszones.com/docs/updating). [Installation](https://kui.tszones.com/docs/installation) has the full setup.
 
@@ -49,7 +49,7 @@ npx kui-kt@latest add icon/search icon/chevron-down
 
 ## Status
 
-This is v0.4, and the API can still change.
+Kui was first published in December 2026, and the API can still change.
 
 | Area | State |
 | --- | --- |

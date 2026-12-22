@@ -168,7 +168,9 @@ fun BrandTheme(content: @Composable () -> Unit) {
 }
 ```
 
-Themes nest. Wrap part of a screen in another `KuiTheme` to change only that subtree.
+Themes nest. Wrap part of a screen in another `KuiTheme` to change only that subtree. The inner theme starts from the defaults and not from the one around it, so pass `colors` again if yours are not the neutral ones.
+
+If your app has a Material theme, [take the colors from there](/docs/material#share-your-colors).
 
 ## API reference
 
