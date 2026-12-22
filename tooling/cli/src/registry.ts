@@ -51,6 +51,12 @@ export type RegistryIndex = {
 /** `icon/index.json`: every icon with the words it can be found by, and the old names of icons. */
 export type IconIndex = { icons: Map<string, string[]>; aliases: Map<string, string> };
 
+/** One content that a file of the registry has had, with the day and the title of the commit that brought it. */
+export type FileVersion = { sha256: string; date?: string; change?: string };
+
+/** `history/index.json`: item name -> target of a file -> its versions, oldest first. */
+export type RegistryHistory = Map<string, Map<string, FileVersion[]>>;
+
 export type RegistrySource = {
   kind: "remote" | "local-artifacts" | "local-source";
   root: string;
@@ -76,6 +82,7 @@ export const limits = {
 const supportedSchemaVersion = 1;
 const versionNumber = /^\d+(\.\d+)*(-[A-Za-z0-9.]+)?$/;
 const iconPrefix = "icon/";
+const sha256Hex = /^[0-9a-f]{64}$/;
 const itemName = /^(?:icon\/)?[a-z0-9][a-z0-9-]{0,63}$/;
 const gradleModule = /^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+(:[A-Za-z0-9_.+-]+)?$/;
 
@@ -356,6 +363,34 @@ export function validateIconIndex(value: unknown, source: string): IconIndex {
     aliases.set(name, target);
   }
   return { icons, aliases };
+}
+
+export function validateHistory(value: unknown, source: string): RegistryHistory {
+  const what = `${source}: registry history`;
+  const record = asRecord(value, what);
+  if (record.schemaVersion !== supportedSchemaVersion) {
+    throw new Error(`${what} uses schemaVersion ${JSON.stringify(record.schemaVersion)}, but this CLI supports ${supportedSchemaVersion}. Update the CLI.`);
+  }
+  const history: RegistryHistory = new Map();
+  for (const [name, targets] of Object.entries(asRecord(record.items, `${what}: "items"`))) {
+    if (!itemName.test(name)) throw new Error(`${what} has an invalid item name ${JSON.stringify(name)}`);
+    const files = new Map<string, FileVersion[]>();
+    for (const [target, versions] of Object.entries(asRecord(targets, `${what}: "${name}"`))) {
+      parseTarget(target);
+      if (!Array.isArray(versions)) throw new Error(`${what}: ${target} must have a list of versions`);
+      files.set(target, versions.map((entry) => {
+        const version = asRecord(entry, `${what}: ${target}`);
+        if (typeof version.sha256 !== "string" || !sha256Hex.test(version.sha256)) throw new Error(`${what}: ${target} has an invalid "sha256"`);
+        return {
+          sha256: version.sha256,
+          ...(version.date !== undefined ? { date: requireText(version, "date", `${what}: ${target}`) } : {}),
+          ...(version.change !== undefined ? { change: requireText(version, "change", `${what}: ${target}`) } : {}),
+        };
+      }));
+    }
+    history.set(name, files);
+  }
+  return history;
 }
 
 function validateExample(value: unknown, what: string): string[] {

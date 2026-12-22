@@ -9,6 +9,7 @@ static directory (default `dist/registry/`, gitignored) that can be hosted at
 bun run registry:build                    # writes dist/registry/
 bun run registry:build --out <dir>        # custom output directory
 bun run registry:build:check              # verify an existing build is current
+bun run registry:build --require-history  # fail without the older versions, as the site does
 ```
 
 The build validates that every referenced file exists, every
@@ -124,6 +125,49 @@ source file from `registry/`, so it always says `dev.kui.*`. The CLI rewrites it
 to the user's package at install time when `kui.json` has a `package` field; the
 artifacts do not change.
 
+## `history/`: every version of every file
+
+`kui update` merges three texts: the file as it was installed, the file as it is in
+the project, and the new one. The first is no longer in the registry, so the build
+adds every content that a file has ever had:
+
+- `history/<sha256>.kt` is one content, exactly as in `registry/`. The name is the
+  SHA-256 of the content with LF line endings, so the file never changes and can be
+  cached forever, and the CLI can check what it got.
+- `history/index.json` lists the versions of each file, oldest first, with the day
+  and title of the commit that brought them. The CLI reads it for projects without a
+  record of what was installed, and to say what an update changes.
+
+```json
+{
+  "schemaVersion": 1,
+  "items": {
+    "button": {
+      "ui/components/button/KuiButton.kt": [
+        { "sha256": "fd611c52...", "date": "2026-12-22", "change": "feat: Kui v0.1" }
+      ]
+    }
+  }
+}
+```
+
+The build reads them from the git history of `registry/` up to `HEAD`. The site is
+always deployed from a commit of `main`, so everything that anybody could install is
+in there. The alternatives were to keep copies in the repository, which is what git
+already does, or to upload each version to a store, which a deploy could miss or
+overwrite. What follows from it:
+
+- The history of `main` must not be rewritten. A test looks for the files of
+  `kui-kt` 0.1.0.
+- The build needs a complete clone. A shallow one builds without `history/` and says
+  so, or fails with `--require-history`. In CI, `git fetch --unshallow` runs first.
+- Each changed file adds one static file to the site for good. Workers allows 20,000,
+  and icons take 2,200.
+- Icons have no history, because their files are made by the build. Unchanged ones can
+  still be updated, edited ones cannot be merged.
+
+The CLI before 0.5 never asks for `history/`.
+
 ## Icons
 
 `icon/<name>.json` is one Lucide icon as an item: `kui add icon/search` fetches
@@ -155,8 +199,8 @@ details.
 step. `apps/docs/public/r/` is generated and gitignored.
 
 - Headers for `/r/*` are in `apps/docs/public/_headers`: JSON with CORS open to
-  any origin and `public, max-age=300, stale-while-revalidate=86400`. Do not use
-  `immutable` while the URLs are unversioned.
+  any origin and `public, max-age=300, stale-while-revalidate=86400`. Only
+  `/r/history/*.kt` is `immutable`, because those names change with the content.
 - There is one file for each icon, more than 2,000. Workers allows 20,000 static
   files.
 - Unknown paths under `/r/` get a JSON 404 from `apps/docs/src/server.ts`. A 200
@@ -165,7 +209,7 @@ step. `apps/docs/public/r/` is generated and gitignored.
   redirects.
 
 After deploying, check `/r/index.json`, `/r/button.json`, and an unknown `/r/`
-path on the live domain.
+path on the live domain, and that a file from `/r/history/index.json` is served.
 
 To check a local build, run `bun run docs:preview` and, in an empty directory:
 

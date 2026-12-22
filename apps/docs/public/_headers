@@ -3,6 +3,13 @@
   Content-Type: application/json; charset=utf-8
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
+# Every version that a file of the registry has had, named after its content.
+/r/history/*.kt
+  ! Cache-Control
+  ! Content-Type
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: text/plain; charset=utf-8
+
 # File names in here change with their content.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

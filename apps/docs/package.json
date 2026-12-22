@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "bun@1.4.3",
   "scripts": {
-    "registry": "bun ../../tooling/build-registry.ts --out public/r",
+    "registry": "bun ../../tooling/build-registry.ts --out public/r --require-history",
     "examples": "cd ../.. && ./gradlew :examples:web",
     "dev": "bun run registry && bun run examples && vite dev --port 4317 --host 127.0.0.1",
     "build": "bun run registry && bun run examples && vite build",

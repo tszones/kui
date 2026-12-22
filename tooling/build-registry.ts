@@ -3,7 +3,8 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ComposeRequirement, readSourceRegistry, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { type ComposeRequirement, readSourceRegistry, validateHistory, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { addVersion, type History, isTracked, readHistory } from "./history";
 import { buildIcons } from "./icons/build";
 
 type SourceFile = {
@@ -70,6 +71,8 @@ function argValue(flag: string): string | undefined {
 const sourceRoot = resolve(argValue("--source") ?? resolve(repoRoot, "registry"));
 const outDir = resolve(argValue("--out") ?? resolve(repoRoot, "dist/registry"));
 const checkOnly = process.argv.includes("--check");
+/** The site has to have the older versions. Without this flag a build that cannot read them goes on without. */
+const requireHistory = process.argv.includes("--require-history");
 
 function fail(message: string): never {
   console.error(`registry:build: ${message}`);
@@ -275,10 +278,32 @@ if (icons) {
   for (const { item } of icons.icons) builtFiles.set(`${item.name}.json`, json(item));
 }
 
+// `kui update` merges with the version that was installed, so every version stays available. They come
+// from git and not from the last build, so a deploy cannot lose one.
+let past: { history: History; contents: Map<string, string> } | null = null;
+let noHistory = "";
+try {
+  if (isTracked(sourceRoot)) past = readHistory(sourceRoot);
+  else noHistory = `${sourceRoot} is not in a git repository`;
+} catch (error) {
+  noHistory = (error as Error).message;
+}
+if (past) {
+  for (const item of outputItems) {
+    // Not committed yet, or the same as the last version.
+    for (const file of item.files) addVersion(past.history, past.contents, item.name, file.target, file.content!);
+  }
+  builtFiles.set("history/index.json", `${JSON.stringify({ schemaVersion: 1, items: past.history })}\n`);
+  for (const [digest, content] of past.contents) builtFiles.set(`history/${digest}.kt`, content);
+} else if (requireHistory) {
+  fail(`cannot read the older versions: ${noHistory}`);
+}
+
 // Apply the same rules as the CLI, so nothing is published that it would refuse.
 try {
   validateIndex(index, "index.json");
   for (const item of outputItems) validateItem(item, item.name, `${item.name}.json`);
+  if (past) validateHistory(JSON.parse(builtFiles.get("history/index.json")!), "history/index.json");
   if (icons) {
     validateIconIndex(iconIndex, "icon/index.json");
     for (const { item } of icons.icons) validateItem(item, item.name, `${item.name}.json`);
@@ -302,7 +327,7 @@ if (checkOnly) {
       fail(`build output ${name} in ${outDir} is out of date`);
     }
   }
-  for (const name of filesIn(outDir).filter((name) => name.endsWith(".json"))) {
+  for (const name of filesIn(outDir)) {
     if (!builtFiles.has(name)) fail(`unexpected build output ${name} in ${outDir}`);
   }
   console.log(`Registry build artifacts match source (${builtFiles.size} files).`);
@@ -311,17 +336,18 @@ if (checkOnly) {
   if (existsSync(outDir)) {
     const entries = filesIn(outDir);
     const isPreviousBuild =
-      entries.includes("index.json") && entries.every((name) => name.endsWith(".json"));
+      entries.includes("index.json") && entries.every((name) => /\.json$|^history\/[0-9a-f]{64}\.kt$/.test(name));
     if (entries.length > 0 && !isPreviousBuild) {
       fail(`refusing to replace ${outDir}: it contains files that are not registry artifacts`);
     }
   }
   if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(icons ? resolve(outDir, "icon") : outDir, { recursive: true });
+  for (const directory of new Set([...builtFiles.keys()].map((name) => dirname(resolve(outDir, name))))) mkdirSync(directory, { recursive: true });
   for (const [name, content] of builtFiles) {
     writeFileSync(resolve(outDir, name), content);
   }
   console.log(
-    `Built registry (${outputItems.length} items${icons ? ` and ${icons.icons.length} icons` : ""}) into ${relative(process.cwd(), outDir) || "."}`,
+    `Built registry (${outputItems.length} items${icons ? ` and ${icons.icons.length} icons` : ""}${past ? `, ${past.contents.size} file versions` : ""}) into ${relative(process.cwd(), outDir) || "."}`,
   );
+  if (!past) console.log(`Without older versions, which \`kui update\` needs to merge: ${noHistory}`);
 }
