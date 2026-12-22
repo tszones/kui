@@ -1,0 +1,144 @@
+---
+title: Combobox
+description: Picks one or several of many options from a list with a search field.
+---
+
+<ComponentPreview name="ComboboxExample" height={440} />
+
+## Installation
+
+<Installation name="combobox" />
+
+## Usage
+
+<ComponentUsage name="Combobox" />
+
+The last lambda gets what was typed and declares the options that match. How to match is up to you: the start of a word, a second language, or a search on a server.
+
+- `value` can be anything with `equals`. `text` turns it into what the control and the options say, for example `text = { it.name }`.
+- For a list that fits on the screen use a [Select](/docs/components/select).
+- A label next to the combobox is not linked to it for screen readers. Name it with `Modifier.semantics { contentDescription = "City" }`.
+- It fills the available width, like [Input](/docs/components/input). `Modifier.width` makes it narrower.
+
+## Examples
+
+### Several options
+
+With a `Set` the list stays open, and choosing an option again removes it.
+
+<ComponentPreview name="ComboboxMultiple" height={420} />
+
+### Groups
+
+A heading is shown only while its group has options, so there is nothing to check in your code.
+
+<ComponentPreview name="ComboboxGroups" height={460} />
+
+### Search on a server
+
+`KuiComboboxState.query` is what was typed. `LaunchedEffect` with it as the key cancels a search that is out of date. Here the server is imitated.
+
+<ComponentPreview name="ComboboxServer" height={340} />
+
+### An option for what was typed
+
+To let people add something that is not in the list, declare an option for it. The first text is the value, the second what the option says:
+
+```kotlin
+if (query.isNotBlank() && query !in tags) {
+    item(query, text = "Add \"$query\"")
+}
+```
+
+### Disabled
+
+<ComponentPreview name="ComboboxDisabled" />
+
+## Keyboard
+
+| Key | Closed | Open |
+| --- | --- | --- |
+| Enter | Open the list. | Choose the marked option. |
+| Space | Open the list. | Type a space. |
+| Down, Up | Open the list. | Move to the next or previous option. |
+| Page Up, Page Down | | Move to the first or last option. |
+| Letters | | Search. The first match is marked. |
+| Escape | | Close the list. The value stays. |
+
+The focus stays in the search field, so one can go on typing after the arrow keys. This is how the combobox of [shadcn/ui](https://ui.shadcn.com/docs/components/combobox) works, too.
+
+## Input methods
+
+Pinyin, kana, and other text that an input method is still working on is not searched for, and the arrow keys and Enter then belong to the input method. A Korean syllable counts from its first letter.
+
+On Android every keyboard composes words, also in English, and does not say which of them are finished. There the list always follows the text.
+
+## Accessibility
+
+The combobox has the role of a dropdown list, and its value is its state. An option that is reached with the arrow keys, and the text for no results, are live regions, because the focus stays in the search field.
+
+## Platform differences
+
+The list is drawn like a [Popover](/docs/components/popover#platform-differences), with the same differences.
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | By hand in Chromium |
+
+## Known limitations
+
+- Not tried with a screen reader yet.
+- Tried with a pinyin input method on Linux. On other systems, input methods are tested only with their events.
+- In the browser of an Android phone, a word is searched for only when the keyboard has finished it.
+- A long list scrolls, but has no visible scroll bar unless the app draws one.
+
+## API Reference
+
+### KuiCombobox
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `T?` | Required | The chosen option, or `null` for none. Compared with `==`. It does not have to be among the options. |
+| `onValueChange` | `(T) -> Unit` | Required | Called when the user chooses another option. |
+| `values` | `Set<T>` | Required | Instead of `value`: all chosen options, in the order in which they were chosen. |
+| `onValuesChange` | `(Set<T>) -> Unit` | Required | Instead of `onValueChange`: called when the user adds or removes an option. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the control. |
+| `text` | `(T) -> String` | `{ it.toString() }` | What the control and the options say. |
+| `enabled` | `Boolean` | `true` | A disabled combobox is dimmed and cannot be opened. |
+| `isError` | `Boolean` | `false` | Draws the border in `KuiColors.destructive` and reports the error to screen readers. |
+| `errorDescription` | `String` | `"Invalid selection"` | What screen readers say while `isError` is `true`. |
+| `placeholder` | `String?` | `null` | Shown while no option is chosen. |
+| `searchPlaceholder` | `String` | `"Search"` | Shown in the empty search field, and its name for screen readers. |
+| `emptyText` | `String` | `"No results"` | Shown when there is no option. |
+| `loading` | `Boolean` | `false` | Shows a spinner in the search field, and `loadingText` while there is no option. |
+| `loadingText` | `String` | `"Loading"` | Shown instead of `emptyText`. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus and hover. |
+| `state` | `KuiComboboxState` | `remember { KuiComboboxState() }` | Pass your own to know what was typed, or to open the list from code. |
+| `listModifier` | `Modifier` | `Modifier` | Applied to the card with the search field and the options. `Modifier.width` sets a fixed width. |
+| `listMaxHeight` | `Dp` | 320dp | The options scroll when they are higher than this. |
+| `listPadding` | `PaddingValues` | 4dp | Space between the border of the list and the options. |
+| `optionPadding` | `PaddingValues` | 8dp by 6dp | Space in each option around its icon and text. |
+| `content` | `KuiComboboxScope<T>.(query: String) -> Unit` | Required | The options that match the query. |
+
+### KuiComboboxState
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `open` | `Boolean` | Whether the list is shown. Set it to open or close the list. A disabled combobox stays closed. |
+| `query` | `String` | What was typed. Empty again after the list has closed. Set it to search from code. |
+| `listState` | `LazyListState?` | How far the list is scrolled, for a scroll bar drawn with `listModifier`. `null` while the list is not shown. |
+
+### KuiComboboxScope.item
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `T` | Required | Passed to the callback. Each option needs a different one. |
+| `text` | `String?` | `null` | What the option says, if it is not what `text` of the combobox returns. |
+| `enabled` | `Boolean` | `true` | A disabled option is dimmed and skipped. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the text, usually a `KuiIcon`. |
+
+`label(text)` adds a heading, and `separator()` a line.
+
+## Source
+
+<ComponentSource name="combobox" />

@@ -1,0 +1,41 @@
+{
+  "name": "combobox",
+  "title": "Combobox",
+  "description": "Picks one or several of many options from a list with a search field. The app decides what matches, also on a server.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input",
+    "menu",
+    "overlay",
+    "option-list"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "val cities = listOf(\"Berlin\", \"Lisbon\", \"London\", \"Madrid\")",
+    "var city by remember { mutableStateOf<String?>(null) }",
+    "KuiCombobox(value = city, onValueChange = { city = it }, placeholder = \"Choose a city\") { query ->",
+    "    cities.filter { it.contains(query, ignoreCase = true) }.forEach { item(it) }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/combobox/files/KuiCombobox.kt",
+      "target": "ui/components/combobox/KuiCombobox.kt",
+      "type": "registry:file"
+    }
+  ]
+}
