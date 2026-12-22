@@ -27,7 +27,7 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "style": "neutral",
   "description": "...",
   "compose": { "version": "...", "kotlin": "...", "...": "..." },

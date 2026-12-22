@@ -1,6 +1,6 @@
 {
   "name": "kui-kt",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Copies Kui components for Kotlin and Compose Multiplatform into your project as source you own.",
   "keywords": [
     "kotlin",

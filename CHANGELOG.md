@@ -4,6 +4,10 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.4.2
+
+- The code that `add` prints for Select has the import of `KuiSelect`. Imports of functions with a type parameter were missing.
+
 ## 0.4.1
 
 - The command can read a `registry/` folder that keeps one `item.json` per component, as this repository now does. Nothing changes when you install from the published registry.
