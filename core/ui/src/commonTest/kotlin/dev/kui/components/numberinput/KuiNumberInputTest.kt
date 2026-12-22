@@ -281,12 +281,14 @@ class KuiNumberInputTest {
         assertEquals(20, whole)
         plus().performTouchInput { up() }
         assertEquals("20", text())
+        // Otherwise it is a double tap, see quickTapsOnAButtonDoNotOpenTheKeyboard.
+        mainClock.advanceTimeBy(1000)
         plus().performTouchInput { down(center) }
         mainClock.advanceTimeBy(1000)
         assertEquals(20, whole)
         plus().performTouchInput { up() }
         whole = 5
-        waitForIdle()
+        mainClock.advanceTimeBy(1000)
         minus().performTouchInput { down(center); advanceEventTime(50); up() }
         mainClock.advanceTimeBy(2000)
         assertEquals("4", text(), "a short press counts once")
