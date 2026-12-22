@@ -106,6 +106,35 @@ KuiButton(
 }
 ```
 
+A text field, before:
+
+```kotlin
+OutlinedTextField(
+    value = state.url,
+    onValueChange = vm::setUrl,
+    label = { Text("Panel URL") },
+    placeholder = { Text("https://panel.example.com:2053/") },
+    supportingText = { Text("Include the webBasePath if your admin set one") },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+    modifier = Modifier.fillMaxWidth(),
+)
+```
+
+And after. The label and the help are a [Field](/docs/components/field) around the input, and the input is a single line by itself:
+
+```kotlin
+KuiField("Panel URL", description = "Include the webBasePath if your admin set one") { field ->
+    KuiInput(
+        value = state.url,
+        onValueChange = vm::setUrl,
+        modifier = field,
+        placeholder = "https://panel.example.com:2053/",
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+    )
+}
+```
+
 What replaces what:
 
 | Material 3 | Kui |
