@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -55,6 +56,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToUp
+import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -376,8 +378,11 @@ private suspend fun PointerInputScope.watchPointer(state: KuiToasterState) = awa
             }
             val mouse = event.changes.any { it.type == PointerType.Mouse }
             when {
-                mouse && event.type == PointerEventType.Exit -> state.hovered = false
-                mouse -> state.hovered = true
+                // A pressed mouse still reports here when it is somewhere else, and nothing says
+                // that it left when it is let go there.
+                mouse -> state.hovered = event.type != PointerEventType.Exit && event.changes.any {
+                    it.pressed || !it.isOutOfBounds(size, Size.Zero)
+                }
                 else -> {
                     fingers = event.changes.any { it.pressed }
                     state.touched = true

@@ -156,6 +156,25 @@ class KuiToasterTest {
     }
 
     @Test
+    fun theTimeGoesOnAfterAMouseLetGoSomewhereElse() = runComposeUiTest {
+        setPage()
+        toaster.show("Stays")
+        toaster.show("Swiped away")
+        pass(1000)
+        toast("Swiped away").performMouseInput {
+            moveTo(center)
+            press()
+            repeat(10) { moveBy(Offset(width / 10f, 0f)) }
+            release()
+        }
+        pass(500)
+        toast("Swiped away").assertDoesNotExist()
+        assertFalse(toaster.expanded)
+        pass(4000)
+        toast("Stays").assertDoesNotExist()
+    }
+
+    @Test
     fun theTimeStandsStillUnderAFinger() = runComposeUiTest {
         setPage()
         toaster.show("Touched")
