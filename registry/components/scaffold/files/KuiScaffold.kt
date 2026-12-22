@@ -137,6 +137,10 @@ data class KuiScaffoldBreakpoints(
  * @param sidebarCollapsed whether a wide window shows icons only as well. See
  *   [KuiSidebarToggle][dev.kui.components.sidebar.KuiSidebarToggle].
  * @param sidebarWidth width of the sidebar while it shows labels, without insets.
+ * @param onSidebarWidthChange lets people drag the edge of the sidebar in a wide window. Called with
+ *   the new width. Set [sidebarWidth] to it.
+ * @param sidebarTitle name of the slid-in sidebar for accessibility services, in the language of the
+ *   app. It is not visible.
  * @param sidebarHeader shown at the top of the sidebar.
  * @param sidebarFooter shown at the bottom of the sidebar, usually the signed-in user.
  * @param sidebarContent more groups below the [navigation], in the sidebar only. A click on one of
@@ -154,6 +158,8 @@ fun KuiScaffold(
     onSidebarDismissRequest: () -> Unit = {},
     sidebarCollapsed: Boolean = false,
     sidebarWidth: Dp = 256.dp,
+    onSidebarWidthChange: ((Dp) -> Unit)? = null,
+    sidebarTitle: String = "Navigation",
     sidebarHeader: (@Composable () -> Unit)? = null,
     sidebarFooter: (@Composable () -> Unit)? = null,
     sidebarContent: (@Composable () -> Unit)? = null,
@@ -177,6 +183,7 @@ fun KuiScaffold(
                     KuiSidebar(
                         collapsed = layout != KuiScaffoldLayout.Wide || sidebarCollapsed,
                         width = sidebarWidth,
+                        onWidthChange = onSidebarWidthChange,
                         header = sidebarHeader,
                         footer = sidebarFooter,
                     ) {
@@ -206,7 +213,11 @@ fun KuiScaffold(
                 val currentOnDismiss by rememberUpdatedState(onSidebarDismissRequest)
                 // Otherwise it would slide in again when the window becomes narrow.
                 LaunchedEffect(wide, sidebarOpen) { if (wide && sidebarOpen) currentOnDismiss() }
-                KuiSidebarSheet(open = sidebarOpen && !wide, onDismissRequest = onSidebarDismissRequest) {
+                KuiSidebarSheet(
+                    open = sidebarOpen && !wide,
+                    onDismissRequest = onSidebarDismissRequest,
+                    title = sidebarTitle,
+                ) {
                     KuiSidebar(width = sidebarWidth, header = sidebarHeader, footer = sidebarFooter) {
                         SidebarPages(navigation, afterClick = onSidebarDismissRequest)
                         sidebarContent?.invoke()

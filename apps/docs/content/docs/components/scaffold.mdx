@@ -51,7 +51,7 @@ KuiScaffold(
 | 600dp and up | `Medium` | Sidebar with icons |
 | 1024dp and up | `Wide` | Sidebar with labels |
 
-The width is that of the scaffold, not of the screen. Change the limits with `breakpoints`. To let people collapse the wide sidebar, pass `sidebarCollapsed` and put a `KuiSidebarToggle` in the top bar. `sidebarWidth` changes its width.
+The width is that of the scaffold, not of the screen. Change the limits with `breakpoints`. To let people collapse the wide sidebar, pass `sidebarCollapsed` and put a `KuiSidebarToggle` in the top bar. `sidebarWidth` changes its width, and with `onSidebarWidthChange` people can drag its edge.
 
 ### Page state
 
@@ -181,6 +181,8 @@ Tab goes through the sidebar, the top bar, the page, and the tab bar. See [Sideb
 | `onSidebarDismissRequest` | `() -> Unit` | `{}` | Called when the slid-in sidebar should close. |
 | `sidebarCollapsed` | `Boolean` | `false` | Shows icons only in a wide window too. |
 | `sidebarWidth` | `Dp` | `256.dp` | Width of the sidebar while it shows labels, without insets. |
+| `onSidebarWidthChange` | `((Dp) -> Unit)?` | `null` | Lets people drag the edge in a wide window. |
+| `sidebarTitle` | `String` | `"Navigation"` | What a screen reader says when the sidebar slides in. Translate it with your app. |
 | `sidebarHeader` | `(@Composable () -> Unit)?` | `null` | Top of the sidebar. |
 | `sidebarFooter` | `(@Composable () -> Unit)?` | `null` | Bottom of the sidebar. |
 | `sidebarContent` | `(@Composable () -> Unit)?` | `null` | More groups, in the sidebar only. |
