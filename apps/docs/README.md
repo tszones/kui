@@ -29,6 +29,7 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `public/_headers` | Response headers for `/r/*` and `/assets/*` |
 | `src/lib/visits.ts` | Visit statistics: who is counted, what is removed first, and the three actions |
 | `src/components/docs/mdx.tsx` | Components MDX can use without importing them |
+| `src/lib/markdown.tsx` | The docs as Markdown |
 | `src/components/docs/live-preview.tsx` | An example on a page: its picture first, then the running component |
 | `src/lib/live-examples.ts` | Downloads the examples compiled to WebAssembly |
 | `src/components/kui` | React replicas of the few components in the home page demo |
@@ -38,6 +39,8 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 Nothing is copied by hand from Kotlin. At build time the plugins parse color, type, radius, spacing, and motion values from `registry/theme`, read versions from `gradle/`, and highlight the source files shown on the Manual and Source sections. File lists and Gradle modules come from `registry/registry.json`. The build fails if a value it needs is gone.
 
 The home page editor works the same way. `vite-plugins/editable-source.ts` cuts its excerpts and starting values out of `registry/` and fails when an anchor no longer matches. `vite-plugins/cli-run.ts` runs the CLI in a temporary project, edits a file, and runs it again; the page prints that output. The components beside the code are the React replicas, painted with the edited values.
+
+Every page is also there as Markdown, for coding assistants: `/llms.txt`, `/llms-full.txt`, and `.md` after the address of a page. `src/lib/markdown.tsx` renders them from the same MDX and the same components, and `vite build` writes the files. In a component used by MDX, call `asMarkdown()` from `fumadocs-core/server`: during that rendering it is true, and the component returns what it says as plain elements. A component that does not call it stops the build, so no text can be on the web page only. `src/server.ts` answers with the same text when a request for a page prefers `text/markdown`.
 
 Search is a static index. `vite build` prerenders `/search.json` (and `/sitemap.xml`, which lists the same pages), and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
 

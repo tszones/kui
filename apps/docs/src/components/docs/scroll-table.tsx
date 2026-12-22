@@ -1,8 +1,10 @@
+import { asMarkdown } from "fumadocs-core/server";
 import { type HTMLAttributes, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 
 /** Tables scroll sideways on narrow screens; the fade on an edge shows there is more in that direction. */
 export function ScrollTable({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
+  if (asMarkdown()) return <table>{props.children}</table>;
   const ref = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
 

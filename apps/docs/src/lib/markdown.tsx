@@ -1,0 +1,75 @@
+import type { Item, Node, Separator } from "fumadocs-core/page-tree";
+import { asMarkdown, renderToMarkdown } from "fumadocs-core/server";
+import type { MDXComponents } from "mdx/types";
+import { createElement, type FC } from "react";
+import { mdxComponents } from "@/components/docs/mdx";
+import { site } from "./site";
+import { source } from "./source";
+
+/**
+ * The docs as Markdown: `/llms.txt`, `/llms-full.txt`, and `.md` after the URL of any page. The text comes from the same MDX
+ * and the same components as the web page. A component says what it is in Markdown by calling `asMarkdown()`.
+ */
+
+function ComponentList() {
+  asMarkdown();
+  const pages = source.getPages().filter(({ slugs }) => slugs[0] === "components" && slugs.length > 1);
+  return (
+    <ul>
+      {pages.map(({ url, data }) => (
+        <li key={url}>
+          <a href={url}>{data.title}</a>: {data.description}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const components: MDXComponents = { ...mdxComponents, ComponentGrid: ComponentList };
+
+/** Matches code, which stays as it is, or the start of a link to this site. */
+const CODE_OR_LINK = /^(`{3,})[\s\S]*?^\1$|`[^`\n]+`|\]\((\/[^)#\s]*)/gm;
+
+/** Links lead to the Markdown version of other pages, and work outside the site. */
+const absoluteLinks = (text: string) =>
+  text.replace(CODE_OR_LINK, (match, _fence, path?: string) =>
+    path === undefined ? match : `](${site.url}${path}${source.getPageByUrl(path) ? ".md" : ""}`,
+  );
+
+type Page = ReturnType<typeof source.getPages>[number];
+
+async function renderPage(page: Page): Promise<string> {
+  const { _exports } = (await page.data.load()) as unknown as { _exports: { _markdown: FC<{ components: MDXComponents }> } };
+  const body = await renderToMarkdown(createElement(_exports._markdown, { components }));
+  // A component that does not call `asMarkdown()` is left as a tag, which would mean text that only the web page has.
+  const tag = body.replace(CODE_OR_LINK, "").match(/<[A-Z]\w*/)?.[0];
+  if (tag) throw new Error(`${page.url} has no Markdown version: ${tag}> does not call asMarkdown()`);
+  const { title, heading, description } = page.data;
+  return `# ${heading ?? title}\n\n${description}\n\nURL: ${site.url}${page.url}\n\n${absoluteLinks(body)}\n`;
+}
+
+/** The pages in the order of the sidebar, and the headings between them. */
+const sidebar = (nodes: Node[]): (Item | Separator)[] =>
+  nodes.flatMap((node) => (node.type === "folder" ? [...(node.index ? [node.index] : []), ...sidebar(node.children)] : [node]));
+
+/** `/llms.txt`: what the site is and where everything is, in the form that https://llmstxt.org describes. */
+function renderIndex(): string {
+  const lines = sidebar(source.getPageTree().children).map((node) => {
+    if (node.type === "separator") return `\n## ${node.name}\n`;
+    const { title, heading, description } = source.getPageByUrl(node.url)!.data;
+    return `- [${heading ?? title}](${site.url}${node.url}.md): ${description}`;
+  });
+  return `# ${site.name}\n\n> ${site.description}\n\nAll pages below in one file: ${site.url}/llms-full.txt\n${lines.join("\n")}\n`;
+}
+
+async function renderAll(): Promise<string> {
+  const pages = sidebar(source.getPageTree().children).flatMap((node) => (node.type === "page" ? [source.getPageByUrl(node.url)!] : []));
+  return (await Promise.all(pages.map(renderPage))).join("\n");
+}
+
+/** The text at `/llms.txt`, `/llms-full.txt`, or `/docs/….md`. */
+export async function serveMarkdown(path: string): Promise<Response | undefined> {
+  const page = path.endsWith(".md") ? source.getPageByUrl(path.slice(0, -3)) : undefined;
+  const text = page ? await renderPage(page) : path === "/llms.txt" ? renderIndex() : path === "/llms-full.txt" ? await renderAll() : undefined;
+  return text === undefined ? undefined : new Response(text, { headers: { "content-type": `text/${page ? "markdown" : "plain"}; charset=utf-8` } });
+}

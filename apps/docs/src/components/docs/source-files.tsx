@@ -1,7 +1,9 @@
 import { Collapsible } from "@base-ui/react/collapsible";
+import { asMarkdown } from "fumadocs-core/server";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { getItem, type KotlinSource, loadSource, type RegistryFile, resolveItems } from "@/lib/registry";
+import { site } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { KotlinCode } from "./kotlin-code";
 
@@ -50,6 +52,17 @@ function FileGroup({ files }: { files: RegistryFile[] }) {
 
 /** The files of one registry item, read from `registry/` at build time. */
 export function ComponentSource({ name }: { name: string }) {
+  if (asMarkdown()) {
+    return (
+      <ul>
+        {getItem(name).files.map(({ path, target }) => (
+          <li key={path}>
+            <a href={`${site.repo}/blob/main/registry/${path}`}>{target}</a>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return <FileGroup files={getItem(name).files} />;
 }
 

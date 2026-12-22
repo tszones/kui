@@ -5,6 +5,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite";
+import { markdownPaths } from "./vite-plugins/markdown-paths";
 import { codeThemes } from "./vite-plugins/code-theme";
 import { kuiIcons } from "./vite-plugins/icons";
 import { kuiExamples } from "./vite-plugins/examples";
@@ -12,6 +13,7 @@ import { kuiRegistry } from "./vite-plugins/registry-plugin";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const examples = kuiExamples(repoRoot);
+const docsDir = fileURLToPath(new URL("./content/docs", import.meta.url));
 const registryDir = fileURLToPath(new URL("../../registry", import.meta.url));
 
 export default defineConfig({
@@ -42,8 +44,9 @@ export default defineConfig({
       router: { quoteStyle: "single", semicolons: true },
       start: { entry: "./start.tsx" },
       server: { entry: "./server.ts" },
-      // Only the search index and the sitemap are prerendered. Pages stay server-rendered so their URLs keep no trailing slash.
-      pages: [{ path: "/search.json" }, { path: "/sitemap.xml" }],
+      // Only the search index, the sitemap, and the Markdown version of the docs are prerendered. Pages stay server-rendered so
+      // their URLs keep no trailing slash.
+      pages: ["/search.json", "/sitemap.xml", ...markdownPaths(docsDir)].map((path) => ({ path })),
       prerender: { enabled: true, crawlLinks: false, autoStaticPathsDiscovery: false },
     }),
     viteReact(),

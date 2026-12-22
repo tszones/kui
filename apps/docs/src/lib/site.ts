@@ -24,7 +24,8 @@ export function activeNav(pathname: string): string | undefined {
     .sort((a, b) => b.to.length - a.to.length)[0]?.to;
 }
 
-export function pageMeta({ title, description, path }: { title: string; description?: string; path: string }) {
+/** `markdown` is the address of the same page as Markdown. */
+export function pageMeta({ title, description, path, markdown }: { title: string; description?: string; path: string; markdown?: string }) {
   const summary = description ?? site.description;
   const url = `${site.url}${path === "/" ? "" : path}`;
   return {
@@ -35,7 +36,7 @@ export function pageMeta({ title, description, path }: { title: string; descript
       { property: "og:description", content: summary },
       { property: "og:url", content: url },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [{ rel: "canonical", href: url }, ...(markdown ? [{ rel: "alternate", type: "text/markdown", href: `${site.url}${markdown}` }] : [])],
   };
 }
 

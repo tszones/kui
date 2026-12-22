@@ -1,4 +1,5 @@
 import project from "virtual:kui-project";
+import { asMarkdown } from "fumadocs-core/server";
 import { Fragment } from "react";
 import { components, composeVersions, minCompose, oldestCompose, suggestedCompose } from "@/lib/registry";
 import { CodeBlock, Pre } from "./code-block";
@@ -7,6 +8,7 @@ import { UnderlineTabs } from "./tabs";
 
 /** Gradle script with its strings colored like the Kotlin samples. */
 function GradleCode({ lines, title }: { lines: string[]; title?: string }) {
+  if (asMarkdown()) return <pre data-lang="kotlin">{lines.join("\n")}</pre>;
   return (
     <CodeBlock title={title}>
       <Pre>
@@ -27,6 +29,7 @@ function GradleCode({ lines, title }: { lines: string[]; title?: string }) {
 }
 
 export function GradleDependencies({ modules, version }: { modules: string[]; version: string }) {
+  asMarkdown();
   return <GradleCode lines={modules.map((module) => `implementation("${module}:${version}")`)} />;
 }
 
@@ -34,6 +37,7 @@ const suggested = suggestedCompose("button");
 
 /** The same blocks `kui add` prints, by project type. Foundation brings Runtime, UI, and Animation along. */
 export function GradleSetup() {
+  asMarkdown();
   return (
     <UnderlineTabs
       className="my-6"
@@ -91,6 +95,7 @@ const demanding = components.filter(({ name }) => minCompose(name) !== oldestCom
 
 /** What the compatibility matrix found, from `composeVersions` and `minCompose` in the registry. */
 export function SupportedVersions() {
+  asMarkdown();
   return (
     <>
       <p>
@@ -137,11 +142,13 @@ const names: Record<keyof typeof project, string> = {
 
 /** Read from `gradle/libs.versions.toml` and the Gradle wrapper at build time. */
 export function Versions() {
+  const entries = Object.entries(names) as [keyof typeof project, string][];
+  if (asMarkdown()) return <ul>{entries.map(([key, name]) => <li key={key}>{`${name} ${project[key]}`}</li>)}</ul>;
   return (
     <dl className="not-prose my-6 grid grid-cols-2 overflow-hidden rounded-xl border sm:grid-cols-4">
-      {(Object.keys(names) as (keyof typeof project)[]).map((key) => (
+      {entries.map(([key, name]) => (
         <div key={key} className="border-border p-4 max-sm:nth-[n+3]:border-t max-sm:even:border-l sm:not-first:border-l">
-          <dt className="text-[13px] text-muted-foreground">{names[key]}</dt>
+          <dt className="text-[13px] text-muted-foreground">{name}</dt>
           <dd className="mt-1 font-mono text-sm">{project[key]}</dd>
         </div>
       ))}

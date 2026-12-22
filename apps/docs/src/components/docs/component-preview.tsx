@@ -1,3 +1,4 @@
+import { asMarkdown } from "fumadocs-core/server";
 import type { ReactNode } from "react";
 import type { Example } from "./example-picture";
 import { LivePreview } from "./live-preview";
@@ -10,6 +11,10 @@ import { UnderlineTabs } from "./tabs";
  * `height` leaves room for something the example opens, such as a dialog.
  */
 export function ComponentPreview({ example, height, children }: { example: Example; height?: number; children: ReactNode }) {
+  if (asMarkdown()) {
+    if (!children) throw new Error("An example has no source in the Markdown version of its page");
+    return children;
+  }
   return (
     <UnderlineTabs
       className="my-6"

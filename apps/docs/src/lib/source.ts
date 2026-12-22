@@ -8,6 +8,8 @@ const docs = defineDocs({
   docs: {
     // `heading` replaces the page title where the sidebar needs a shorter name.
     schema: pageSchema.extend({ heading: z.string().optional() }),
+    // The Markdown version of a page. `lib/markdown.tsx` renders it.
+    postprocess: { includeProcessedMarkdown: { output: "function", headingIds: false } },
   },
 });
 

@@ -3,15 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { countVisit, type VisitAction } from "@/lib/visits";
 
-type CopyButtonProps = {
-  /** A function is asked on the click. */
-  text: string | (() => string | Promise<string>);
-  label?: string;
-  action?: VisitAction;
-  className?: string;
-};
+type CopyText = string | (() => string | Promise<string>); // A function is asked on the click.
 
-export function CopyButton({ text, label = "Copy", action = "copy-code", className }: CopyButtonProps) {
+/** Whether the text was copied a moment ago, and a function that copies it. `action` counts the copy. */
+export function useCopy(text: CopyText, action?: VisitAction): [copied: boolean, copy: () => Promise<void>] {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -25,11 +20,19 @@ export function CopyButton({ text, label = "Copy", action = "copy-code", classNa
       const blob = value.then((code) => new Blob([code], { type: "text/plain" }));
       await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
     }
-    countVisit(action);
+    if (action) countVisit(action);
     setCopied(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setCopied(false), 1500);
   }
+
+  return [copied, copy];
+}
+
+type CopyButtonProps = { text: CopyText; label?: string; action?: VisitAction; className?: string };
+
+export function CopyButton({ text, label = "Copy", action = "copy-code", className }: CopyButtonProps) {
+  const [copied, copy] = useCopy(text, action);
 
   return (
     <button

@@ -1,9 +1,24 @@
 import tokens from "virtual:kui-tokens";
+import { asMarkdown } from "fumadocs-core/server";
 
 const heading = "bg-subtle px-4 py-2.5 text-left text-[13px] font-medium text-muted-foreground";
 
+/** The Markdown version of the lists below. */
+function list<T extends { name: string }>(items: T[], value: (item: T) => string) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.name}>
+          <code>{item.name}</code>: {value(item)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Each value is shown on the background it is used with, whatever the site theme is. */
 function ColorCell({ value, mode }: { value: string; mode: "light" | "dark" }) {
+  if (asMarkdown()) return <td>{value}</td>;
   return (
     <td className={`${mode} border-l border-border bg-background px-2 py-2 text-foreground sm:px-4`}>
       <span className="flex items-center gap-1.5 sm:gap-3">
@@ -19,6 +34,7 @@ function ColorCell({ value, mode }: { value: string; mode: "light" | "dark" }) {
 }
 
 export function ColorTokens() {
+  asMarkdown();
   return (
     <div className="not-prose my-6 overflow-hidden rounded-xl border">
       <table className="w-full table-fixed border-collapse text-sm">
@@ -46,6 +62,7 @@ export function ColorTokens() {
 const weights: Record<string, number> = { Normal: 400, Medium: 500, SemiBold: 600, Bold: 700 };
 
 export function TypographyTokens() {
+  if (asMarkdown()) return list(tokens.typography, ({ size, lineHeight, weight }) => `${size}sp, line height ${lineHeight}sp, ${weight}`);
   return (
     <ul className="not-prose my-6 divide-y overflow-hidden rounded-xl border">
       {tokens.typography.map(({ name, size, lineHeight, weight }) => (
@@ -66,6 +83,7 @@ export function TypographyTokens() {
 const RADIUS_ZOOM = 4;
 
 export function RadiusTokens() {
+  if (asMarkdown()) return list(tokens.radius, ({ value }) => `${value}dp`);
   return (
     <ul className="not-prose my-6 grid grid-cols-3 divide-x overflow-hidden rounded-xl border">
       {tokens.radius.map(({ name, value }) => (
@@ -84,6 +102,7 @@ export function RadiusTokens() {
 }
 
 export function SpacingTokens() {
+  if (asMarkdown()) return list(tokens.spacing, ({ value }) => `${value}dp`);
   return (
     <ul className="not-prose my-6 divide-y overflow-hidden rounded-xl border">
       {tokens.spacing.map(({ name, value }) => (
@@ -98,6 +117,7 @@ export function SpacingTokens() {
 }
 
 export function MotionTokens() {
+  if (asMarkdown()) return list(tokens.motion, ({ value }) => `${value}ms`);
   return (
     <ul className="not-prose my-6 grid grid-cols-2 divide-x overflow-hidden rounded-xl border">
       {tokens.motion.map(({ name, value }) => (

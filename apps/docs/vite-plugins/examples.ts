@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
+import { replaceSource } from "fumadocs-core/mdx-plugins/stringifier";
 import sharp from "sharp";
 import type { Plugin } from "vite";
 
@@ -16,7 +17,10 @@ type Picture = {
 };
 
 /** The parts of a Markdown syntax tree used here. */
-type MdxNode = { type: string; name?: string; attributes?: { type: string; name: string; value: unknown }[]; children?: object[] };
+type MdxNode = { type: string; name?: string; attributes?: { type: string; name: string; value: unknown }[]; children?: object[]; position?: SourceNode["position"] };
+
+type SourceFile = Parameters<typeof replaceSource>[0];
+type SourceNode = Parameters<typeof replaceSource>[1];
 
 const PREFIX = "virtual:kui-example/";
 const TILES_ID = "virtual:kui-example-tiles";
@@ -162,8 +166,13 @@ export function kuiExamples(repoRoot: string) {
     },
   };
 
-  /** Gives every `<ComponentPreview name="ButtonSizes" />` its pictures and, as its only child, the source of the example. */
-  const remark = () => (tree: { children: object[] }, file: { data: { _compiler?: { addDependency(path: string): void } } }) => {
+  /**
+   * Gives every `<ComponentPreview name="ButtonSizes" />` its pictures and, as its only child, the source of the example.
+   *
+   * The Markdown version of a page is made from the text of the MDX file, and leaves out nodes without a position in it. So the
+   * source gets the position of the tag, and its text.
+   */
+  const remark = () => (tree: { children: object[] }, file: SourceFile & { data: { _compiler?: { addDependency(path: string): void } } }) => {
     const names = new Set<string>();
     const visit = (node: MdxNode) => {
       if (node.name !== "ComponentPreview") return (node.children as MdxNode[] | undefined)?.forEach(visit);
@@ -175,7 +184,10 @@ export function kuiExamples(repoRoot: string) {
       names.add(name);
       attribute.name = "example";
       attribute.value = { type: "mdxJsxAttributeValueExpression", value: name, data: { estree: expression(name) } };
-      node.children = [{ type: "code", lang: "kotlin", value: exampleCode(sources, example.file, name) }];
+      const code = exampleCode(sources, example.file, name);
+      const source: SourceNode = { type: "code", lang: "kotlin", value: code, position: node.position };
+      node.children = [source];
+      replaceSource(file, source, `\`\`\`kotlin\n${code}\n\`\`\``, "markdown");
     };
     (tree.children as MdxNode[]).forEach(visit);
     for (const name of names) tree.children.unshift(importOf(name));

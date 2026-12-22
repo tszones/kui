@@ -1,4 +1,5 @@
-import { getItem, gradleModules, minCompose, oldestCompose, SOURCE_DIR, suggestedCompose } from "@/lib/registry";
+import { asMarkdown } from "fumadocs-core/server";
+import { getItem, gradleModules, minCompose, oldestCompose, resolveItems, SOURCE_DIR, suggestedCompose } from "@/lib/registry";
 import { Kui } from "./cli-setup";
 import { GradleDependencies } from "./gradle";
 import { InstallFiles } from "./source-files";
@@ -7,13 +8,24 @@ import { UnderlineTabs } from "./tabs";
 /** `<Installation name="card" />`: everything is derived from `registry/registry.json`. */
 export function Installation({ name }: { name: string }) {
   const needed = minCompose(name);
+  const compose = needed !== oldestCompose.version && (
+    <p>
+      {getItem(name).title} needs Compose {needed} or later. See <a href="/docs/installation#supported-versions">supported versions</a>.
+    </p>
+  );
+  if (asMarkdown()) {
+    const others = resolveItems(name).slice(0, -1);
+    return (
+      <>
+        {compose}
+        <Kui>{`add ${name}`}</Kui>
+        {others.length > 0 && <p>This also installs {others.map((item) => item.name).join(", ")}.</p>}
+      </>
+    );
+  }
   return (
     <>
-      {needed !== oldestCompose.version && (
-        <p>
-          {getItem(name).title} needs Compose {needed} or later. See <a href="/docs/installation#supported-versions">supported versions</a>.
-        </p>
-      )}
+      {compose}
       <UnderlineTabs
         className="my-6"
         tabs={[

@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import { Suspense, use } from "react";
 import { mdxComponents } from "@/components/docs/mdx";
+import { PageActions } from "@/components/docs/page-actions";
 import { pageMeta, site } from "@/lib/site";
 import { docsClient, source } from "@/lib/source";
 
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/docs/$")({
           title: `${loaderData.title} – ${site.name}`,
           description: loaderData.description,
           path: loaderData.url,
+          markdown: `${loaderData.url}.md`,
         })
       : {},
   component: Page,
@@ -47,9 +49,9 @@ function Page() {
   );
 }
 
-type ContentProps = { path: string; title: string; description?: string; full: boolean };
+type ContentProps = { path: string; url: string; title: string; description?: string; full: boolean };
 
-function Content({ path, title, description, full }: ContentProps) {
+function Content({ path, url, title, description, full }: ContentProps) {
   const page = docsClient.getPage(path);
   if (!page) throw new Error(`Unknown docs page: ${path}`);
   const { toc } = use(page.load());
@@ -59,6 +61,7 @@ function Content({ path, title, description, full }: ContentProps) {
     <DocsPage toc={toc} full={full} breadcrumb={{ enabled: false }}>
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
+      <PageActions url={url} />
       <DocsBody>
         <Body components={mdxComponents} />
       </DocsBody>

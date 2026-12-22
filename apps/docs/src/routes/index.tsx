@@ -13,7 +13,7 @@ import { registryVersion } from "@/lib/registry";
 import { pageMeta, site } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
-  head: () => pageMeta({ title: site.title, path: "/" }),
+  head: () => pageMeta({ title: site.title, path: "/", markdown: "/llms.txt" }),
   component: Home,
 });
 
