@@ -1,0 +1,36 @@
+{
+  "name": "month-picker",
+  "title": "Month Picker",
+  "description": "A text field for a month of a year, for the date on a card or a monthly report.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "calendar",
+    "date-picker",
+    "picker-field"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var month by remember { mutableStateOf<KuiMonth?>(null) }",
+    "KuiMonthPicker(month, { month = it }, thisMonth = KuiMonth(2026, 12))"
+  ],
+  "files": [
+    {
+      "path": "components/month-picker/files/KuiMonthPicker.kt",
+      "target": "ui/components/monthpicker/KuiMonthPicker.kt",
+      "type": "registry:file"
+    }
+  ]
+}

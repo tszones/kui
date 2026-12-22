@@ -1,0 +1,52 @@
+---
+title: Month Picker
+description: A text field for a month of a year.
+---
+
+<ComponentPreview name="MonthPickerExample" height={440} />
+
+## Installation
+
+<Installation name="month-picker" />
+
+This also installs [Date Picker](/docs/components/date-picker) and [Calendar](/docs/components/calendar). The examples on this page use [Field](/docs/components/field) as well.
+
+## Usage
+
+<ComponentUsage name="MonthPicker" />
+
+A `KuiMonth` has a year and a month, and knows its `firstDay` and `lastDay`. `today().yearMonth` is the current one, with [`today()` for your system](/docs/components/calendar#today-and-other-languages).
+
+A month can be typed as `12/2026`, `12/26`, `122026`, or `2026-12`. Everything about typing, phones, and errors is as in a [Date Picker](/docs/components/date-picker#typing).
+
+A click on the year shows twelve years at once.
+
+## Examples
+
+### Date on a card
+
+`pattern = "MM/yy"` writes a month as on a card. Four digits are enough: `0329` becomes `03/29`.
+
+<ComponentPreview name="MonthPickerCardExpiry" height={440} />
+
+## API Reference
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `KuiMonth?` | Required | The chosen month. |
+| `onValueChange` | `(KuiMonth?) -> Unit` | Required | Called with every other month, and with `null` when the text is none. |
+| `thisMonth` | `KuiMonth` | Required | Marked, and in the year that is shown first. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `enabled` | `Boolean` | `true` | Whether the field can be used. |
+| `isError` | `Boolean` | `false` | Red border for reasons of your own. |
+| `errorDescription` | `String` | `"Invalid input"` | What a screen reader says while `isError` is true. |
+| `onErrorChange` | `(String?) -> Unit` | `{}` | Called with the message for a text that is no month, and with `null` when that is over. |
+| `min`, `max` | `KuiMonth` | Years 1 and 9999 | First and last month that can be chosen. |
+| `isMonthEnabled` | `(KuiMonth) -> Boolean` | All | Whether a month can be chosen. |
+| `locale` | `KuiDateLocale` | `LocalKuiDateLocale` | Names of the months, and all words. |
+| `pattern` | `String` | `inputMonthPattern` of `locale` | How a month is written. |
+| `hint` | `String` | Made from `pattern` | Shown while the field is empty. |
+
+## Source
+
+<ComponentSource name="month-picker" />
