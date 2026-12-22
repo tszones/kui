@@ -31,6 +31,7 @@ What is here now:
 - `components/popover/`: `KuiPopover`, `KuiPopoverContent`, `KuiPopoverHeader`, `KuiPopoverTitle`, `KuiPopoverDescription`.
 - `components/menu/`: `KuiMenuItem`, `KuiMenuCheckboxItem`, `KuiMenuRadioItem`, `KuiMenuSub`, `KuiMenuLabel`, `KuiMenuSeparator`, and internals shared by the menus and `KuiSelect`.
 - `components/dropdownmenu/`: `KuiDropdownMenu`, `KuiDropdownMenuContent`.
+- `components/select/`: `KuiSelect`, `KuiSelectScope`.
 - `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
 - `components/topbar/`: `KuiTopBar`, `KuiTopBarTitle`, `KuiTopBarBackButton`.
 - `components/tabbar/`: `KuiTabBar`, `KuiTabBarItem`.

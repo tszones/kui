@@ -147,7 +147,7 @@ fun KuiInput(
             outputTransformation = outputTransformation,
             decorator = { innerTextField ->
                 KuiTextFieldFrame(
-                    state = state,
+                    isEmpty = state.text.isEmpty(),
                     singleLine = true,
                     enabled = enabled,
                     isError = isError,

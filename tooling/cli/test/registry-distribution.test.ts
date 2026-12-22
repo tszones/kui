@@ -492,3 +492,15 @@ describe("node bundle smoke", () => {
     }
   });
 });
+
+test("the examples of two components can be used in one place", () => {
+  const owners = new Map<string, string>();
+  for (const component of readdirSync(join(repoRegistry, "components"))) {
+    const item = JSON.parse(readFileSync(join(repoRegistry, "components", component, "item.json"), "utf8"));
+    for (const [, name] of (item.example ?? []).join("\n").matchAll(/^va[lr] (\w+)/gm)) {
+      expect(`${component}: ${name}`).toBe(`${owners.get(name) ?? component}: ${name}`);
+      owners.set(name, component);
+    }
+  }
+  expect(owners.size).toBeGreaterThan(5);
+});

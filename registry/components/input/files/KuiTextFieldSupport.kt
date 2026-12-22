@@ -273,7 +273,7 @@ private val CursorSpace: Dp = 12.dp
  */
 @Composable
 internal fun KuiTextFieldFrame(
-    state: TextFieldState,
+    isEmpty: Boolean,
     singleLine: Boolean,
     enabled: Boolean,
     isError: Boolean,
@@ -316,7 +316,7 @@ internal fun KuiTextFieldFrame(
             Spacer(Modifier.width(spacing.sm))
         }
         Box(modifier = Modifier.weight(1f)) {
-            if (placeholder != null && state.text.isEmpty()) {
+            if (placeholder != null && isEmpty) {
                 BasicText(
                     text = placeholder,
                     style = kuiTextFieldTextStyle().copy(color = colors.mutedForeground),

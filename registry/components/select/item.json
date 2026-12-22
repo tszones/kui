@@ -1,0 +1,40 @@
+{
+  "name": "select",
+  "title": "Select",
+  "description": "Picks one of several options from a list, with groups, an error state, and thousands of options.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input",
+    "menu",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var fruit by remember { mutableStateOf<String?>(null) }",
+    "KuiSelect(value = fruit, onValueChange = { fruit = it }, placeholder = \"Choose a fruit\") {",
+    "    item(\"apple\", \"Apple\")",
+    "    item(\"banana\", \"Banana\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/select/files/KuiSelect.kt",
+      "target": "ui/components/select/KuiSelect.kt",
+      "type": "registry:file"
+    }
+  ]
+}

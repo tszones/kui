@@ -124,7 +124,7 @@ fun KuiPasswordInput(
             cursorBrush = SolidColor(LocalKuiColors.current.foreground),
             decorator = { innerTextField ->
                 KuiTextFieldFrame(
-                    state = state,
+                    isEmpty = state.text.isEmpty(),
                     singleLine = true,
                     enabled = enabled,
                     isError = isError,

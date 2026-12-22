@@ -101,13 +101,14 @@ With a layer as large as the window, shadows are whole, the card follows its con
 
 ### Menus
 
-`components/menu` has the items of a menu and what all menus share.
+`components/menu` has the items of a menu and what all menus share. `KuiSelect` uses it as well.
 
 - The current row has the real keyboard focus, also when the mouse put it there, so screen readers follow. If the mouse is on none, the card has the focus and still gets the keys.
 - The mouse is handled once, for the whole layer, not by each row. A press can begin on the button and end on a row, and the way to a submenu may cross other rows: the menu waits while the mouse is inside the triangle between where it left the row and the submenu.
 - While a mouse button is down, Compose for desktop reports its moves to nobody once a popup with focus opens. A menu that opens on a press therefore takes the focus when the button is let go (`takesFocus` of `KuiModalLayer`).
 - Rows scroll into view for the keyboard only. With the mouse, the next row would move under it, and then the next.
 - An item is chosen when the key comes up. Otherwise the repeats of a held key would press the button that has the focus once the menu is closed.
+- `KuiSelect` declares its options in a builder instead of composing them. It therefore knows them while it is closed, for the arrow keys and typing, and composes only the rows that can be seen.
 
 ### Text fields with `value` and `onValueChange`
 

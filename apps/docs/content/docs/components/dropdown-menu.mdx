@@ -25,6 +25,7 @@ import com.example.app.ui.components.overlay.kuiOpens
 - Keep `KuiDropdownMenuContent` in the composition. Inside `if (open)` it disappears without its animation.
 - `Modifier.kuiOpens(open) { open = it }` on the button tells screen readers that it opens something, and whether it is open.
 - `shortcut` is only a text. The app has to handle the keys.
+- To pick a value in a form, use a [Select](/docs/components/select).
 
 The examples on this page also use [Button](/docs/components/button).
 
@@ -90,13 +91,13 @@ The menu is drawn like a [Popover](/docs/components/popover#platform-differences
 
 | | Desktop | Android | iOS | Web |
 | --- | --- | --- | --- | --- |
-| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand | Not by hand |
+| Checked | By hand in a window on Linux | By hand on an emulator with Android 15 | Not by hand | By hand in Chromium |
 
 ## Known limitations
 
 - In a [Dialog](/docs/components/dialog) on Android 10 and older, it can reach under the status bar.
 - A long menu scrolls, but has no visible scroll bar unless the app draws one.
-- Not operated by hand on iOS or on the web yet.
+- Not operated by hand on iOS yet.
 
 ## API Reference
 

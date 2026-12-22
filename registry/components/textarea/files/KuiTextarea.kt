@@ -163,7 +163,7 @@ fun KuiTextarea(
             outputTransformation = outputTransformation,
             decorator = { innerTextField ->
                 KuiTextFieldFrame(
-                    state = state,
+                    isEmpty = state.text.isEmpty(),
                     singleLine = false,
                     enabled = enabled,
                     isError = isError,

@@ -23,8 +23,8 @@
   "example": [
     "import androidx.compose.foundation.text.BasicText",
     "import androidx.compose.runtime.*",
-    "var open by remember { mutableStateOf(true) }",
-    "KuiDropdownMenu(open = open, onOpenChange = { open = it }) {",
+    "var menuOpen by remember { mutableStateOf(true) }",
+    "KuiDropdownMenu(open = menuOpen, onOpenChange = { menuOpen = it }) {",
     "    BasicText(\"Actions\")",
     "    KuiDropdownMenuContent {",
     "        KuiMenuItem(\"Rename\", onClick = {})",

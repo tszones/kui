@@ -304,7 +304,7 @@ export function usageExample(requested: RegistryItem[], installed: string[]): st
   // An icon is an extension property, which needs an import of its own.
   for (const [, icon] of code.matchAll(/\bKuiIcons\.(\w+)/g)) used.add(icon);
   for (const name of used) {
-    const declaration = new RegExp(`^(?:[a-z]+ )*(?:fun|class|object|interface|val) (?:\\w+\\.)?${name}\\b`, "m");
+    const declaration = new RegExp(`^(?:[a-z]+ )*(?:fun(?: <.*?>)?|class|object|interface|val) (?:\\w+\\.)?${name}\\b`, "m");
     const packageName = installed.find((source) => declaration.test(source))?.match(/^package (\S+)/m)?.[1];
     if (packageName) imports.add(`import ${packageName}.${name}`);
   }

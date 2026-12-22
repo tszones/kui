@@ -1,0 +1,127 @@
+---
+title: Select
+description: Picks one of several options from a list.
+---
+
+<ComponentPreview name="SelectExample" height={440} />
+
+## Installation
+
+<Installation name="select" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.select.KuiSelect
+import com.example.app.ui.components.select.KuiSelectState
+```
+
+`value` is the chosen option, or `null` for none. The options are declared with `item`, so the select knows them all while it is closed.
+
+- A label next to the select is not linked to it for screen readers. Name it with `Modifier.semantics { contentDescription = "Fruit" }`.
+- It fills the available width, like [Input](/docs/components/input). `Modifier.width` makes it narrower.
+- To open or close the list from code, pass `state = remember { KuiSelectState() }` and set its `open`.
+- For actions use a [Dropdown Menu](/docs/components/dropdown-menu). For two to five options that should be visible at once use a [Radio Group](/docs/components/radio-group).
+
+The examples on this page also use [Label](/docs/components/label) and [Text](/docs/components/text).
+
+## Examples
+
+### Groups
+
+<ComponentPreview name="SelectGroups" height={460} />
+
+### In a form, with an error
+
+`errorDescription` is what screen readers say. Pass the message that you show below the select.
+
+<ComponentPreview name="SelectForm" height={360} />
+
+### Many options
+
+The list opens at the chosen option. Only what can be seen is composed, so there can be thousands of options.
+
+<ComponentPreview name="SelectLong" height={420} />
+
+### Disabled
+
+<ComponentPreview name="SelectDisabled" />
+
+## Keyboard
+
+| Key | Closed | Open |
+| --- | --- | --- |
+| Enter, Space | Open the list at the chosen option. | Choose the option. |
+| Alt+Down, Alt+Up | Open the list. | |
+| Down, Up | Change the value to the next or previous option. | Move to the next or previous option. |
+| Home, End | Change the value to the first or last option. | Move to the first or last option. |
+| Letters, digits | Change the value to the next option that starts with what was typed. | Move to it. |
+| Escape | | Closes the list. The value stays. |
+
+This differs from [Radix Select](https://www.radix-ui.com/primitives/docs/components/select#keyboard-interactions) in one point: there, the arrows open the list. Here they change the value directly, as in the select of Windows and of browsers on Windows, which is faster in a form with many fields.
+
+## Pointer
+
+The mouse opens the list when it is pressed. It can also stay pressed, move to an option, and choose it by letting go.
+
+On a phone the list opens next to the select as well, not in a sheet at the bottom of the screen. The finger is already there, the form stays visible, and the component behaves the same on every platform. Options are 44dp high with `KuiControlSizes.Touch`. For a list that people search, a full screen is better than either.
+
+## Accessibility
+
+The select has the role of a dropdown list. Its value is its state, so TalkBack reads value, name, and role. Options report whether they are chosen and their position.
+
+## Platform differences
+
+The list is drawn like a [Popover](/docs/components/popover#platform-differences), with the same differences.
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | By hand in Chromium |
+
+## Known limitations
+
+- In a [Dialog](/docs/components/dialog) on Android 10 and older, the list can reach under the status bar.
+- A long list scrolls, but has no visible scroll bar unless the app draws one.
+- Not operated by hand on iOS yet.
+
+## API Reference
+
+### KuiSelect
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `T?` | Required | The chosen option, or `null` for none. Compared with `==`. |
+| `onValueChange` | `(T) -> Unit` | Required | Called when the user chooses another option. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the control. |
+| `enabled` | `Boolean` | `true` | A disabled select is dimmed and cannot be opened. |
+| `isError` | `Boolean` | `false` | Draws the border in `KuiColors.destructive` and reports the error to screen readers. |
+| `errorDescription` | `String` | `"Invalid selection"` | What screen readers say while `isError` is `true`. |
+| `placeholder` | `String?` | `null` | Shown while no option is chosen. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus and hover. |
+| `state` | `KuiSelectState` | `remember { KuiSelectState() }` | Pass your own to open and close the list from code. |
+| `listModifier` | `Modifier` | `Modifier` | Applied to the card with the options. `Modifier.width` sets a fixed width. |
+| `listPadding` | `PaddingValues` | 4dp | Space between the border of the list and the options. |
+| `optionPadding` | `PaddingValues` | 8dp by 6dp | Space in each option around its icon and text. |
+| `content` | `KuiSelectScope<T>.() -> Unit` | Required | The options. |
+
+### KuiSelectState
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `open` | `Boolean` | Whether the list is shown. Set it to open or close the list. A disabled select stays closed. |
+| `listState` | `LazyListState?` | How far the list is scrolled, for a scroll bar drawn with `listModifier`. `null` while the list is not shown. |
+
+### KuiSelectScope.item
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `T` | Required | Passed to `onValueChange`. Each option needs a different one. |
+| `text` | `String` | Required | What the option says. |
+| `enabled` | `Boolean` | `true` | A disabled option is dimmed and skipped. |
+| `leadingIcon` | `(@Composable () -> Unit)?` | `null` | Content before the text, usually a `KuiIcon`. |
+
+`label(text)` adds a heading, and `separator()` a line.
+
+## Source
+
+<ComponentSource name="select" />

@@ -24,8 +24,8 @@
   ],
   "example": [
     "import androidx.compose.runtime.*",
-    "var open by remember { mutableStateOf(true) }",
-    "KuiPopover(open = open, onOpenChange = { open = it }) {",
+    "var popoverOpen by remember { mutableStateOf(true) }",
+    "KuiPopover(open = popoverOpen, onOpenChange = { popoverOpen = it }) {",
     "    KuiText(\"Size\")",
     "    KuiPopoverContent {",
     "        KuiPopoverHeader {",
