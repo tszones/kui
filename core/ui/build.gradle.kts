@@ -12,7 +12,8 @@ kotlin {
 
     android {
         namespace = "dev.kui"
-        compileSdk = 36
+        // Compose 1.13.0 requires API 37.1 or later to compile against.
+        compileSdk { version = release(37) { minorApiLevel = 2 } }
         minSdk = 24
     }
 
