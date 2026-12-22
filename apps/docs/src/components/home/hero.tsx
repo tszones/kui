@@ -1,0 +1,39 @@
+import { Link } from "@tanstack/react-router";
+import { useRef } from "react";
+import { Kui } from "@/components/docs/cli-setup";
+import { buttonLink } from "@/components/site/button-link";
+import { cn } from "@/lib/cn";
+import { Order } from "./order";
+import { SourceEditor } from "./source-editor";
+import { useEdits } from "./use-edits";
+
+/** The page is the editor: source on the left, the interface it draws on the right. */
+export function Hero() {
+  const root = useRef<HTMLElement>(null);
+  const edits = useEdits(root);
+  return (
+    <section
+      ref={root}
+      {...edits.regionProps}
+      className="grid border-b lg:grid-cols-[minmax(0,1fr)_minmax(0,34.5rem)_minmax(0,46.5rem)_minmax(0,1fr)]"
+    >
+      <div className="flex min-w-0 flex-col lg:col-start-2">
+        <div className="px-4 pt-6 pb-5 md:px-6 md:pt-8 md:pb-6">
+          <h1 className="overflow-x-clip text-[clamp(1.75rem,8.2vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.045em]">
+            {/* Two lines in any font, so nothing below moves when Geist arrives. */}
+            <span className="block whitespace-nowrap">Compose Multiplatform</span> <span className="block whitespace-nowrap">components you own.</span>
+          </h1>
+          <p className="mt-2.5 text-sm leading-5 text-muted-foreground md:text-[15px]">One command puts the Kotlin source in your repo.</p>
+          <div className="mt-4 flex gap-3">
+            <Kui className="my-0 h-10 min-w-0 flex-1 rounded-kui-md py-0">add button</Kui>
+            <Link to="/docs/$" params={{ _splat: "installation" }} className={cn(buttonLink(), "max-md:hidden")}>Get started</Link>
+          </div>
+        </div>
+        <SourceEditor edits={edits} className="flex flex-1 flex-col border-t" />
+      </div>
+      <div className="kui-edited flex bg-subtle max-lg:border-t lg:col-span-2 lg:border-l" style={edits.style}>
+        <Order className="w-full" />
+      </div>
+    </section>
+  );
+}

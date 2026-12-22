@@ -3,11 +3,18 @@ import { resolve } from "node:path";
 import { highlightHast } from "fumadocs-core/highlight";
 import { toHtml } from "hast-util-to-html";
 import type { Plugin } from "vite";
+import { runCli } from "./cli-run";
 import { codeThemes } from "./code-theme";
+import { readExcerpts } from "./editable-source";
 import { parseKuiTokens } from "./kotlin-theme";
 
 const TOKENS_ID = "virtual:kui-tokens";
 const PROJECT_ID = "virtual:kui-project";
+const EDITABLE_ID = "virtual:kui-editable";
+const CLI_ID = "virtual:kui-cli-run";
+const ids = [TOKENS_ID, PROJECT_ID, EDITABLE_ID, CLI_ID];
+
+const highlight = (code: string) => highlightHast(code, { lang: "kotlin", themes: codeThemes, defaultColor: false });
 
 /** `fun Name(` with its annotations and KDoc, up to the closing brace at column 0. */
 function extractFunction(source: string, name: string, file: string): string {
@@ -26,14 +33,17 @@ function extractFunction(source: string, name: string, file: string): string {
  *   Add `&fun=Name` to take a single top-level function.
  * - `virtual:kui-project` gives the toolchain versions from the Gradle files.
  * - `virtual:kui-tokens` gives the token values parsed from `registry/theme`.
+ * - `virtual:kui-editable` gives the excerpts and editable values of the home page editor.
+ * - `virtual:kui-cli-run` gives the output of a real `kui add`.
  */
 export function kuiRegistry(registryDir: string): Plugin {
   const themeDir = resolve(registryDir, "theme/files");
+  let cliRun: ReturnType<typeof runCli> | undefined;
   return {
     name: "kui-registry",
     enforce: "pre",
     resolveId(id) {
-      if (id === TOKENS_ID || id === PROJECT_ID) return `\0${id}`;
+      if (ids.includes(id)) return `\0${id}`;
     },
     async load(id) {
       if (id === `\0${TOKENS_ID}`) {
@@ -43,6 +53,21 @@ export function kuiRegistry(registryDir: string): Plugin {
           return readFileSync(path, "utf8");
         });
         return `export default ${JSON.stringify(tokens)};`;
+      }
+
+      if (id === `\0${EDITABLE_ID}`) {
+        const read = (file: string) => {
+          const path = resolve(registryDir, file);
+          this.addWatchFile(path);
+          return readFileSync(path, "utf8");
+        };
+        return `export default ${JSON.stringify(await readExcerpts(JSON.parse(read("registry.json")), read, highlight))};`;
+      }
+
+      if (id === `\0${CLI_ID}`) {
+        // The browser and server builds share one run.
+        cliRun ??= runCli(resolve(registryDir, ".."));
+        return `export default ${JSON.stringify(await cliRun)};`;
       }
 
       if (id === `\0${PROJECT_ID}`) {
@@ -72,7 +97,7 @@ export function kuiRegistry(registryDir: string): Plugin {
       const source = readFileSync(path, "utf8").trimEnd();
       const fn = params.get("fun");
       const code = fn ? extractFunction(source, fn, path) : source;
-      const tree = await highlightHast(code, { lang: "kotlin", themes: codeThemes, defaultColor: false });
+      const tree = await highlight(code);
       return `export default ${JSON.stringify({ code, html: toHtml(tree) })};`;
     },
   };

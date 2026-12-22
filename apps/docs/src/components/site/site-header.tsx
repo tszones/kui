@@ -5,7 +5,7 @@ import { useTheme } from "fumadocs-ui/provider/base";
 import { Moon, Search, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { activeNav, mainNav, site } from "@/lib/site";
-import { Logo } from "./logo";
+import { GitHubMark, Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 
 export const iconButton =
@@ -53,6 +53,9 @@ export function SiteHeader({ tree }: { tree: Root }) {
           <button type="button" aria-label="Search" onClick={() => setOpenSearch(true)} className={cn(iconButton, "md:hidden")}>
             <Search aria-hidden="true" />
           </button>
+          <a href={site.repo} aria-label="GitHub" className={iconButton}>
+            <GitHubMark />
+          </a>
           <button type="button" aria-label="Toggle theme" onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} className={iconButton}>
             <Moon aria-hidden="true" className="dark:hidden" />
             <Sun aria-hidden="true" className="hidden dark:block" />

@@ -3,6 +3,7 @@ import registryJson from "@registry/registry.json";
 export type RegistryFile = { path: string; target: string };
 export type RegistryItem = {
   name: string;
+  type: string;
   title: string;
   dependencies: string[];
   registryDependencies: string[];
@@ -11,6 +12,11 @@ export type RegistryItem = {
 export type KotlinSource = { code: string; html: string };
 
 const items = registryJson.items as RegistryItem[];
+
+/** Everything but the theme, by title. */
+export const components = items.filter(({ type }) => type === "registry:ui").sort((a, b) => a.title.localeCompare(b.title));
+
+export const registryVersion: string = registryJson.version;
 
 /** Default `sourceDir` written by `kui init`. */
 export const SOURCE_DIR = "composeApp/src/commonMain/kotlin";

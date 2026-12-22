@@ -384,3 +384,93 @@ figure.shiki {
     color: #a5d6ff !important;
   }
 }
+
+/* ---------- Home: the editor and the interface it changes ---------- */
+
+/* Typed, so a change to a value eases everywhere it is used. */
+@property --kui-radius-sm {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --kui-radius-md {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --kui-radius-lg {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --kui-card-border {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 1px;
+}
+@property --primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+@property --border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+.kui-edited {
+  --kui-radius-sm: var(--edit-radius-sm);
+  --kui-radius-md: var(--edit-radius-md);
+  --kui-radius-lg: var(--edit-radius-lg);
+  --kui-card-border: var(--edit-card-border);
+  --primary: var(--edit-light-primary);
+  --border: var(--edit-light-border);
+  --kui-spring: linear(0, 0.24 8%, 0.78 22%, 1.04 34%, 1.07 41%, 1.02 56%, 0.995 70%, 1);
+  transition:
+    --kui-radius-sm 480ms var(--kui-spring),
+    --kui-radius-md 480ms var(--kui-spring),
+    --kui-radius-lg 480ms var(--kui-spring),
+    --kui-card-border 480ms var(--kui-spring),
+    --primary 360ms ease-out,
+    --border 360ms ease-out;
+
+  .dark & {
+    --primary: var(--edit-dark-primary);
+    --border: var(--edit-dark-border);
+  }
+}
+
+.kui-source span[style] {
+  color: var(--shiki-light);
+
+  .dark & {
+    color: var(--shiki-dark);
+  }
+}
+
+.kui-range {
+  height: 1.5rem;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(var(--foreground) 0 0) 0 50% / var(--fill) 2px no-repeat,
+    linear-gradient(var(--border) 0 0) 0 50% / 100% 2px no-repeat;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--background);
+    border-radius: 50%;
+    background: var(--foreground);
+  }
+
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--background);
+    border-radius: 50%;
+    background: var(--foreground);
+  }
+}

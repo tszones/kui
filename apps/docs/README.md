@@ -27,16 +27,20 @@ From the repository root the same commands are `bun run docs:install`, `docs:dev
 | `src/components/docs/mdx.tsx` | Components MDX can use without importing them |
 | `src/components/docs/previews.tsx` | Preview scenes, keyed by name, and the tiles on `/docs/components` |
 | `src/components/kui` | React replicas of the Kotlin components, for previews |
-| `src/components/home/panels.tsx` | Example panels on the home page, one array per column |
+| `src/components/home` | The home page, one file per section. `use-edits.ts` holds the editable values, their ranges, and the demo. |
 | `vite-plugins` | Build-time reading of `registry/` and the Gradle files |
 
 Nothing is copied by hand from Kotlin. At build time the plugins parse color, type, radius, spacing, and motion values from `registry/theme`, read versions from `gradle/`, and highlight the source files shown on the Manual and Source sections. File lists and Gradle modules come from `registry/registry.json`. The build fails if a value it needs is gone.
+
+The home page editor works the same way. `vite-plugins/editable-source.ts` cuts its excerpts and starting values out of `registry/` and fails when an anchor no longer matches. `vite-plugins/cli-run.ts` runs the CLI in a temporary project, edits a file, and runs it again; the page prints that output. The components beside the code are the React replicas, painted with the edited values.
 
 Search is a static index. `vite build` prerenders `/search.json`, and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
 
 The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image for shared links, has the name drawn in, so remake it after a change.
 
 ## Retake the Showcase images
+
+`public/images/android-settings-{light,dark}.webp` are unretouched captures of the Settings screen of the Android Showcase, 1080 px wide, encoded with `cwebp -resize 720 0 -near_lossless 60`.
 
 `public/images/showcase-{light,dark}{,-narrow}.webp` are unretouched 2x captures of `apps/showcase`. Gradle does not pass the scale on, so start it with `java`:
 
