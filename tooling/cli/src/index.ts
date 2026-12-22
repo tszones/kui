@@ -32,6 +32,8 @@ const defaultRegistry = isRepoSource
   ? resolve(dirname(scriptPath), "../../../registry")
   : "https://kui.tszones.com/r";
 const componentDocs = "https://kui.tszones.com/docs/components";
+/** With more components than this, `add` prints the example of the first one only. */
+const maxExamples = 3;
 const materialDocs = "https://kui.tszones.com/docs/material";
 const screenDocs = "https://kui.tszones.com/screens";
 const runner = detectRunner(
@@ -403,9 +405,11 @@ async function runAdd(options: Options): Promise<void> {
   }
   const requested = items.filter((item) => names.includes(item.name));
   const newTheme = entries.some(({ item, status }) => item === "theme" && status === "write");
-  const usage = usageExample(requested, entries.map(({ content }) => content.toString("utf8")), newTheme);
+  // The code for many components at once is longer than a screen, and nobody uses it in one piece.
+  const shown = requested.length > maxExamples ? requested.filter(({ example }) => example).slice(0, 1) : requested;
+  const usage = usageExample(shown, entries.map(({ content }) => content.toString("utf8")), newTheme);
   if (usage.length > 0) {
-    console.log("\nUse it:\n");
+    console.log(`\nUse ${shown.length < requested.length ? shown[0].name : "it"}:\n`);
     for (const line of usage) console.log(line ? `  ${line}` : "");
   }
   if (newTheme && advice.usesMaterial3) {
@@ -416,7 +420,7 @@ async function runAdd(options: Options): Promise<void> {
   const documented = requested.filter((item) => item.type === "registry:ui" || isScreen(item));
   if (base === defaultRegistry && documented.length > 0) {
     const docs = documented.every(isScreen) ? screenDocs : componentDocs;
-    console.log(`\nDocs: ${requested.length === 1 ? `${docs}/${requested[0].name}` : docs}`);
+    console.log(`\nDocs${shown.length < requested.length ? ", with examples of the others" : ""}: ${requested.length === 1 ? `${docs}/${requested[0].name}` : docs}`);
   }
 }
 

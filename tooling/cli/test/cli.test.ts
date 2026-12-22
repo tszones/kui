@@ -323,6 +323,22 @@ describe("kui add new component items", () => {
       }
     }
   });
+
+  test("prints one example when many components are added", () => {
+    run(["init"]);
+
+    const few = run(["add", "badge", "separator", "card"]);
+    expect(few.exitCode).toBe(0);
+    expect(few.stdout).toContain("\nUse it:\n");
+    expect(few.stdout).toContain("KuiCard {");
+
+    const many = run(["add", "badge", "separator", "card", "button"]);
+    expect(many.exitCode).toBe(0);
+    expect(many.stdout).toContain("\nUse badge:\n");
+    expect(many.stdout).toContain("KuiBadge {");
+    expect(many.stdout).not.toContain("KuiCard {");
+    expect(many.stdout).toContain("\nDocs, with examples of the others: https://kui.tszones.com/docs/components\n");
+  });
 });
 
 describe("kui list", () => {
