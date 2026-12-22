@@ -1,0 +1,175 @@
+---
+title: Scaffold
+description: The frame of an app, from phone to desktop width.
+---
+
+<ComponentPreview name="ScaffoldExample" />
+
+A small app with a list, its details, and settings. In a narrow window, the pages are in a [TabBar](/docs/components/tab-bar). In a wider one, they are in a [Sidebar](/docs/components/sidebar).
+
+## Installation
+
+<Installation name="scaffold" />
+
+This brings TabBar and Sidebar along. The preview above also uses [Icon](/docs/components/icon), [TopBar](/docs/components/top-bar), [Item](/docs/components/item), [Button](/docs/components/button), [Switch](/docs/components/switch), and [Textarea](/docs/components/textarea).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.icon.KuiIcon
+import com.example.app.ui.components.scaffold.KuiNavigationItem
+import com.example.app.ui.components.scaffold.KuiScaffold
+import com.example.app.ui.components.topbar.KuiTopBar
+import com.example.app.ui.components.topbar.KuiTopBarTitle
+```
+
+```kotlin
+var page by rememberSaveable { mutableStateOf(Page.Inbox) }
+val list = rememberLazyListState()
+
+KuiScaffold(
+    navigation = Page.entries.map {
+        KuiNavigationItem(it.title, selected = it == page, onClick = { page = it }) {
+            KuiIcon(it.icon, contentDescription = null, size = 20.dp)
+        }
+    },
+    topBar = {
+        KuiTopBar(scrolled = list.canScrollBackward) { KuiTopBarTitle(page.title) }
+    },
+) { padding ->
+    LazyColumn(state = list, contentPadding = padding) { … }
+}
+```
+
+| Width | Layout | Navigation |
+| --- | --- | --- |
+| Below 600dp | `Narrow` | Tab bar |
+| 600dp and up | `Medium` | Sidebar with icons |
+| 1024dp and up | `Wide` | Sidebar with labels |
+
+The width is that of the scaffold, not of the screen. Change the limits with `breakpoints`. To let people collapse the wide sidebar, pass `sidebarCollapsed` and put a `KuiSidebarToggle` in the top bar. `sidebarWidth` changes its width.
+
+### Page state
+
+The page stays in place while the layout changes, so it keeps its state and scroll position when a window is resized. On Android, rotating a phone starts the activity again. `rememberSaveable`, `rememberLazyListState`, and `rememberScrollState` survive that; `remember` does not.
+
+### Padding and the keyboard
+
+The page is laid out between the bars and above the software keyboard, so a focused field in a scrolling page moves into view. `padding` is what no bar covers, such as the gesture bar on a page without a tab bar. Pass it as `contentPadding` to a list, or to `Modifier.padding`.
+
+On Android, call `enableEdgeToEdge()` in the activity and set `android:windowSoftInputMode="adjustResize"`.
+
+### A top bar per page
+
+Put one scaffold with the `navigation` around the pages, and one with a `topBar` in every page. The inner one knows what the outer one has handled, and follows its layout.
+
+### Adapting a page
+
+Read `LocalKuiScaffoldLayout` to change a page with the width, for example to show a list and its details side by side unless the layout is `Narrow`.
+
+## Navigation
+
+The scaffold does not open pages and has no back stack. You tell it which page is open.
+
+### Your own state
+
+`rememberSaveableStateHolder` keeps the scroll position of a page while another one is open. The example at the top does this.
+
+```kotlin
+val savedPages = rememberSaveableStateHolder()
+
+KuiScaffold(navigation = …) {
+    savedPages.SaveableStateProvider(page) {
+        when (page) {
+            Page.Inbox -> Inbox()
+            Page.Settings -> Settings()
+        }
+    }
+}
+```
+
+### Navigation Compose
+
+Kui does not depend on it. With `org.jetbrains.androidx.navigation:navigation-compose` in your project:
+
+```kotlin
+val controller = rememberNavController()
+val entry by controller.currentBackStackEntryAsState()
+
+KuiScaffold(
+    navigation = Page.entries.map { page ->
+        KuiNavigationItem(
+            label = page.title,
+            selected = entry?.destination?.hierarchy?.any { it.route == page.route } == true,
+            onClick = {
+                controller.navigate(page.route) {
+                    popUpTo(controller.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                    restoreState = true
+                }
+            },
+        ) { KuiIcon(page.icon, contentDescription = null, size = 20.dp) }
+    },
+) {
+    NavHost(controller, startDestination = Page.Inbox.route) {
+        composable(Page.Inbox.route) { Inbox() }
+        composable(Page.Settings.route) { Settings() }
+    }
+}
+```
+
+### Sliding the sidebar in
+
+To open the navigation from a button in a narrow window, set `showTabBar = false` and show a [Sidebar](/docs/components/sidebar) in a panel of your own. Kui has no drawer yet.
+
+## Examples
+
+### Layouts
+
+Choose a layout to see it at this width.
+
+<ComponentPreview name="ScaffoldLayouts" />
+
+## Keyboard
+
+Tab goes through the sidebar, the top bar, the page, and the tab bar. See [Sidebar](/docs/components/sidebar#keyboard) and [TabBar](/docs/components/tab-bar#keyboard) for the arrow keys.
+
+## API Reference
+
+### KuiScaffold
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the frame, which fills the available size. |
+| `navigation` | `List<KuiNavigationItem>` | `emptyList()` | The main pages. Empty draws no navigation. |
+| `topBar` | `(@Composable () -> Unit)?` | `null` | Usually a `KuiTopBar`. It is next to the sidebar. |
+| `showTabBar` | `Boolean` | `true` | Set it to `false` on a details page. |
+| `sidebarCollapsed` | `Boolean` | `false` | Shows icons only in a wide window too. |
+| `sidebarWidth` | `Dp` | `256.dp` | Width of the sidebar while it shows labels, without insets. |
+| `sidebarHeader` | `(@Composable () -> Unit)?` | `null` | Top of the sidebar. |
+| `sidebarFooter` | `(@Composable () -> Unit)?` | `null` | Bottom of the sidebar. |
+| `sidebarContent` | `(@Composable () -> Unit)?` | `null` | More groups, in the sidebar only. |
+| `breakpoints` | `KuiScaffoldBreakpoints` | 600dp and 1024dp | Where the layout changes. |
+| `content` | `@Composable (PaddingValues) -> Unit` | Required | The page. |
+
+### KuiNavigationItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `String` | Required | Name of the page. |
+| `selected` | `Boolean` | Required | Whether it is open. |
+| `onClick` | `() -> Unit` | Required | Called on click, also when it is open. |
+| `enabled` | `Boolean` | `true` | Dims the entry and ignores input when false. |
+| `badge` | `(@Composable () -> Unit)?` | `null` | Usually a `KuiCountBadge`. |
+| `icon` | `@Composable () -> Unit` | Required | 20dp icon. |
+
+### KuiScaffoldBreakpoints
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `medium` | `Dp` | `600.dp` | From here, a sidebar with icons. |
+| `wide` | `Dp` | `1024.dp` | From here, a sidebar with labels. |
+
+## Source
+
+<ComponentSource name="scaffold" />

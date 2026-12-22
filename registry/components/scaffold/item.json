@@ -1,0 +1,51 @@
+{
+  "name": "scaffold",
+  "title": "Scaffold",
+  "description": "Frame of an app. One list of pages becomes a tab bar, a narrow sidebar, or a full sidebar, depending on the width of the window.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "tab-bar",
+    "sidebar"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.padding",
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "var page by remember { mutableStateOf(\"Home\") }",
+    "KuiScaffold(",
+    "    navigation = listOf(\"Home\", \"Settings\").map { name ->",
+    "        KuiNavigationItem(label = name, selected = page == name, onClick = { page = name }) {",
+    "            KuiText(name.take(1))",
+    "        }",
+    "    },",
+    ") { padding ->",
+    "    KuiText(page, Modifier.padding(padding))",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/scaffold/files/KuiScaffold.kt",
+      "target": "ui/components/scaffold/KuiScaffold.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/scaffold/files/KuiNavigationItem.kt",
+      "target": "ui/components/scaffold/KuiNavigationItem.kt",
+      "type": "registry:file"
+    }
+  ]
+}
