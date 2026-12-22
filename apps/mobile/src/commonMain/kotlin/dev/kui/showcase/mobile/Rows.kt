@@ -1,6 +1,7 @@
 package dev.kui.showcase.mobile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -16,13 +17,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -36,9 +39,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.kui.components.badge.LocalKuiBadgeContentColor
 import dev.kui.components.checkbox.KuiCheckbox
+import dev.kui.components.input.KuiPasswordInput
+import dev.kui.components.input.KuiPasswordKeyboardOptions
 import dev.kui.components.label.KuiLabel
 import dev.kui.components.radiogroup.KuiRadioButton
 import dev.kui.components.separator.KuiSeparator
@@ -208,3 +215,46 @@ internal fun FieldAction(name: String, icon: ImageVector, onClick: () -> Unit) {
         Icon(icon, color = LocalKuiColors.current.mutedForeground)
     }
 }
+
+/** Password field with a button that shows and hides the text. */
+@Composable
+internal fun RevealablePassword(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String? = null,
+    enabled: Boolean = true,
+    imeAction: ImeAction = ImeAction.Done,
+    error: String? = null,
+    onSubmit: (() -> Unit)? = null,
+) {
+    var visible by remember { mutableStateOf(false) }
+    Field(label, error = error) {
+        KuiPasswordInput(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.named(label),
+            enabled = enabled,
+            placeholder = placeholder,
+            isError = error != null,
+            errorDescription = error.orEmpty(),
+            trailingIcon = {
+                FieldAction(
+                    name = if (visible) "Hide password" else "Show password",
+                    icon = if (visible) Icons.EyeOff else Icons.Eye,
+                    onClick = { visible = !visible },
+                )
+            },
+            textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.System,
+            keyboardOptions = KuiPasswordKeyboardOptions.copy(imeAction = imeAction),
+            onKeyboardAction = onSubmit?.let { submit -> { submit() } },
+        )
+    }
+}
+
+@Composable
+internal fun BadgeText(text: String) {
+    KuiText(text, variant = KuiTextVariant.Caption, color = LocalKuiBadgeContentColor.current)
+}
+
+internal fun String.isEmailAddress() = matches(Regex("""[^@\s]+@[^@\s]+\.[^@\s.]+"""))

@@ -78,8 +78,10 @@ class ShowcaseAppTest {
         onNodeWithText("Separator").performScrollTo().performClick()
         waitForIdle()
         onNodeWithContentDescription("Previous example").assertIsNotEnabled()
-        onNodeWithContentDescription("Next example").performClick()
-        waitForIdle()
+        repeat(Components.first { it.name == "Separator" }.examples.size - 1) {
+            onNodeWithContentDescription("Next example").performClick()
+            waitForIdle()
+        }
         onNodeWithContentDescription("Next example").assertIsNotEnabled()
     }
 
@@ -111,7 +113,7 @@ class ShowcaseAppTest {
         Components.forEach { page ->
             var checked = 0
             page.examples.forEach {
-                runOnUiThread { example = it }
+                runOnUiThread { example = it.content }
                 mainClock.advanceTimeBy(500)
                 onAllNodes(texts, useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
                     val layouts = mutableListOf<TextLayoutResult>()
