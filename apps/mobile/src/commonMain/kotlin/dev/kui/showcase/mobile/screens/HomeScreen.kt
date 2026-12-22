@@ -31,6 +31,7 @@ import dev.kui.components.text.KuiText
 import dev.kui.showcase.mobile.Components
 import dev.kui.showcase.mobile.Destination
 import dev.kui.showcase.mobile.FieldAction
+import dev.kui.showcase.mobile.RegistryScreens
 import dev.kui.showcase.mobile.Screens
 import dev.kui.showcase.mobile.ScrollingPage
 import dev.kui.showcase.mobile.SectionTitle
@@ -51,6 +52,7 @@ internal fun HomeScreen(state: ShowcaseState) {
     fun <T : Destination> List<T>.matching() = filter { query.trim().lowercase() in it.name.lowercase() }
     val components = Components.matching()
     val screens = Screens.matching()
+    val registryScreens = RegistryScreens.matching()
 
     ScrollingPage("Kui", state, onBack = null, scroll = scroll) {
         KuiInput(
@@ -73,7 +75,11 @@ internal fun HomeScreen(state: ShowcaseState) {
             SectionTitle("Screens")
             KuiItemGroup { screens.forEach { LinkItem(it) { state.open(it) } } }
         }
-        if (components.isEmpty() && screens.isEmpty()) {
+        if (registryScreens.isNotEmpty()) {
+            SectionTitle("Screens to add to your app")
+            KuiItemGroup { registryScreens.forEach { LinkItem(it) { state.open(it) } } }
+        }
+        if (components.isEmpty() && screens.isEmpty() && registryScreens.isEmpty()) {
             KuiText(
                 text = "No results for “${query.trim()}”",
                 modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),

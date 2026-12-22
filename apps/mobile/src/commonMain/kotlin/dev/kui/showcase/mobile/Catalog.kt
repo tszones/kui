@@ -3,6 +3,7 @@ package dev.kui.showcase.mobile
 import androidx.compose.runtime.Composable
 import dev.kui.examples.Example
 import dev.kui.examples.ExampleGroups
+import dev.kui.examples.ScreenPreviews
 import dev.kui.showcase.mobile.screens.ComponentScreen
 import dev.kui.showcase.mobile.screens.MembersScreen
 import dev.kui.showcase.mobile.screens.SettingsScreen
@@ -43,4 +44,7 @@ internal val Screens: List<ScreenPage> = listOf(
     ScreenPage("Members") { page, state -> MembersScreen(page, state) },
 )
 
-internal val Destinations: List<Destination> = Components + Screens
+/** The screens of the registry, as somebody gets them. They fill the window, so the back gesture is the way home. */
+internal val RegistryScreens: List<ScreenPage> = ScreenPreviews.map { screen -> ScreenPage(screen.name) { _, _ -> screen.content() } }
+
+internal val Destinations: List<Destination> = Components + Screens + RegistryScreens
