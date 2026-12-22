@@ -252,7 +252,9 @@ internal class KuiSearchList(val field: TextFieldState) : KuiMenuList() {
             isMove -> onKey(event)
             isEnter -> {
                 // When the key comes up, for the reason that menus have. Only if it was pressed here.
-                if (down) {
+                if (down && BrowserKeepsKeyUp) {
+                    chooseCurrent()
+                } else if (down) {
                     pressedKey = event.key
                 } else if (pressedKey == event.key) {
                     pressedKey = null
@@ -299,6 +301,9 @@ internal class KuiSearchList(val field: TextFieldState) : KuiMenuList() {
  * pinyin. On all other systems only input methods compose. A key has another code on Android.
  */
 private val KeyboardsComposeEveryWord: Boolean = Key.A.keyCode == 29L shl 32
+
+/** In a browser, a text field gets no event when a key comes up. The key Enter has another code there. */
+private val BrowserKeepsKeyUp: Boolean = Key.Enter.keyCode.let { it.toInt() == 13 || (it shr 32).toInt() == 13 }
 
 /** What an input method is still working on, for example pinyin before a word was chosen for it. */
 internal val TextFieldState.unfinished: TextRange?
