@@ -150,18 +150,27 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          # The code is compiled with 17. The app contains the last one, because its title bar needs 21 on Windows.
+          # The code is compiled with 17. The app contains the last one.
           java-version: |
             17
-            21
+            25
       - &gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - &build
         run: ./gradlew :apps:showcase:createDistributable
+      - name: Let it start faster
+        run: |
+          cd apps/showcase/build/compose/binaries/main/app
+          script="$GITHUB_WORKSPACE/.github/scripts/faster-start.sh"
+          case "$RUNNER_OS" in
+            Linux) xvfb-run -a "$script" "$PWD/Kui Showcase/bin/Kui Showcase" "$PWD/Kui Showcase/lib/app" ;;
+            Windows) "$script" "$PWD/Kui Showcase/Kui Showcase.exe" "$(cygpath -m "$PWD/Kui Showcase/app")" ;;
+            macOS) "$script" "$PWD/Kui Showcase.app/Contents/MacOS/Kui Showcase" "$PWD/Kui Showcase.app/Contents/app" ;;
+          esac
       - &set-version
         name: Put the version into the macOS app
-        # The packager refuses a version that starts with 0. The change breaks the signature, so sign again.
-        if: runner.os == 'macOS' && startsWith(needs.version.outputs.version, '0.')
+        # The packager refuses a version that starts with 0. Changes break the signature, so sign again.
+        if: runner.os == 'macOS'
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
@@ -186,20 +195,26 @@ jobs:
             Windows) check "Version in the file properties" "$(powershell -NoProfile -Command "(Get-Item 'Kui Showcase/Kui Showcase.exe').VersionInfo.ProductVersion.Trim()" | tr -d '\r')" ;;
             macOS) check "Version in Finder" "$(plutil -extract CFBundleShortVersionString raw "Kui Showcase.app/Contents/Info.plist")" ;;
           esac
-      - name: Start the app and see that it keeps running
+      - name: Use the app with keys and a pointer, and take pictures
         run: |
-          cd apps/showcase/build/compose/binaries/main/app
+          app="$PWD/apps/showcase/build/compose/binaries/main/app"
+          use() { java .github/scripts/DriveShowcase.java "$1" pictures; }
           case "$RUNNER_OS" in
-            Linux) run=(xvfb-run -a "Kui Showcase/bin/Kui Showcase") ;;
-            Windows) run=("Kui Showcase/Kui Showcase.exe") ;;
-            macOS) run=("Kui Showcase.app/Contents/MacOS/Kui Showcase") ;;
+            Linux)
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq --no-install-recommends mutter dbus-x11 libglib2.0-bin
+              # The keys need a window manager, which gives them to the window.
+              xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash -c \
+                'mutter --x11 > /dev/null 2>&1 & sleep 5; java .github/scripts/DriveShowcase.java "$0" pictures' "$app/Kui Showcase/bin/Kui Showcase" ;;
+            Windows) use "$app/Kui Showcase/Kui Showcase.exe" ;;
+            macOS) use "$app/Kui Showcase.app/Contents/MacOS/Kui Showcase" ;;
           esac
-          "${run[@]}" > "$RUNNER_TEMP/app.log" 2>&1 &
-          pid=$!
-          sleep 20
-          cat "$RUNNER_TEMP/app.log"
-          kill -0 "$pid"
-          kill "$pid" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pictures-${{ matrix.name }}-app
+          path: pictures
+          if-no-files-found: ignore
       - &pack
         name: Pack
         run: |

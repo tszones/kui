@@ -8,7 +8,7 @@ Components for Kotlin and Compose Multiplatform that you own. One command copies
 
 Documentation: https://kui.tszones.com
 
-To look at the components first, [download the Showcase app](https://github.com/tszones/kui/releases/latest) for Windows, macOS, Linux, or Android.
+To look at the components first, download the [Showcase app](#showcase-app) for Windows, macOS, Linux, or Android.
 
 ## Quick start
 
@@ -36,6 +36,17 @@ fun App() {
 You do not need the newest Compose: most components work with 1.8.0 or later, those that open over the page need 1.10.0, and on Android `compileSdk` 35 is enough.
 
 `add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. Later, `npx kui-kt@latest update` brings in new versions and [keeps your changes](https://kui.tszones.com/docs/updating). [Installation](https://kui.tszones.com/docs/installation) has the full setup.
+
+## Showcase app
+
+Every component with its examples, whole screens, and a panel that changes the theme while you look. The files are at the [latest release](https://github.com/tszones/kui/releases/latest). There is nothing to install except the APK.
+
+| | Start it | The first time |
+| --- | --- | --- |
+| Windows 10 or later | Unzip, and open `Kui Showcase.exe`. | "Windows protected your PC" appears, because the app is not signed. Click "More info", then "Run anyway". |
+| macOS | Unzip, and open the app. `arm64` is for Apple silicon, `x64` for Intel. | "Kui Showcase" Not Opened appears, because the app is not notarized. Click "Done", open System Settings, Privacy & Security, and click "Open Anyway". |
+| Linux | Unpack with `tar xzf`, and run `Kui Showcase/bin/Kui Showcase`. | No message. |
+| Android 7 or later | Open the APK. | Android asks to allow apps from the browser or file manager you opened it with. |
 
 ## Components
 

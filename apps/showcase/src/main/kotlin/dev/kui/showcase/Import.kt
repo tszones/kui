@@ -3,6 +3,7 @@ package dev.kui.showcase
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -48,9 +49,9 @@ private val contacts = listOf(
     "Mira Costa" to "mira@example.com",
 )
 
-/** An import that is running when the showcase opens: skipped rows, progress, and placeholders. */
+/** An import that is running when the app opens: skipped rows, progress, and placeholders. */
 @Composable
-internal fun ImportContacts(onEvent: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun ImportContacts() {
     val colors = LocalKuiColors.current
     val spacing = LocalKuiSpacing.current
     var percent by remember { mutableIntStateOf(64) }
@@ -63,11 +64,10 @@ internal fun ImportContacts(onEvent: (String) -> Unit, modifier: Modifier = Modi
                 percent += 1
             }
             running = false
-            onEvent("Import finished.")
         }
     }
 
-    KuiCard(modifier = modifier) {
+    KuiCard(Modifier.fillMaxWidth()) {
         KuiCardHeader {
             KuiCardTitle("Import contacts")
             KuiCardDescription("contacts.csv, 1,280 rows")
@@ -104,10 +104,7 @@ internal fun ImportContacts(onEvent: (String) -> Unit, modifier: Modifier = Modi
         }
         KuiCardFooter {
             KuiButton(
-                onClick = {
-                    running = false
-                    onEvent("Import cancelled at $percent%.")
-                },
+                onClick = { running = false },
                 variant = KuiButtonVariant.Outline,
                 enabled = running,
             ) {

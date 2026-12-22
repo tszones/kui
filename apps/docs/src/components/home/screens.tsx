@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { site } from "@/lib/site";
 
 type Appearance = "light" | "dark";
 
@@ -8,7 +7,7 @@ function Desktop({ mode, alt }: { mode: Appearance; alt: string }) {
   return (
     <picture>
       <source media="(width < 40rem)" srcSet={`/images/showcase-${mode}-narrow.webp`} width={428} height={415} />
-      <img src={`/images/showcase-${mode}.webp`} alt={alt} width={862} height={496} loading="lazy" decoding="async" className="block h-auto w-full" />
+      <img src={`/images/showcase-${mode}.webp`} alt={alt} width={1080} height={622} loading="lazy" decoding="async" className="block h-auto w-full" />
     </picture>
   );
 }
@@ -61,17 +60,16 @@ function Wipe({ Shot, alt, split, onSplit, label, className }: {
 export function Screens() {
   const [split, setSplit] = useState(50);
   return (
-    <div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-8 lg:gap-12 xl:grid-cols-[minmax(0,930fr)_minmax(0,270fr)]">
-      <figure className="overflow-hidden rounded-xl border">
-        <figcaption className="flex h-10 items-center justify-center border-b bg-subtle text-xs text-muted-foreground">{site.name} Showcase</figcaption>
+    <div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-8 lg:gap-12 xl:grid-cols-[minmax(0,945fr)_minmax(0,255fr)]">
+      <div className="overflow-hidden rounded-xl border">
         <Wipe
           Shot={Desktop}
-          alt="Sign in and preferences forms rendered by Compose for Desktop, light on the left and dark on the right"
+          alt="The desktop Showcase app with a list of components, a team, a payment form, and an import, light on the left and dark on the right"
           label="Light and dark on desktop"
           split={split}
           onSplit={setSplit}
         />
-      </figure>
+      </div>
       <div className="mx-auto w-full max-w-72 rounded-[2.5rem] border bg-subtle p-2 md:max-w-none">
         <Wipe
           Shot={Phone}

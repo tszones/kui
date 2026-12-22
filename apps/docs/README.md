@@ -75,12 +75,14 @@ Screens work the same way, in windows of a fixed size (`ScreenSize` in `examples
 
 `public/images/android-settings-{light,dark}.webp` are unretouched captures of the Settings screen of the Android Showcase, 1080 px wide. Take them from `api-36` in the `android-screenshots` artifact of a [Release](../../.github/workflows/release.yml) run, which on a branch publishes nothing. They are encoded with `cwebp -resize 720 0 -near_lossless 60`.
 
-`public/images/showcase-{light,dark}{,-narrow}.webp` are unretouched 2x captures of `apps/showcase`. Gradle does not pass the scale on, so start it with `java`:
+`public/images/showcase-{light,dark}{,-narrow}.webp` are unretouched 2x captures of the home page of `apps/showcase`, 1080 x 622 and 428 x 415 without the scale. For each of the four:
 
-1. Compile `:apps:showcase:compileKotlin` and get its `runtimeClasspath`.
-2. Under `xvfb-run -a -s "-screen 0 2400x1800x24"`, run `java -Dsun.java2d.uiScale=2 -Dskiko.renderApi=SOFTWARE_FAST -cp <classpath> dev.kui.showcase.MainKt`, and move the window to 0,0.
-3. Open Forms, fill in email and password, check Remember me, and capture light and dark.
-4. Crop to `1724:992:421:36` (wide) and `856:830:450:36` (narrow), and encode with `cwebp -lossless`.
+1. Build the app with `./gradlew :apps:showcase:createDistributable`.
+2. Put `appearance=Light` (or `Dark`) and `window=0 0 1080 622` (or `0 0 428 415`) into `settings.properties` in an empty folder.
+3. Under `xvfb-run -a -s "-screen 0 2160x1244x24"` (or `856x830x24`), start `Kui Showcase/bin/Kui Showcase` with `JAVA_TOOL_OPTIONS="-Dsun.java2d.uiScale=2 -Dkui.showcase.settings=<folder>"`, wait until the import is finished, and capture the screen without the pointer.
+4. Encode with `cwebp -lossless`.
+
+`public/images/window-{light,dark}.webp` are unretouched 2x captures of a real window on Windows at 200%, from the `picture` part of a [Window](../../.github/workflows/window.yml) run.
 
 ## Add a component page
 

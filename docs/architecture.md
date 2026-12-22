@@ -16,7 +16,7 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, `desktop.ts` finds the source set for desktop components, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
 - `examples/`: one Kotlin file per component with the examples that everything below shows. See [Examples](#examples). `usage/` next to them has the code of "Usage" on the pages of the site: compiled, but not run or drawn.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
-- `apps/showcase`: a Compose for Desktop app with every component.
+- `apps/showcase`: a Compose for Desktop app with a home page, every component with its examples, the screens of the registry, and a panel for the theme.
 - `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page for each with the examples from `examples/`, three complete screens, and the screens of the registry.
 - `apps/android`: the Android host for `apps/mobile`, with the Activity, the manifest, and the icon. It is separate because AGP 9 does not allow the multiplatform and `com.android.application` plugins in one module.
 
@@ -156,7 +156,7 @@ As with the old API, `value` must be updated synchronously in `onValueChange`. I
 
 ## Examples
 
-An example is a public composable without parameters in `examples/src/commonMain`. Gradle lists them in the generated `ExampleGroups`, which has every example with its name. Four things are made from it:
+An example is a public composable without parameters in `examples/src/commonMain`. Gradle lists them in the generated `ExampleGroups`, which has every example with its name, its title, and the description of the component. The titles and descriptions come from the pages of the site in `apps/docs/content/docs/components`, so that the site and the desktop app call things the same. Four things are made from it:
 
 - Both Showcase apps, desktop and Android, show the running examples.
 - The screenshot test draws each one in light, dark, with text at 200%, and right to left, and compares it with `examples/screenshots`.

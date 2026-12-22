@@ -3,6 +3,7 @@ package dev.kui.showcase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -12,129 +13,168 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isBackPressed
+import androidx.compose.ui.input.pointer.isForwardPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import dev.kui.components.button.KuiButton
-import dev.kui.components.button.KuiButtonSize
-import dev.kui.components.button.KuiButtonText
-import dev.kui.components.button.KuiButtonVariant
+import dev.kui.components.icon.ArrowLeft
+import dev.kui.components.icon.ArrowRight
+import dev.kui.components.icon.KuiIcon
+import dev.kui.components.icon.KuiIcons
+import dev.kui.components.icon.Moon
+import dev.kui.components.icon.PanelLeft
+import dev.kui.components.icon.SlidersHorizontal
+import dev.kui.components.icon.Sun
+import dev.kui.components.iconbutton.KuiIconButton
+import dev.kui.components.iconbutton.KuiIconButtonVariant
+import dev.kui.components.overlay.KuiSide
+import dev.kui.components.scrollarea.KuiScrollArea
 import dev.kui.components.separator.KuiSeparator
 import dev.kui.components.separator.KuiSeparatorOrientation
-import dev.kui.components.text.KuiText
-import dev.kui.components.text.KuiTextVariant
+import dev.kui.components.sheet.KuiSheet
+import dev.kui.components.sheet.KuiSheetSide
+import dev.kui.components.tooltip.KuiTooltip
 import dev.kui.components.window.KuiTitleBar
 import dev.kui.components.window.KuiTitleBarText
-import dev.kui.examples.Example
-import dev.kui.examples.ExampleGroups
 import dev.kui.theme.LocalKuiColors
-import dev.kui.theme.LocalKuiSpacing
 
-private class Page(val title: String, val content: @Composable () -> Unit)
+private val SidebarWidth = 240.dp
+private val PanelWidth = 288.dp
 
-/** Several components together. The pages after them come from the example files in `examples/`. */
-private val screens = listOf(
-    Page("Forms") {
-        Events { onEvent ->
-            Row(horizontalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.xl)) {
-                SignInForm(onSubmit = onEvent, modifier = Modifier.width(380.dp))
-                PreferencesForm(onSave = onEvent, modifier = Modifier.width(380.dp))
-            }
-        }
-    },
-    Page("Import") {
-        Events { onEvent -> ImportContacts(onEvent = onEvent, modifier = Modifier.width(480.dp)) }
-    },
-)
-
-private val components = ExampleGroups.map { group -> Page(group.title) { Examples(group.examples) } }
-
-/** Every component. The window has a title bar in two parts, so that the list reaches its top edge. */
+/** The window: a sidebar that reaches its top edge, the page, and the theme panel. */
 @Composable
-fun KuiShowcase(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
-    var page by remember { mutableStateOf(components.first()) }
-
-    Row(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
-        Column(Modifier.width(208.dp).fillMaxHeight()) {
-            KuiTitleBar(windowControls = false, showDivider = false) {
-                KuiTitleBarText("Kui", Modifier.padding(start = 4.dp))
-            }
-            Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(LocalKuiSpacing.current.lg),
-            ) {
-                Pages("Screens", screens, page) { page = it }
-                Pages("Components", components, page) { page = it }
-            }
+internal fun Showcase(app: ShowcaseState) {
+    val colors = LocalKuiColors.current
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).backAndForwardButtons(app.pages)) {
+        // Larger text needs more room for the same words.
+        val scale = (app.theme.textSize / 100f).coerceIn(1f, 1.4f)
+        val sidebarWidth = SidebarWidth * scale
+        val panelWidth = PanelWidth * scale
+        val wide = maxWidth >= sidebarWidth + 520.dp
+        val sidebar = wide && !app.sidebarHidden
+        val panelFits = maxWidth - (if (sidebar) sidebarWidth else 0.dp) >= panelWidth + 520.dp
+        SideEffect {
+            app.wide = wide
+            app.panelFits = panelFits
+            app.dark = colors.background.luminance() < 0.5f
+            if (wide) app.sidebarOpen = false
         }
-        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
-        Column(Modifier.weight(1f)) {
-            KuiTitleBar(
-                trailing = {
-                    KuiButton(onClick = { onDarkChange(!dark) }, variant = KuiButtonVariant.Ghost, size = KuiButtonSize.Small) {
-                        KuiButtonText(if (dark) "Switch to light" else "Switch to dark")
-                    }
-                },
-            )
-            // A page starts from the top and in its first state.
-            key(page) {
-                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 32.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                        KuiText(page.title, variant = KuiTextVariant.Heading)
-                        page.content()
+
+        Row(Modifier.fillMaxSize()) {
+            if (sidebar) {
+                Sidebar(app, Modifier.width(sidebarWidth).fillMaxHeight(), titleBar = true)
+                KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+            }
+            Column(Modifier.weight(1f)) {
+                TitleBar(app)
+                Row(Modifier.weight(1f)) {
+                    PageContent(app, Modifier.weight(1f))
+                    if (app.themeOpen && panelFits) {
+                        KuiSeparator(orientation = KuiSeparatorOrientation.Vertical)
+                        ThemePanel(app, Modifier.width(panelWidth).fillMaxHeight(), inSheet = false)
                     }
                 }
             }
         }
+        // On a Mac, the buttons of the window are in front of the sheet that is on the left.
+        val belowButtons = if (isMac) Modifier.padding(top = 16.dp) else Modifier
+        val leftToRight = LocalLayoutDirection.current == LayoutDirection.Ltr
+        KuiSheet(open = app.sidebarOpen && !wide, onDismissRequest = { app.sidebarOpen = false }, side = KuiSheetSide.Start) {
+            Sidebar(app, (if (leftToRight) belowButtons else Modifier).fillMaxSize(), titleBar = false)
+        }
+        KuiSheet(open = app.themeOpen && !panelFits, onDismissRequest = { app.themeOpen = false }, side = KuiSheetSide.End) {
+            ThemePanel(app, (if (leftToRight) Modifier else belowButtons).fillMaxSize(), inSheet = true)
+        }
+        Dialogs(app)
     }
 }
 
 @Composable
-private fun Pages(title: String, pages: List<Page>, current: Page, onSelect: (Page) -> Unit) {
-    Column(Modifier.selectableGroup(), Arrangement.spacedBy(2.dp)) {
-        KuiText(
-            text = title,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            variant = KuiTextVariant.Caption,
-            color = LocalKuiColors.current.mutedForeground,
-        )
-        pages.forEach { page ->
-            KuiButton(
-                onClick = { onSelect(page) },
-                modifier = Modifier.fillMaxWidth().semantics { selected = page == current },
-                variant = if (page == current) KuiButtonVariant.Secondary else KuiButtonVariant.Ghost,
-                size = KuiButtonSize.Small,
-            ) {
-                KuiButtonText(page.title, Modifier.fillMaxWidth())
+private fun TitleBar(app: ShowcaseState) {
+    val pages = app.pages
+    KuiTitleBar(
+        leading = {
+            BarButton(KuiIcons.PanelLeft, "Sidebar", Shortcut.Sidebar, onClick = app::toggleSidebar)
+            BarButton(KuiIcons.ArrowLeft, "Back", Shortcut.Back, pages.canGoBack, pages::back)
+            BarButton(KuiIcons.ArrowRight, "Forward", Shortcut.Forward, pages.canGoForward, pages::forward)
+        },
+        trailing = {
+            val dark = LocalKuiColors.current.background.luminance() < 0.5f
+            BarButton(
+                icon = if (dark) KuiIcons.Sun else KuiIcons.Moon,
+                name = if (dark) "Switch to light" else "Switch to dark",
+                shortcut = Shortcut.Appearance,
+                onClick = app::toggleAppearance,
+            )
+            BarButton(KuiIcons.SlidersHorizontal, "Theme", Shortcut.Theme) { app.themeOpen = !app.themeOpen }
+        },
+    ) {
+        KuiTitleBarText(pages.current.title, Modifier.padding(horizontal = 4.dp))
+    }
+}
+
+@Composable
+private fun BarButton(icon: ImageVector, name: String, shortcut: Shortcut, enabled: Boolean = true, onClick: () -> Unit) {
+    KuiTooltip("$name (${shortcut.keys})", side = KuiSide.Bottom) {
+        KuiIconButton(name, onClick, variant = KuiIconButtonVariant.Ghost, enabled = enabled) {
+            KuiIcon(icon, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun PageContent(app: ShowcaseState, modifier: Modifier) {
+    // Going back shows a page as it was left.
+    val saved = rememberSaveableStateHolder()
+    val page = app.pages.current
+    Box(modifier.fillMaxHeight()) {
+        saved.SaveableStateProvider(page.slug) {
+            when (page) {
+                Home -> HomePage(app)
+                is ComponentPage -> ComponentContent(page)
+                is ScreenPage -> ScreenContent(page)
             }
         }
     }
 }
 
+/** A column in the middle of the window, which scrolls anywhere the pointer is. */
 @Composable
-private fun Examples(examples: List<Example>) {
-    examples.forEach { example ->
-        Column(Modifier.widthIn(max = 640.dp), Arrangement.spacedBy(LocalKuiSpacing.current.md)) {
-            KuiText(example.name, variant = KuiTextVariant.Caption, color = LocalKuiColors.current.mutedForeground)
-            // A dialog counts as a child of its own, which would add a gap here.
-            Box { example.content() }
+internal fun ScrollingPage(maxWidth: Dp, content: @Composable () -> Unit) {
+    val scroll = rememberScrollState()
+    KuiScrollArea(Modifier.fillMaxSize(), scroll) {
+        BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.TopCenter) {
+            val side = if (this.maxWidth < 640.dp) 20.dp else 40.dp
+            Column(
+                modifier = Modifier.widthIn(max = maxWidth + side * 2).fillMaxWidth().padding(horizontal = side, vertical = 36.dp),
+                verticalArrangement = Arrangement.spacedBy(32.dp),
+            ) {
+                content()
+            }
         }
     }
 }
 
-/** Shows what the last click did under [content]. */
-@Composable
-private fun Events(content: @Composable (onEvent: (String) -> Unit) -> Unit) {
-    var message by remember { mutableStateOf("Click a control to see the event.") }
-    content { message = it }
-    KuiText(message, variant = KuiTextVariant.Caption, color = LocalKuiColors.current.mutedForeground)
+/** The two extra buttons of many mice. */
+private fun Modifier.backAndForwardButtons(pages: Navigator) = pointerInput(pages) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            if (event.type != PointerEventType.Press) continue
+            if (event.buttons.isBackPressed) pages.back()
+            if (event.buttons.isForwardPressed) pages.forward()
+        }
+    }
 }

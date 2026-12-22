@@ -45,7 +45,7 @@ jobs:
         if: ${{ !cancelled() && inputs.kotlin }}
       - name: JVM tests and Showcase
         if: ${{ !cancelled() && inputs.kotlin }}
-        run: ./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin --continue
+        run: ./gradlew :core:ui:jvmTest :apps:showcase:test --continue
       - name: Count the tests
         if: ${{ !cancelled() && inputs.kotlin }}
         run: python3 -I .github/scripts/test-summary.py "${{ inputs.name }}" core/ui/build/test-results/jvmTest

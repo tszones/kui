@@ -1,0 +1,9 @@
+// Lucide icon "rotate-ccw", ISC License: https://lucide.dev/license
+package dev.kui.components.icon
+
+val KuiIcons.RotateCcw by lazy {
+    kuiIcon("RotateCcw") {
+        path("M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8")
+        path("M3 3v5h5")
+    }
+}
