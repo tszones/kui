@@ -1,9 +1,10 @@
 name: Gradle
 
 # Runs Gradle tasks on a commit, for people whose computer is busy or has another system. Started by hand:
-#   gh workflow run gradle.yml -f commit=<commit> -f on=linux -f args=":core:ui:jvmTest"
-# The artifact `result` has the output, the test results, and the files that `collect` names.
-run-name: Gradle on ${{ inputs.on }}
+#   gh workflow run gradle.yml -f commit=<commit> -f system=linux -f args=":core:ui:jvmTest"
+# The artifact `result` has the output, the test results, the files that `collect` names, and in `outcome` whether Gradle
+# passed. The run itself is green then too: GitHub shows a failed run at the newest commit of main, which it says nothing about.
+run-name: Gradle on ${{ inputs.system }}
 
 on:
   workflow_dispatch:
@@ -12,7 +13,8 @@ on:
         description: The commit, in full
         type: string
         required: true
-      on:
+      # Not `on`: in YAML that is another word for true.
+      system:
         description: The system. Only an Apple silicon Mac runs iOS tests, and GitHub often has none to spare
         type: choice
         options: [linux, windows, mac-intel, mac-arm]
@@ -31,7 +33,7 @@ permissions:
 jobs:
   gradle:
     name: Gradle
-    runs-on: ${{ fromJSON('{"linux":"ubuntu-latest","windows":"windows-latest","mac-intel":"macos-26-intel","mac-arm":"macos-26"}')[inputs.on] }}
+    runs-on: ${{ fromJSON('{"linux":"ubuntu-latest","windows":"windows-latest","mac-intel":"macos-26-intel","mac-arm":"macos-26"}')[inputs.system] }}
     timeout-minutes: 45
     defaults:
       run:
@@ -49,11 +51,13 @@ jobs:
         with:
           cache-read-only: true
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: inputs.on == 'mac-arm'
+        if: inputs.system == 'mac-arm'
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Run Gradle
+        id: gradle
+        continue-on-error: true
         env:
           ARGS: ${{ inputs.args }}
         run: |
@@ -65,10 +69,12 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           COLLECT: ${{ inputs.collect }}
+          OUTCOME: ${{ steps.gradle.outcome }}
         run: |
+          echo "$OUTCOME" > .result/outcome
           {
             find . -path '*/build/test-results/*.xml' -type f
-            if [ "${{ job.status }}" = failure ]; then
+            if [ "$OUTCOME" = failure ]; then
               find . -type f \( -path '*/build/reports/tests/*' -o -path './examples/build/screenshots/*' \)
             fi
             while IFS= read -r pattern; do

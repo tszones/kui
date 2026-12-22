@@ -84,7 +84,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # A failed run would show at the newest commit of main, which it says nothing about. So the result says how it went.
       - name: Start the phone and run the script
+        id: phone
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           MINUTES: ${{ inputs.minutes }}
@@ -99,6 +102,11 @@ jobs:
           # They are part of what one wants to see.
           disable-animations: false
           script: bash -o pipefail -c 'python3 .github/scripts/phone.py result/script.py result apk/*.apk "$MINUTES" 2>&1 | tee result/output.txt'
+      - name: Write down how it went
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.phone.outcome }}
+        run: echo "$OUTCOME" > result/outcome
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
