@@ -1,0 +1,83 @@
+---
+title: Input Otp
+description: Field for a code that was sent to the user, with a cell for each character.
+---
+
+<ComponentPreview name="InputOtpExample" />
+
+## Installation
+
+<Installation name="input-otp" />
+
+## Usage
+
+<ComponentUsage name="InputOtp" />
+
+`onComplete` is called when an edit has filled the last cell, so no button is needed. To let people try again after a wrong code, set `value` to an empty text.
+
+- The cells are one text field. Screen readers read it once. Name it with `Modifier.semantics { contentDescription = "Code" }`.
+- A code can be pasted at any place, also together with the text around it: "Your code is 123 456" fills in 123456.
+- The field asks for a code from a text message, which phones then offer above the keyboard.
+- Typing in the middle replaces the character there. A tap on a cell goes to it.
+
+## Examples
+
+### Error
+
+`errorDescription` is what screen readers say. Pass the message that you show below the field.
+
+<ComponentPreview name="InputOtpError" />
+
+### Letters
+
+`accepts` says which characters a code can have. Pass a keyboard that has them, too.
+
+<ComponentPreview name="InputOtpLetters" />
+
+### Disabled
+
+<ComponentPreview name="InputOtpDisabled" />
+
+## Keyboard
+
+| Key | Function |
+| --- | --- |
+| A digit | Fills the marked cell and goes on to the next one. |
+| Backspace | Deletes the character before the marked cell, or the last one of a full code. |
+| Left, Right, Home, End | Move between the cells. |
+| Paste | Replaces the code, or fills in a part of it from the marked cell on. |
+
+## Accessibility
+
+It is a text field with the characters as its text. The cells grow with the font size of the system. They go from left to right also in right-to-left layouts, as numbers do.
+
+## Platform differences
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+
+## Known limitations
+
+- Whether a phone offers the code of a text message is up to its keyboard and settings. The field only says that it wants one.
+
+## API Reference
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `String` | Required | The characters so far. |
+| `onValueChange` | `(String) -> Unit` | Required | Called with the new characters after each edit. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `length` | `Int` | `6` | How many characters the code has. |
+| `groupSize` | `Int` | `length` | How many cells are next to each other before a gap. |
+| `enabled` | `Boolean` | `true` | A disabled field is dimmed and cannot be edited. |
+| `isError` | `Boolean` | `false` | Draws the cells in `KuiColors.destructive` and reports the error to screen readers. |
+| `errorDescription` | `String` | `"Invalid code"` | What screen readers say while `isError` is `true`. |
+| `accepts` | `(Char) -> Boolean` | The digits 0 to 9 | Which characters a code can have. Others are left out. |
+| `keyboardOptions` | `KeyboardOptions` | `KuiInputOtpKeyboardOptions` | Keyboard type and action. The default is a number keyboard. |
+| `onComplete` | `((String) -> Unit)?` | `null` | Called when an edit has filled the last cell. |
+| `interactionSource` | `MutableInteractionSource?` | `null` | Pass your own to observe focus. |
+
+## Source
+
+<ComponentSource name="input-otp" />
