@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,14 +26,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusProperties
 import androidx.compose.ui.focus.FocusPropertiesModifierNode
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.node.ModifierNodeElement
@@ -189,6 +194,23 @@ internal fun KeyboardOptions.withActionFor(handler: KeyboardActionHandler?): Key
     return if (handler == null || hasAction) this else copy(imeAction = ImeAction.Done)
 }
 
+/** A frame that holds a text field together with other things, and draws the look of the field for all of them. */
+internal class KuiTextFieldGroup {
+    val focus = FocusRequester()
+
+    /** The field takes the width that the others in the [row] leave. */
+    fun field(row: RowScope): Modifier = with(row) { Modifier.weight(1f).focusRequester(focus) }
+
+    var enabled by mutableStateOf(true)
+    var isError by mutableStateOf(false)
+    var focused by mutableStateOf(false)
+}
+
+internal val LocalKuiTextFieldGroup = staticCompositionLocalOf<KuiTextFieldGroup?> { null }
+
+/** How wide a text field is: as wide as it can, or what the others in a [KuiTextFieldGroup] leave. */
+internal val LocalKuiTextFieldPlace = staticCompositionLocalOf<Modifier> { Modifier.fillMaxWidth() }
+
 /** Marks the text field as invalid for accessibility services. */
 internal fun Modifier.kuiTextFieldError(isError: Boolean, errorDescription: String): Modifier =
     if (isError) semantics { error(errorDescription) } else this
@@ -285,31 +307,23 @@ internal fun KuiTextFieldFrame(
 ) {
     val colors = LocalKuiColors.current
     val spacing = LocalKuiSpacing.current
-    val motion = LocalKuiMotion.current
-    val shape = RoundedCornerShape(LocalKuiRadius.current.md)
-
-    val showFocus = focused && enabled
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            isError -> colors.destructive
-            showFocus -> colors.ring
-            else -> colors.input
-        },
-        animationSpec = tween(durationMillis = if (enabled) motion.fastMillis else 0),
-        label = "kui-text-field-border",
-    )
-    val verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
+    val group = LocalKuiTextFieldGroup.current
+    SideEffect {
+        group?.enabled = enabled
+        group?.isError = isError
+        group?.focused = focused
+    }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = LocalKuiControlSizes.current.medium)
-            .alpha(if (enabled) 1f else 0.5f)
-            .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = LocalKuiRadius.current.md)
-            .background(colors.background, shape)
-            .border(1.dp, borderColor, shape)
-            .padding(horizontal = spacing.md, vertical = if (singleLine) spacing.xs else spacing.sm),
-        verticalAlignment = verticalAlignment,
+            .then(if (group == null) Modifier.kuiTextFieldLook(enabled, isError, focused) else Modifier)
+            .padding(
+                horizontal = if (group == null) spacing.md else 0.dp,
+                vertical = if (singleLine) spacing.xs else spacing.sm,
+            ),
+        verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top,
     ) {
         if (leadingIcon != null) {
             CompositionLocalProvider(LocalKuiContentColor provides colors.mutedForeground, content = leadingIcon)
@@ -331,4 +345,28 @@ internal fun KuiTextFieldFrame(
             CompositionLocalProvider(LocalKuiContentColor provides colors.mutedForeground, content = trailingIcon)
         }
     }
+}
+
+/** Background, border, and focus ring of a text field. */
+@Composable
+internal fun Modifier.kuiTextFieldLook(enabled: Boolean, isError: Boolean, focused: Boolean): Modifier {
+    val colors = LocalKuiColors.current
+    val radius = LocalKuiRadius.current.md
+    val motion = LocalKuiMotion.current
+    val shape = RoundedCornerShape(radius)
+    val showFocus = focused && enabled
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            isError -> colors.destructive
+            showFocus -> colors.ring
+            else -> colors.input
+        },
+        animationSpec = tween(durationMillis = if (enabled) motion.fastMillis else 0),
+        label = "kui-text-field-border",
+    )
+    return this
+        .alpha(if (enabled) 1f else 0.5f)
+        .kuiFocusRing(visible = showFocus, color = colors.ring, cornerRadius = radius)
+        .background(colors.background, shape)
+        .border(1.dp, borderColor, shape)
 }

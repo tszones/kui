@@ -2,7 +2,6 @@ package dev.kui.components.input
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -112,7 +111,7 @@ fun KuiPasswordInput(
         BasicSecureTextField(
             state = state,
             modifier = modifier
-                .fillMaxWidth()
+                .then(LocalKuiTextFieldPlace.current)
                 .kuiTextFieldIntoView()
                 .kuiKeepsLongPress(rightButton = true)
                 .kuiTextFieldError(isError, errorDescription),
