@@ -31,8 +31,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.kui.components.overlay.KuiSide
 import dev.kui.components.text.KuiText
 import dev.kui.components.text.KuiTextVariant
+import dev.kui.components.tooltip.KuiTooltip
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiContentColor
 import dev.kui.theme.LocalKuiControlSizes
@@ -49,7 +51,8 @@ import dev.kui.theme.collectIsFocusVisibleAsState
  *
  * @param selected whether this page is open. The item then has the accent background.
  * @param onClick called on click, Enter, or Space.
- * @param label name of the page. It wraps to a second line and then ends in an ellipsis.
+ * @param label name of the page. It wraps to a second line and then ends in an ellipsis. While the
+ *   sidebar is collapsed, a tooltip shows it.
  * @param modifier applied to the item.
  * @param description second, muted line.
  * @param enabled when false, the item is dimmed and ignores input.
@@ -169,88 +172,91 @@ private fun SidebarRow(
     val mutedColor = if (selected) colors.accentForeground.copy(alpha = 0.7f) else colors.mutedForeground
     val shape = RoundedCornerShape(radius.md)
 
-    Layout(
-        contents = listOf(
-            { Box { CompositionLocalProvider(LocalKuiContentColor provides contentColor, content = icon) } },
-            {
-                if (labelShown) {
-                    Column {
-                        KuiText(
-                            text = label,
-                            variant = KuiTextVariant.Label,
-                            color = contentColor,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (description != null) {
+    // Around the item in both states, so that collapsing keeps what the item remembers.
+    KuiTooltip(label, side = KuiSide.End, enabled = !labelShown) {
+        Layout(
+            contents = listOf(
+                { Box { CompositionLocalProvider(LocalKuiContentColor provides contentColor, content = icon) } },
+                {
+                    if (labelShown) {
+                        Column {
                             KuiText(
-                                text = description,
-                                variant = KuiTextVariant.Caption,
-                                color = mutedColor,
-                                maxLines = 1,
+                                text = label,
+                                variant = KuiTextVariant.Label,
+                                color = contentColor,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            if (description != null) {
+                                KuiText(
+                                    text = description,
+                                    variant = KuiTextVariant.Caption,
+                                    color = mutedColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
-                }
-            },
-            { if (badge != null) Box { badge() } },
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.5f)
-            .clip(shape)
-            .background(background)
-            .then(interaction)
-            .then(
-                if (labelShown) {
-                    Modifier
-                } else {
-                    Modifier.semantics {
-                        contentDescription = if (description == null) label else "$label, $description"
+                },
+                { if (badge != null) Box { badge() } },
+            ),
+            modifier = modifier
+                .fillMaxWidth()
+                .alpha(if (enabled) 1f else 0.5f)
+                .clip(shape)
+                .background(background)
+                .then(interaction)
+                .then(
+                    if (labelShown) {
+                        Modifier
+                    } else {
+                        Modifier.semantics {
+                            contentDescription = if (description == null) label else "$label, $description"
+                        }
+                    },
+                )
+                .drawBehind {
+                    if (focusVisible && enabled) {
+                        val inset = 1.dp.toPx()
+                        drawRoundRect(
+                            color = colors.ring,
+                            topLeft = Offset(inset, inset),
+                            size = Size(size.width - inset * 2, size.height - inset * 2),
+                            cornerRadius = CornerRadius(radius.md.toPx() - inset),
+                            style = Stroke(2.dp.toPx()),
+                        )
                     }
                 },
+        ) { (iconSlot, labelSlot, badgeSlot), constraints ->
+            val open = sidebar?.progress?.value ?: 1f
+            val box = iconBox.roundToPx()
+            val gap = spacing.xs.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val openWidth = sidebar?.itemWidth?.roundToPx() ?: constraints.maxWidth
+
+            val iconPlaceable = iconSlot.first().measure(loose)
+            val badgePlaceable = badgeSlot.firstOrNull()?.measure(loose)
+            val badgeEnd = spacing.sm.roundToPx()
+            val badgeSpace = if (badgePlaceable == null) badgeEnd else badgePlaceable.width + badgeEnd + gap
+            val labelPlaceable = labelSlot.firstOrNull()?.measure(
+                loose.copy(maxWidth = maxOf(0, openWidth - box - gap - badgeSpace)),
             )
-            .drawBehind {
-                if (focusVisible && enabled) {
-                    val inset = 1.dp.toPx()
-                    drawRoundRect(
-                        color = colors.ring,
-                        topLeft = Offset(inset, inset),
-                        size = Size(size.width - inset * 2, size.height - inset * 2),
-                        cornerRadius = CornerRadius(radius.md.toPx() - inset),
-                        style = Stroke(2.dp.toPx()),
+
+            val openHeight = maxOf(box, (labelPlaceable?.height ?: 0) + gap * 2)
+            val height = lerp(box, openHeight, open)
+            val width = constraints.maxWidth
+            layout(width, height) {
+                iconPlaceable.placeRelative((box - iconPlaceable.width) / 2, (height - iconPlaceable.height) / 2)
+                labelPlaceable?.placeRelativeWithLayer(box + gap, (height - labelPlaceable.height) / 2) { alpha = open }
+                if (badgePlaceable != null) {
+                    // Slides from the end of the row to the corner of the icon.
+                    val centered = (height - badgePlaceable.height) / 2
+                    badgePlaceable.placeRelative(
+                        x = width - badgePlaceable.width - lerp(1.dp.roundToPx(), badgeEnd, open),
+                        y = lerp(1.dp.roundToPx(), centered, open),
                     )
                 }
-            },
-    ) { (iconSlot, labelSlot, badgeSlot), constraints ->
-        val open = sidebar?.progress?.value ?: 1f
-        val box = iconBox.roundToPx()
-        val gap = spacing.xs.roundToPx()
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val openWidth = sidebar?.itemWidth?.roundToPx() ?: constraints.maxWidth
-
-        val iconPlaceable = iconSlot.first().measure(loose)
-        val badgePlaceable = badgeSlot.firstOrNull()?.measure(loose)
-        val badgeEnd = spacing.sm.roundToPx()
-        val badgeSpace = if (badgePlaceable == null) badgeEnd else badgePlaceable.width + badgeEnd + gap
-        val labelPlaceable = labelSlot.firstOrNull()?.measure(
-            loose.copy(maxWidth = maxOf(0, openWidth - box - gap - badgeSpace)),
-        )
-
-        val openHeight = maxOf(box, (labelPlaceable?.height ?: 0) + gap * 2)
-        val height = lerp(box, openHeight, open)
-        val width = constraints.maxWidth
-        layout(width, height) {
-            iconPlaceable.placeRelative((box - iconPlaceable.width) / 2, (height - iconPlaceable.height) / 2)
-            labelPlaceable?.placeRelativeWithLayer(box + gap, (height - labelPlaceable.height) / 2) { alpha = open }
-            if (badgePlaceable != null) {
-                // Slides from the end of the row to the corner of the icon.
-                val centered = (height - badgePlaceable.height) / 2
-                badgePlaceable.placeRelative(
-                    x = width - badgePlaceable.width - lerp(1.dp.roundToPx(), badgeEnd, open),
-                    y = lerp(1.dp.roundToPx(), centered, open),
-                )
             }
         }
     }
