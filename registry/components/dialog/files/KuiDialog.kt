@@ -199,7 +199,7 @@ fun KuiDialogDescription(
 fun KuiDialogContent(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
-) = KuiModalContent(modifier, content)
+) = KuiModalContent(modifier, content = content)
 
 /**
  * Action row at the bottom of a [KuiDialog]. Actions that do not fit next to each other, for
