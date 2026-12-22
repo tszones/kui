@@ -27,6 +27,11 @@
       "type": "registry:file"
     },
     {
+      "path": "theme/files/KuiLongPress.kt",
+      "target": "ui/theme/KuiLongPress.kt",
+      "type": "registry:file"
+    },
+    {
       "path": "theme/files/KuiMotion.kt",
       "target": "ui/theme/KuiMotion.kt",
       "type": "registry:file"

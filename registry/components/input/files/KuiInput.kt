@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.kuiKeepsLongPress
 
 /**
  * Single-line text input, controlled through [value] and [onValueChange].
@@ -134,6 +135,7 @@ fun KuiInput(
             modifier = modifier
                 .fillMaxWidth()
                 .kuiTextFieldIntoView()
+                .kuiKeepsLongPress()
                 .kuiTextFieldError(isError, errorDescription),
             enabled = enabled,
             readOnly = readOnly,

@@ -1,0 +1,36 @@
+{
+  "name": "context-menu",
+  "title": "Context Menu",
+  "description": "Actions for something on the page, opened with the right mouse button, a held finger, or the menu key.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "action",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "menu",
+    "overlay"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "KuiContextMenu(items = { KuiMenuItem(\"Rename\", onClick = {}) }) {",
+    "    BasicText(\"report.pdf\")",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/context-menu/files/KuiContextMenu.kt",
+      "target": "ui/components/contextmenu/KuiContextMenu.kt",
+      "type": "registry:file"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.kuiKeepsLongPress
 
 /**
  * Password input, controlled through [value] and [onValueChange].
@@ -113,6 +114,7 @@ fun KuiPasswordInput(
             modifier = modifier
                 .fillMaxWidth()
                 .kuiTextFieldIntoView()
+                .kuiKeepsLongPress()
                 .kuiTextFieldError(isError, errorDescription),
             enabled = enabled,
             readOnly = readOnly,

@@ -1,0 +1,79 @@
+---
+title: Context Menu
+description: Actions for something on the page, opened with the right mouse button or a held finger.
+---
+
+<ComponentPreview name="ContextMenuExample" height={360} />
+
+## Installation
+
+<Installation name="context-menu" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.contextmenu.KuiContextMenu
+import com.example.app.ui.components.menu.KuiMenuItem
+```
+
+```kotlin
+KuiContextMenu(
+    items = {
+        KuiMenuItem("Rename", onClick = { rename(file) })
+        KuiMenuItem("Delete", onClick = { delete(file) }, destructive = true)
+    },
+) {
+    FileRow(file)
+}
+```
+
+The items are those of the [Dropdown Menu](/docs/components/dropdown-menu#kuimenuitem): `KuiMenuItem`, `KuiMenuCheckboxItem`, `KuiMenuRadioItem`, `KuiMenuSub`, `KuiMenuLabel`, and `KuiMenuSeparator`.
+
+Nothing on the screen tells that the menu is there. Offer its actions somewhere else too.
+
+## How it opens
+
+| Input | What opens it | Where |
+| --- | --- | --- |
+| Mouse | The right button, when it is pressed. It can stay pressed, move to an item, and choose it by letting go. | Where the mouse is |
+| Finger | Holding it. What is below then gets no click. | Where the finger is |
+| Keyboard | The menu key or Shift+F10, with the focus inside | Below the content |
+| Screen reader | A long click | Below the content |
+
+Text fields inside the content keep the right button and the held finger for their own menu, with cut, copy, and paste. [Input](/docs/components/input) and [Textarea](/docs/components/textarea) do so by themselves; put `Modifier.kuiKeepsLongPress()` on a `BasicTextField` of your own. Of two context menus inside each other, the inner one opens.
+
+A press of the right button elsewhere on the content moves the open menu there. In the menu, the keys are the same as in a [Dropdown Menu](/docs/components/dropdown-menu#keyboard).
+
+## Platform differences
+
+The menu is drawn like a [Popover](/docs/components/popover#platform-differences), with the same differences.
+
+| | Desktop | Android | iOS | Web |
+| --- | --- | --- | --- | --- |
+| Checked | By hand in a window on Linux | Not by hand | Not by hand | Not by hand |
+
+## Known limitations
+
+- In a [Dialog](/docs/components/dialog) on Android 10 and older, it can reach under the status bar.
+- A long menu scrolls, but has no visible scroll bar unless the app draws one.
+- Not operated by hand on iOS or on the web yet.
+- The menu key opens this menu also when the focus is in a text field.
+
+## API Reference
+
+### KuiContextMenu
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `@Composable ColumnScope.() -> Unit` | Required | The items of the menu. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the box around the content. |
+| `enabled` | `Boolean` | `true` | When `false`, the menu does not open. |
+| `menuModifier` | `Modifier` | `Modifier` | Applied to the card with the items, not to submenus. `Modifier.width` sets a fixed width. |
+| `contentPadding` | `PaddingValues` | 4dp | Space between the border and the items, also in submenus. |
+| `itemPadding` | `PaddingValues` | 8dp by 6dp | Space in each item around its icon and text, also in submenus. |
+| `scrollState` | `ScrollState` | `rememberScrollState()` | How far the menu is scrolled. It starts at the top each time it opens. |
+| `content` | `@Composable () -> Unit` | Required | What the menu belongs to. |
+
+## Source
+
+<ComponentSource name="context-menu" />

@@ -33,6 +33,7 @@ import dev.kui.components.input.kuiTextFieldIntoView
 import dev.kui.components.input.kuiTextFieldTextStyle
 import dev.kui.components.input.rememberKuiControlledText
 import dev.kui.theme.LocalKuiColors
+import dev.kui.theme.kuiKeepsLongPress
 
 /**
  * Multi-line text input, controlled through [value] and [onValueChange].
@@ -137,6 +138,7 @@ fun KuiTextarea(
             modifier = modifier
                 .fillMaxWidth()
                 .kuiTextFieldIntoView()
+                .kuiKeepsLongPress()
                 .kuiTextFieldError(isError, errorDescription)
                 .onPreviewKeyEvent { event ->
                     val plainTab = event.key == Key.Tab &&

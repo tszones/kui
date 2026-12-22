@@ -43,6 +43,7 @@ const themeFiles = [
   "composeApp/src/commonMain/kotlin/ui/theme/KuiColors.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiRadius.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiSpacing.kt",
+  "composeApp/src/commonMain/kotlin/ui/theme/KuiLongPress.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiMotion.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiTypography.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiTheme.kt",
@@ -143,7 +144,7 @@ describe("kui add", () => {
     }
 
     const expectedTheme = readFileSync(join(registryRoot, "theme/files/KuiTheme.kt"), "utf8");
-    expect(readFileSync(join(workdir, themeFiles[5]), "utf8")).toBe(expectedTheme);
+    expect(readFileSync(join(workdir, themeFiles[6]), "utf8")).toBe(expectedTheme);
     const expectedButton = readFileSync(
       join(registryRoot, "components/button/files/KuiButton.kt"),
       "utf8",
@@ -179,7 +180,7 @@ describe("kui add", () => {
     const result = run(["add", "button"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0 written, 13 identical, 0 conflict(s)");
+    expect(result.stdout).toContain("0 written, 14 identical, 0 conflict(s)");
   });
 
   test("does not overwrite a modified file and reports the conflict", () => {
