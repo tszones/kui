@@ -137,10 +137,10 @@ fun KuiRangeCalendar(
     var first by remember { mutableStateOf<KuiDate?>(null) }
     var pointed by remember { mutableStateOf<KuiDate?>(null) }
 
-    fun rangeTo(date: KuiDate): KuiDateRange = first!!.let { if (it <= date) KuiDateRange(it, date) else KuiDateRange(date, it) }
+    fun range(a: KuiDate, b: KuiDate) = KuiDateRange(minOf(a, b), maxOf(a, b))
 
     val from = first
-    val shown = if (from == null) selected else pointed?.takeIf { it == from || isDateEnabled(it) && isRangeEnabled(rangeTo(it)) }?.let(::rangeTo) ?: KuiDateRange(from, from)
+    val shown = if (from == null) selected else pointed?.takeIf { it == from || isDateEnabled(it) && isRangeEnabled(range(from, it)) }?.let { range(from, it) } ?: KuiDateRange(from, from)
 
     CalendarLayout(
         state = state,
@@ -155,7 +155,7 @@ fun KuiRangeCalendar(
         dayOf = { date ->
             DayLook(
                 // The first day stays on, to take the first click back.
-                enabled = isDateEnabled(date) && (from == null || date == from || isRangeEnabled(rangeTo(date))),
+                enabled = isDateEnabled(date) && first.let { it == null || it == date || isRangeEnabled(range(it, date)) },
                 selected = date == shown?.start || date == shown?.end,
                 // One day alone is no band.
                 inRange = shown != null && shown.length > 1 && date in shown,
@@ -164,16 +164,17 @@ fun KuiRangeCalendar(
             )
         },
         onPick = { date ->
-            if (from == null) {
+            // Not [from]: a second click can come before the next frame.
+            val start = first
+            if (start == null) {
                 first = date
                 pointed = null
             } else {
-                val range = rangeTo(date)
                 first = null
-                if (isRangeEnabled(range)) onSelectedChange(range)
+                if (isRangeEnabled(range(start, date))) onSelectedChange(range(start, date))
             }
         },
         onPoint = { pointed = it },
-        onCancel = if (from == null) null else ({ first = null }),
+        onCancel = { (first != null).also { first = null } },
     )
 }

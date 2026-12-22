@@ -125,7 +125,7 @@ internal fun CalendarLayout(
     dayOf: (KuiDate) -> DayLook,
     onPick: (KuiDate) -> Unit,
     onPoint: (KuiDate) -> Unit = {},
-    onCancel: (() -> Unit)? = null,
+    onCancel: () -> Boolean = { false },
 ) {
     require(min <= max) { "The last day $max is before the first one $min" }
     require(months >= 1) { "A calendar cannot show $months months" }
@@ -133,7 +133,17 @@ internal fun CalendarLayout(
     val gap = LocalKuiSpacing.current.xl
 
     Calendar(state, modifier.width(cell * 7 * months + gap * (months - 1)), months, cell, gap) { count ->
-        val shown = state.month.coerceIn(min.yearMonth, maxOf(min.yearMonth, max.yearMonth.plusMonths(1 - count)))
+        // Keys can be faster than frames, so they call these again and do not use what was drawn last.
+        fun first(): KuiMonth = state.month.coerceIn(min.yearMonth, maxOf(min.yearMonth, max.yearMonth.plusMonths(1 - count)))
+
+        fun current(): KuiDate {
+            val page = first()..first().plusMonths(count - 1)
+            return state.current?.takeIf { it.yearMonth in page }
+                ?: listOfNotNull(start, today).firstOrNull { it.yearMonth in page && it in min..max }
+                ?: page.start.firstDay.coerceIn(min, max)
+        }
+
+        val shown = first()
         val last = shown.plusMonths(count - 1)
 
         if (state.view != CalendarView.Days) {
@@ -141,17 +151,15 @@ internal fun CalendarLayout(
             return@Calendar
         }
 
-        val current = state.current?.takeIf { it.yearMonth in shown..last }
-            ?: listOfNotNull(start, today).firstOrNull { it.yearMonth in shown..last && it in min..max }
-            ?: shown.firstDay.coerceIn(min, max)
+        val drawn = current()
 
         fun isEnabled(date: KuiDate) = enabled && date in min..max && dayOf(date).enabled
 
         fun moveTo(date: KuiDate) {
             val target = date.coerceIn(min, max)
             state.current = target
-            if (target.yearMonth < shown) state.month = target.yearMonth
-            if (target.yearMonth > last) state.month = target.yearMonth.plusMonths(1 - count)
+            if (target.yearMonth < first()) state.month = target.yearMonth
+            if (target.yearMonth > first().plusMonths(count - 1)) state.month = target.yearMonth.plusMonths(1 - count)
             onPoint(target)
         }
 
@@ -174,11 +182,12 @@ internal fun CalendarLayout(
         KeyboardGrid(
             state = state,
             description = if (count == 1) locale.format(shown) else "${locale.format(shown)}, ${locale.format(last)}",
-            current = describe(current, dayOf(current), today, locale),
+            current = describe(drawn, dayOf(drawn), today, locale),
             rows = Weeks,
             columns = 7,
             enabled = enabled,
             onKey = { key, shift ->
+                val current = current()
                 val column = (current.weekday.ordinal - firstColumn).mod(7)
                 when (key) {
                     GridKey.Back -> moveTo(current.plusDays(-1))
@@ -193,7 +202,7 @@ internal fun CalendarLayout(
                         state.current = current
                         onPick(current)
                     }
-                    GridKey.Cancel -> if (onCancel == null) return@KeyboardGrid false else onCancel()
+                    GridKey.Cancel -> return@KeyboardGrid onCancel()
                 }
                 true
             },
@@ -221,7 +230,7 @@ internal fun CalendarLayout(
                                             // The band of a range is round where it stops, and at the ends of a week and of the month.
                                             opens = look.isStart || column == 0 || day == 1,
                                             closes = look.isEnd || column == 6 || day == month.length,
-                                            showsFocus = showsFocus && date == current,
+                                            showsFocus = showsFocus && date == drawn,
                                             height = cell,
                                             position = CollectionItemInfo(week, 1, column, 1),
                                             onHover = { onPoint(date) },
@@ -267,7 +276,9 @@ internal fun ColumnScope.Choice(
     thisMonth: KuiMonth? = null,
     onMonth: (KuiMonth) -> Unit,
 ) {
-    val year = state.month.year.coerceIn(min.year, max.year)
+    fun yearNow() = state.month.year.coerceIn(min.year, max.year)
+
+    val year = yearNow()
     val labels = locale.labels
 
     fun show(year: Int) {
@@ -276,8 +287,10 @@ internal fun ColumnScope.Choice(
 
     if (state.view == CalendarView.Years) {
         // Always the same twelve, so that a year is found again in the same place.
-        val first = (year - 1) / YearsShown * YearsShown + 1
-        var current by remember { mutableStateOf(year) }
+        fun firstOf(year: Int) = (year - 1) / YearsShown * YearsShown + 1
+
+        val first = firstOf(year)
+        var reached by remember { mutableStateOf(year) }
         ChoiceGrid(
             state = state,
             title = "${locale.format(first)} – ${locale.format((first + YearsShown - 1).coerceAtMost(9999))}",
@@ -290,22 +303,24 @@ internal fun ColumnScope.Choice(
             cell = cell,
             names = List(YearsShown) { locale.format(first + it) },
             descriptions = null,
-            isEnabled = { first + it in min.year..max.year },
-            chosen = (year - first).takeIf { chosen != null && chosen.year == year },
+            first = first,
+            isEnabled = { it in min.year..max.year },
+            chosen = chosen?.year?.takeIf { it == year },
             marked = null,
-            current = if (current in first until first + YearsShown) current - first else year - first,
+            current = { yearNow().let { if (firstOf(reached) == firstOf(it)) reached else it } },
             onCurrent = {
-                current = (first + it).coerceIn(min.year, max.year)
-                if (current !in first until first + YearsShown) show(current)
+                reached = it.coerceIn(min.year, max.year)
+                if (firstOf(reached) != firstOf(yearNow())) show(reached)
             },
             page = YearsShown,
         ) {
-            show(first + it)
+            show(it)
             state.show(CalendarView.Months)
         }
     } else {
-        var current by remember { mutableStateOf(state.month) }
-        val from = if (current.year == year) current else KuiMonth(year, state.month.month).coerceIn(min, max)
+        fun monthOf(index: Int) = KuiMonth(index / 12, index % 12 + 1)
+
+        var reached by remember { mutableStateOf(state.month) }
         ChoiceGrid(
             state = state,
             title = locale.format(year),
@@ -318,22 +333,27 @@ internal fun ColumnScope.Choice(
             cell = cell,
             names = locale.shortMonths,
             descriptions = List(12) { locale.format(KuiMonth(year, it + 1)) },
-            isEnabled = { KuiMonth(year, it + 1).let { month -> month in min..max && isMonthEnabled(month) } },
-            chosen = chosen?.takeIf { it.year == year }?.let { it.month - 1 },
-            marked = thisMonth?.takeIf { it.year == year }?.let { it.month - 1 },
-            current = from.month - 1,
+            first = KuiMonth(year, 1).index,
+            isEnabled = { monthOf(it).let { month -> month in min..max && isMonthEnabled(month) } },
+            chosen = chosen?.index,
+            marked = thisMonth?.index,
+            current = { (if (reached.year == yearNow()) reached else KuiMonth(yearNow(), state.month.month).coerceIn(min, max)).index },
             onCurrent = {
-                current = KuiMonth(year, 1).plusMonths(it).coerceIn(min, max)
-                show(current.year)
+                reached = monthOf(it.coerceIn(min.index, max.index))
+                show(reached.year)
             },
             page = 12,
         ) {
-            onMonth(KuiMonth(year, it + 1))
+            onMonth(monthOf(it))
             if (goesToDays) state.show(CalendarView.Days)
         }
     }
 }
 
+/**
+ * @param first the number of the first cell. [chosen], [marked], [current], and the functions count from
+ *   the same start and not within the page, because keys can turn the page before it is drawn.
+ */
 @Composable
 private fun ColumnScope.ChoiceGrid(
     state: KuiCalendarState,
@@ -347,32 +367,36 @@ private fun ColumnScope.ChoiceGrid(
     cell: Dp,
     names: List<String>,
     descriptions: List<String>?,
+    first: Int,
     isEnabled: (Int) -> Boolean,
     chosen: Int?,
     marked: Int?,
-    current: Int,
+    current: () -> Int,
     onCurrent: (Int) -> Unit,
     page: Int,
     onPick: (Int) -> Unit,
 ) {
     val rows = names.size / ChoiceColumns
     val gap = LocalKuiSpacing.current.xs
+    val drawn = current()
     Row(Modifier.fillMaxWidth()) { Header(title, action, onTitle, enabled, locale, previous, next) }
     KeyboardGrid(
         state = state,
         description = title,
-        current = descriptions?.get(current) ?: names[current],
+        current = (descriptions ?: names)[drawn - first],
         rows = rows,
         columns = ChoiceColumns,
         enabled = enabled,
         onKey = { key, _ ->
+            val current = current()
+            val column = (current - first).mod(ChoiceColumns)
             when (key) {
                 GridKey.Back -> onCurrent(current - 1)
                 GridKey.Forward -> onCurrent(current + 1)
                 GridKey.Up -> onCurrent(current - ChoiceColumns)
                 GridKey.Down -> onCurrent(current + ChoiceColumns)
-                GridKey.Start -> onCurrent(current - current % ChoiceColumns)
-                GridKey.End -> onCurrent(current - current % ChoiceColumns + ChoiceColumns - 1)
+                GridKey.Start -> onCurrent(current - column)
+                GridKey.End -> onCurrent(current - column + ChoiceColumns - 1)
                 GridKey.PageUp -> onCurrent(current - page)
                 GridKey.PageDown -> onCurrent(current + page)
                 GridKey.Pick -> if (isEnabled(current)) onPick(current)
@@ -387,20 +411,21 @@ private fun ColumnScope.ChoiceGrid(
                 Row(Modifier.fillMaxWidth().padding(top = gap).weight(1f), Arrangement.spacedBy(gap), Alignment.CenterVertically) {
                     for (column in 0 until ChoiceColumns) {
                         val index = row * ChoiceColumns + column
+                        val number = first + index
                         Day(
                             text = names[index],
                             description = descriptions?.get(index) ?: names[index],
                             details = null,
-                            look = DayLook(enabled = true, selected = index == chosen),
-                            enabled = enabled && isEnabled(index),
-                            isToday = index == marked,
+                            look = DayLook(enabled = true, selected = number == chosen),
+                            enabled = enabled && isEnabled(number),
+                            isToday = number == marked,
                             opens = true,
                             closes = true,
-                            showsFocus = showsFocus && index == current,
+                            showsFocus = showsFocus && number == drawn,
                             height = cell,
                             position = CollectionItemInfo(row, 1, column, 1),
                             onHover = {},
-                        ) { onPick(index) }
+                        ) { onPick(number) }
                     }
                 }
             }
