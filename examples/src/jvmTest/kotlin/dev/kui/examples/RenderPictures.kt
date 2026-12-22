@@ -23,10 +23,9 @@ import org.jetbrains.skia.Image
 fun main(args: Array<String>) {
     val output = File(args.single()).apply { mkdirs() }
     val groups = ExampleGroups.map { group ->
-        val file = "${group.title.replace(" ", "")}.kt"
         json(
-            "file" to json(file),
-            "sha256" to json(sha256(file)),
+            "file" to json(group.file),
+            "sha256" to json(sha256(group.file)),
             "examples" to json(*group.examples.map { it.name to draw(it, group.title, output) }.toTypedArray()),
             "opened" to drawOpened(group.examples.first(), output),
         )

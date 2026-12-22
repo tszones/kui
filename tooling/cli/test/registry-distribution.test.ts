@@ -277,9 +277,15 @@ describe("registry:build", () => {
 });
 
 describe("names of the components", () => {
-  test("the registry and the site write them as words, such as Icon Button", () => {
+  /** Words of a name that are written in capitals. */
+  const acronyms = ["api", "html", "otp", "qr", "ui", "url"];
+
+  test("the registry and the site write them as words, such as Icon Button and Input OTP", () => {
     for (const name of readdirSync(join(repoRegistry, "components"))) {
-      const title = name.replace(/(^|-)([a-z])/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase());
+      const title = name
+        .split("-")
+        .map((word) => (acronyms.includes(word) ? word.toUpperCase() : word[0].toUpperCase() + word.slice(1)))
+        .join(" ");
       const item = JSON.parse(readFileSync(join(repoRegistry, "components", name, "item.json"), "utf8"));
       expect(item.title).toBe(title);
       // Items that only other components use have no page.

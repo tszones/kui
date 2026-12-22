@@ -1,6 +1,6 @@
 {
   "name": "input-otp",
-  "title": "Input Otp",
+  "title": "Input OTP",
   "description": "Field for a code that was sent to the user, with a cell for each character, pasting, and autofill from text messages.",
   "type": "registry:ui",
   "minCompose": "1.8.0",

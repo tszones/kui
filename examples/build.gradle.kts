@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
@@ -19,15 +20,21 @@ abstract class GenerateCatalog : DefaultTask() {
     @get:OutputDirectory
     abstract val output: DirectoryProperty
 
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val items: ConfigurableFileCollection
+
     @TaskAction
     fun generate() {
         val example = Regex("""^@Composable\nfun ([A-Z]\w*)\(\)""", RegexOption.MULTILINE)
+        val titles = items.files.associate { it.parentFile.name to (JsonSlurper().parse(it) as Map<*, *>)["title"] }
         val groups = sources.files.sortedBy { it.name }.map { file ->
             val names = example.findAll(file.readText().replace("\r\n", "\n")).map { it.groupValues[1] }.toList()
             if (names.isEmpty()) throw GradleException("${file.name} has no example: a public @Composable function without parameters")
-            // IconButton.kt is "Icon Button".
-            val title = file.nameWithoutExtension.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
-            "    ExampleGroup(\"$title\", listOf(${names.joinToString { "Example(\"$it\") { $it() }" }})),"
+            // InputOtp.kt is "Input OTP", as in registry/components/input-otp/item.json. Before that file exists, it is "Input Otp".
+            val words = file.nameWithoutExtension.replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
+            val title = titles[words.replace(' ', '-').lowercase()] ?: words
+            "    ExampleGroup(\"$title\", \"${file.name}\", listOf(${names.joinToString { "Example(\"$it\") { $it() }" }})),"
         }
         output.file("dev/kui/examples/ExampleGroups.kt").get().asFile.apply { parentFile.mkdirs() }.writeText(
             groups.joinToString("\n", "package dev.kui.examples\n\nval ExampleGroups: List<ExampleGroup> = listOf(\n", "\n)\n"),
@@ -37,6 +44,7 @@ abstract class GenerateCatalog : DefaultTask() {
 
 val generateCatalog = tasks.register<GenerateCatalog>("generateCatalog") {
     sources.from(fileTree("src/commonMain/kotlin/dev/kui/examples") { include("*.kt"); exclude("Example.kt") })
+    items.from(fileTree("../registry/components") { include("*/item.json") })
     output = layout.buildDirectory.dir("generated/catalog")
 }
 
