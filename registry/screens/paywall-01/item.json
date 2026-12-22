@@ -1,0 +1,50 @@
+{
+  "name": "paywall-01",
+  "title": "Paywall",
+  "description": "What a subscription has, its plans, and a button that stays in view.",
+  "type": "registry:screen",
+  "minCompose": "1.8.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "badge",
+    "button",
+    "icon",
+    "icon-button",
+    "radio-group",
+    "separator",
+    "skeleton",
+    "text",
+    "icon/check",
+    "icon/x"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "val plans = listOf(PaywallPlan(\"year\", \"Every year\", \"$96 a year\"), PaywallPlan(\"month\", \"Every month\", \"$12 a month\"))",
+    "var state by remember { mutableStateOf(PaywallState(plans)) }",
+    "PaywallScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/paywall-01/files/PaywallScreen.kt",
+      "target": "ui/screens/paywall01/PaywallScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/paywall-01/files/PaywallState.kt",
+      "target": "ui/screens/paywall01/PaywallState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
