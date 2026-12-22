@@ -55,12 +55,13 @@ function Wipe({ Shot, alt, split, onSplit, label, className }: {
 
 /**
  * Unretouched captures of the Showcase apps on desktop and Android. One value moves both dividers.
+ * On wide screens the two columns are sized so that both frames are equally tall.
  * Narrow screens get the first desktop form only, so its text stays readable. How to retake them: README.md in `apps/docs`.
  */
 export function Screens() {
   const [split, setSplit] = useState(50);
   return (
-    <div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
+    <div className="grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:gap-8 lg:gap-12 xl:grid-cols-[minmax(0,930fr)_minmax(0,270fr)]">
       <figure className="overflow-hidden rounded-xl border">
         <figcaption className="flex h-10 items-center justify-center border-b bg-subtle text-xs text-muted-foreground">{site.name} Showcase</figcaption>
         <Wipe

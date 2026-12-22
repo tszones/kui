@@ -29,28 +29,25 @@ function titlesFirst({ query, items }: SearchResult): SearchResult {
   return { query, items: groups.sort((a, b) => rank(a) - rank(b)).flat() };
 }
 
+/** Keys pressed before the field has focus. `show` is there while the dialog is open and loaded. */
+export type Typed = { text: string; show?: (text: string) => void };
+
 /** Searches the index built into `/search.json`, entirely in the browser. */
-export function SearchDialog(props: SharedProps) {
+export function SearchDialog({ typed, ...props }: SharedProps & { typed: Typed }) {
   const search = useStaticSearch({ from: "/search.json" });
-  const { open } = props;
-  const text = useRef("");
-  text.current = search.search;
   const setText = useRef(search.onSearchChange);
   setText.current = search.onSearchChange;
 
-  // Every search starts empty, and keys pressed before the field has focus still count.
+  // Every search starts with only what was typed since it opened.
+  const { open } = props;
   useLayoutEffect(() => {
     if (!open) return;
-    setText.current((text.current = ""));
-    const typeAhead = (event: KeyboardEvent) => {
-      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-      if ((event.target as Element).closest('[role="dialog"]')) return;
-      event.preventDefault();
-      setText.current((text.current += event.key));
+    typed.show = (text) => setText.current(text);
+    typed.show(typed.text);
+    return () => {
+      typed.show = undefined;
     };
-    window.addEventListener("keydown", typeAhead, true);
-    return () => window.removeEventListener("keydown", typeAhead, true);
-  }, [open]);
+  }, [open, typed]);
 
   const data = useMemo(() => search.data && titlesFirst(search.data), [search.data]);
   return (

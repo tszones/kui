@@ -105,8 +105,8 @@ export const Order = memo(function Order({ className }: { className?: string }) 
           </KuiIconButton>
         </div>
       </div>
-      <div className="grid items-start gap-4 p-4 md:p-6 lg:max-w-[47.5rem] lg:pr-10 @lg:grid-cols-2">
-        <div role="group" aria-label="Drink" className="flex gap-2 @lg:col-span-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 p-4 md:p-6 lg:max-w-[47.5rem] lg:pr-10 @lg:grid-cols-2">
+        <div role="group" aria-label="Drink" className="flex flex-wrap gap-2 @lg:col-span-2">
           {drinks.map(([name], index) => (
             <KuiButton key={name} variant={index === drink ? "default" : "outline"} aria-pressed={index === drink} onClick={() => setDrink(index)}>
               {name}

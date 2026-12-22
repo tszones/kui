@@ -5,8 +5,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { type ComponentProps, lazy, type ReactNode, Suspense } from "react";
+import { type ComponentProps, lazy, type ReactNode, Suspense, useLayoutEffect, useState } from "react";
 import { NotFound } from "@/components/site/not-found";
+import type { Typed } from "@/components/site/search-dialog";
 import { SiteHeader } from "@/components/site/site-header";
 import { notFoundTitle, site } from "@/lib/site";
 import { source } from "@/lib/source";
@@ -15,11 +16,28 @@ import appCss from "@/styles/app.css?url";
 
 const LazySearchDialog = lazy(() => import("@/components/site/search-dialog").then((module) => ({ default: module.SearchDialog })));
 
-/** The search engine only loads once someone opens search. */
+/** The search engine loads on its own after the page. Keys pressed before its field has focus are kept here. */
 function SearchDialog(props: SharedProps) {
+  const [typed] = useState<Typed>(() => ({ text: "" }));
+  const { open } = props;
+  useLayoutEffect(() => {
+    if (!open) return;
+    const keep = (event: KeyboardEvent) => {
+      if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+      if ((event.target as Element).closest('[role="dialog"]')) return;
+      event.preventDefault();
+      typed.text += event.key;
+      typed.show?.(typed.text);
+    };
+    window.addEventListener("keydown", keep, true);
+    return () => {
+      window.removeEventListener("keydown", keep, true);
+      typed.text = "";
+    };
+  }, [open, typed]);
   return (
     <Suspense>
-      <LazySearchDialog {...props} />
+      <LazySearchDialog {...props} typed={typed} />
     </Suspense>
   );
 }

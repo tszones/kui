@@ -32,7 +32,7 @@ export function ScrollTable({ className, ...props }: HTMLAttributes<HTMLTableEle
         ref={ref}
         data-scroll-table=""
         className="fd-scroll-container overflow-x-auto -outline-offset-2"
-        {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": "Table, scrolls sideways" } : {})}
+        {...(scrolls ? { tabIndex: 0, role: "group", "aria-label": "Table, scrolls sideways" } : {})}
       >
         <table {...props} className={cn("kui-table", className)} />
       </div>
