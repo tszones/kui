@@ -140,6 +140,14 @@ fun KuiPasswordInput(
     }
 }
 
+/**
+ * For Compose before 1.12, where this mode has another name. Newer versions have `System`
+ * themselves, and then it is the one used.
+ */
+@Suppress("EXTENSION_SHADOWED_BY_MEMBER")
+private val TextObfuscationMode.Companion.System: TextObfuscationMode
+    get() = RevealLastTyped
+
 /** Password keyboard without auto-correct. Default for [KuiPasswordInput]. */
 val KuiPasswordKeyboardOptions: KeyboardOptions = KeyboardOptions(
     autoCorrectEnabled = false,

@@ -13,6 +13,8 @@ export type RegistryIndexItem = {
   dependencies: string[];
   registryDependencies: string[];
   files: Omit<RegistryFile, "content">[];
+  /** The oldest entry of `composeVersions` that the item works with. */
+  minCompose?: string;
 };
 
 export type RegistryItem = Omit<RegistryIndexItem, "files"> & {
@@ -21,11 +23,10 @@ export type RegistryItem = Omit<RegistryIndexItem, "files"> & {
   example?: string[];
 };
 
-/** The oldest versions the components of a registry compile with. */
+/** A Compose version, and the oldest of everything else that it works with. */
 export type ComposeRequirement = {
   /** Compose Multiplatform. */
   version: string;
-  /** Its Gradle plugin refuses anything older. */
   kotlin: string;
   /** The androidx.compose artifacts with the same API. */
   androidxVersion: string;
@@ -38,7 +39,10 @@ export type RegistryIndex = {
   schemaVersion?: number;
   name: string;
   version: string;
+  /** What all items together need. The CLI before 0.4 reads only this. */
   compose?: ComposeRequirement;
+  /** Oldest first. */
+  composeVersions?: ComposeRequirement[];
   /** Set when single icons can be added as `icon/<name>`. They are not in `items`. */
   icons?: { name: string; version: string; count: number; homepage?: string };
   items: RegistryIndexItem[];
@@ -66,9 +70,11 @@ export const limits = {
   installItems: 200,
   installBytes: 16 * 1024 * 1024,
   exampleLines: 40,
+  composeVersions: 100,
 };
 
 const supportedSchemaVersion = 1;
+const versionNumber = /^\d+(\.\d+)*(-[A-Za-z0-9.]+)?$/;
 const iconPrefix = "icon/";
 const itemName = /^(?:icon\/)?[a-z0-9][a-z0-9-]{0,63}$/;
 const gradleModule = /^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+(:[A-Za-z0-9_.+-]+)?$/;
@@ -254,6 +260,12 @@ function requireText(record: Record<string, unknown>, key: string, what: string)
   return value;
 }
 
+function requireVersion(record: Record<string, unknown>, key: string, what: string): string {
+  const version = requireText(record, key, what);
+  if (!versionNumber.test(version)) throw new Error(`${what} has an invalid "${key}": ${JSON.stringify(version)}`);
+  return version;
+}
+
 function requireList(record: Record<string, unknown>, key: string, what: string, max: number) {
   const value = record[key];
   if (!Array.isArray(value)) throw new Error(`${what} is missing a "${key}" array`);
@@ -297,18 +309,13 @@ function validateMetadata(value: unknown, source: string): RegistryIndexItem {
         target: requireText(file, "target", `${what}: file`),
       };
     }),
+    ...(record.minCompose !== undefined ? { minCompose: requireVersion(record, "minCompose", what) } : {}),
   };
 }
 
 function validateCompose(value: unknown, what: string): ComposeRequirement {
-  const record = asRecord(value, `${what}: "compose"`);
-  const read = (key: keyof ComposeRequirement) => {
-    const version = requireText(record, key, `${what}: "compose"`);
-    if (!/^\d+(\.\d+)*(-[A-Za-z0-9.]+)?$/.test(version)) {
-      throw new Error(`${what}: "compose" has an invalid "${key}": ${JSON.stringify(version)}`);
-    }
-    return version;
-  };
+  const record = asRecord(value, what);
+  const read = (key: keyof ComposeRequirement) => requireVersion(record, key, what);
   return {
     version: read("version"),
     kotlin: read("kotlin"),
@@ -381,7 +388,14 @@ export function validateIndex(value: unknown, source: string): RegistryIndex {
   return {
     name: requireText(record, "name", what),
     version: requireText(record, "version", what),
-    ...(record.compose !== undefined ? { compose: validateCompose(record.compose, what) } : {}),
+    ...(record.compose !== undefined ? { compose: validateCompose(record.compose, `${what}: "compose"`) } : {}),
+    ...(record.composeVersions !== undefined
+      ? {
+          composeVersions: requireList(record, "composeVersions", what, limits.composeVersions).map((entry) =>
+            validateCompose(entry, `${what}: "composeVersions"`),
+          ),
+        }
+      : {}),
     ...(record.icons !== undefined ? { icons: validateIcons(record.icons, what) } : {}),
     items,
   };

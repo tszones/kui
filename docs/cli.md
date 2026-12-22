@@ -54,10 +54,10 @@ Commands in messages start with what the user typed: `npx kui-kt@latest`, `bunx 
 
 ## After an install
 
-`guide.ts` compares the module with the `compose` versions in the registry index and prints only what is missing:
+`guide.ts` compares the module with what the installed items need, from `minCompose` and `composeVersions` in the registry index, and prints only what is missing:
 
-- Compose, the Compose BOM, Kotlin, `compileSdk`, or the Android Gradle Plugin when they are too old, and the Compose compiler plugin when the module does not have it. Values that are not written down literally, or in the version catalog or `gradle.properties`, are not checked.
-- A block for the end of the build script when Compose Foundation is not declared. It is the only module components need, because it exposes Runtime, UI, and Animation. The version is the project's own if it is new enough, and is left out next to a BOM. Android modules get the `androidx.compose` coordinates.
+- Compose, the Compose BOM, or Kotlin when an item needs a newer one, with the names of those items. `compileSdk` and the Android Gradle Plugin when they are too old for the Compose the project has or has to move to. The Compose compiler plugin when the module does not have it. Values that are not written down literally, or in the version catalog or `gradle.properties`, are not checked.
+- A block for the end of the build script when Compose Foundation is not declared. It is the only module components need, because it exposes Runtime, UI, and Animation. The version is the project's own if it is new enough, and is left out next to a BOM. A project without Compose gets the newest version that its Kotlin, `compileSdk`, and Android Gradle Plugin allow. Android modules get the `androidx.compose` coordinates.
 - Code that uses the requested items, from their `example` in the registry, with imports for this project.
 
 ## kui.json

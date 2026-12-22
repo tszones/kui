@@ -1,0 +1,69 @@
+name: Older Compose
+
+# Every component on its own, with the Compose versions a project may still have: compiled for the JVM and
+# for Android, and tested on the JVM. CI covers the newest version. See tooling/compat/README.md.
+# main gets every version. A pull request gets the oldest one, because CI tests the newest.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - core/ui/src/commonMain/**
+      - core/ui/src/commonTest/**
+      - registry/registry.json
+      - tooling/compat/**
+      - .github/workflows/compat.yml
+  pull_request:
+    branches: [main]
+    # `closed` runs no job. It is here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, closed]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compat-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref_name }}
+  # On main a run that has started is finished, as in ci.yml.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  compose:
+    name: Compose ${{ matrix.compose }}
+    if: github.event.action != 'closed'
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same versions as in composeVersions of registry/registry.json, without the newest.
+        compose: ${{ fromJSON(github.event_name == 'pull_request' && '["1.8.0"]' || '["1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0"]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE: ${{ matrix.compose }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - id: row
+        run: jq -r --arg v "$COMPOSE" '.composeVersions[] | select(.version == $v) | "gradle=\(.gradle)"' registry/registry.json | tee -a "$GITHUB_OUTPUT"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: ${{ steps.row.outputs.gradle }}
+      # Stops here when the build itself is broken.
+      - run: bash tooling/compat/retry.sh gradle -p tooling/compat "-Pcompose=$COMPOSE" help
+      # What fails here is judged by the next step, which knows what each component promises.
+      - run: bash tooling/compat/retry.sh gradle -p tooling/compat "-Pcompose=$COMPOSE" compiled test --continue || true
+      - run: bun tooling/compat/report.ts "$COMPOSE" --out "results/$COMPOSE.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: compose-${{ matrix.compose }}
+          path: results

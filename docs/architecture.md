@@ -123,3 +123,5 @@ Compose for the web keeps the Tab key inside its canvas. `Focus.kt` in `wasmJsMa
 | Android Gradle Plugin | 9.4.1 |
 
 The Android target uses `com.android.kotlin.multiplatform.library` with a `kotlin { android { ... } }` block. It compiles against API 37.2 because Compose 1.13.0 requires 37.1 or later.
+
+These are the versions this repository is developed with. Projects can be older: [tooling/compat](../tooling/compat/README.md) builds and tests every item with older Compose versions, and `minCompose` in the registry says how far back each one goes.

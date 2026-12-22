@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { type ComposeRequirement, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
 import { buildIcons } from "./icons/build";
 
 type SourceFile = {
@@ -20,6 +20,7 @@ type SourceItem = {
   category?: string;
   dependencies?: string[];
   registryDependencies?: string[];
+  minCompose?: string;
   files: SourceFile[];
   [key: string]: unknown;
 };
@@ -29,7 +30,7 @@ type SourceRegistry = {
   version: string;
   style?: string;
   description?: string;
-  compose?: Record<string, string>;
+  composeVersions?: (ComposeRequirement & { gradle?: string })[];
   items: SourceItem[];
 };
 
@@ -132,9 +133,26 @@ function assertAcyclic(name: string, trail: string[]): void {
 
 for (const name of [...names].sort()) assertAcyclic(name, []);
 
+// Oldest first. `gradle` only matters to tooling/compat.
+const composeVersions = (sourceRegistry.composeVersions ?? []).map(({ gradle: _gradle, ...row }) => row);
+
+/** The Compose that an item needs: what the matrix found, or the newest while it has not run yet. */
+function composeRow(item: SourceItem): number {
+  if (item.minCompose === undefined) return composeVersions.length - 1;
+  const row = composeVersions.findIndex(({ version }) => version === item.minCompose);
+  if (row < 0) fail(`item "${item.name}" has minCompose ${item.minCompose}, which is not in composeVersions`);
+  for (const dependency of item.registryDependencies ?? []) {
+    if (composeRow(itemsByName.get(dependency)!) > row) {
+      fail(`item "${item.name}" has minCompose ${item.minCompose}, but "${dependency}" needs a newer Compose or has no minCompose yet. See tooling/compat/README.md`);
+    }
+  }
+  return row;
+}
+
 function baseMetadata(item: SourceItem): Record<string, unknown> {
   const { files: _files, ...metadata } = item;
-  return metadata;
+  const row = composeVersions[composeRow(item)];
+  return { ...metadata, ...(row ? { minCompose: row.version, minCompileSdk: row.androidCompileSdk } : {}) };
 }
 
 function sortKeys(record: Record<string, unknown>): Record<string, unknown> {
@@ -201,6 +219,9 @@ for (const item of [...sourceRegistry.items].sort((a, b) => a.name.localeCompare
   outputItems.push(outputItem);
 }
 
+// The CLI before 0.4 knows only one requirement for everything, so that is the highest.
+const everything = composeVersions[Math.max(...sourceRegistry.items.map(composeRow))];
+
 // Icons are listed on their own: they would drown the components in `kui list`, and the CLI up to
 // 0.2.0 refuses an index with more than 1000 items. A registry without KuiIcon cannot use them.
 const icons = names.has("icon") ? buildIcons() : null;
@@ -213,7 +234,7 @@ const index = {
   ...(sourceRegistry.description !== undefined
     ? { description: sourceRegistry.description }
     : {}),
-  ...(sourceRegistry.compose !== undefined ? { compose: sourceRegistry.compose } : {}),
+  ...(everything ? { compose: everything, composeVersions } : {}),
   ...(icons ? { icons: { name: "Lucide", version: icons.version, count: icons.icons.length, homepage: "https://kui.tszones.com/icons" } } : {}),
   items: outputItems.map((item) => {
     const { name, title, description, type, category, dependencies, registryDependencies } = item;
@@ -231,7 +252,7 @@ const index = {
         ...(file.type !== undefined ? { type: file.type } : {}),
       })),
     };
-    for (const key of ["variants", "sizes", "platforms"]) {
+    for (const key of ["variants", "sizes", "platforms", "minCompose", "minCompileSdk"]) {
       if (key in item) entry[key] = item[key];
     }
     return entry;

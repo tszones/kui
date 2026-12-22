@@ -1,22 +1,23 @@
 {
   "name": "kui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "style": "neutral",
   "description": "Source-first Compose Multiplatform components. The CLI copies these files into a project.",
-  "compose": {
-    "version": "1.13.0",
-    "kotlin": "2.2.0",
-    "androidxVersion": "1.13.0",
-    "androidxBom": "2026.11.01",
-    "androidCompileSdk": "37.1",
-    "androidGradlePlugin": "9.1.0"
-  },
+  "composeVersions": [
+    { "version": "1.8.0", "kotlin": "2.0.21", "androidxVersion": "1.8.0", "androidxBom": "2025.04.01", "androidCompileSdk": "35", "androidGradlePlugin": "8.6.0", "gradle": "8.10.2" },
+    { "version": "1.9.0", "kotlin": "2.0.21", "androidxVersion": "1.9.0", "androidxBom": "2025.08.00", "androidCompileSdk": "35", "androidGradlePlugin": "8.6.0", "gradle": "8.10.2" },
+    { "version": "1.10.0", "kotlin": "2.1.21", "androidxVersion": "1.10.0", "androidxBom": "2025.12.00", "androidCompileSdk": "35", "androidGradlePlugin": "8.6.0", "gradle": "8.10.2" },
+    { "version": "1.11.0", "kotlin": "2.2.0", "androidxVersion": "1.11.0", "androidxBom": "2026.04.01", "androidCompileSdk": "35", "androidGradlePlugin": "8.6.0", "gradle": "8.10.2" },
+    { "version": "1.12.0", "kotlin": "2.2.10", "androidxVersion": "1.12.0", "androidxBom": "2026.08.00", "androidCompileSdk": "37", "androidGradlePlugin": "9.1.0", "gradle": "9.4.1" },
+    { "version": "1.13.0", "kotlin": "2.2.10", "androidxVersion": "1.13.0", "androidxBom": "2026.11.01", "androidCompileSdk": "37.1", "androidGradlePlugin": "9.1.0", "gradle": "9.4.1" }
+  ],
   "items": [
     {
       "name": "theme",
       "title": "Theme",
       "description": "Neutral semantic colors, typography, radius, spacing, motion, control sizes, the focus ring, and the KuiTheme entry point with light, dark, and high contrast palettes.",
       "type": "registry:theme",
+      "minCompose": "1.8.0",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
         "org.jetbrains.compose.ui:ui",
@@ -76,6 +77,7 @@
       "title": "Button",
       "description": "A button that triggers an action. Six variants, four sizes, disabled, loading, and focus semantics. Drawn with Compose Foundation only.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "action",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -134,6 +136,7 @@
       "title": "Text",
       "description": "General text primitive that reads KuiTypography and KuiColors tokens. Six variants: Display, Heading, Title, Body, Label, Caption.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "typography",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -164,6 +167,7 @@
       "title": "Surface",
       "description": "Basic themed container with background, optional border, corner shape, and a content slot. No Material dependency.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "layout",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -192,6 +196,7 @@
       "title": "IconButton",
       "description": "Square icon button with a content slot, accessibility description, five variants, three sizes, disabled, loading, and focus semantics.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "action",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -249,6 +254,7 @@
       "title": "Icon",
       "description": "Draws an icon in the color and size of the place it is in. Add single icons by name, such as icon/search (needs kui-kt 0.3.0 or later).",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "display",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -286,6 +292,7 @@
       "title": "Badge",
       "description": "Non-interactive status or label badge with four variants: Default, Secondary, Outline, Destructive.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "display",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -330,6 +337,7 @@
       "title": "Card",
       "description": "Card container built on Surface, with Header, Title, Description, Content, and Footer subcomponents using theme tokens.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "layout",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -367,6 +375,7 @@
       "title": "Separator",
       "description": "Horizontal or vertical 1dp divider using the theme border color. Decorative and hidden from accessibility semantics.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "layout",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -402,6 +411,7 @@
       "title": "Label",
       "description": "Form field label using the Label typography token; dims to muted foreground when disabled.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -433,6 +443,7 @@
       "title": "Input",
       "description": "Single-line text input and masked password input, as value/onValueChange or TextFieldState overloads. Placeholder, leading/trailing icons, disabled, read-only, error, focus ring, and theme cursor and selection colors.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -476,6 +487,7 @@
       "title": "Textarea",
       "description": "Multi-line text input with minLines/maxLines, sharing look, states, and overloads with Input. Tab moves focus instead of inserting a tab character.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -509,6 +521,7 @@
       "title": "Checkbox",
       "description": "16dp checkbox with a high-contrast border, Canvas-drawn check mark, checkbox semantics, Space toggle, focus ring, and disabled state. Can hand its toggle to a parent row.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -542,6 +555,7 @@
       "title": "Switch",
       "description": "36x20dp on/off switch with an animated thumb, switch semantics, Space toggle, focus ring, and disabled state. Can hand its toggle to a parent row.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -575,6 +589,7 @@
       "title": "RadioGroup",
       "description": "Radio button and vertical selectable group with a high-contrast border, radio semantics, Space select, focus ring, and disabled state. Can hand its selection to a parent row.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "form",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -616,6 +631,7 @@
       "title": "Spinner",
       "description": "Loading indicator for work of unknown length, with progress semantics. Any size and color; stands still when motion is off.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "feedback",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -647,6 +663,7 @@
       "title": "Progress",
       "description": "Horizontal progress bar from 0 to 1 with animated changes, percentage semantics, and right-to-left support.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "feedback",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -678,6 +695,7 @@
       "title": "Skeleton",
       "description": "Pulsing placeholder for loading content. The caller sets size and shape; hidden from accessibility services.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "feedback",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -712,6 +730,7 @@
       "title": "Alert",
       "description": "Message in the page with title, description, and optional icon. Two variants; announced as a polite live region.",
       "type": "registry:ui",
+      "minCompose": "1.8.0",
       "category": "feedback",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
@@ -756,6 +775,7 @@
       "title": "Modal",
       "description": "Shared base of Dialog and other modal components: the layer with its scrim, back, focus, and the header, content, and footer. Has no public functions.",
       "type": "registry:lib",
+      "minCompose": "1.8.0",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",
         "org.jetbrains.compose.foundation:foundation",
@@ -789,6 +809,7 @@
       "title": "Dialog",
       "description": "Modal dialog with title, description, scrolling content, and actions. Traps focus; closes on Escape, back, or a click outside.",
       "type": "registry:ui",
+      "minCompose": "1.10.0",
       "category": "feedback",
       "dependencies": [
         "org.jetbrains.compose.runtime:runtime",

@@ -501,24 +501,35 @@ describe("reading Gradle files", () => {
 });
 
 describe("Gradle advice", () => {
-  const required = {
-    version: "1.13.0",
-    kotlin: "2.2.0",
-    androidxVersion: "1.13.0",
-    androidxBom: "2026.11.01",
-    androidCompileSdk: "37.1",
-    androidGradlePlugin: "9.1.0",
-  };
+  const row = (version: string, kotlin: string, androidxBom: string, androidCompileSdk: string, androidGradlePlugin: string) => ({
+    version,
+    kotlin,
+    androidxVersion: version,
+    androidxBom,
+    androidCompileSdk,
+    androidGradlePlugin,
+  });
+  const required = row("1.13.0", "2.2.0", "2026.11.01", "37.1", "9.1.0");
+  const composeVersions = [
+    row("1.8.0", "2.1.0", "2025.04.01", "35", "8.2.0"),
+    row("1.11.0", "2.2.0", "2026.04.01", "35", "8.6.0"),
+    row("1.12.0", "2.2.0", "2026.08.00", "37", "9.1.0"),
+    required,
+  ];
   const dependencies = [
     "org.jetbrains.compose.runtime:runtime",
     "org.jetbrains.compose.ui:ui",
     "org.jetbrains.compose.foundation:foundation",
     "org.jetbrains.compose.animation:animation",
   ];
-  function advise(files: Record<string, string>, path: string) {
+  /** Without `items`, a registry that has one requirement for everything, as before version 0.4. */
+  function advise(files: Record<string, string>, path: string, items?: Record<string, string | undefined>, brings: Record<string, string[]> = {}) {
     const root = project(files);
     const read = readGradleProject(root)!;
-    return adviseGradle(root, read, read.modules.find((module) => module.path === path)!, dependencies, required);
+    const needs = items
+      ? { compose: required, composeVersions, items: Object.entries(items).map(([name, minCompose]) => ({ name, minCompose, registryDependencies: brings[name] })) }
+      : { compose: required, items: [{ name: "button" }] };
+    return adviseGradle(root, read, read.modules.find((module) => module.path === path)!, dependencies, needs);
   }
   const app = (dependency: string, compileSdk = "compileSdk { version = release(37) { minorApiLevel = 1 } }") => ({
     "settings.gradle.kts": `include(":app")`,
@@ -534,7 +545,7 @@ dependencies {
       buildFile: "shared/build.gradle.kts",
       snippet: [],
       requirements: [
-        "Raise compileSdk in :androidApp from 37 to 37.1 or later: compileSdk { version = release(37) { minorApiLevel = 1 } }",
+        "Raise compileSdk in :androidApp from 37 to 37.1 or later, because Compose 1.13.0 requires it: compileSdk { version = release(37) { minorApiLevel = 1 } }",
       ],
     });
   });
@@ -584,8 +595,8 @@ android { compileSdk = 36 }`,
     };
     expect(advise(files, ":app").requirements).toEqual([
       `Turn on Compose for this module, in its plugins block: id("org.jetbrains.kotlin.plugin.compose") version "2.2.0"`,
-      "Raise compileSdk in :app from 36 to 37.1 or later: compileSdk { version = release(37) { minorApiLevel = 1 } }",
-      "Update the Android Gradle Plugin from 8.13.0 to 9.1.0 or later.",
+      "Raise compileSdk in :app from 36 to 37.1 or later, because Compose 1.13.0 requires it: compileSdk { version = release(37) { minorApiLevel = 1 } }",
+      "Update the Android Gradle Plugin from 8.13.0 to 9.1.0 or later, because Compose 1.13.0 requires it.",
     ]);
   });
 
@@ -608,6 +619,73 @@ dependencies { implementation(compose.desktop.currentOs) }`,
       "Update Compose from 1.8.2 to 1.13.0 or later.",
       "Update Kotlin from 2.1.21 to 2.2.0 or later.",
     ]);
+  });
+
+  describe("with a version for each item", () => {
+    const old = (compose: string, compileSdk = 35, agp = "8.6.0", kotlin = "2.1.0") => ({
+      "settings.gradle.kts": `include(":app")`,
+      "app/build.gradle.kts": `plugins {
+    id("com.android.application") version "${agp}"
+    id("org.jetbrains.kotlin.android") version "${kotlin}"
+    id("org.jetbrains.kotlin.plugin.compose") version "${kotlin}"
+}
+android { compileSdk = ${compileSdk} }
+dependencies {
+    ${compose}
+}`,
+    });
+    const foundation = (version: string) => `implementation("androidx.compose.foundation:foundation:${version}")`;
+    const bom = (version: string) => `implementation(platform("androidx.compose:compose-bom:${version}"))\n    ${foundation("").replace(':"', '"')}`;
+
+    test("an older project that is new enough has nothing to change", () => {
+      expect(advise(old(foundation("1.8.3")), ":app", { theme: "1.8.0", button: "1.8.0" }).requirements).toEqual([]);
+      expect(advise(old(bom("2025.06.00")), ":app", { theme: "1.8.0", button: "1.8.0" }).requirements).toEqual([]);
+    });
+
+    test("names the item that needs more, and how much", () => {
+      expect(advise(old(foundation("1.8.3")), ":app", { theme: "1.8.0", input: "1.11.0", button: "1.8.0" }).requirements).toEqual([
+        "Update Compose from 1.8.3 to 1.11.0 or later. Needed by input.",
+        "Update Kotlin from 2.1.0 to 2.2.0 or later. Needed by input.",
+      ]);
+      expect(advise(old(bom("2025.06.00")), ":app", { theme: "1.8.0", input: "1.12.0", select: "1.11.0" }).requirements).toEqual([
+        "Update the Compose BOM from 2025.06.00 to 2026.08.00 or later. Needed by input and select.",
+        "Update Kotlin from 2.1.0 to 2.2.0 or later. Needed by input and select.",
+        "Raise compileSdk in :app from 35 to 37 or later, because Compose 1.12.0 requires it: compileSdk = 37",
+        "Update the Android Gradle Plugin from 8.6.0 to 9.1.0 or later, because Compose 1.12.0 requires it.",
+      ]);
+      expect(advise(old(foundation("1.7.8")), ":app", { theme: "1.8.0", button: "1.8.0" }).requirements).toEqual([
+        "Update Compose from 1.7.8 to 1.8.0 or later. Every component needs it.",
+      ]);
+    });
+
+    test("names the item that was asked for, not what it brings along", () => {
+      const items = { theme: "1.8.0", modal: "1.11.0", dialog: "1.11.0" };
+      expect(advise(old(foundation("1.8.3")), ":app", items, { dialog: ["theme", "modal"], modal: ["theme"] }).requirements[0]).toBe(
+        "Update Compose from 1.8.3 to 1.11.0 or later. Needed by dialog.",
+      );
+    });
+
+    test("a single icon needs what the icon component needs", () => {
+      const items = { theme: "1.8.0", icon: "1.8.0", "icon/search": undefined };
+      expect(advise(old(foundation("1.8.3")), ":app", items, { "icon/search": ["icon"] }).requirements).toEqual([]);
+    });
+
+    test("a newer Compose in the project brings its own compileSdk", () => {
+      const files = old(foundation("1.13.1"), 36, "9.4.1", "2.5.0");
+      expect(advise(files, ":app", { theme: "1.8.0" }).requirements).toEqual([
+        "Raise compileSdk in :app from 36 to 37.1 or later, because Compose 1.13.0 requires it: compileSdk { version = release(37) { minorApiLevel = 1 } }",
+      ]);
+    });
+
+    test("without Compose, suggests the newest that the rest of the project allows", () => {
+      const suggested = (compileSdk: number, agp: string, kotlin: string) =>
+        advise(old("", compileSdk, agp, kotlin), ":app", { theme: "1.8.0" }).snippet[1]?.match(/[\d.]+(?="\))/)?.[0];
+      expect(suggested(36, "8.13.0", "2.3.0")).toBe("1.11.0");
+      expect(suggested(37, "9.1.0", "2.3.0")).toBe("1.12.0");
+      expect(suggested(36, "8.13.0", "2.1.0")).toBe("1.8.0");
+      // Nothing fits, so this is the oldest that works. The rest is in the requirements.
+      expect(suggested(34, "8.1.0", "2.0.0")).toBe("1.8.0");
+    });
   });
 
   test("version order", () => {
@@ -648,10 +726,15 @@ describe("commands in messages", () => {
 describe("registry metadata", () => {
   const registry = join(repoRoot, "registry");
 
-  test("the required Compose version is the one this repository builds with", async () => {
+  test("the newest Compose version is the one this repository builds with, and the others are in the matrix", async () => {
     const { index } = await openRegistry(registry, false);
+    const listed = index.composeVersions!.map(({ version }) => version);
     const { versions } = parseCatalog(readFileSync(join(repoRoot, "gradle/libs.versions.toml"), "utf8"));
-    expect(index.compose?.version).toBe(versions.get("compose")!);
+    expect(listed.at(-1)).toBe(versions.get("compose")!);
+    const workflow = readFileSync(join(repoRoot, ".github/workflows/compat.yml"), "utf8");
+    const [oldest, all] = [...workflow.matchAll(/'(\["[\d.", ]+"\])'/g)].map((match) => JSON.parse(match[1]));
+    expect(all).toEqual(listed.slice(0, -1));
+    expect(oldest).toEqual(listed.slice(0, 1));
   });
 
   test("every component has an example, and all its Kui names can be imported", async () => {
@@ -679,6 +762,9 @@ describe("registry metadata", () => {
     const compose = { version: "1", kotlin: "1", androidxVersion: "1", androidxBom: "1", androidCompileSdk: "1", androidGradlePlugin: "1" };
     expect(validateIndex({ ...index, compose }, "i").compose).toEqual(compose);
     expect(() => validateIndex({ ...index, compose: { ...compose, version: "1; rm -rf" } }, "i")).toThrow("invalid");
+    expect(validateIndex({ ...index, composeVersions: [compose] }, "i").composeVersions).toEqual([compose]);
+    expect(() => validateIndex({ ...index, composeVersions: [{ ...compose, kotlin: "\u001b[2J" }] }, "i")).toThrow("kotlin");
+    expect(() => validateItem(item("a", undefined, { minCompose: "1.8.0; x" }), "a", "i")).toThrow("minCompose");
     for (const example of ["text", [1], ["\u001b[2J"], Array(41).fill("a")]) {
       expect(() => validateItem(item("a", undefined, { example }), "a", "i")).toThrow("example");
     }

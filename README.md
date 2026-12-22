@@ -33,6 +33,8 @@ fun App() {
 }
 ```
 
+You do not need the newest Compose: almost all components work with 1.8.0 or later, and on Android with `compileSdk` 35.
+
 `add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. [Installation](https://kui.tszones.com/docs/installation) has the full setup.
 
 ## Components
@@ -47,7 +49,7 @@ npx kui-kt@latest add icon/search icon/chevron-down
 
 ## Status
 
-This is v0.2, and the API can still change.
+This is v0.4, and the API can still change.
 
 | Area | State |
 | --- | --- |
@@ -56,11 +58,12 @@ This is v0.2, and the API can still change.
 | iOS | Tested on a simulator with iOS 26, not on a device |
 | Android | Tested on emulators with Android 7 and 16, not on a device |
 | Web | The examples on the site, compiled to WebAssembly, tried by mouse and keyboard in Chromium, Firefox, and WebKit on Linux |
+| Older versions | Tested on desktop with the first release of every Compose version from 1.8 (May 2025), and compiled for Android |
 | CLI | Tested on Linux with Node 20, 22, and 24 and Bun, and on Windows and macOS |
 
 [CI](https://github.com/tszones/kui/actions) runs these tests again for every change.
 
-Built with Kotlin 2.5.0 and Compose Multiplatform 1.13.0.
+Developed with Kotlin 2.5.0 and Compose Multiplatform 1.13.0. [Supported versions](https://kui.tszones.com/docs/installation#supported-versions) has the table.
 
 ## Development
 

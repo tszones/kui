@@ -24,7 +24,7 @@ To choose the place yourself, add both options to the first command:
 npx kui-kt@latest add button --source-dir app/src/main/java --package com.example.app
 ```
 
-`bunx kui-kt@latest` and `pnpm dlx kui-kt@latest` work too. Components need Compose 1.13.0 and Kotlin 2.2.0, or later; on Android that means `compileSdk` 37.1 and Android Gradle Plugin 9.1.0. `add` tells you when your project is older.
+`bunx kui-kt@latest` and `pnpm dlx kui-kt@latest` work too. Almost all components work with Compose 1.8.0 and Kotlin 2.0.21, or later; on Android, `compileSdk` 35 is enough. When a component needs something newer, `add` names it and says what to raise.
 
 Components target Android, iOS, and Desktop and do not depend on Material. They are tested on Linux, Windows, macOS, an iOS simulator, and Android emulators, not yet on a phone.
 

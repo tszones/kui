@@ -2,6 +2,7 @@ package dev.kui.components.input
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -90,6 +91,7 @@ internal class KuiControlledText(initialValue: String) {
     }
 
     /** Applies the caller's [value] unless a newer user edit has not been reported yet. */
+    @OptIn(ExperimentalFoundationApi::class) // undoState, before Compose 1.13.
     fun accept(value: String) {
         val text = state.text.toString()
         if (text != lastSharedText) return
@@ -252,6 +254,15 @@ private class KuiTextFieldIntoViewNode :
     private fun ancestors(): Sequence<LayoutCoordinates> =
         generateSequence(requireLayoutCoordinates().parentCoordinates) { it.parentCoordinates }
 }
+
+/**
+ * For Compose before 1.10, where scroll containers always keep the whole field visible and there
+ * is nothing to set. Newer versions have this property themselves, and then it is the one used.
+ */
+@Suppress("EXTENSION_SHADOWED_BY_MEMBER")
+private var FocusProperties.focusRect: Rect
+    get() = Rect.Zero
+    set(_) = Unit
 
 private val WholeFieldMaxHeight: Dp = 200.dp
 private val CursorSpace: Dp = 12.dp

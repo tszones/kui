@@ -26,17 +26,20 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "style": "neutral",
   "description": "...",
-  "compose": {
-    "version": "1.13.0",
-    "kotlin": "2.2.0",
-    "androidxVersion": "1.13.0",
-    "androidxBom": "2026.11.01",
-    "androidCompileSdk": "37.1",
-    "androidGradlePlugin": "9.1.0"
-  },
+  "compose": { "version": "...", "kotlin": "...", "...": "..." },
+  "composeVersions": [
+    {
+      "version": "1.12.0",
+      "kotlin": "2.2.10",
+      "androidxVersion": "1.12.0",
+      "androidxBom": "2026.08.00",
+      "androidCompileSdk": "37",
+      "androidGradlePlugin": "9.1.0"
+    }
+  ],
   "items": [
     {
       "name": "card",
@@ -46,6 +49,8 @@ runs `registry:build` before the Kotlin and CLI checks.
       "category": "layout",
       "dependencies": ["org.jetbrains.compose.runtime:runtime"],
       "registryDependencies": ["theme", "text", "surface"],
+      "minCompose": "...",
+      "minCompileSdk": "...",
       "files": [
         { "path": "components/card/files/KuiCard.kt", "target": "ui/components/card/KuiCard.kt", "type": "registry:file" }
       ]
@@ -57,11 +62,21 @@ runs `registry:build` before the Kotlin and CLI checks.
 `index.json` contains item metadata and file paths/targets only, never file
 contents. `items` is sorted by `name`; each item's `files` is sorted by `path`.
 
-`compose` is optional and names the oldest versions the components compile with:
-Compose Multiplatform, the Kotlin its Gradle plugin accepts, the
-`androidx.compose` artifacts with the same API, the first Compose BOM that has
-them, and the `compileSdk` and Android Gradle Plugin those artifacts require. `kui add` checks projects against it. Update it
-together with `compose` in `gradle/libs.versions.toml`; a test compares the two.
+`composeVersions` is optional and lists the Compose versions the components were
+tested with, oldest first. Each entry has the Compose Multiplatform version, the
+Kotlin it was tested with, the `androidx.compose` artifacts with the same API, the
+first Compose BOM that has them, and the `compileSdk` and Android Gradle Plugin
+those artifacts require. `minCompose` of an item is the oldest entry it works with,
+and `minCompileSdk` the `compileSdk` of that entry. `kui add` compares a project with
+the items it installs and names the ones that need something newer.
+
+- In `registry.json`, `minCompose` is what [the matrix](../tooling/compat/README.md)
+  found. Leave it out for a new item until the matrix has run: the build then uses the
+  newest version. The build fails when an item says less than one it depends on.
+- `minCompileSdk` and `compose` are not in `registry.json`; the build adds them.
+  `compose` is the entry that every item works with. The CLI before 0.4 knows only that one.
+- When `compose` in `gradle/libs.versions.toml` changes, add an entry. A test compares the two.
+
 `version` is the version of the CLI release the registry was published with.
 
 `icons` is there when the registry has single icons: the name and version of the

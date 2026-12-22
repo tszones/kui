@@ -3,9 +3,7 @@ title: Installation
 description: Run one command in your project, then wrap your app in the theme.
 ---
 
-You need a Gradle project that uses Compose: multiplatform, Android, or desktop. The components are built with these versions:
-
-<Versions />
+You need a Gradle project that uses Compose: multiplatform, Android, or desktop. You do not need the newest versions; see [what is supported](#supported-versions).
 
 <CliSetup />
 
@@ -31,7 +29,7 @@ The command ends with whatever your module still lacks. Most projects already ha
 
 <GradleSetup />
 
-<Requirements />
+If you already use Compose, keep the version you have.
 
 ## Use it
 
@@ -62,6 +60,28 @@ Name the directory and package on the first `add`, or run `init` to write `kui.j
 <Kui>init --source-dir app/src/main/java --package com.example.app</Kui>
 
 After that, edit `kui.json` to change them.
+
+## Supported versions
+
+<SupportedVersions />
+
+Each component was compiled for desktop and Android with the first release of every Compose version it supports, and tested on desktop. On iOS only the newest version was tested. `minSdk` and `targetSdk` do not have to change.
+
+Before Compose 1.10, when a phone keyboard opens over a text field that is too tall to fit above it, the cursor can stay hidden until you type.
+
+To check your project, run `add` with `--dry-run`. It changes nothing, and its output ends with anything that is too old, which component needs it, and what to raise it to:
+
+<Kui>add button --dry-run</Kui>
+
+The command reads versions from your build scripts, `gradle/libs.versions.toml`, and `gradle.properties`. If yours come from somewhere else, such as a convention plugin, ask Gradle:
+
+```bash
+./gradlew :app:dependencyInsight --configuration debugRuntimeClasspath --dependency androidx.compose.foundation:foundation
+```
+
+The components themselves are developed with these versions:
+
+<Versions />
 
 ## Next
 

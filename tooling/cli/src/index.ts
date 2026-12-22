@@ -335,7 +335,7 @@ async function runAdd(options: Options): Promise<void> {
     setup?.module ??
     (project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")));
   const dependencies = [...new Set(items.flatMap((item) => item.dependencies))];
-  const advice = adviseGradle(projectRoot, project, module, dependencies, source.index.compose);
+  const advice = adviseGradle(projectRoot, project, module, dependencies, { ...source.index, items });
   if (advice.requirements.length > 0) {
     console.log("\nChange these first:");
     for (const line of advice.requirements) console.log(`  - ${line}`);

@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.insert
-import androidx.compose.foundation.text.input.maxLengthReject
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -237,7 +236,7 @@ class KuiInputTest {
                     value = value,
                     onValueChange = { value = it },
                     modifier = Modifier.testTag("input"),
-                    inputTransformation = InputTransformation.maxLengthReject(4),
+                    inputTransformation = InputTransformation { if (length > 4) revertAllChanges() },
                     outputTransformation = OutputTransformation { if (length > 2) insert(2, "/") },
                 )
             }

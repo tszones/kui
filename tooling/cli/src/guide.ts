@@ -1,6 +1,6 @@
 import { relative, sep } from "node:path";
 import { type GradleModule, type GradleProject, blocks, readCompileSdk } from "./gradle";
-import type { ComposeRequirement, RegistryItem } from "./registry";
+import type { ComposeRequirement, RegistryIndex, RegistryItem } from "./registry";
 
 // --- Gradle dependencies --------------------------------------------------
 
@@ -82,6 +82,43 @@ export function compareVersions(a: string, b: string): number {
   return Number(left.released) - Number(right.released);
 }
 
+/** What some items need from a project. */
+export type ComposeNeeds = Pick<RegistryIndex, "compose" | "composeVersions"> & {
+  items: { name: string; minCompose?: string; registryDependencies?: string[] }[];
+};
+
+type Column = "version" | "androidxVersion" | "androidxBom";
+
+/** Looks up versions in the table of the registry. An older registry has only `compose`. */
+function readNeeds({ compose, composeVersions = [], items }: ComposeNeeds) {
+  const table = [...composeVersions].sort((a, b) => compareVersions(a.version, b.version));
+  // Single icons do not say what they need. They come with `icon`, which does.
+  const versioned = items.filter(({ minCompose }) => minCompose !== undefined);
+  const needs = (versioned.length > 0 ? versioned : items).map(({ name, minCompose }) => ({
+    name,
+    row: table.find(({ version }) => version === minCompose) ?? compose ?? table.at(-1),
+  }));
+  const newer = (a?: ComposeRequirement, b?: ComposeRequirement) =>
+    !a || (b && compareVersions(b.version, a.version) > 0) ? b : a;
+  return {
+    table,
+    required: needs.map(({ row }) => row).reduce<ComposeRequirement | undefined>((a, b) => newer(a, b), undefined) ?? (items.length === 0 ? compose : undefined),
+    newer,
+    /** The entry for the Compose that a project has now. */
+    rowOf: (column: Column, value: string) => table.findLast((row) => compareVersions(row[column], value) <= 0),
+    /** Names the items that a requirement comes from, without what they brought along: the user has not asked for that. */
+    because(needsMore: (row: ComposeRequirement) => boolean): string {
+      // Without versions for each item there is nothing to tell apart.
+      if (versioned.length === 0) return "";
+      const names = needs.filter(({ row }) => row && needsMore(row)).map(({ name }) => name);
+      if (names.length === needs.length) return " Every component needs it.";
+      const brought = new Set(items.filter(({ name }) => names.includes(name)).flatMap((item) => item.registryDependencies ?? []));
+      const asked = names.filter((name) => !brought.has(name));
+      return ` Needed by ${asked.length > 1 ? `${asked.slice(0, -1).join(", ")} and ` : ""}${asked.at(-1)}.`;
+    },
+  };
+}
+
 export type GradleAdvice = {
   /** Build script to edit, relative to the project directory. */
   buildFile: string;
@@ -96,15 +133,17 @@ export function adviseGradle(
   project: GradleProject | null,
   module: GradleModule | null,
   dependencies: string[],
-  required: ComposeRequirement | undefined,
+  composeNeeds: ComposeNeeds,
 ): GradleAdvice {
   const requirements: string[] = [];
+  const { table, required, newer, rowOf, because } = readNeeds(composeNeeds);
   const isAndroid = module?.kind === "android";
   const declared = project && module ? declaredDependencies(project, module) : [];
   const bom = declared.find((entry) => entry.module === "androidx.compose:compose-bom");
   // Android-only projects use Google's coordinates for the same modules.
   const useAndroidx = isAndroid && !module.plugins.has("org.jetbrains.compose");
-  const requiredVersion = useAndroidx ? required?.androidxVersion : required?.version;
+  const column = useAndroidx ? "androidxVersion" : "version";
+  const requiredVersion = required?.[column];
 
   const libraryVersion = declared.find(
     (entry) => entry.version && /^(runtime|foundation|ui|animation):/.test(composeName(entry.module) ?? ""),
@@ -127,6 +166,21 @@ export function adviseGradle(
       return otherName !== null && otherName !== name && withProvided([otherName]).has(name);
     });
   });
+  // The Compose compiler plugin has the version of Kotlin.
+  const kotlin = [...(project?.pluginVersions ?? [])].find(([id]) =>
+    /^org\.jetbrains\.kotlin\.(jvm|android|multiplatform|plugin\.compose)$/.test(id),
+  )?.[1];
+  const setup = project && module ? androidSetup(project, module) : null;
+  // A project without Compose gets the newest one that its Kotlin, compileSdk, and Android Gradle Plugin allow.
+  const fits = (row: ComposeRequirement) =>
+    (!kotlin || compareVersions(kotlin, row.kotlin) >= 0) &&
+    (!setup?.agp || compareVersions(setup.agp, row.androidGradlePlugin) >= 0) &&
+    (setup?.modules ?? []).every(({ sdk }) => compareVersions(sdk, row.androidCompileSdk) >= 0);
+  const outdated =
+    projectVersion !== undefined && requiredVersion !== undefined && compareVersions(projectVersion, requiredVersion) < 0;
+  const version = outdated
+    ? requiredVersion
+    : (projectVersion ?? newer(required, table.findLast(fits))?.[column]);
   const lines = needed.map((coordinate) => {
     const [group, artifact, ownVersion] = coordinate.split(":");
     if (!composeName(coordinate)) {
@@ -134,17 +188,9 @@ export function adviseGradle(
     }
     const shownGroup = useAndroidx ? group.replace(/^org\.jetbrains\./, "androidx.") : group;
     if (useAndroidx && bom) return `implementation("${shownGroup}:${artifact}")`;
-    const newest =
-      projectVersion && requiredVersion && compareVersions(projectVersion, requiredVersion) < 0
-        ? requiredVersion
-        : (projectVersion ?? requiredVersion);
-    return `implementation("${shownGroup}:${artifact}:${ownVersion ?? newest ?? "<version>"}")`;
+    return `implementation("${shownGroup}:${artifact}:${ownVersion ?? version ?? "<version>"}")`;
   });
 
-  // The Compose compiler plugin has the version of Kotlin.
-  const kotlin = [...(project?.pluginVersions ?? [])].find(([id]) =>
-    /^org\.jetbrains\.kotlin\.(jvm|android|multiplatform|plugin\.compose)$/.test(id),
-  )?.[1];
   if (project && module && !module.usesCompose) {
     requirements.push(
       `Turn on Compose for this module, in its plugins block: id("org.jetbrains.kotlin.plugin.compose") version "${kotlin ?? "<your Kotlin version>"}"`,
@@ -152,15 +198,26 @@ export function adviseGradle(
   }
   if (required) {
     if (bom?.version && compareVersions(bom.version, required.androidxBom) < 0) {
-      requirements.push(`Update the Compose BOM from ${bom.version} to ${required.androidxBom} or later.`);
-    } else if (projectVersion && requiredVersion && compareVersions(projectVersion, requiredVersion) < 0) {
-      requirements.push(`Update Compose from ${projectVersion} to ${requiredVersion} or later.`);
+      requirements.push(
+        `Update the Compose BOM from ${bom.version} to ${required.androidxBom} or later.` +
+          because((row) => compareVersions(bom.version!, row.androidxBom) < 0),
+      );
+    } else if (outdated) {
+      requirements.push(
+        `Update Compose from ${projectVersion} to ${requiredVersion} or later.` +
+          because((row) => compareVersions(projectVersion, row[column]) < 0),
+      );
     }
     if (kotlin && compareVersions(kotlin, required.kotlin) < 0) {
-      requirements.push(`Update Kotlin from ${kotlin} to ${required.kotlin} or later.`);
+      requirements.push(
+        `Update Kotlin from ${kotlin} to ${required.kotlin} or later.` +
+          because((row) => compareVersions(kotlin, row.kotlin) < 0),
+      );
     }
+    // Compose is what asks for these. A project can already have a newer one than the components need.
+    const current = projectVersion ? rowOf(column, projectVersion) : bom?.version ? rowOf("androidxBom", bom.version) : undefined;
+    if (setup) requirements.push(...androidRequirements(setup, newer(required, current)!));
   }
-  if (project && module && required) requirements.push(...androidRequirements(project, module, required));
 
   const indent = (depth: number) => "    ".repeat(depth);
   const snippet =
@@ -184,28 +241,41 @@ export function adviseGradle(
   };
 }
 
-function androidRequirements(project: GradleProject, module: GradleModule, required: ComposeRequirement): string[] {
-  const result: string[] = [];
-  const isAndroid = (candidate: GradleModule) =>
-    [...candidate.plugins.keys()].some((id) => id.startsWith("com.android.")) || candidate.kind === "android";
-  if (!isAndroid(module)) return result;
-  const [major, minor = 0] = required.androidCompileSdk.split(".").map(Number);
+type AndroidSetup = { agp?: string; modules: { path: string; sdk: string }[] };
+
+/** The Android versions that are written down, or null when the module is not for Android. */
+function androidSetup(project: GradleProject, module: GradleModule): AndroidSetup | null {
+  const isAndroid = [...module.plugins.keys()].some((id) => id.startsWith("com.android.")) || module.kind === "android";
+  if (!isAndroid) return null;
   // An app that uses the shared module has to compile against the same API level.
   const affected = project.modules.filter(
     (candidate) => candidate === module || (module.kind === "multiplatform" && candidate.kind === "android"),
   );
-  for (const candidate of affected) {
-    const sdk = readCompileSdk(project, candidate);
-    if (!sdk || sdk[0] > major || (sdk[0] === major && sdk[1] >= minor)) continue;
-    const current = sdk[1] > 0 ? sdk.join(".") : sdk[0];
+  return {
+    agp: [...project.pluginVersions].find(([id]) => id.startsWith("com.android."))?.[1],
+    modules: affected.flatMap((candidate) => {
+      const sdk = readCompileSdk(project, candidate);
+      return sdk ? [{ path: candidate.path, sdk: sdk[1] > 0 ? sdk.join(".") : `${sdk[0]}` }] : [];
+    }),
+  };
+}
+
+function androidRequirements({ agp, modules }: AndroidSetup, required: ComposeRequirement): string[] {
+  const result: string[] = [];
+  const [major, minor = 0] = required.androidCompileSdk.split(".").map(Number);
+  const setting = minor > 0 ? `compileSdk { version = release(${major}) { minorApiLevel = ${minor} } }` : `compileSdk = ${major}`;
+  for (const { path, sdk } of modules) {
+    if (compareVersions(sdk, required.androidCompileSdk) >= 0) continue;
     result.push(
-      `Raise compileSdk in ${candidate.path} from ${current} to ${required.androidCompileSdk} or later: ` +
-        `compileSdk { version = release(${major}) { minorApiLevel = ${minor} } }`,
+      `Raise compileSdk in ${path} from ${sdk} to ${required.androidCompileSdk} or later, ` +
+        `because Compose ${required.version} requires it: ${setting}`,
     );
   }
-  const agp = [...project.pluginVersions].find(([id]) => id.startsWith("com.android."))?.[1];
   if (agp && compareVersions(agp, required.androidGradlePlugin) < 0) {
-    result.push(`Update the Android Gradle Plugin from ${agp} to ${required.androidGradlePlugin} or later.`);
+    result.push(
+      `Update the Android Gradle Plugin from ${agp} to ${required.androidGradlePlugin} or later, ` +
+        `because Compose ${required.version} requires it.`,
+    );
   }
   return result;
 }

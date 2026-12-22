@@ -1,6 +1,7 @@
 import project from "virtual:kui-project";
 import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
-import { compose, gradleModules } from "@/lib/registry";
+import { components, composeVersions, minCompose, oldestCompose, suggestedCompose } from "@/lib/registry";
+import { ScrollTable } from "./scroll-table";
 import { UnderlineTabs } from "./tabs";
 
 /** Gradle script with its strings colored like the Kotlin samples. */
@@ -20,11 +21,11 @@ function GradleCode({ lines, title }: { lines: string[]; title?: string }) {
   );
 }
 
-export function GradleDependencies({ modules, version = project.compose }: { modules?: string[]; version?: string }) {
-  return <GradleCode lines={(modules ?? gradleModules("button")).map((module) => `implementation("${module}:${version}")`)} />;
+export function GradleDependencies({ modules, version }: { modules: string[]; version: string }) {
+  return <GradleCode lines={modules.map((module) => `implementation("${module}:${version}")`)} />;
 }
 
-const [sdk, minorSdk] = compose.androidCompileSdk.split(".");
+const suggested = suggestedCompose("button");
 
 /** The same blocks `kui add` prints, by project type. Foundation brings Runtime, UI, and Animation along. */
 export function GradleSetup() {
@@ -41,7 +42,7 @@ export function GradleSetup() {
                 "kotlin {",
                 "    sourceSets {",
                 "        commonMain.dependencies {",
-                `            implementation("org.jetbrains.compose.foundation:foundation:${compose.version}")`,
+                `            implementation("org.jetbrains.compose.foundation:foundation:${suggested.version}")`,
                 "        }",
                 "    }",
                 "}",
@@ -56,17 +57,13 @@ export function GradleSetup() {
               <GradleCode
                 title="app/build.gradle.kts"
                 lines={[
-                  "android {",
-                  `    compileSdk { version = release(${sdk}) { minorApiLevel = ${minorSdk} } }`,
-                  "}",
-                  "",
                   "dependencies {",
-                  `    implementation("androidx.compose.foundation:foundation:${compose.androidxVersion}")`,
+                  `    implementation("androidx.compose.foundation:foundation:${suggested.androidxVersion}")`,
                   "}",
                 ]}
               />
               <p>
-                With the Compose BOM, use {compose.androidxBom} or later and leave the version out. The same lines work in <code>build.gradle</code>.
+                With the Compose BOM, leave the version out. The same lines work in <code>build.gradle</code>.
               </p>
             </>
           ),
@@ -85,11 +82,43 @@ export function GradleSetup() {
   );
 }
 
-/** The oldest Kotlin and Android setup that Compose accepts. */
-export function Requirements() {
+const demanding = components.filter(({ name }) => minCompose(name) !== oldestCompose.version);
+
+/** What the compatibility matrix found, from `composeVersions` and `minCompose` in the registry. */
+export function SupportedVersions() {
   return (
     <>
-      Components need Compose {compose.version} and Kotlin {compose.kotlin}, or later. Android also needs <code>compileSdk</code> {compose.androidCompileSdk} and Android Gradle Plugin {compose.androidGradlePlugin}, or later. Compose itself requires them, and the build stops at the AAR metadata check without. <code>minSdk</code> and <code>targetSdk</code> do not have to change.
+      <p>
+        {demanding.length === 0 ? "Every component works" : "Components work"} with Compose {oldestCompose.version} and Kotlin {oldestCompose.kotlin}, or later.
+        {demanding.length > 0 && (
+          <> These need a newer Compose: {demanding.map(({ name, title }) => `${title} ${minCompose(name)}`).join(", ")}.</>
+        )}{" "}
+        On Android, Compose itself decides which <code>compileSdk</code> and Android Gradle Plugin you need:
+      </p>
+      <ScrollTable>
+        <thead>
+          <tr>
+            <th>Compose</th>
+            <th>Compose BOM</th>
+            <th>
+              <code>compileSdk</code>
+            </th>
+            <th>Android Gradle Plugin</th>
+            <th>Kotlin</th>
+          </tr>
+        </thead>
+        <tbody>
+          {composeVersions.slice(composeVersions.indexOf(oldestCompose)).map((row) => (
+            <tr key={row.version}>
+              <td>{row.version}</td>
+              <td>{row.androidxBom}</td>
+              <td>{row.androidCompileSdk}</td>
+              <td>{row.androidGradlePlugin}</td>
+              <td>{row.kotlin}</td>
+            </tr>
+          ))}
+        </tbody>
+      </ScrollTable>
     </>
   );
 }

@@ -1,0 +1,18 @@
+[
+  {
+    "test": "KuiTextFieldScrollTest.aShrinkingViewportKeepsTheCursorOfATallFieldVisible",
+    "before": "1.10.0",
+    "why": "When a keyboard opens over a text field that is too tall to fit above it, the cursor can stay hidden until the next key press. Until 1.10 Compose looks at the whole field, not at the cursor."
+  },
+  {
+    "test": "KuiTextareaTest.heightGrowsFromMinLinesToMaxLines",
+    "from": "1.10.0",
+    "before": "1.12.0",
+    "why": "Compose computes the height for maxLines 2px larger than that many lines take."
+  },
+  {
+    "test": "KuiLargeTextTest.textFieldsGrowWithTheFontAndKeepSpaceAroundTheText",
+    "before": "1.13.0",
+    "why": "Only the test: on desktop, TextLayoutResult.isLineEllipsized is always false before 1.13."
+  }
+]

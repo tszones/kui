@@ -153,6 +153,38 @@ afterEach(() => {
 });
 
 describe("registry:build", () => {
+  test("minCompose becomes a compileSdk for each item and one requirement for all of them", () => {
+    const file = join(fixtureSource, "registry.json");
+    const source = JSON.parse(readFileSync(file, "utf8"));
+    const row = (version: string, androidCompileSdk: string) => ({
+      version,
+      kotlin: "2.1.0",
+      androidxVersion: version,
+      androidxBom: "2026.01.00",
+      androidCompileSdk,
+      androidGradlePlugin: "8.6.0",
+    });
+    const composeVersions = [row("1.8.0", "35"), row("1.12.0", "37"), row("1.13.0", "37.1")];
+    /** `minCompose` of alpha, base, and beta. Alpha uses base; beta uses both. */
+    const build = (...minCompose: (string | undefined)[]) => {
+      const items = source.items.map((item: object, at: number) => ({ ...item, minCompose: minCompose[at] }));
+      const versions = composeVersions.map((entry) => ({ ...entry, gradle: "9.4.1" }));
+      writeFileSync(file, JSON.stringify({ ...source, composeVersions: versions, items }));
+      const result = Bun.spawnSync(["bun", buildScript, "--source", fixtureSource, "--out", fixtureOut], { stdout: "pipe", stderr: "pipe" });
+      if (result.exitCode !== 0) return result.stderr.toString();
+      const index = JSON.parse(readFileSync(join(fixtureOut, "index.json"), "utf8"));
+      expect(index.composeVersions).toEqual(composeVersions);
+      const beta = JSON.parse(readFileSync(join(fixtureOut, "beta.json"), "utf8"));
+      expect([beta.minCompose, beta.minCompileSdk]).toEqual([index.items[2].minCompose, index.items[2].minCompileSdk]);
+      return [index.compose.version, ...index.items.map((item: { minCompileSdk: string }) => item.minCompileSdk)];
+    };
+    expect(build("1.8.0", "1.8.0", "1.12.0")).toEqual(["1.12.0", "35", "35", "37"]);
+    // An item that has not been tested with older versions needs the newest.
+    expect(build("1.8.0", "1.8.0", undefined)).toEqual(["1.13.0", "35", "35", "37.1"]);
+    expect(build("1.8.0", "1.8.0", "1.9.0")).toContain('"beta" has minCompose 1.9.0, which is not in composeVersions');
+    expect(build("1.8.0", "1.12.0", "1.12.0")).toContain('"alpha" has minCompose 1.8.0, but "base" needs a newer Compose');
+  });
+
   test("emits deterministic index and item files with byte-identical content", () => {
     const out1 = join(tempRoot, "out1");
     const out2 = join(tempRoot, "out2");

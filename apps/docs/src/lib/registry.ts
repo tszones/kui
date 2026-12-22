@@ -8,6 +8,8 @@ export type RegistryItem = {
   dependencies: string[];
   registryDependencies: string[];
   files: RegistryFile[];
+  /** The oldest entry of `composeVersions` it works with. Missing until a new item has been tested with older ones. */
+  minCompose?: string;
 };
 export type KotlinSource = { code: string; html: string };
 
@@ -18,8 +20,25 @@ export const components = items.filter(({ type }) => type === "registry:ui").sor
 
 export const registryVersion: string = registryJson.version;
 
-/** The oldest Compose and Android setup the components compile with. The CLI checks projects against it. */
-export const compose = registryJson.compose;
+/** Compose versions that components were tested with, oldest first, and what each needs around it. */
+export const composeVersions = registryJson.composeVersions;
+
+const newest = composeVersions[composeVersions.length - 1].version;
+const age = (version = newest) => composeVersions.findIndex((row) => row.version === version);
+
+/** The oldest Compose that an item and everything it brings along work with. */
+export function minCompose(name: string): string {
+  return composeVersions[Math.max(...resolveItems(name).map((item) => age(item.minCompose)))].version;
+}
+
+/** The oldest Compose that any component works with. */
+export const oldestCompose = composeVersions[Math.min(...components.map(({ name }) => age(minCompose(name))))];
+
+/** For projects without Compose: the newest version that does not ask for a compileSdk above 36, if the item works with it. */
+export function suggestedCompose(name: string) {
+  const usual = composeVersions.filter((row) => Number(row.androidCompileSdk) <= 36).at(-1)!;
+  return composeVersions[Math.max(age(usual.version), age(minCompose(name)))];
+}
 
 /** The `sourceDir` in examples: what the CLI finds in a new multiplatform project with the package com.example.app. */
 export const SOURCE_DIR = "shared/src/commonMain/kotlin/com/example/app";
