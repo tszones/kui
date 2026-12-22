@@ -22,3 +22,13 @@ declare module "virtual:kui-cli-run" {
   const run: import("../vite-plugins/cli-run").CliRun;
   export default run;
 }
+
+declare module "virtual:kui-icons" {
+  const all: { icons: import("./components/icons/search").Icon[]; aliases: Record<string, string> };
+  export default all;
+}
+
+declare module "virtual:kui-first-icons" {
+  const first: { icons: import("./components/icons/search").Icon[]; count: number; version: string };
+  export default first;
+}

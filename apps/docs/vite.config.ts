@@ -6,6 +6,7 @@ import viteReact from "@vitejs/plugin-react";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig } from "vite";
 import { codeThemes } from "./vite-plugins/code-theme";
+import { kuiIcons } from "./vite-plugins/icons";
 import { kuiRegistry } from "./vite-plugins/registry-plugin";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -20,6 +21,7 @@ export default defineConfig({
   },
   plugins: [
     kuiRegistry(registryDir),
+    kuiIcons(),
     fumadocsMdx({
       globalOptions: {
         mdxOptions: {

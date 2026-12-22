@@ -1,0 +1,127 @@
+---
+title: Icon
+description: Draws an icon in the color and size of the place it is in.
+---
+
+<ComponentPreview name="icon">
+```kotlin
+KuiButton(onClick = { search() }) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        KuiIcon(KuiIcons.Search, contentDescription = null)
+        KuiButtonText("Search")
+    }
+}
+KuiIconButton("Settings", onClick = { openSettings() }, variant = KuiIconButtonVariant.Outline) {
+    KuiIcon(KuiIcons.Settings, contentDescription = null)
+}
+KuiIcon(KuiIcons.CircleCheck, contentDescription = "Saved")
+```
+</ComponentPreview>
+
+## Installation
+
+Add icons by name. The first one also brings `KuiIcon`:
+
+<Kui>add icon/search icon/settings icon/circle-check</Kui>
+
+[Icons](/icons) has all of them, with the command for each. They are from [Lucide](https://lucide.dev), and its names and old names work here too.
+
+Every icon is a short Kotlin file in your project. Only the ones you add are in your app and in code completion:
+
+```kotlin title="Search.kt"
+// Lucide icon "search", ISC License: https://lucide.dev/license
+package com.example.app.ui.components.icon
+
+val KuiIcons.Search by lazy {
+    kuiIcon("Search") {
+        path("m21 21-4.34-4.34")
+        circle(cx = 11f, cy = 11f, r = 8f)
+    }
+}
+```
+
+`KuiIcon` without any icon:
+
+<Installation name="icon" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.icon.KuiIcon
+import com.example.app.ui.components.icon.KuiIcons
+import com.example.app.ui.components.icon.Search
+```
+
+```kotlin
+KuiIcon(KuiIcons.Search, contentDescription = "Search")
+```
+
+`contentDescription` has no default. Pass a localized text when the icon alone says something, and `null` when a text next to it or the button around it already does.
+
+`KuiIcon` takes any `ImageVector`, so icons from other sets work the same way.
+
+## Examples
+
+### Color
+
+An icon has the color of the text around it: in buttons, alerts, badges, cards, dialogs, and text fields. Pass `color` for another one.
+
+<ComponentPreview name="icon-color">
+```kotlin
+KuiButton(onClick = {}) { KuiIcon(KuiIcons.Heart, "Like") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Secondary) { KuiIcon(KuiIcons.Heart, "Like") }
+KuiButton(onClick = {}, variant = KuiButtonVariant.Destructive) { KuiIcon(KuiIcons.Heart, "Like") }
+KuiIcon(KuiIcons.Heart, "Liked", color = LocalKuiColors.current.destructive)
+```
+</ComponentPreview>
+
+### Size and line width
+
+The size comes from the theme: 16dp, and 20dp with [touch sizes](/docs/theming#touch-sizes). Lines grow with the icon. `strokeWidth` keeps large icons light; Lucide draws with 2.
+
+<ComponentPreview name="icon-size">
+```kotlin
+KuiIcon(KuiIcons.Bell, "Notifications")
+KuiIcon(KuiIcons.Bell, "Notifications", size = 24.dp)
+KuiIcon(KuiIcons.Bell, "Notifications", size = 48.dp)
+KuiIcon(KuiIcons.Bell, "Notifications", size = 48.dp, strokeWidth = 1f)
+```
+</ComponentPreview>
+
+### Your own SVG
+
+Give `add` a file instead of a name. It becomes `KuiIcons.Logo`:
+
+<Kui>add ./logo.svg</Kui>
+
+An icon with several colors keeps them with `color = Color.Unspecified`. Gradients, masks, text, and other things an icon file cannot hold are reported as errors, and nothing is written.
+
+## Right-to-left
+
+Icons that point backward or forward flip in right-to-left layouts, such as `arrow-left`, `chevron-right`, `log-out`, and `list`. Icons that show a thing, a clock, media controls, or a left and right that stay where they are do not. [Icons](/icons) says which ones flip. To change one, edit `autoMirror` in its file.
+
+## API Reference
+
+### KuiIcon
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `ImageVector` | Required | The icon. |
+| `contentDescription` | `String?` | Required | Read aloud by screen readers. `null` when something else already says it. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the icon. |
+| `size` | `Dp` | `LocalKuiControlSizes.current.icon` | Width and height. Does not grow with the system font size. |
+| `color` | `Color` | `LocalKuiContentColor.current` | The color of the whole icon. `Color.Unspecified` keeps its own colors. |
+| `strokeWidth` | `Float?` | `null` | Width of every line on the grid of the icon, which is 24 for Lucide. |
+
+### kuiIcon
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `String` | Required | A name for debugging. |
+| `viewBox` | `String` | `"0 0 24 24"` | The grid of the shapes, as in an SVG file. |
+| `autoMirror` | `Boolean` | `false` | Flips the icon in right-to-left layouts. |
+| `shapes` | `KuiIconScope.() -> Unit` | Required | Calls to `path`, `line`, `circle`, `ellipse`, and `rect`. |
+
+## Source
+
+<ComponentSource name="icon" />

@@ -7,7 +7,7 @@ description: Every command and option, and the fields of kui.json.
 
 | Command | What it does |
 | --- | --- |
-| `kui add <item...>` | Copies one or more items and everything they need. The first time, it also does what `init` does. |
+| `kui add <item...>` | Copies one or more items and everything they need. An item is a component, `icon/<name>`, or the path of an SVG file. The first time, it also does what `init` does. |
 | `kui init` | Finds your module and package and writes `kui.json`. Leaves an existing one alone. |
 | `kui list` | Lists the items in the registry. |
 | `kui help` | Prints usage. |
@@ -30,6 +30,12 @@ Options go after the command.
 
 Dependencies are written first, each file once. The command ends with what is left for you to do: Gradle settings your project lacks, and code that uses the new components.
 
+[Icons](/icons) are added by name, next to components or alone, and an SVG file of your own by its path:
+
+<Kui>add button icon/search icon/chevron-down ./logo.svg</Kui>
+
+Icons need `kui-kt` 0.3.0 or later. After a wrong name, the command prints the closest ones.
+
 ### init
 
 <Kui>init</Kui>
@@ -39,6 +45,8 @@ Use it to see or change where components will go before you install any.
 ### list
 
 <Kui>list</Kui>
+
+Icons are one line here. [Icons](/icons) shows them all.
 
 ## How it finds your module
 

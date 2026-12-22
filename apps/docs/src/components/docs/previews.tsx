@@ -1,4 +1,4 @@
-import { Archive, Bell, CircleAlert, Copy, Info, Ellipsis, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Archive, Bell, CircleAlert, CircleCheck, Copy, Ellipsis, Heart, Info, Pencil, Plus, Search, Settings, Trash2 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import {
   KuiAlert,
@@ -364,6 +364,29 @@ export const previews: Record<string, () => ReactNode> = {
     </DialogDemo>
   ),
 
+  icon: () => (
+    <Row>
+      <KuiButton><Search aria-hidden="true" className="mr-2 size-4" />Search</KuiButton>
+      <KuiIconButton label="Settings" variant="outline"><Settings /></KuiIconButton>
+      <CircleCheck role="img" aria-label="Saved" className="size-4" />
+    </Row>
+  ),
+  "icon-color": () => (
+    <Row>
+      <KuiButton aria-label="Like"><Heart className="size-4" /></KuiButton>
+      <KuiButton variant="secondary" aria-label="Like"><Heart className="size-4" /></KuiButton>
+      <KuiButton variant="destructive" aria-label="Like"><Heart className="size-4" /></KuiButton>
+      <Heart role="img" aria-label="Liked" className="size-4 text-destructive" />
+    </Row>
+  ),
+  "icon-size": () => (
+    <div className="flex flex-wrap items-center justify-center gap-6">
+      <Bell role="img" aria-label="Notifications" className="size-4" />
+      <Bell role="img" aria-label="Notifications" className="size-6" />
+      <Bell role="img" aria-label="Notifications" className="size-12" />
+      <Bell role="img" aria-label="Notifications" strokeWidth={1} className="size-12" />
+    </div>
+  ),
   "icon-button": () => (
     <Row>
       <KuiIconButton label="Add"><Plus /></KuiIconButton>
@@ -640,6 +663,14 @@ export const thumbnails: Record<string, () => ReactNode> = {
     </div>
   ),
   spinner: () => <KuiSpinner size={32} />,
+  icon: () => (
+    <div className="flex items-center gap-5">
+      <Bell className="size-6" />
+      <Heart className="size-6" />
+      <Search className="size-6" />
+      <Settings className="size-6 max-sm:hidden" />
+    </div>
+  ),
   badge: () => (
     <Row>
       <KuiBadge>New</KuiBadge>

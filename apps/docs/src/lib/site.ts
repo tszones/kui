@@ -13,6 +13,7 @@ export const site = {
 export const mainNav = [
   { to: "/docs", label: "Docs" },
   { to: "/docs/components", label: "Components" },
+  { to: "/icons", label: "Icons" },
   { to: "/docs/theming", label: "Theming" },
 ] as const;
 
