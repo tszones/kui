@@ -1,6 +1,6 @@
 {
   "name": "radio-group",
-  "title": "RadioGroup",
+  "title": "Radio Group",
   "description": "Radio button and vertical selectable group with a high-contrast border, radio semantics, Space select, focus ring, and disabled state. Can hand its selection to a parent row.",
   "type": "registry:ui",
   "minCompose": "1.8.0",

@@ -28,7 +28,7 @@ For people who ask their system for more contrast there is a [high contrast them
 | Tab, Shift+Tab | Moves to the next or previous control and skips disabled ones. Also leaves a [Textarea](/docs/components/textarea), where other text areas insert a tab. |
 | Enter, Space | Presses a button |
 | Space | Toggles a checkbox or switch, or selects a radio button |
-| Left, Right | Moves between the tabs of a [TabBar](/docs/components/tab-bar) |
+| Left, Right | Moves between the tabs of a [Tab Bar](/docs/components/tab-bar) |
 | Up, Down, Home, End | Moves between the items of a [Sidebar](/docs/components/sidebar) |
 | Enter | Runs `onKeyboardAction` in a single-line field, and starts a new line in a textarea |
 
@@ -44,12 +44,12 @@ This is what TalkBack on Android 15 says about the examples in the [Showcase app
 | --- | --- |
 | Button | "Save changes, Button" |
 | Button that is loading | "Loading, Uploading, Button, disabled" |
-| IconButton | "Send email, Button" |
+| Icon Button | "Send email, Button" |
 | Checkbox | "not checked, Email me about new features, Check box", then "checked" when activated |
 | Radio Group | "Not selected, Express, Radio button, 2 of 3" |
 | Switch | "On, Airplane mode, Switch" |
 | Input with an error | "maya@example, Edit box, Email, Error: Enter a valid email address" |
-| PasswordInput | "password, 13 characters, Edit box, Password" |
+| Password Input | "password, 13 characters, Edit box, Password" |
 | Progress | "64 percent, lofoten-photos.zip, Progress bar" |
 | Spinner | "In progress, Loading, Progress bar" |
 | Alert | Title and text together, as soon as it appears |
@@ -73,7 +73,7 @@ Everything changes sides in right-to-left layouts, the switch turns on toward th
 
 ### Name every control
 
-- An [IconButton](/docs/components/icon-button) does not compile without a `contentDescription`. Say what it does, not what it looks like: "Delete", not "Bin".
+- An [Icon Button](/docs/components/icon-button) does not compile without a `contentDescription`. Say what it does, not what it looks like: "Delete", not "Bin".
 - A [Label](/docs/components/label) above a text field is only text. Name the field as well:
 
 ```kotlin
@@ -94,11 +94,11 @@ These texts are not on the screen, so they are easy to miss. Their defaults are 
 
 | Component | Parameter | Default |
 | --- | --- | --- |
-| Button, IconButton | `loadingDescription` | `"Loading"` |
+| Button, Icon Button | `loadingDescription` | `"Loading"` |
 | Spinner | `contentDescription` | `"Loading"` |
-| TopBar: `KuiTopBarBackButton` | `contentDescription` | `"Back"` |
+| Top Bar: `KuiTopBarBackButton` | `contentDescription` | `"Back"` |
 | Sidebar: `KuiSidebarToggle` | `contentDescription` | `"Collapse sidebar"`, `"Expand sidebar"` |
-| Input, PasswordInput, Textarea | `errorDescription` | `"Invalid input"` |
+| Input, Password Input, Textarea | `errorDescription` | `"Invalid input"` |
 
 ### Say when a switch changes
 
@@ -114,7 +114,7 @@ Checkboxes and radio buttons do not need it.
 
 ### Mark headings
 
-Screen reader users jump from heading to heading. The titles of a [TopBar](/docs/components/top-bar) and of the groups in a [Sidebar](/docs/components/sidebar) are headings already. Kui cannot know which other text is, so mark the titles of sections:
+Screen reader users jump from heading to heading. The titles of a [Top Bar](/docs/components/top-bar) and of the groups in a [Sidebar](/docs/components/sidebar) are headings already. Kui cannot know which other text is, so mark the titles of sections:
 
 ```kotlin
 KuiText(

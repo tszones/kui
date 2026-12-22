@@ -1,6 +1,6 @@
 {
   "name": "icon-button",
-  "title": "IconButton",
+  "title": "Icon Button",
   "description": "Square icon button with a content slot, accessibility description, five variants, three sizes, disabled, loading, and focus semantics.",
   "type": "registry:ui",
   "minCompose": "1.8.0",

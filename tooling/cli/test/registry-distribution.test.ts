@@ -276,6 +276,19 @@ describe("registry:build", () => {
   });
 });
 
+describe("names of the components", () => {
+  test("the registry and the site write them as words, such as Icon Button", () => {
+    for (const name of readdirSync(join(repoRegistry, "components"))) {
+      const title = name.replace(/(^|-)([a-z])/g, (_, dash, letter) => (dash ? " " : "") + letter.toUpperCase());
+      const item = JSON.parse(readFileSync(join(repoRegistry, "components", name, "item.json"), "utf8"));
+      expect(item.title).toBe(title);
+      // Items that only other components use have no page.
+      const page = join(repoRoot, "apps/docs/content/docs/components", `${name}.mdx`);
+      if (existsSync(page)) expect(readFileSync(page, "utf8")).toContain(`\ntitle: ${title}\n`);
+    }
+  });
+});
+
 describe("remote registry mode", () => {
   test("list reads index.json from a served build", async () => {
     const server = serveDirectory(fixtureOut);
