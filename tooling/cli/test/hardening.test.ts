@@ -12,6 +12,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { fillReadme } from "../fill-readme";
+import { version } from "../package.json";
 import { commitInstall, planInstall } from "../src/install";
 import { parseConfigDir, parseTarget } from "../src/paths";
 import { fetchJson, limits, resolveRegistryBase } from "../src/registry";
@@ -470,6 +472,12 @@ describe("command line", () => {
 });
 
 describe("package", () => {
+  test("the README names this version for pnpm", () => {
+    const readme = readFileSync(join(repoRoot, "tooling/cli/README.md"), "utf8");
+    expect(readme).toContain(`pnpm dlx kui-kt@${version}`);
+    expect(fillReadme(readme.replaceAll(version, "0.0.1"))).toBe(readme);
+  });
+
   test("npm tarball holds only the bundle, README, LICENSE, and package.json", () => {
     const result = Bun.spawnSync(["npm", "pack", "--dry-run", "--json"], {
       cwd: join(cliPath, "../.."),

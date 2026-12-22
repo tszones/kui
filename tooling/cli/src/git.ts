@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 
 /**
- * The files below `directory` with changes that are not committed, relative to the project. Null without git, and when
- * the project is not in a repository. Kui does not need either.
+ * The files below `directory` with changes that are not committed, also when git ignores them, relative to the project.
+ * Null without git, and when the project is not in a repository. Kui does not need either.
  */
 export function uncommittedFiles(projectRoot: string, directory: string): Set<string> | null {
   const git = (...args: string[]) => {
@@ -11,7 +11,7 @@ export function uncommittedFiles(projectRoot: string, directory: string): Set<st
   };
   const prefix = git("rev-parse", "--show-prefix")?.trim();
   if (prefix === undefined) return null;
-  const status = git("--literal-pathspecs", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", "--", directory || ".");
+  const status = git("--literal-pathspecs", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignored", "--no-renames", "--", directory || ".");
   if (status === null) return null;
   // Paths are relative to the repository: "XY path".
   return new Set(status.split("\0").filter(Boolean).map((entry) => entry.slice(3 + prefix.length)));

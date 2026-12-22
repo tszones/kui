@@ -33,6 +33,8 @@ This changes nothing. Add a name to read the changes line by line, yours and the
    <Kui>update</Kui>
 
    The command lists what it is going to do and asks before it writes. To see only the list, add `--dry-run`.
+
+   Without a terminal to ask in, as in a script or an AI agent, it writes right away. Only when it would merge into files that are not committed to Git, it stops, writes nothing, and tells you to commit first or add `--yes`.
 3. Build your project and look at the changes. The command ends with what to run for that.
 
 What happens to a file depends on whether you have changed it:

@@ -1,4 +1,5 @@
 import { relative, sep } from "node:path";
+import { version } from "../package.json";
 
 /**
  * The words that start this CLI again the way the user started it, so that
@@ -17,8 +18,10 @@ export function detectRunner(
   // One-off runs live in a cache directory of the package manager.
   if (path.includes("/_npx/")) return "npx kui-kt@latest";
   if (/\/\.?bunx-/.test(path)) return "bunx kui-kt@latest";
-  if (/\/dlx(-[^/]*)?\//.test(path)) return `${agent === "yarn" ? "yarn" : "pnpm"} dlx kui-kt@latest`;
-  if (/\/xfs-[^/]*\//.test(path)) return "yarn dlx kui-kt@latest";
+  // pnpm and Yarn pass over versions that are less than a day old, so for them "@latest" can be an older version than this
+  // one. This one they have just accepted.
+  if (/\/dlx(-[^/]*)?\//.test(path)) return `${agent === "yarn" ? "yarn" : "pnpm"} dlx kui-kt@${version}`;
+  if (/\/xfs-[^/]*\//.test(path)) return `yarn dlx kui-kt@${version}`;
 
   // A dev dependency of this directory or one above it.
   const modules = path.indexOf("/node_modules/");

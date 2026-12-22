@@ -1,6 +1,6 @@
 {
   "name": "kui-kt",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Copies Kui components for Kotlin and Compose Multiplatform into your project as source you own.",
   "keywords": [
     "kotlin",
@@ -32,7 +32,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "bun build ./src/index.ts --target=node --outfile=./dist/index.js",
+    "build": "bun fill-readme.ts && bun build ./src/index.ts --target=node --outfile=./dist/index.js",
     "prepack": "bun run build"
   }
 }

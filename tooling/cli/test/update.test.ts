@@ -758,6 +758,59 @@ describe("output", () => {
     expect(plain.stdout).not.toContain("git");
   });
 
+  test("without a terminal, it does not merge into files that git could not give back", async () => {
+    const project = await installed();
+    const git = (...args: string[]) =>
+      expect(Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: project }).exitCode).toBe(0);
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "-m", "x");
+    const releases = [[buttonItem(button()), themeItem()], [buttonItem(button("8", "Label")), themeItem(theme("blue"))]];
+    publish(...releases);
+
+    for (const ignored of [false, true]) {
+      // Also when git does not know the file at all.
+      if (ignored) {
+        writeFileSync(join(project, ".gitignore"), "src/\n");
+        git("rm", "-r", "-q", "--cached", "src");
+        git("add", ".gitignore");
+        git("commit", "-q", "-m", "ignored");
+      } else edit(project, "= 8", "= 20");
+      const before = snapshot(project);
+      const stopped = await run(project, "update");
+      expect(stopped.exitCode).toBe(1);
+      expect(stopped.stderr).toContain(`Nothing was written. This file has changes of yours that are not committed to git, and there is no terminal to ask in:\n  ${sourceDir}/${buttonTarget}\n`);
+      expect(stopped.stderr).toContain(`update --registry ${quote(registry)} --yes`);
+      expect(snapshot(project)).toEqual(before);
+      // Looking is always possible.
+      expect((await run(project, "update", "--dry-run")).exitCode).toBe(0);
+      expect(snapshot(project)).toEqual(before);
+    }
+
+    // What has no changes of the user is replaced as before, committed or not.
+    expect((await run(project, "update", "theme")).exitCode).toBe(0);
+    expect(read(project, themeTarget)).toBe(theme("blue"));
+    expect((await run(project, "update", "--yes")).exitCode).toBe(0);
+    expect(read(project)).toBe(button("20", "Label"));
+  });
+
+  test("without a terminal, committed changes are merged, and a conflict in others is not written", async () => {
+    const project = await installed();
+    const git = (...args: string[]) =>
+      expect(Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { cwd: project }).exitCode).toBe(0);
+    edit(project, "= 8", "= 20");
+    git("init", "-q");
+    publish([buttonItem(button()), themeItem()], [buttonItem(button("6")), themeItem()]);
+    const before = snapshot(project);
+    expect((await run(project, "update")).stderr).toStartWith("\nNothing was written.");
+    expect(snapshot(project)).toEqual(before);
+    git("add", "-A");
+    git("commit", "-q", "-m", "x");
+    const merged = await run(project, "update");
+    expect(merged.stderr).toContain("You and Kui changed the same lines in 1 file");
+    expect(read(project)).toContain("<<<<<<< yours\n    val radius = 20\n");
+  });
+
   test.skipIf(windows)("asks in a terminal, and only yes writes", async () => {
     const project = await installed();
     publish([buttonItem(button()), themeItem()], [buttonItem(button("8", "Label")), themeItem()]);

@@ -1,6 +1,6 @@
 import { asMarkdown, md } from "fumadocs-core/server";
 import type { ReactNode } from "react";
-import { CLI_PACKAGE, CLI_PUBLISHED, installs, kui } from "@/lib/cli";
+import { CLI_PACKAGE, CLI_PINNED, CLI_PUBLISHED, installs, kui } from "@/lib/cli";
 import { site } from "@/lib/site";
 import { Command } from "./command";
 
@@ -23,7 +23,10 @@ export function CliSetup() {
     return (
       <>
         <p>
-          There is nothing to install: <code>npx</code> runs the CLI from npm. It needs Node 20 or later. <code>bunx</code> and <code>pnpm dlx</code> work too. Where these pages write <code>kui</code> in a sentence, they mean <code>{`npx ${CLI_PACKAGE}@latest`}</code>.
+          There is nothing to install: <code>npx</code> runs the CLI from npm. It needs Node 20 or later. <code>bunx</code> works too. Where these pages write <code>kui</code> in a sentence, they mean <code className="whitespace-nowrap">{`npx ${CLI_PACKAGE}@latest`}</code>.
+        </p>
+        <p>
+          With pnpm, name the version: <code className="whitespace-nowrap">{`pnpm dlx ${CLI_PINNED}`}</code>. By default pnpm passes over versions that are less than a day old, so <code>@latest</code> can run an older one. Yarn does the same and also refuses a version you name, so use <code>npx</code> there.
         </p>
       </>
     );

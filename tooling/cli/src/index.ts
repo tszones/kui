@@ -85,7 +85,9 @@ Commands:
   update [item...]  Install new versions, all or by name, with what they need.
                     Your changes are kept: they are merged with the new version,
                     and lines that you both changed are marked for you to choose
-                    (non-zero exit). Asks before it writes in a terminal.
+                    (non-zero exit). Asks before it writes. Without a terminal
+                    to ask in, it writes, but it stops before it merges into
+                    files that are not committed to git, unless you add --yes.
   init              Write kui.json in the current directory. Never overwrites.
                     Finds the module and package in the Gradle files. With
                     several modules to choose from it asks, or fails with the

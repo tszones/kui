@@ -328,6 +328,16 @@ export async function runUpdate(context: UpdateContext, names: string[], options
 
   const uncommitted = actions.length > 0 ? uncommittedFiles(projectRoot, sourceDirectory(context.config)) : null;
   const dirty = actions.filter(({ file }) => file.existing && uncommitted?.has(file.displayPath));
+  // Nobody would see the question, and git could not give back what was there before the merge.
+  const atRisk = dirty.filter(({ kind }) => kind === "merge" || kind === "conflict");
+  if (atRisk.length > 0 && !dryRun && !options.yes && !options.interactive) {
+    const again = command(context, "update", names);
+    throw new Error(
+      `\nNothing was written. ${atRisk.length > 1 ? "These files have changes of yours that are" : "This file has changes of yours that are"} not committed to git, and there is no terminal to ask in:\n` +
+        `${atRisk.map(({ file }) => `  ${file.displayPath}`).join("\n")}\n` +
+        `Commit ${atRisk.length > 1 ? "them" : "it"} and run this again:\n  ${again}\nOr merge without a commit to go back to:\n  ${again} --yes`,
+    );
+  }
   if (dirty.length > 0) {
     console.log(`\nNot committed to git yet:\n${dirty.map(({ file }) => `  ${file.displayPath}`).join("\n")}`);
     console.log("Commit first if you want to be able to go back to them.");

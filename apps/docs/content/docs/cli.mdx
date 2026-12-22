@@ -23,7 +23,7 @@ Run them in the root of your Gradle project, where `kui.json` is or will be. [In
 | `--registry <url-or-dir>` | all | Reads from this registry. `init` also saves it. |
 | `--allow-http` | all | Accepts a plain `http://` registry on another machine. |
 | `--dry-run` | `add`, `update` | Prints the plan and writes nothing. |
-| `--yes` | `update` | Writes without asking first. Outside a terminal it never asks. |
+| `--yes` | `update` | Writes without asking first. Without a terminal, `update` needs this only to [merge into files that are not committed](/docs/updating#update). |
 | `--json` | `diff` | Prints the result as JSON. |
 
 Options go after the command.

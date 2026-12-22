@@ -4,6 +4,11 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.5.1
+
+- Without a terminal, as in a script or an AI agent, `update` no longer merges into files that are not committed to git. It writes nothing and says to commit first or add `--yes`. Everything else still works without a question.
+- With `pnpm dlx` and `yarn dlx`, the commands that `kui` prints name its version instead of `@latest`. Both package managers pass over versions that are less than a day old, so `@latest` could run an older version. For the same reason, start it with `pnpm dlx kui-kt@0.5.1`.
+
 ## 0.5.0
 
 - `npx kui-kt@latest update` brings installed components up to date and keeps your changes. Files you did not touch are replaced. Files you edited are merged with the new version, and if you and Kui changed the same lines, both stay in the file between conflict markers for you to choose. It shows what it is going to do and asks first. See [Updating components](https://kui.tszones.com/docs/updating).

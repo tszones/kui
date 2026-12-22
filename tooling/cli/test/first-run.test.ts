@@ -6,6 +6,7 @@ import { parseCatalog, parseSettings, readCompileSdk, readGradleProject } from "
 import { adviseGradle, compareVersions, usageExample } from "../src/guide";
 import { candidateModules, moduleForSourceDir } from "../src/detect";
 import { openRegistry, resolveInstallOrder, validateIndex, validateItem } from "../src/registry";
+import { version } from "../package.json";
 import { detectRunner, quote } from "../src/runner";
 import { cliPath, item, kui, makeProject, repoRoot, snapshot, writeArtifacts } from "./helpers";
 
@@ -703,9 +704,9 @@ describe("commands in messages", () => {
       ["C:\\Users\\a\\AppData\\Local\\npm-cache\\_npx\\01\\node_modules\\kui-kt\\dist\\index.js", "npm/11", "npx kui-kt@latest"],
       ["/tmp/bunx-1000-kui-kt@latest/node_modules/.bin/kui", "bun/1.4.3", "bunx kui-kt@latest"],
       ["/work/a/.bun/install/cache/.bunx-1000/kui/node_modules/.bin/kui", "bun/1.5.0", "bunx kui-kt@latest"],
-      ["/work/a/.cache/pnpm/dlx/abc/node_modules/.bin/kui", "pnpm/10", "pnpm dlx kui-kt@latest"],
-      ["/work/a/.cache/pnpm/dlx-123/node_modules/.bin/kui", "pnpm/9", "pnpm dlx kui-kt@latest"],
-      ["/tmp/xfs-1a2b/dlx-77/node_modules/kui-kt/dist/index.js", "yarn/4.5.0", "yarn dlx kui-kt@latest"],
+      ["/work/a/.cache/pnpm/dlx/abc/node_modules/.bin/kui", "pnpm/10", `pnpm dlx kui-kt@${version}`],
+      ["/work/a/.cache/pnpm/dlx-123/node_modules/.bin/kui", "pnpm/9", `pnpm dlx kui-kt@${version}`],
+      ["/tmp/xfs-1a2b/dlx-77/node_modules/kui-kt/dist/index.js", "yarn/4.5.0", `yarn dlx kui-kt@${version}`],
       ["/work/app/node_modules/.bin/kui", "npm/11", "npx kui"],
       ["/work/node_modules/.bin/kui", "pnpm/10", "pnpm exec kui"],
       ["/usr/lib/node_modules/kui-kt/dist/index.js", undefined, "kui"],

@@ -52,7 +52,7 @@ Exit codes: `0` on success, `1` on any error or conflict (including `--dry-run` 
 
 `add` without a Gradle project writes nothing unless `--source-dir` and `--package` are given. `init` without one falls back to `composeApp/src/commonMain/kotlin` and says so. When `sourceDir` is not in any module of the build, `add` installs and warns.
 
-Commands in messages start with what the user typed: `npx kui-kt@latest`, `bunx kui-kt@latest`, `pnpm dlx kui-kt@latest`, `npx kui` for a dev dependency, or `kui` (`runner.ts`).
+Commands in messages start with what the user typed: `npx kui-kt@latest`, `bunx kui-kt@latest`, `npx kui` for a dev dependency, or `kui` (`runner.ts`). For `pnpm dlx` and `yarn dlx` they name the version that is running. By default both pass over versions that are less than a day old (pnpm since 11, Yarn since 4.15), so `@latest` can be an older version there. The installation page and `tooling/cli/README.md` name the version for pnpm as well: the site takes it from `package.json`, and the build of the CLI writes it into the README.
 
 ## After an install
 
@@ -126,7 +126,7 @@ Three texts decide what happens to a file: what was installed, what is in the pr
 
 ```json
 {
-  "version": "0.5.0",
+  "version": "0.5.1",
   "files": {
     "ui/components/button/KuiButton.kt": "b356060ae700..."
   }
@@ -147,7 +147,7 @@ Three texts decide what happens to a file: what was installed, what is in the pr
 
 **Interruptions.** Files are written like those of `add`: all are staged, checked once more against what was read, and renamed. A failure restores the old contents. Before the first rename, `.kui/unfinished_update.json` lists what is about to happen. If the process is killed, every file is either old or new, and the next command reads that list to know which. `update` removes it and the staged files, and running it again finishes the update.
 
-**Git** is only asked which of the files have changes that are not committed, to say so. It works without.
+**Git** is only asked which of the files have changes that are not committed. In a terminal, `update` names them before it asks. Without one, as in a script or an agent, it does not ask and writes, with one exception: if it would merge into a file that is not committed, it writes nothing and exits with `1`, because nobody could get the earlier text back. `--yes` merges anyway. Without a git repository it writes.
 
 ## Your own SVG files
 
@@ -172,7 +172,7 @@ An icon with colors of its own keeps them with `KuiIcon(..., color = Color.Unspe
 bun run cli:build   # from repo root, or: bun --cwd tooling/cli build
 ```
 
-The build runs `bun build ./src/index.ts --target=node --outfile=./dist/index.js`. `prepack` runs it too, so `npm pack` never ships a missing or stale bundle.
+The build writes the version into `README.md` (`fill-readme.ts`) and runs `bun build ./src/index.ts --target=node --outfile=./dist/index.js`. After raising the version, run it and commit the README; a test compares them. `prepack` runs it too, so `npm pack` never ships a missing or stale bundle.
 
 ## Tests
 
