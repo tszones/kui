@@ -123,7 +123,7 @@ fun InputPassword() {
             value = password,
             onValueChange = { password = it },
             modifier = Modifier.semantics { contentDescription = "Password" },
-            textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.System,
+            textObfuscationMode = if (visible) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
             trailingIcon = {
                 KuiText(
                     text = if (visible) "Hide" else "Show",

@@ -122,7 +122,7 @@ Takes the parameters of `KuiInput` except `outputTransformation`, and one more:
 
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
-| `textObfuscationMode` | `TextObfuscationMode` | `TextObfuscationMode.System` | `System` follows the platform setting for showing the last character, `Hidden` never shows it, `Visible` shows all text. |
+| `textObfuscationMode` | `TextObfuscationMode` | `TextObfuscationMode.System` | `System` follows the platform setting for showing the last character; Compose before 1.12 calls it `RevealLastTyped`. `Hidden` never shows it, `Visible` shows all text. |
 
 `keyboardOptions` defaults to `KuiPasswordKeyboardOptions`, a password keyboard without auto-correct. Use its `copy` to change it.
 
