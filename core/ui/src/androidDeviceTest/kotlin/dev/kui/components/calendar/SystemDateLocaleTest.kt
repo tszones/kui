@@ -13,6 +13,11 @@ import android.icu.util.Calendar.MONTH
 import android.icu.util.Calendar.YEAR
 import android.icu.util.GregorianCalendar
 import android.text.format.DateFormat
+import dev.kui.components.datepicker.readDates
+import dev.kui.components.datepicker.readNumbers
+import dev.kui.components.timepicker.KuiTime
+import dev.kui.components.timepicker.format
+import dev.kui.components.timepicker.readTime
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,6 +49,9 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
         firstDayOfWeek = KuiWeekday.entries[(firstDay + 5) % 7],
         monthPattern = pattern("yMMMM"),
         datePattern = pattern("yMMMMEEEEd"),
+        inputPattern = pattern("yMd"),
+        timePattern = pattern("jm"),
+        amPm = names.amPmStrings.toList(),
         digits = digits.concatToString(),
     )
 }
@@ -57,6 +65,9 @@ class SystemDateLocaleTest {
         assertEquals("Donnerstag, 5. M\u00e4rz 2026", german.format(date))
         assertEquals("M\u00e4rz 2026", german.format(date.yearMonth))
         assertEquals(KuiWeekday.Monday, german.firstDayOfWeek)
+        assertEquals("5.3.2026", german.format(date, german.inputPattern))
+        assertEquals("3.2026", german.format(date.yearMonth, german.inputMonthPattern))
+        assertEquals("HH:mm", german.timePattern)
 
         assertEquals("Thursday, March 5, 2026", systemDateLocale(Locale.US).format(date))
         assertEquals(KuiWeekday.Sunday, systemDateLocale(Locale.US).firstDayOfWeek)
@@ -76,6 +87,11 @@ class SystemDateLocaleTest {
             val dates = systemDateLocale(locale)
             dates.format(date)
             dates.format(date.yearMonth)
+            assertEquals(date, readDates(dates.format(date, dates.inputPattern), dates.inputPattern, 1, null)?.single(), "$locale")
+            assertEquals(date.yearMonth.toString(), readNumbers(dates.format(date.yearMonth, dates.inputMonthPattern), dates.inputMonthPattern, 1, null)?.single()?.let { KuiMonth(it.getValue('y'), it.getValue('M')) }.toString(), "$locale")
+            for (time in listOf(KuiTime(0, 5), KuiTime(9, 30), KuiTime(12, 0), KuiTime(21, 59))) {
+                assertEquals(time, readTime(dates.format(time), dates.amPm, dates.timePattern, true), "$locale, ${dates.timePattern}")
+            }
         }
         today()
     }

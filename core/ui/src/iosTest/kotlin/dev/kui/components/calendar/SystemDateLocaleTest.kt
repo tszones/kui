@@ -49,6 +49,9 @@ fun systemDateLocale(
             KuiWeekday.entries[(calendar.firstWeekday.toInt() + 5) % 7],
         monthPattern = pattern("yMMMM"),
         datePattern = pattern("yMMMMEEEEd"),
+        inputPattern = pattern("yMd"),
+        timePattern = pattern("jmm"),
+        amPm = listOf(calendar.AMSymbol, calendar.PMSymbol),
         digits = (0..9).joinToString("") {
             numbers.stringFromNumber(NSNumber(int = it))!!
         },
@@ -64,6 +67,9 @@ class SystemDateLocaleTest {
         assertEquals("Donnerstag, 5. M\u00e4rz 2026", german.format(date))
         assertEquals("M\u00e4rz 2026", german.format(date.yearMonth))
         assertEquals(KuiWeekday.Monday, german.firstDayOfWeek)
+        assertEquals("5.3.2026", german.format(date, german.inputPattern))
+        assertEquals("3.2026", german.format(date.yearMonth, german.inputMonthPattern))
+        assertEquals("HH:mm", german.timePattern)
 
         assertEquals("Thursday, March 5, 2026", systemDateLocale(NSLocale("en_US")).format(date))
         assertEquals(KuiWeekday.Sunday, systemDateLocale(NSLocale("en_US")).firstDayOfWeek)

@@ -1,0 +1,41 @@
+{
+  "name": "time-picker",
+  "title": "Time Picker",
+  "description": "A text field for a time of the day in 12 or 24 hours, with columns for hours and minutes, steps, and limits.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "button",
+    "calendar",
+    "picker-field"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var time by remember { mutableStateOf<KuiTime?>(null) }",
+    "KuiTimePicker(time, { time = it }, step = 15)"
+  ],
+  "files": [
+    {
+      "path": "components/time-picker/files/KuiTime.kt",
+      "target": "ui/components/timepicker/KuiTime.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/time-picker/files/KuiTimePicker.kt",
+      "target": "ui/components/timepicker/KuiTimePicker.kt",
+      "type": "registry:file"
+    }
+  ]
+}

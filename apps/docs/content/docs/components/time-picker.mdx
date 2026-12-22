@@ -1,0 +1,82 @@
+---
+title: Time Picker
+description: A text field for a time of the day, with hours and minutes to pick from.
+---
+
+<ComponentPreview name="TimePickerExample" height={360} />
+
+## Installation
+
+<Installation name="time-picker" />
+
+This also installs [Calendar](/docs/components/calendar), which knows how dates and times are written, [Input](/docs/components/input), and [Drawer](/docs/components/drawer). The examples on this page use [Field](/docs/components/field) and [Date Picker](/docs/components/date-picker) as well.
+
+## Usage
+
+<ComponentUsage name="TimePicker" />
+
+A `KuiTime` has an hour from 0 to 23 and a minute, no date and no time zone:
+
+```kotlin
+// java.time
+fun LocalTime.toKui() = KuiTime(hour, minute)
+fun KuiTime.toJava(): LocalTime = LocalTime.of(hour, minute)
+```
+
+### 12 or 24 hours
+
+`timePattern` of the [`KuiDateLocale`](/docs/components/calendar#today-and-other-languages) decides. It is `h:mm a` by default, for `9:30 AM`. With `HH:mm` there is no column for AM and PM. The functions for each system on the page about the calendar take the pattern of the language. On Android someone can choose 24 hours against the language; `DateFormat.is24HourFormat(context)` tells.
+
+### Typing
+
+A time can be typed in many ways, with 12 hours as well as with 24: `9:30`, `9.30`, `0930`, `21:30`, `9:30 pm`, `9p`. When the focus leaves the field, it is written in full.
+
+As in a [Date Picker](/docs/components/date-picker#typing), the value is `null` as long as the text is no time that can be chosen.
+
+### Keyboard
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Alt</kbd> with down | Opens the columns |
+| Up, down | Previous or next time that can be chosen |
+| Left, right, <kbd>Tab</kbd> | Next column |
+| <kbd>Home</kbd>, <kbd>End</kbd> | First or last row |
+| <kbd>Enter</kbd>, <kbd>Escape</kbd> | Closes the columns |
+
+## Examples
+
+### Steps and limits
+
+With `step = 15` there are only quarters of an hour, also for typing. `min`, `max`, and `isTimeEnabled` turn off the others.
+
+<ComponentPreview name="TimePickerSteps" height={360} />
+
+### Date and time
+
+There is no picker for both at once. Two fields next to each other are easier to type in, and each one opens only what it needs.
+
+<ComponentPreview name="TimePickerWithDate" height={480} />
+
+### Known limitations
+
+- No seconds.
+
+## API Reference
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `KuiTime?` | Required | The chosen time. |
+| `onValueChange` | `(KuiTime?) -> Unit` | Required | Called with every other time, and with `null` when the text is none. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text field. |
+| `enabled` | `Boolean` | `true` | Whether the field can be used. |
+| `isError` | `Boolean` | `false` | Red border for reasons of your own. |
+| `errorDescription` | `String` | `"Invalid input"` | What a screen reader says while `isError` is true. |
+| `onErrorChange` | `(String?) -> Unit` | `{}` | Called with the message for a text that is no time, and with `null` when that is over. |
+| `step` | `Int` | `1` | Minutes from one time to the next, a part of an hour. |
+| `min`, `max` | `KuiTime` | 0:00 and 23:59 | First and last time that can be chosen. |
+| `isTimeEnabled` | `(KuiTime) -> Boolean` | All | Whether a time can be chosen. |
+| `locale` | `KuiDateLocale` | `LocalKuiDateLocale` | How times are written, and all words. |
+
+## Source
+
+<ComponentSource name="time-picker" />

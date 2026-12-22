@@ -1,5 +1,11 @@
 package dev.kui.components.calendar
 
+import dev.kui.components.datepicker.readDates
+import dev.kui.components.datepicker.readNumbers
+import dev.kui.components.timepicker.KuiTime
+import dev.kui.components.timepicker.format
+import dev.kui.components.timepicker.readTime
+import java.text.DateFormatSymbols
 import java.text.DecimalFormatSymbols
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -23,6 +29,10 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
         Month.entries.map { it.getDisplayName(style, locale) }
     fun weekdays(style: TextStyle) =
         DayOfWeek.entries.map { it.getDisplayName(style, locale) }
+    fun pattern(date: FormatStyle?, time: FormatStyle?) =
+        DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+            date, time, IsoChronology.INSTANCE, locale,
+        )
     val firstDay = WeekFields.of(locale).firstDayOfWeek
     val zero = DecimalFormatSymbols.getInstance(locale).zeroDigit
 
@@ -33,9 +43,12 @@ fun systemDateLocale(locale: Locale = Locale.getDefault()): KuiDateLocale {
         weekdays = weekdays(TextStyle.FULL),
         weekdayTitles = weekdays(TextStyle.NARROW_STANDALONE),
         firstDayOfWeek = KuiWeekday.entries[firstDay.ordinal],
-        datePattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
-            FormatStyle.FULL, null, IsoChronology.INSTANCE, locale,
-        ),
+        datePattern = pattern(FormatStyle.FULL, null),
+        // Not the years with two digits that Java writes.
+        inputPattern = pattern(FormatStyle.SHORT, null)
+            .replace(Regex("y+"), "y"),
+        timePattern = pattern(null, FormatStyle.SHORT),
+        amPm = DateFormatSymbols.getInstance(locale).amPmStrings.toList(),
         digits = (0..9).joinToString("") { (zero + it).toString() },
     )
 }
@@ -49,6 +62,9 @@ class SystemDateLocaleTest {
         assertEquals("Donnerstag, 5. M\u00e4rz 2026", german.format(date))
         assertEquals("M\u00e4rz 2026", german.format(date.yearMonth))
         assertEquals(KuiWeekday.Monday, german.firstDayOfWeek)
+        assertEquals("05.03.2026", german.format(date, german.inputPattern))
+        assertEquals("03.2026", german.format(date.yearMonth, german.inputMonthPattern))
+        assertEquals("HH:mm", german.timePattern)
 
         assertEquals("Thursday, March 5, 2026", systemDateLocale(Locale.US).format(date))
         assertEquals(KuiWeekday.Sunday, systemDateLocale(Locale.US).firstDayOfWeek)
@@ -74,6 +90,11 @@ class SystemDateLocaleTest {
                 assertEquals(expected, text, "$locale, $pattern")
             }
             dates.format(date.yearMonth)
+            assertEquals(date, readDates(dates.format(date, dates.inputPattern), dates.inputPattern, 1, null)?.single(), "$locale")
+            assertEquals(date.yearMonth.toString(), readNumbers(dates.format(date.yearMonth, dates.inputMonthPattern), dates.inputMonthPattern, 1, null)?.single()?.let { KuiMonth(it.getValue('y'), it.getValue('M')) }.toString(), "$locale")
+            for (time in listOf(KuiTime(0, 5), KuiTime(9, 30), KuiTime(12, 0), KuiTime(21, 59))) {
+                assertEquals(time, readTime(dates.format(time), dates.amPm, dates.timePattern, true), "$locale, ${dates.timePattern}")
+            }
         }
     }
 
