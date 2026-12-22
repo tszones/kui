@@ -35,7 +35,7 @@ fun TableExample() {
         ),
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Recent invoices" },
     ) {
-        for (invoice in Invoices) {
+        for (invoice in InvoiceList) {
             row {
                 cell(invoice.number)
                 cell { KuiBadge(variant = KuiBadgeVariant.Outline) { KuiText(invoice.status) } }
@@ -129,7 +129,7 @@ fun TableScrolling() {
 
 private class Invoice(val number: String, val status: String, val method: String, val amount: String)
 
-private val Invoices = listOf(
+private val InvoiceList = listOf(
     Invoice("INV-001", "Paid", "Credit card", "$250.00"),
     Invoice("INV-002", "Pending", "PayPal", "$150.00"),
     Invoice("INV-003", "Unpaid", "Bank transfer", "$350.00"),

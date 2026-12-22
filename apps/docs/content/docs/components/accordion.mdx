@@ -1,0 +1,69 @@
+---
+title: Accordion
+description: A list of titles that each open a section.
+---
+
+<ComponentPreview name="AccordionExample" height={320} />
+
+## Installation
+
+<Installation name="accordion" />
+
+## Usage
+
+<ComponentUsage name="Accordion" />
+
+You keep what is open, and so decide how many sections can be. The code above opens one at a time; for several, keep a set.
+
+- To always keep one open, ignore `false`: `onOpenChange = { if (it) open = question }`.
+- While a section is closed, neither the Tab key nor a screen reader finds what is in it. What it keeps in a `rememberSaveable` comes back.
+- A title is a heading for screen readers, so people can jump from one to the next.
+
+For a single section under a button of your own, use a [Collapsible](/docs/components/collapsible). The code above and the examples on this page also use [Text](/docs/components/text).
+
+## Examples
+
+### Several open at once
+
+<ComponentPreview name="AccordionSeveral" height={400} />
+
+### Disabled
+
+<ComponentPreview name="AccordionDisabled" height={200} />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab | Moves to the next title, or into the section that is open. |
+| Enter, Space | Opens or closes the section of the title. |
+| Down | Moves to the next title. Goes round at the end. |
+| Up | Moves to the previous title. Goes round at the start. |
+| Home | Moves to the first title. |
+| End | Moves to the last title. |
+
+Disabled titles are skipped. The arrows, Home, and End work on a title and leave the keys inside a section alone. These are the keys of [Radix Accordion](https://www.radix-ui.com/primitives/docs/components/accordion#keyboard-interactions).
+
+## API Reference
+
+### KuiAccordion
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the list, which is as wide as it can be. |
+| `content` | `@Composable () -> Unit` | Required | One `KuiAccordionItem` for each section. |
+
+### KuiAccordionItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the section is shown. |
+| `onOpenChange` | `(Boolean) -> Unit` | Required | Called with the new state. |
+| `title` | `String` | Required | The title. A long one wraps. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the section with its title. |
+| `enabled` | `Boolean` | `true` | Dims the title and ignores input when false. |
+| `content` | `@Composable () -> Unit` | Required | The section. |
+
+## Source
+
+<ComponentSource name="accordion" />

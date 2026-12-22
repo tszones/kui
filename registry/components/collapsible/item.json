@@ -1,0 +1,41 @@
+{
+  "name": "collapsible",
+  "title": "Collapsible",
+  "description": "Shows and hides content by changing its height, and follows content that changes on the way.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.clickable",
+    "import androidx.compose.foundation.layout.Column",
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.runtime.*",
+    "var details by remember { mutableStateOf(false) }",
+    "Column {",
+    "    BasicText(\"Details\", Modifier.clickable { details = !details }.kuiExpands(details) { details = it })",
+    "    KuiCollapsible(details) { BasicText(\"Shipped on Tuesday\") }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/collapsible/files/KuiCollapsible.kt",
+      "target": "ui/components/collapsible/KuiCollapsible.kt",
+      "type": "registry:file"
+    }
+  ]
+}

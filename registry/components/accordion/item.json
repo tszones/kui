@@ -1,0 +1,41 @@
+{
+  "name": "accordion",
+  "title": "Accordion",
+  "description": "A list of titles that each show or hide a section, one at a time or several.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "layout",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "roving-focus",
+    "collapsible"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "import androidx.compose.runtime.*",
+    "var question by remember { mutableStateOf<String?>(null) }",
+    "KuiAccordion {",
+    "    for (title in listOf(\"Shipping\", \"Returns\")) {",
+    "        KuiAccordionItem(question == title, { question = if (it) title else null }, title) { BasicText(\"About $title\") }",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/accordion/files/KuiAccordion.kt",
+      "target": "ui/components/accordion/KuiAccordion.kt",
+      "type": "registry:file"
+    }
+  ]
+}
