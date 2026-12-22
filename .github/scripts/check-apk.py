@@ -1,7 +1,7 @@
 """Installs the Showcase APK on the running emulator, walks through it, and takes screenshots.
 
-Fails when the app does not install, a page does not open, or the app crashes.
-Usage: python3 -I check-apk.py <apk> <screenshot-dir>
+Fails when the app does not install or update, a page does not open, or the app crashes.
+Usage: python3 -I check-apk.py <apk> <screenshot-dir> <older-apk>
 """
 
 import html
@@ -13,7 +13,7 @@ import sys
 import time
 
 PACKAGE = "com.tszones.kui"
-apk, out = sys.argv[1], pathlib.Path(sys.argv[2])
+apk, out, older = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3]
 out.mkdir(parents=True, exist_ok=True)
 
 
@@ -101,9 +101,22 @@ def open_page(name):
     wait_for(name)
 
 
-print(adb("install", "-r", apk).decode().strip())
-shell("logcat -b all -c")
+
+def install(path):
+    """Installs over what is there. Fails when the key differs or the version is lower."""
+    print(adb("install", "-r", path).decode().strip())
+    version = int(re.search(r"versionCode=(\d+)", shell(f"dumpsys package {PACKAGE}"))[1])
+    print("versionCode", version)
+    return version
+
+
 width, height, _ = screen()
+shell("logcat -b all -c")
+before = install(older)
+cold_start()
+if install(apk) <= before:
+    fail("The version code did not go up")
+print("ok update", flush=True)
 
 # The same status bar in every screenshot.
 shell("settings put global sysui_demo_allowed 1")

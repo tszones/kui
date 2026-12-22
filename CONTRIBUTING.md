@@ -25,7 +25,7 @@ Other targets, which `check` does not cover. CI builds the Android ones:
 ```bash
 ./gradlew :core:ui:compileAndroidMain
 ./gradlew :core:ui:compileKotlinIosArm64
-./gradlew :apps:android:assembleRelease    # minified, signed with the debug key
+./gradlew :apps:android:assembleRelease    # minified, signed with your debug key
 ```
 
 ### CI
@@ -85,7 +85,7 @@ The site and the registry go live when a change reaches `main`. Only the CLI nee
 1. Raise `version` in `tooling/cli/package.json` in a pull request.
 2. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
 
-It publishes `kui-kt` to npm, and creates the GitHub release `v<version>` with the Showcase app for Windows, macOS, Linux, and Android. Each desktop app has to start before it is uploaded. The Android app has to install, start, and open its main pages on emulators with API 24 and 36; the screenshots are in the `android-screenshots` artifact. A version that is already on npm is not published again, and the files of an existing release are replaced, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
+It publishes `kui-kt` to npm, and creates the GitHub release `v<version>` with the Showcase app for Windows, macOS, Linux, and Android. Each desktop app has to start before it is uploaded. The Android app has to update an older version, start, and open its main pages on emulators with API 24 and 36; the screenshots are in the `android-screenshots` artifact. A version that is already on npm is not published again, and the files of an existing release are replaced, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
 
 npm accepts the workflow itself instead of a token ([trusted publishing](https://docs.npmjs.com/trusted-publishers)) and adds provenance. The package settings on npm name the repository and `release.yml`, so renaming that file breaks publishing.
 
