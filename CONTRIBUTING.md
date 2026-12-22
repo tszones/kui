@@ -20,7 +20,7 @@ bun run check:kotlin     # JVM tests, and the Showcase compiles
 bun run check:cli        # CLI tests; these need node and npm on PATH
 ```
 
-Other targets, which `check` does not cover. CI compiles the Android one:
+Other targets, which `check` does not cover. CI builds the Android ones:
 
 ```bash
 ./gradlew :core:ui:compileAndroidMain
