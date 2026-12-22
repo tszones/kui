@@ -1,0 +1,42 @@
+{
+  "name": "input-otp",
+  "title": "Input Otp",
+  "description": "Field for a code that was sent to the user, with a cell for each character, pasting, and autofill from text messages.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "import androidx.compose.ui.semantics.contentDescription",
+    "import androidx.compose.ui.semantics.semantics",
+    "var code by remember { mutableStateOf(\"\") }",
+    "KuiInputOtp(",
+    "    value = code,",
+    "    onValueChange = { code = it },",
+    "    modifier = Modifier.semantics { contentDescription = \"Code\" },",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/input-otp/files/KuiInputOtp.kt",
+      "target": "ui/components/inputotp/KuiInputOtp.kt",
+      "type": "registry:file"
+    }
+  ]
+}
