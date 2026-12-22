@@ -31,6 +31,12 @@ class MainActivity : ComponentActivity() {
         val preferences = getSharedPreferences("showcase", Context.MODE_PRIVATE)
         val saved = KuiAppearance.entries.find { it.name == preferences.getString("appearance", null) }
 
+        intent.getStringExtra("page")?.let { page ->
+            enableEdgeToEdge()
+            setContent { Scratch(page, intent.getStringExtra("what") ?: "popover", intent.getBooleanExtra("dark", false)) }
+            return
+        }
+
         setContent {
             val state = rememberShowcaseState(
                 initialAppearance = saved ?: KuiAppearance.System,
