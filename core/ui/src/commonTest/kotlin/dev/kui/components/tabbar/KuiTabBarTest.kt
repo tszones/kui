@@ -54,8 +54,8 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.LocalKuiContentColor
-import dev.kui.theme.neutralLightColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -64,7 +64,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiTabBarTest {
 
-    private val light = neutralLightColors()
+    private val light = KuiThemeDefaults.lightColors
     private val pages = listOf("Home", "Search", "Inbox", "Settings")
 
     private fun ComposeUiTest.setBar(

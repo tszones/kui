@@ -34,7 +34,7 @@ import dev.kui.focusRingPixel
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -127,7 +127,7 @@ class KuiRadioGroupTest {
         onNodeWithText("Pro").assertIsSelected()
         onNodeWithText("Free").assertIsNotSelected()
 
-        val ring = neutralLightColors().ring
+        val ring = KuiThemeDefaults.lightColors.ring
         assertFalse(onNodeWithTag("Free").focusRingPixel().isCloseTo(ring))
         onNodeWithTag("Free").focusFromKeyboard()
         waitForIdle()

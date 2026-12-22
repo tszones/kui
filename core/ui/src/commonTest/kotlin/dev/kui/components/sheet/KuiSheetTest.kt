@@ -56,8 +56,7 @@ import dev.kui.focusFromKeyboard
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,7 +80,7 @@ class KuiSheetTest {
         dismissOnClickOutside: Boolean = true,
         content: @Composable () -> Unit = {},
     ) = setContent {
-        val colors = if (dark) neutralDarkColors() else neutralLightColors()
+        val colors = if (dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors
         back.Provide {
             CompositionLocalProvider(
                 LocalDensity provides Density(LocalDensity.current.density, fontScale),
@@ -312,7 +311,7 @@ class KuiSheetTest {
             open = false
             setPage(dark = dark)
             show()
-            val colors = if (dark) neutralDarkColors() else neutralLightColors()
+            val colors = if (dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors
             val row = onNodeWithTag("sheet").drawnColors().let { it[it.size / 2] }
             assertTrue(row[0].isCloseTo(colors.border), "border is ${row[0]}")
             assertTrue(row[8].isCloseTo(colors.card), "surface is ${row[8]}")

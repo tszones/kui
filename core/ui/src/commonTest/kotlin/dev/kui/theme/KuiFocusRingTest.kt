@@ -67,7 +67,7 @@ class KuiFocusRingTest {
     )
 
     private fun check(control: @Composable (Modifier) -> Unit, name: String, byMouse: Boolean, expected: Boolean) = runComposeUiTest {
-        val colors = neutralLightColors()
+        val colors = KuiThemeDefaults.lightColors
         setContent {
             KuiTheme(colors = colors) {
                 Box(Modifier.testTag("surface").background(colors.background).padding(8.dp)) {
@@ -94,7 +94,7 @@ class KuiFocusRingTest {
     /** Android does this when the control that has focus goes away: it moves focus to the first control of the new page. */
     @Test
     fun showsOnAControlThatGetsFocusWhileItIsAdded() = runComposeUiTest {
-        val colors = neutralLightColors()
+        val colors = KuiThemeDefaults.lightColors
         val requester = FocusRequester()
         var added by mutableStateOf(false)
         setContent {

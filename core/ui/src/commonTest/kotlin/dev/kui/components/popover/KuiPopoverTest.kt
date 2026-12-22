@@ -75,9 +75,8 @@ import dev.kui.popupsAreInTheSameWindow
 import dev.kui.pressBackKey
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.LocalKuiContentColor
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -121,7 +120,7 @@ class KuiPopoverTest {
         content: @Composable BoxScope.() -> Unit,
     ) = setContent {
         back.Provide {
-            KuiTheme(colors = neutralLightColors(), motion = motion) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors, motion = motion) {
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     Box(Modifier.fillMaxSize().testTag("page"), content = content)
                 }
@@ -479,7 +478,7 @@ class KuiPopoverTest {
 
     @Test
     fun iconsTakeTheColorOfTheCard() = runComposeUiTest {
-        val colors = neutralLightColors().copy(cardForeground = Color.Red)
+        val colors = KuiThemeDefaults.lightColors.copy(cardForeground = Color.Red)
         var inside: Color? = null
         setContent {
             KuiTheme(colors = colors, motion = still) {
@@ -491,7 +490,7 @@ class KuiPopoverTest {
 
     @Test
     fun drawsSurfaceBorderAndShadowFromTheTheme() {
-        for (colors in listOf(neutralLightColors(), neutralDarkColors())) runComposeUiTest {
+        for (colors in listOf(KuiThemeDefaults.lightColors, KuiThemeDefaults.darkColors)) runComposeUiTest {
             setContent {
                 KuiTheme(colors = colors, motion = still) {
                     Box(Modifier.size(320.dp).background(colors.background).testTag("page")) {
@@ -506,7 +505,7 @@ class KuiPopoverTest {
             val middle = rows[rows.size / 2]
             assertTrue(middle[0].isCloseTo(colors.border), "border is ${middle[0]}")
             assertTrue(middle[8].isCloseTo(colors.card), "surface is ${middle[8]}")
-            if (!popupsAreInTheSameWindow || colors != neutralLightColors()) return@runComposeUiTest
+            if (!popupsAreInTheSameWindow || colors != KuiThemeDefaults.lightColors) return@runComposeUiTest
             val card = bounds("card")
             val below = onNodeWithTag("page").drawnColors()[card.bottom.value.toInt() + 2][card.left.value.toInt() + 50]
             assertTrue(below.red in 0.8f..0.99f, "no shadow below: $below")
@@ -519,8 +518,8 @@ class KuiPopoverTest {
         if (!popupsAreInTheSameWindow) return@runComposeUiTest
         mainClock.autoAdvance = false
         setContent {
-            KuiTheme(colors = neutralDarkColors(), motion = KuiMotion(fastMillis = 200, baseMillis = 200)) {
-                Box(Modifier.size(400.dp).background(neutralLightColors().background).testTag("page")) {
+            KuiTheme(colors = KuiThemeDefaults.darkColors, motion = KuiMotion(fastMillis = 200, baseMillis = 200)) {
+                Box(Modifier.size(400.dp).background(KuiThemeDefaults.lightColors.background).testTag("page")) {
                     // In the corner of the window, where the card has to turn over and to move sideways.
                     KuiPopover(open, { open = it }, Modifier.align(Alignment.TopStart)) {
                         Box(Modifier.size(40.dp))

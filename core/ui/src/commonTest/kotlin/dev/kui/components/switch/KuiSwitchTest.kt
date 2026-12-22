@@ -38,7 +38,7 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -139,7 +139,7 @@ class KuiSwitchTest {
                 }
             }
         }
-        val ring = neutralLightColors().ring
+        val ring = KuiThemeDefaults.lightColors.ring
         assertFalse(onNodeWithTag("row").focusRingPixel().isCloseTo(ring))
 
         // The label text, role, and state are all on one node.
@@ -178,7 +178,7 @@ class KuiSwitchTest {
 
     @Test
     fun animationFollowsMotionTokensWithoutACallback() {
-        val thumb = neutralLightColors().primaryForeground
+        val thumb = KuiThemeDefaults.lightColors.primaryForeground
         val slow = KuiMotion(fastMillis = 1000, baseMillis = 1000)
         assertFalse(thumbSpotAfter(200, slow).isCloseTo(thumb))
         assertTrue(thumbSpotAfter(1200, slow).isCloseTo(thumb))

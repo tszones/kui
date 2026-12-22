@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -34,7 +34,7 @@ class KuiPopoverScreenTest {
     fun theCardIsNextToItsControl() {
         for (at in listOf(Alignment.TopStart, Alignment.Center, Alignment.BottomEnd)) runComposeUiTest {
             setContent {
-                KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+                KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                     // The page is under the system bars on Android 15 and newer, and the card stays clear of them.
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         KuiPopover(open = true, onOpenChange = {}, modifier = Modifier.align(at)) {

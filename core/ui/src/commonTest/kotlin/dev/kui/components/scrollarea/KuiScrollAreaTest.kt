@@ -60,7 +60,7 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -76,7 +76,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalTestApi::class, ExperimentalFoundationApi::class)
 class KuiScrollAreaTest {
     private val still = KuiMotion(fastMillis = 0, baseMillis = 0)
-    private val colors = neutralLightColors()
+    private val colors = KuiThemeDefaults.lightColors
     private lateinit var scope: CoroutineScope
 
     /** An area of 200dp by 200dp. One dp is two pixels, so that a mistake between the two shows. */

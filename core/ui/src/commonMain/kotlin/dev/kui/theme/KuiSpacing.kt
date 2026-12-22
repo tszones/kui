@@ -16,5 +16,8 @@ data class KuiSpacing(
 ) {
     companion object {
         val Default: KuiSpacing = KuiSpacing()
+
+        /** Less space, for apps that show a lot at once. Goes with [KuiControlSizes.Compact]. */
+        val Compact: KuiSpacing = KuiSpacing(xs = 3.dp, sm = 6.dp, md = 8.dp, lg = 12.dp, xl = 16.dp, xxl = 24.dp)
     }
 }

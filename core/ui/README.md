@@ -6,7 +6,7 @@ This module is not the runtime users should depend on. `kui add` copies sources 
 
 What is here:
 
-- `theme/`: `KuiColors`, `KuiTypography`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTheme`, `kuiFocusRing`, and the five CompositionLocals (`LocalKuiColors`, `LocalKuiTypography`, `LocalKuiRadius`, `LocalKuiSpacing`, `LocalKuiMotion`). Light uses `neutralLightColors()`, Dark uses `neutralDarkColors()`, System follows `isSystemInDarkTheme()`. `highContrast` picks `neutralHighContrastLightColors()` or `neutralHighContrastDarkColors()` instead. Passing an explicit `colors` overrides appearance; `typography` defaults to `KuiTypography.Default`.
+- `theme/`: `KuiColors`, `KuiTypography`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTheme`, `kuiFocusRing`, and the five CompositionLocals (`LocalKuiColors`, `LocalKuiTypography`, `LocalKuiRadius`, `LocalKuiSpacing`, `LocalKuiMotion`). `KuiThemeDefaults` has the palettes, the radius, and the sizes. Light uses its `lightColors`, Dark its `darkColors`, and System follows `isSystemInDarkTheme()`. `highContrast` picks `highContrastLightColors` or `highContrastDarkColors` instead. Passing an explicit `colors` overrides appearance; `typography` defaults to `KuiTypography.Default`.
 - `components/<name>/`: one directory per component, for example `components/button/` with `KuiButton`, `KuiButtonText`, `KuiButtonVariant`, and `KuiButtonSize`. [The site](https://kui.tszones.com/docs/components) shows them all.
 - `components/modal/`: internals shared by the components that cover the page, such as `KuiDialog`.
 - `components/menu/`: the items of a menu, and internals shared by the menus and `KuiSelect`.

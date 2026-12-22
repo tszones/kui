@@ -33,7 +33,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiDestructiveContrastTest {
 
-    private val palettes = mapOf("Light" to neutralLightColors(), "Dark" to neutralDarkColors())
+    private val palettes = mapOf("Light" to KuiThemeDefaults.lightColors, "Dark" to KuiThemeDefaults.darkColors)
 
     private fun KuiColors.surfaces() = mapOf("background" to background, "card" to card)
 
@@ -59,9 +59,9 @@ class KuiDestructiveContrastTest {
 
     @Test
     fun darkForegroundKeepsTheSolidFill() {
-        val palette = neutralDarkColors().copy(destructiveForeground = Color.Black)
+        val palette = KuiThemeDefaults.darkColors.copy(destructiveForeground = Color.Black)
         assertEquals(palette.destructive, palette.destructiveFill)
-        assertEquals(neutralLightColors().destructive, neutralLightColors().destructiveFill)
+        assertEquals(KuiThemeDefaults.lightColors.destructive, KuiThemeDefaults.lightColors.destructiveFill)
     }
 
     /** The drawn background after [input], next to the left edge where there is no content. */

@@ -58,8 +58,7 @@ import dev.kui.components.sheet.KuiSheetSide
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -84,7 +83,7 @@ class KuiToasterTest {
         fontScale: Float = 1f,
         content: @Composable () -> Unit = {},
     ) = setContent {
-        val colors = if (dark) neutralDarkColors() else neutralLightColors()
+        val colors = if (dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors
         CompositionLocalProvider(
             LocalDensity provides Density(LocalDensity.current.density, fontScale),
             LocalLayoutDirection provides direction,

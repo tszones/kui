@@ -32,8 +32,7 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,7 +43,7 @@ class KuiProgressTest {
     private var progress by mutableFloatStateOf(0f)
 
     private fun ComposeUiTest.setProgress(
-        colors: KuiColors = neutralLightColors(),
+        colors: KuiColors = KuiThemeDefaults.lightColors,
         motion: KuiMotion = KuiMotion(fastMillis = 0, baseMillis = 0),
         direction: LayoutDirection = LayoutDirection.Ltr,
     ) = setContent {
@@ -84,7 +83,7 @@ class KuiProgressTest {
 
     @Test
     fun fillsTheMatchingShareInLightAndDark() {
-        for (colors in listOf(neutralLightColors(), neutralDarkColors())) runComposeUiTest {
+        for (colors in listOf(KuiThemeDefaults.lightColors, KuiThemeDefaults.darkColors)) runComposeUiTest {
             progress = 0f
             setProgress(colors)
             val track = colors.primary.copy(alpha = 0.2f).compositeOver(colors.background)
@@ -108,7 +107,7 @@ class KuiProgressTest {
     fun growsFromTheRightInRightToLeftLayouts() = runComposeUiTest {
         progress = 0.25f
         setProgress(direction = LayoutDirection.Rtl)
-        val primary = neutralLightColors().primary
+        val primary = KuiThemeDefaults.lightColors.primary
         assertTrue(bar()[190].isCloseTo(primary))
         assertTrue(!bar()[10].isCloseTo(primary))
     }
@@ -124,7 +123,7 @@ class KuiProgressTest {
         mainClock.advanceTimeByFrame()
         onNodeWithContentDescription("Upload").assertRangeInfoEquals(ProgressBarRangeInfo(1f, 0f..1f))
         mainClock.advanceTimeBy(150)
-        val primary = neutralLightColors().primary
+        val primary = KuiThemeDefaults.lightColors.primary
         assertTrue(bar().filled(primary) in 20..190, "filled ${bar().filled(primary)}")
         mainClock.advanceTimeBy(400)
         assertTrue(bar().filled(primary) >= 198)
@@ -138,6 +137,6 @@ class KuiProgressTest {
         mainClock.autoAdvance = false
         progress = 1f
         repeat(3) { mainClock.advanceTimeByFrame() }
-        assertTrue(bar().filled(neutralLightColors().primary) >= 198)
+        assertTrue(bar().filled(KuiThemeDefaults.lightColors.primary) >= 198)
     }
 }

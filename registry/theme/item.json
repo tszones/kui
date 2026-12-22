@@ -42,6 +42,11 @@
       "type": "registry:file"
     },
     {
+      "path": "theme/files/KuiThemeDefaults.kt",
+      "target": "ui/theme/KuiThemeDefaults.kt",
+      "type": "registry:file"
+    },
+    {
       "path": "theme/files/KuiTypography.kt",
       "target": "ui/theme/KuiTypography.kt",
       "type": "registry:file"

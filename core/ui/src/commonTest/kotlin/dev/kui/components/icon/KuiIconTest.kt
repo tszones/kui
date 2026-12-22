@@ -45,8 +45,7 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -129,12 +128,12 @@ class KuiIconTest {
     @Test
     fun hasTheForegroundColorOfTheTheme() = runComposeUiTest {
         setIcon(KuiAppearance.Dark) { KuiIcon(Block, contentDescription = null) }
-        assertColor(neutralDarkColors().foreground, middleOf("surface"))
+        assertColor(KuiThemeDefaults.darkColors.foreground, middleOf("surface"))
     }
 
     @Test
     fun takesTheColorOfTheComponentAroundIt() = runComposeUiTest {
-        val colors = neutralLightColors()
+        val colors = KuiThemeDefaults.lightColors
         val places = mapOf<String, Pair<Color, @Composable (@Composable () -> Unit) -> Unit>>(
             "primary button" to (colors.primaryForeground to { KuiButton(onClick = {}, content = it) }),
             "ghost button" to (colors.foreground to { KuiButton(onClick = {}, variant = KuiButtonVariant.Ghost, content = it) }),

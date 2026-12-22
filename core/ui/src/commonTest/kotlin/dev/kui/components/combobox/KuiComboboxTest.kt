@@ -49,7 +49,7 @@ import dev.kui.boundsOnScreen
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,7 +88,7 @@ class KuiComboboxTest {
         content: KuiComboboxScope<String>.(String) -> Unit = cities,
     ) = setContent {
         back.Provide {
-            KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                 Box(Modifier.fillMaxSize()) {
                     KuiCombobox(
                         value = value,
@@ -418,7 +418,7 @@ class KuiComboboxTest {
     @Test
     fun severalOptionsAreChosenWithoutClosing() = runComposeUiTest {
         setContent {
-            KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                 KuiCombobox(
                     values = values,
                     onValuesChange = { values = it },

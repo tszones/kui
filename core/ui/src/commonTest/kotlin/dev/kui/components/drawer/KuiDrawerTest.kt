@@ -44,7 +44,7 @@ import dev.kui.components.button.KuiButtonText
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,8 +68,8 @@ class KuiDrawerTest {
         },
     ) = setContent {
         back.Provide {
-            KuiTheme(colors = neutralLightColors(), motion = motion) {
-                Box(Modifier.fillMaxSize().background(neutralLightColors().background)) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors, motion = motion) {
+                Box(Modifier.fillMaxSize().background(KuiThemeDefaults.lightColors.background)) {
                     KuiButton({ open = true }, Modifier.testTag("trigger")) { KuiButtonText("Open") }
                     state = rememberKuiDrawerState(*heights)
                     KuiDrawer(

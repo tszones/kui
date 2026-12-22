@@ -16,11 +16,8 @@ import androidx.compose.runtime.LaunchedEffect
 import dev.kui.showcase.mobile.ShowcaseApp
 import dev.kui.showcase.mobile.rememberShowcaseState
 import dev.kui.theme.KuiAppearance
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralHighContrastDarkColors
-import dev.kui.theme.neutralHighContrastLightColors
-import dev.kui.theme.neutralLightColors
 import androidx.compose.ui.graphics.toArgb
+import dev.kui.theme.KuiThemeDefaults
 
 /** Android 7 always draws white navigation icons, so they need something dark behind them. */
 private val NavigationBarScrim = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
@@ -51,8 +48,8 @@ class MainActivity : ComponentActivity() {
                 }
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
                 val colors = when {
-                    highContrast -> if (dark) neutralHighContrastDarkColors() else neutralHighContrastLightColors()
-                    else -> if (dark) neutralDarkColors() else neutralLightColors()
+                    highContrast -> if (dark) KuiThemeDefaults.highContrastDarkColors else KuiThemeDefaults.highContrastLightColors
+                    else -> if (dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors
                 }
                 window.setBackgroundDrawable(ColorDrawable(colors.background.toArgb()))
             }

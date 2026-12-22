@@ -55,8 +55,7 @@ import dev.kui.isCloseTo
 import dev.kui.pressBackKey
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -82,7 +81,7 @@ class KuiAlertDialogTest {
         direction: LayoutDirection = LayoutDirection.Ltr,
         content: (@Composable () -> Unit)? = null,
     ) = setContent {
-        val colors = if (dark) neutralDarkColors() else neutralLightColors()
+        val colors = if (dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors
         back.Provide {
             CompositionLocalProvider(
                 LocalDensity provides Density(LocalDensity.current.density, fontScale),
@@ -231,7 +230,7 @@ class KuiAlertDialogTest {
             open = false
             setPage(destructive = destructive, dark = dark)
             show()
-            val colors = if (dark) neutralDarkColors() else neutralLightColors()
+            val colors = if (dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors
             val fill = when {
                 !destructive -> colors.primary
                 // The palette's red is too bright behind a light label.

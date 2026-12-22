@@ -65,7 +65,7 @@ import dev.kui.popupsAreInTheSameWindow
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -111,7 +111,7 @@ class KuiDropdownMenuTest {
         content: @Composable BoxScope.() -> Unit = { Menu() },
     ) = setContent {
         back.Provide {
-            KuiTheme(colors = neutralLightColors(), motion = still, controlSizes = sizes) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors, motion = still, controlSizes = sizes) {
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     Box(Modifier.fillMaxSize().testTag("page"), content = content)
                 }
@@ -639,7 +639,7 @@ class KuiDropdownMenuTest {
 
     @Test
     fun onlyTheKeyboardDrawsAFocusRing() = runComposeUiTest {
-        val colors = neutralLightColors()
+        val colors = KuiThemeDefaults.lightColors
         setPage()
         openWithKeyboard()
         fun edge(tag: String) = onNodeWithTag(tag).drawnColors().let { it[it.size / 2][0] }

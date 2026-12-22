@@ -9,7 +9,8 @@ import androidx.compose.ui.unit.sp
 /**
  * Sizes of buttons, icon buttons, text fields, icons, and menus.
  *
- * [Default] suits a mouse or trackpad. [Touch] is larger, for apps used mainly on phones:
+ * [Default] suits a mouse or trackpad. [Compact] is smaller, for apps that show a lot at once, and
+ * too small for fingers. [Touch] is larger, for apps used mainly on phones:
  *
  * ```
  * KuiTheme(controlSizes = KuiControlSizes.Touch) { ... }
@@ -40,6 +41,8 @@ data class KuiControlSizes(
 ) {
     companion object {
         val Default: KuiControlSizes = KuiControlSizes()
+
+        val Compact: KuiControlSizes = KuiControlSizes(small = 28.dp, medium = 32.dp, large = 36.dp, menuItem = 28.dp)
 
         val Touch: KuiControlSizes = KuiControlSizes(
             small = 36.dp,

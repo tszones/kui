@@ -69,12 +69,9 @@ import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiContentColor
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralHighContrastDarkColors
-import dev.kui.theme.neutralHighContrastLightColors
-import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,7 +81,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiItemTest {
 
-    private val light = neutralLightColors()
+    private val light = KuiThemeDefaults.lightColors
 
     private fun ComposeUiTest.setItems(
         width: Dp = 360.dp,
@@ -202,7 +199,7 @@ class KuiItemTest {
 
     @Test
     fun selectedRowHasTheAccentBackgroundAndReadableText() {
-        for (colors in listOf(light, neutralDarkColors(), neutralHighContrastLightColors(), neutralHighContrastDarkColors())) runComposeUiTest {
+        for (colors in listOf(light, KuiThemeDefaults.darkColors, KuiThemeDefaults.highContrastLightColors, KuiThemeDefaults.highContrastDarkColors)) runComposeUiTest {
             var selected by mutableStateOf("A")
             setContent {
                 KuiTheme(colors = colors, motion = KuiMotion(0, 0)) {

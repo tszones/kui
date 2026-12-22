@@ -34,10 +34,7 @@ import dev.kui.contrast
 import dev.kui.drawnColors
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralHighContrastDarkColors
-import dev.kui.theme.neutralHighContrastLightColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.toMeasure
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -85,7 +82,7 @@ class KuiFormControlContrastTest {
     private class Surface(val appearance: KuiAppearance, val name: String, val color: Color)
 
     private fun forEachSurface(check: Window.(KuiAppearance, String, Color) -> Unit) {
-        val surfaces = mapOf(KuiAppearance.Light to neutralLightColors(), KuiAppearance.Dark to neutralDarkColors())
+        val surfaces = mapOf(KuiAppearance.Light to KuiThemeDefaults.lightColors, KuiAppearance.Dark to KuiThemeDefaults.darkColors)
             .flatMap { (appearance, colors) ->
                 listOf(
                     Surface(appearance, "background", colors.background),
@@ -153,8 +150,8 @@ class KuiFormControlContrastTest {
     fun outlineButtonBordersStandOutInHighContrast() = runComposeUiTest {
         val window = Window(this)
         val palettes = mapOf(
-            KuiAppearance.Light to neutralHighContrastLightColors(),
-            KuiAppearance.Dark to neutralHighContrastDarkColors(),
+            KuiAppearance.Light to KuiThemeDefaults.highContrastLightColors,
+            KuiAppearance.Dark to KuiThemeDefaults.highContrastDarkColors,
         )
         for ((appearance, colors) in palettes.entries.toMeasure()) {
             val surfaces = mapOf("background" to colors.background, "card" to colors.card, "muted" to colors.muted)

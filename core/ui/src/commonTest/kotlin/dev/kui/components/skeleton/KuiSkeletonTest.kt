@@ -21,8 +21,7 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -32,7 +31,7 @@ import kotlin.test.assertTrue
 class KuiSkeletonTest {
 
     private fun ComposeUiTest.setSkeleton(
-        colors: KuiColors = neutralLightColors(),
+        colors: KuiColors = KuiThemeDefaults.lightColors,
         surface: Color = colors.background,
         motion: KuiMotion = KuiMotion.Default,
         circle: Boolean = false,
@@ -69,7 +68,7 @@ class KuiSkeletonTest {
         // 5dp in from the corner is inside an 8dp radius and outside a circle.
         runComposeUiTest {
             setSkeleton()
-            assertTrue(pixel(4, 4).isCloseTo(neutralLightColors().fill(1f)))
+            assertTrue(pixel(4, 4).isCloseTo(KuiThemeDefaults.lightColors.fill(1f)))
             assertTrue(pixel(0, 0).isCloseTo(Color.White))
         }
         runComposeUiTest {
@@ -80,7 +79,7 @@ class KuiSkeletonTest {
 
     @Test
     fun fadesToHalfOpacityAndBack() = runComposeUiTest {
-        val colors = neutralDarkColors()
+        val colors = KuiThemeDefaults.darkColors
         setSkeleton(colors)
         assertTrue(pixel(20, 20).isCloseTo(colors.fill(1f)))
         mainClock.advanceTimeBy(1000)
@@ -93,12 +92,12 @@ class KuiSkeletonTest {
     fun staysStillWithoutMotion() = runComposeUiTest {
         setSkeleton(motion = KuiMotion(fastMillis = 0, baseMillis = 0))
         mainClock.advanceTimeBy(1000)
-        assertTrue(pixel(20, 20).isCloseTo(neutralLightColors().fill(1f)))
+        assertTrue(pixel(20, 20).isCloseTo(KuiThemeDefaults.lightColors.fill(1f)))
     }
 
     @Test
     fun isVisibleOnBackgroundAndCard() {
-        for (colors in listOf(neutralLightColors(), neutralDarkColors())) {
+        for (colors in listOf(KuiThemeDefaults.lightColors, KuiThemeDefaults.darkColors)) {
             for (surface in listOf(colors.background, colors.card)) runComposeUiTest {
                 setSkeleton(colors, surface)
                 val ratio = contrast(pixel(20, 20), surface)

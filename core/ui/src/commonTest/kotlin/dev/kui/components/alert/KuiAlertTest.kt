@@ -34,9 +34,8 @@ import dev.kui.drawnColors
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.KuiTypography
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -118,7 +117,7 @@ class KuiAlertTest {
 
     @Test
     fun variantsColorBorderIconAndTitle() {
-        for (colors in listOf(neutralLightColors(), neutralDarkColors())) {
+        for (colors in listOf(KuiThemeDefaults.lightColors, KuiThemeDefaults.darkColors)) {
             for ((variant, content, border) in listOf(
                 Triple(KuiAlertVariant.Default, colors.cardForeground, colors.border),
                 Triple(KuiAlertVariant.Destructive, colors.destructive, colors.destructive),
@@ -138,7 +137,7 @@ class KuiAlertTest {
 
     @Test
     fun fillsTheWidth() = runComposeUiTest {
-        setAlert(neutralLightColors(), KuiAlertVariant.Default)
+        setAlert(KuiThemeDefaults.lightColors, KuiAlertVariant.Default)
         onNodeWithTag("alert").assertWidthIsEqualTo(320.dp)
         val icon = onNodeWithTag("icon", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val title = onNodeWithTag("title", useUnmergedTree = true).getUnclippedBoundsInRoot()
@@ -152,7 +151,7 @@ class KuiAlertTest {
     fun centersTheIconOnTheTitleWhateverTheFontHeight() {
         for (lineHeight in listOf(TextUnit.Unspecified, 20.sp, 40.sp)) runComposeUiTest {
             val label = KuiTypography.Default.label.copy(fontSize = 20.sp, lineHeight = lineHeight)
-            setAlert(neutralLightColors(), KuiAlertVariant.Default, KuiTypography(label = label))
+            setAlert(KuiThemeDefaults.lightColors, KuiAlertVariant.Default, KuiTypography(label = label))
             val icon = onNodeWithTag("icon", useUnmergedTree = true).getUnclippedBoundsInRoot()
             val title = onNodeWithTag("title", useUnmergedTree = true).getUnclippedBoundsInRoot()
             val offset = (icon.top + icon.bottom - title.top - title.bottom).value / 2

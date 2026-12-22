@@ -53,7 +53,7 @@ import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalTestApi::class)
 class KuiTableTest {
-    private val colors = neutralLightColors()
+    private val colors = KuiThemeDefaults.lightColors
     private lateinit var scope: CoroutineScope
 
     private fun ComposeUiTest.show(width: Dp, direction: LayoutDirection = LayoutDirection.Ltr, fontScale: Float = 1f, content: @Composable () -> Unit) {

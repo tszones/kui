@@ -68,7 +68,7 @@ MaterialTheme(
 Light, dark, and dynamic color now come from the place they always came from.
 
 - `KuiTheme` goes inside `MaterialTheme`, once, at the root of the app. Without `colors` it uses the neutral palette, so do not put another `KuiTheme` around single controls: they would turn black and white.
-- `KuiControlSizes.Touch` makes buttons and fields the size people expect on a phone. See [Touch sizes](/docs/theming#touch-sizes).
+- `KuiControlSizes.Touch` makes buttons and fields the size people expect on a phone. See [Control sizes](/docs/theming#control-sizes).
 - The background stays with Material. `Scaffold` and `Surface` already paint it.
 - If your app has a typeface of its own, pass it on: `typography = KuiTypography(body = …)`. See [Typography](/docs/theming#typography).
 
@@ -182,12 +182,12 @@ When only your theme and the frame of the app are left:
        content: @Composable () -> Unit,
    ) {
        val colors = if (darkTheme) {
-           neutralDarkColors().copy(
+           KuiThemeDefaults.darkColors.copy(
                primary = PrimaryDark,
                primaryForeground = OnPrimaryDark,
            )
        } else {
-           neutralLightColors().copy(
+           KuiThemeDefaults.lightColors.copy(
                primary = Primary,
                primaryForeground = OnPrimary,
            )

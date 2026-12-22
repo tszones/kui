@@ -70,8 +70,7 @@ import dev.kui.pressBackKey
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -92,7 +91,7 @@ class KuiDialogTest {
     /** A page with a button that opens a dialog with "First" and "Last" in its footer. */
     private fun ComposeUiTest.setPage(
         motion: KuiMotion = still,
-        colors: KuiColors = neutralLightColors(),
+        colors: KuiColors = KuiThemeDefaults.lightColors,
         modifier: Modifier = Modifier,
         dismissOnBackPress: Boolean = true,
         dismissOnClickOutside: Boolean = true,
@@ -493,7 +492,7 @@ class KuiDialogTest {
 
     @Test
     fun drawsScrimSurfaceAndBorderFromTheTheme() {
-        for (colors in listOf(neutralLightColors(), neutralDarkColors())) runComposeUiTest {
+        for (colors in listOf(KuiThemeDefaults.lightColors, KuiThemeDefaults.darkColors)) runComposeUiTest {
             open = false
             setPage(colors = colors)
             show()

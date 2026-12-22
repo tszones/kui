@@ -15,10 +15,10 @@ class KuiPaletteContrastTest {
     private class Palette(val name: String, val colors: KuiColors, val text: Float, val line: Float)
 
     private val palettes = listOf(
-        Palette("light", neutralLightColors(), text = 4.5f, line = 3f),
-        Palette("dark", neutralDarkColors(), text = 4.5f, line = 3f),
-        Palette("high contrast light", neutralHighContrastLightColors(), text = 7f, line = 4.5f),
-        Palette("high contrast dark", neutralHighContrastDarkColors(), text = 7f, line = 4.5f),
+        Palette("light", KuiThemeDefaults.lightColors, text = 4.5f, line = 3f),
+        Palette("dark", KuiThemeDefaults.darkColors, text = 4.5f, line = 3f),
+        Palette("high contrast light", KuiThemeDefaults.highContrastLightColors, text = 7f, line = 4.5f),
+        Palette("high contrast dark", KuiThemeDefaults.highContrastDarkColors, text = 7f, line = 4.5f),
     )
 
     private val surfaces = listOf<Pair<String, KuiColors.() -> Color>>(

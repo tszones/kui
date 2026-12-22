@@ -38,7 +38,7 @@ class KuiContentColorTest {
             }
         }
 
-        val colors = neutralDarkColors()
+        val colors = KuiThemeDefaults.darkColors
         assertEquals(
             mapOf(
                 "theme" to colors.foreground,

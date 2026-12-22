@@ -51,10 +51,7 @@ import dev.kui.readUntil
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralHighContrastDarkColors
-import dev.kui.theme.neutralHighContrastLightColors
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.toMeasure
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -65,11 +62,15 @@ import kotlin.test.assertTrue
 class KuiStateContrastTest {
 
     private val palettes = mapOf(
-        "light" to neutralLightColors(),
-        "dark" to neutralDarkColors(),
-        "high contrast light" to neutralHighContrastLightColors(),
-        "high contrast dark" to neutralHighContrastDarkColors(),
+        "light" to KuiThemeDefaults.lightColors,
+        "dark" to KuiThemeDefaults.darkColors,
+        "high contrast light" to KuiThemeDefaults.highContrastLightColors,
+        "high contrast dark" to KuiThemeDefaults.highContrastDarkColors,
     )
+
+    /** The high contrast palettes promise more, in every state too. */
+    private fun textMinimum(colors: KuiColors) =
+        if (colors == KuiThemeDefaults.highContrastLightColors || colors == KuiThemeDefaults.highContrastDarkColors) 7f else 4.5f
 
     private class Case(val name: String, val colors: KuiColors, val surface: Color, val control: @Composable (Modifier) -> Unit)
 
@@ -144,7 +145,7 @@ class KuiStateContrastTest {
         }
         forEachCase(cases(controls)) { case ->
             // 3dp into the control, left of its content.
-            fun measure(state: String) = check("$state ${case.name}", 4.5f, content, middleLine()[8 + 3])
+            fun measure(state: String) = check("$state ${case.name}", textMinimum(case.colors), content, middleLine()[8 + 3])
 
             measure("default")
             if (!case.name.startsWith("Badge")) {

@@ -37,7 +37,7 @@ import dev.kui.focusRingPixel
 import dev.kui.isCloseTo
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -138,7 +138,7 @@ class KuiCheckboxTest {
                 }
             }
         }
-        val ring = neutralLightColors().ring
+        val ring = KuiThemeDefaults.lightColors.ring
         assertFalse(onNodeWithTag("row").focusRingPixel().isCloseTo(ring))
 
         // The label text, role, and state are all on one node.
@@ -164,7 +164,7 @@ class KuiCheckboxTest {
             }
         }
         fun looks() = onNodeWithTag("control").drawnColors()
-        val primary = neutralLightColors().primary
+        val primary = KuiThemeDefaults.lightColors.primary
         fun light() = looks().sumOf { row -> row.count { !it.isCloseTo(primary) } }
         fun assertState(expected: ToggleableState) = onNodeWithTag("control")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))

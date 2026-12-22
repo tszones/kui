@@ -22,7 +22,7 @@ import dev.kui.components.tabbar.KuiTabBarItem
 import dev.kui.drawnColors
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -31,7 +31,7 @@ class KuiHoverTest {
 
     /** The background must not become darker than where it ends, which would look like a flash. */
     private fun fadesInDirectly(name: String, content: @Composable (Modifier) -> Unit) = runComposeUiTest {
-        val colors = neutralLightColors()
+        val colors = KuiThemeDefaults.lightColors
         setContent {
             KuiTheme(KuiAppearance.Light) {
                 Box(Modifier.background(colors.background).width(160.dp)) { content(Modifier.testTag("control")) }

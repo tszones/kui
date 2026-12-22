@@ -64,7 +64,7 @@ import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,7 +75,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalTestApi::class)
 class KuiTabsTest {
 
-    private val light = neutralLightColors()
+    private val light = KuiThemeDefaults.lightColors
     private val names = listOf("One", "Two", "Three", "Four")
     private val many = List(20) { "Section $it" }
 

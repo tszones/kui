@@ -51,7 +51,7 @@ import dev.kui.components.input.KuiInput
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -85,7 +85,7 @@ class KuiSelectTest {
         listPadding: Dp = 4.dp,
         content: KuiSelectScope<String>.() -> Unit = cities,
     ) = setContent {
-        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
             Box(Modifier.fillMaxSize()) {
                 KuiSelect(
                     value = value,
@@ -371,7 +371,7 @@ class KuiSelectTest {
     @Test
     fun isAsHighAsAnInput() = runComposeUiTest {
         setContent {
-            KuiTheme(colors = neutralLightColors()) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors) {
                 Column {
                     KuiInput("", {}, Modifier.testTag("input"))
                     KuiSelect<String>(null, {}, Modifier.testTag("select"), placeholder = "Choose") { item("a", "A") }

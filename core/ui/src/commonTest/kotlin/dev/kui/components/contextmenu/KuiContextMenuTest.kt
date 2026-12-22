@@ -40,8 +40,8 @@ import dev.kui.focusFromKeyboard
 import dev.kui.popupsAreInTheSameWindow
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.kuiKeepsLongPress
-import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,7 +54,7 @@ class KuiContextMenuTest {
     private var clicks = 0
 
     private fun ComposeUiTest.setPage(enabled: Boolean = true) = setContent {
-        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
             Box(Modifier.fillMaxSize()) {
                 KuiContextMenu(
                     items = {
@@ -180,7 +180,7 @@ class KuiContextMenuTest {
     // What is inside may want the same press.
 
     private fun ComposeUiTest.setField(field: @Composable () -> Unit) = setContent {
-        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
             KuiContextMenu(items = { KuiMenuItem("Rename", {}) }) {
                 Box(Modifier.size(300.dp, 200.dp)) { field() }
             }
@@ -221,7 +221,7 @@ class KuiContextMenuTest {
             { onNodeWithTag("inner").performTouchInput { longClick(center) } },
         )) runComposeUiTest {
             setContent {
-                KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+                KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                     KuiContextMenu(items = { KuiMenuItem("New folder", {}) }) {
                         Box(Modifier.size(300.dp, 200.dp)) {
                             KuiContextMenu(items = { KuiMenuItem("Rename", {}) }) {

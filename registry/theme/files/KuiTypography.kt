@@ -2,6 +2,7 @@ package dev.kui.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -44,6 +45,19 @@ data class KuiTypography(
         lineHeight = 16.sp,
     ),
 ) {
+    /**
+     * The same sizes in another font. Give [fontFamily] the weights 400, 500, and 600. A character
+     * that it does not have, for example a Chinese one, comes from the fonts of the system.
+     */
+    fun withFontFamily(fontFamily: FontFamily): KuiTypography = KuiTypography(
+        display = display.copy(fontFamily = fontFamily),
+        heading = heading.copy(fontFamily = fontFamily),
+        title = title.copy(fontFamily = fontFamily),
+        body = body.copy(fontFamily = fontFamily),
+        label = label.copy(fontFamily = fontFamily),
+        caption = caption.copy(fontFamily = fontFamily),
+    )
+
     companion object {
         val Default: KuiTypography = KuiTypography()
     }

@@ -46,7 +46,7 @@ import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -55,7 +55,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiTopBarTest {
 
-    private val light = neutralLightColors()
+    private val light = KuiThemeDefaults.lightColors
 
     private fun ComposeUiTest.setBar(
         width: Dp = 360.dp,

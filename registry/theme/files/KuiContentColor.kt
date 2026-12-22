@@ -8,4 +8,4 @@ import androidx.compose.runtime.compositionLocalOf
  * [KuiTheme] sets it to [KuiColors.foreground]. Components that draw on another color, or that
  * change color with their state, set it for the content you pass them. `KuiIcon` reads it.
  */
-val LocalKuiContentColor = compositionLocalOf { neutralLightColors().foreground }
+val LocalKuiContentColor = compositionLocalOf { KuiThemeDefaults.lightColors.foreground }

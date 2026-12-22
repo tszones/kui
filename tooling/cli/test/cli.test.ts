@@ -48,6 +48,7 @@ const themeFiles = [
   "composeApp/src/commonMain/kotlin/ui/theme/KuiMotion.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiTypography.kt",
   "composeApp/src/commonMain/kotlin/ui/theme/KuiTheme.kt",
+  "composeApp/src/commonMain/kotlin/ui/theme/KuiThemeDefaults.kt",
 ];
 
 const textFiles = [
@@ -180,7 +181,7 @@ describe("kui add", () => {
     const result = run(["add", "button"]);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0 written, 14 identical, 0 conflict(s)");
+    expect(result.stdout).toContain("0 written, 15 identical, 0 conflict(s)");
   });
 
   test("does not overwrite a modified file and reports the conflict", () => {

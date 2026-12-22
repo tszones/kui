@@ -12,8 +12,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.KuiTypography
-import dev.kui.theme.neutralDarkColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -38,7 +38,7 @@ class KuiLabelTest {
                 }
             }
         }
-        val colors = neutralDarkColors()
+        val colors = KuiThemeDefaults.darkColors
         val enabled = layoutOf("enabled").layoutInput
         assertEquals("Email", enabled.text.text)
         assertEquals(KuiTypography.Default.label.fontWeight, enabled.style.fontWeight)

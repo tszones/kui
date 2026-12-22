@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
@@ -30,9 +29,8 @@ import dev.kui.examples.Example
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.KuiTypography
-import dev.kui.theme.neutralDarkColors
-import dev.kui.theme.neutralLightColors
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -47,7 +45,7 @@ val PreviewWidths = listOf(288.dp, 416.dp, 640.dp)
 
 /** What is behind an example, on the page and in its picture. */
 val KuiAppearance.background: Color
-    get() = (if (this == KuiAppearance.Dark) neutralDarkColors() else neutralLightColors()).background
+    get() = (if (this == KuiAppearance.Dark) KuiThemeDefaults.darkColors else KuiThemeDefaults.lightColors).background
 
 /** An example as the site shows it, in the size of its content. */
 @Composable
@@ -118,8 +116,5 @@ fun previewTypography(geist: ByteArray): KuiTypography {
             Font("Geist ${weight.weight}", geist, weight, FontStyle.Normal, FontVariation.Settings(weight, FontStyle.Normal))
         },
     )
-    fun TextStyle.inGeist() = copy(fontFamily = family)
-    return with(KuiTypography.Default) {
-        copy(display.inGeist(), heading.inGeist(), title.inGeist(), body.inGeist(), label.inGeist(), caption.inGeist())
-    }
+    return KuiTypography.Default.withFontFamily(family)
 }

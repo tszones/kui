@@ -35,7 +35,7 @@ import dev.kui.focusFromKeyboard
 import dev.kui.popupsAreInTheSameWindow
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -46,7 +46,7 @@ class KuiTooltipTest {
     private var clicks = 0
 
     private fun ComposeUiTest.setPage(content: @Composable () -> Unit = { Control("A") }) = setContent {
-        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
         }
     }
@@ -193,7 +193,7 @@ class KuiTooltipTest {
     fun turnsOverAtTheEdgeOfTheWindow() = runComposeUiTest {
         if (!popupsAreInTheSameWindow) return@runComposeUiTest
         setContent {
-            KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+            KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                 Box(Modifier.fillMaxSize()) { Control("A") }
             }
         }
