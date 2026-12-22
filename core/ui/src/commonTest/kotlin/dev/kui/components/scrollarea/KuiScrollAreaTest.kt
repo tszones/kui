@@ -245,19 +245,22 @@ class KuiScrollAreaTest {
         var last = runOnIdle { bar.thumb(size, density) }
         assertEquals(4f, last.start)
         val forward = mutableListOf(0f)
-        while (runOnIdle { state.canScrollForward }) {
-            scroll(state, 10f)
-            val now = runOnIdle { bar.thumb(size, density) }
+        // Every step takes a tenth of a second on an emulator, so there are not too many.
+        while (state.canScrollForward) {
+            scroll(state, 37f)
+            val now = runOnIdle {
+                forward += bar.content.fraction
+                bar.thumb(size, density)
+            }
             assertTrue(now.start >= last.start, "went back from ${last.start} to ${now.start}")
             assertTrue(now.start - last.start < 6f, "jumped from ${last.start} to ${now.start}")
             assertTrue(abs(now.length - last.length) < 3f, "length went from ${last.length} to ${now.length}")
-            forward += runOnIdle { bar.content.fraction }
             last = now
         }
         near(396f, last.start + last.length)
         // The way back passes the same places.
         for (expected in forward.asReversed().drop(1).dropLast(1)) {
-            scroll(state, -10f)
+            scroll(state, -37f)
             near(expected, runOnIdle { bar.content.fraction }, 0.02f)
         }
     }
@@ -345,7 +348,7 @@ class KuiScrollAreaTest {
         val position = kuiScrollPosition(state)
         var last = 0f
         while (runOnIdle { state.canScrollForward }) {
-            scroll(state, 7f)
+            scroll(state, 23f)
             val now = runOnIdle { position.fraction }
             assertTrue(now >= last && now - last < 0.01f, "from $last to $now")
             last = now
@@ -370,7 +373,7 @@ class KuiScrollAreaTest {
         var last = runOnIdle { position.fraction }
         assertEquals(0f, last)
         while (runOnIdle { state.canScrollForward }) {
-            scroll(state, 8f)
+            scroll(state, 24f)
             val now = runOnIdle { position.fraction }
             assertTrue(now >= last && now - last < 0.03f, "from $last to $now")
             last = now
