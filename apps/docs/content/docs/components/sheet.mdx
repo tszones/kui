@@ -58,7 +58,7 @@ The sheet has Compose's `dialog` semantics. `KuiSheetTitle` and `KuiSheetDescrip
 
 ## Appearance
 
-At the start or end a sheet is as high as the window and at most 384dp wide, and at least 56dp of the page stay visible beside it. At the top or bottom it is as wide as the window and as high as its content. It reaches under the system bars, and its content keeps clear of them.
+At the start or end a sheet is as high as the window and at most 384dp wide, and at least 56dp of the page stay visible beside it. At the top or bottom it is as wide as the window and as high as its content, which it follows when that grows or shrinks. It reaches under the system bars, and its content keeps clear of them.
 
 It moves a long way, so opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`. With both at 0 there is no animation.
 

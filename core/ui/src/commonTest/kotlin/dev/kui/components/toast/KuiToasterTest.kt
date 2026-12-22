@@ -28,6 +28,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
@@ -51,6 +52,9 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.dialog.KuiDialog
 import dev.kui.components.dialog.KuiDialogTitle
+import dev.kui.components.drawer.KuiDrawer
+import dev.kui.components.sheet.KuiSheet
+import dev.kui.components.sheet.KuiSheetSide
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
@@ -467,6 +471,36 @@ class KuiToasterTest {
         dialog = false
         waitForIdle()
         toast("Second").assertIsDisplayed()
+    }
+
+    @Test
+    fun isOverADrawerAndASheet() = runComposeUiTest {
+        var drawer by mutableStateOf(false)
+        var sheet by mutableStateOf(false)
+        var undone = 0
+        setPage {
+            KuiDrawer(drawer, { drawer = false }, Modifier.testTag("drawer")) { Box(Modifier.fillMaxWidth().height(300.dp)) }
+            KuiSheet(sheet, { sheet = false }, Modifier.testTag("sheet"), side = KuiSheetSide.Bottom) {
+                Box(Modifier.fillMaxWidth().height(300.dp))
+            }
+        }
+        for (tag in listOf("drawer", "sheet")) {
+            if (tag == "drawer") drawer = true else sheet = true
+            waitForIdle()
+            toaster.show("Over it", action = KuiToastAction("Undo") { undone += 1 }, durationMillis = Int.MAX_VALUE)
+            waitForIdle()
+            // In front of the panel, not beside it, and its button gets the click.
+            val panel = onNodeWithTag(tag).getUnclippedBoundsInRoot()
+            assertTrue(bounds("Over it").bottom > panel.top + 20.dp, "${bounds("Over it")} on $panel")
+            onNodeWithText("Undo").performTouchInput { click() }
+            waitForIdle()
+            onNodeWithText("Over it").assertDoesNotExist()
+            onNodeWithTag(tag).assertIsDisplayed()
+            drawer = false
+            sheet = false
+            waitForIdle()
+        }
+        assertEquals(2, undone)
     }
 
     @Test
