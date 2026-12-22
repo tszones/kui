@@ -1,0 +1,45 @@
+{
+  "name": "sheet",
+  "title": "Sheet",
+  "description": "Panel that slides in from an edge of the window: the end on the desktop, the bottom on a phone. Header, scrolling content, and footer.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "modal"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var sheetOpen by remember { mutableStateOf(true) }",
+    "KuiSheet(open = sheetOpen, onDismissRequest = { sheetOpen = false }) {",
+    "    KuiSheetHeader {",
+    "        KuiSheetTitle(\"Filters\")",
+    "    }",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/sheet/files/KuiSheet.kt",
+      "target": "ui/components/sheet/KuiSheet.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/sheet/files/KuiSheetSide.kt",
+      "target": "ui/components/sheet/KuiSheetSide.kt",
+      "type": "registry:file"
+    }
+  ]
+}

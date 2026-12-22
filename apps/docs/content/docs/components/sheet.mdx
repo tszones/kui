@@ -1,0 +1,99 @@
+---
+title: Sheet
+description: A panel that slides in from an edge of the window.
+---
+
+<ComponentPreview name="SheetExample" height={420} />
+
+## Installation
+
+<Installation name="sheet" />
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.sheet.KuiSheet
+import com.example.app.ui.components.sheet.KuiSheetContent
+import com.example.app.ui.components.sheet.KuiSheetDescription
+import com.example.app.ui.components.sheet.KuiSheetFooter
+import com.example.app.ui.components.sheet.KuiSheetHeader
+import com.example.app.ui.components.sheet.KuiSheetSide
+import com.example.app.ui.components.sheet.KuiSheetTitle
+```
+
+You own `open`. Escape, the back action, and a click on the scrim call `onDismissRequest`, and nothing closes until you set `open` to `false`.
+
+- Keep `KuiSheet` in the composition and pass `open = false`. Inside `if (open)` it disappears without its animation.
+- The content is still visible while the sheet slides out. Clear the data it shows when you open it the next time, not when you close it.
+- In a `Row` or `Column` with spacing, put it in a `Box` together with its button.
+
+A sheet does not follow the finger. For a panel that people pull up and down on a phone, use a [Drawer](/docs/components/drawer).
+
+## Examples
+
+### Sides
+
+By default a sheet comes from the end, or from the bottom in a window narrower than 600dp. `Start` and `End` change sides where text is read from right to left.
+
+<ComponentPreview name="SheetSides" height={420} />
+
+### A long list
+
+`KuiSheetContent` scrolls. For content that scrolls by itself, such as a `LazyColumn`, pass `scrollable = false`.
+
+<ComponentPreview name="SheetList" height={420} />
+
+## Keyboard
+
+| Key | What it does |
+| --- | --- |
+| Tab, Shift+Tab | Move through the controls of the sheet and start over at the end. The page behind is out of reach. |
+| Escape | Calls `onDismissRequest`, also from a text field. |
+
+Focus starts on the sheet itself, and closing returns it to the control that had it before.
+
+## Accessibility
+
+The sheet has Compose's `dialog` semantics. `KuiSheetTitle` and `KuiSheetDescription` are its name. A sheet without a title has none, so set `contentDescription` in `modifier`.
+
+## Appearance
+
+At the start or end a sheet is as high as the window and at most 384dp wide, and at least 56dp of the page stay visible beside it. At the top or bottom it is as wide as the window and as high as its content. It reaches under the system bars, and its content keeps clear of them.
+
+It moves a long way, so opening takes twice `KuiMotion.baseMillis` and closing twice `fastMillis`. With both at 0 there is no animation.
+
+## API Reference
+
+### KuiSheet
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `Boolean` | Required | Whether the sheet is shown. |
+| `onDismissRequest` | `() -> Unit` | Required | Called on Escape, back, and a click on the scrim. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the panel. `Modifier.width` replaces the width at the start or end, `Modifier.height` the height at the top or bottom. |
+| `side` | `KuiSheetSide` | `Auto` | `Auto`, `Start`, `End`, `Top`, or `Bottom`. |
+| `dismissOnBackPress` | `Boolean` | `true` | Whether Escape and back call `onDismissRequest`. |
+| `dismissOnClickOutside` | `Boolean` | `true` | Whether a click on the scrim calls `onDismissRequest`. |
+| `content` | `@Composable () -> Unit` | Required | Header, content, and footer, stacked. |
+
+### KuiSheetTitle, KuiSheetDescription
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | The heading, or the text under it. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `cardForeground`, `mutedForeground` | Text color. |
+
+### KuiSheetHeader, KuiSheetContent, KuiSheetFooter
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the part. |
+| `scrollable` | `Boolean` | `true` | Only for the content. `false` when it scrolls by itself. |
+| `content` | `@Composable () -> Unit` | Required | The content stacks its children 16dp apart. The footer is a row aligned to the end; actions that do not fit continue on the next line. |
+
+Call all three directly in `KuiSheet`. Wrapped in another layout, the content cannot leave room for the footer.
+
+## Source
+
+<ComponentSource name="sheet" />
