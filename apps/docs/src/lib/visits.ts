@@ -75,7 +75,8 @@ function plainAddress(address: string) {
 
 /** Umami hands over everything it is about to send, see `data-before-send`. */
 export function cleanVisit(_type: string, payload: Payload) {
-  const url = plainAddress(payload.url ?? "/");
+  // Umami does not notice the back button, so its address can be the page before.
+  const url = plainAddress(payload.name ? location.href : (payload.url ?? "/"));
   if (!payload.name) {
     // Searching the icons rewrites the address, which is not another page.
     if (url === lastPage) return null;

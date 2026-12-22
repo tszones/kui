@@ -4,9 +4,10 @@ import { cleanVisit, countVisit, isCounted, isVisitor, linkAction, readStatsChoi
 
 const site = "https://kui.tszones.com";
 const page = globalThis as unknown as Record<string, unknown>;
-const before = { localStorage: page.localStorage, window: page.window };
+const before = { localStorage: page.localStorage, location: page.location, window: page.window };
 
 afterEach(() => {
+  page.location = before.location;
   page.localStorage = before.localStorage;
   page.window = before.window;
 });
@@ -49,9 +50,13 @@ test("typing a search is not another opened page", () => {
   expect(open("/icons")).not.toBeNull();
   expect(open("/icons?q=a")).toBeNull();
   expect(open("/icons?q=ab&icon=house")).toBeNull();
-  expect(cleanVisit("event", { name: "copy-code", url: `${site}/icons?q=ab` })).toMatchObject({ name: "copy-code", url: `${site}/icons` });
   expect(open("/docs")).not.toBeNull();
   expect(open("/icons")).not.toBeNull();
+});
+
+test("an action after the back button belongs to the page that is open", () => {
+  page.location = { href: `${site}/icons?q=secret` };
+  expect(cleanVisit("event", { name: "copy-code", url: `${site}/docs/cli` })).toMatchObject({ name: "copy-code", url: `${site}/icons` });
 });
 
 test("an action before the script loads is sent once, with the first page", () => {
