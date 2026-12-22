@@ -30,6 +30,7 @@ What is here now:
 - `components/topbar/`: `KuiTopBar`, `KuiTopBarTitle`, `KuiTopBarBackButton`.
 - `components/tabbar/`: `KuiTabBar`, `KuiTabBarItem`.
 - `components/sidebar/`: `KuiSidebar`, `KuiSidebarGroup`, `KuiSidebarItem`, `KuiSidebarToggle`.
+- `components/scaffold/`: `KuiScaffold`, `KuiNavigationItem`, `KuiScaffoldBreakpoints`, `KuiScaffoldLayout`, `LocalKuiScaffoldLayout`.
 
 Targets and verification:
 

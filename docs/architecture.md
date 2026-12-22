@@ -84,6 +84,16 @@ Compose 1.13.0 deprecates `BasicTextField(value, onValueChange)`, so the fields 
 
 As with the old API, `value` must be updated synchronously in `onValueChange`. If the text lives in asynchronous state, use the overload that takes a `TextFieldState`.
 
+### Scaffold
+
+`KuiScaffold` turns one list of pages into a tab bar, a narrow sidebar, or a full one.
+
+- The page is always at the same place in the composition. Only what is around it changes, so the page keeps its state and scroll position when the window is resized.
+- The bars slide by a fraction that is read during layout. A page is laid out again while they move, and not composed again.
+- The page is laid out above the keyboard instead of getting it as padding. A focused text field in any scrolling page then moves into view.
+- What the bars and the keyboard cover is consumed as window insets. `CoveredInsets` holds these sizes and is read during layout, after the bars have been measured. The `PaddingValues` of the page are what is left of `safeDrawing`.
+- A scaffold inside another one, without `navigation` of its own, follows the layout of the outer one.
+
 ## Examples
 
 An example is a public composable without parameters in `examples/src/commonMain`. Gradle lists them in the generated `ExampleGroups`, which has every example with its name. Four things are made from it:
