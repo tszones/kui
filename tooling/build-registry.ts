@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type ComposeRequirement, isScreen, itemPath, readSourceRegistry, validateHistory, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { validateThemes } from "./cli/src/theme";
 import { addVersion, type History, isTracked, readHistory } from "./history";
 import { buildIcons } from "./icons/build";
 
@@ -306,6 +307,16 @@ const iconIndex = icons && {
 if (icons) {
   builtFiles.set("icon/index.json", `${JSON.stringify(iconIndex)}\n`);
   for (const { item } of icons.icons) builtFiles.set(`${item.name}.json`, json(item));
+}
+
+// What `--theme` chooses from.
+const themesPath = resolve(sourceRoot, "theme/themes.json");
+if (existsSync(themesPath)) {
+  try {
+    builtFiles.set("themes.json", json(validateThemes(JSON.parse(readFileSync(themesPath, "utf8")), themesPath)));
+  } catch (error) {
+    fail((error as Error).message);
+  }
 }
 
 // `kui update` merges with the version that was installed, so every version stays available. They come

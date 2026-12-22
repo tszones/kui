@@ -23,16 +23,20 @@ export type InstallEntry = {
   target: string;
   /** SHA-256 of the file in the registry, which `kui update` looks up. */
   sha256: string;
+  /** The same without the theme of the project. */
+  themeless: string;
   /** Final bytes, after any package rewrite. */
   content: Buffer;
   /** Project-relative path with forward slashes, for display. */
   displayPath: string;
   physicalPath: string;
+  existing: Buffer | null;
   /**
+   * `replace` is the file with the theme, as it was installed, when another theme was asked for.
    * `kept` is a file that the user edited and that has no newer version. `older` is one that is as it was installed and
    * has a newer version. Neither they nor a `conflict` are overwritten.
    */
-  status: "write" | "skip" | "kept" | "older" | "conflict";
+  status: "write" | "replace" | "skip" | "kept" | "older" | "conflict";
 };
 
 /** Where the file of a registry goes, as segments below the project directory. */
@@ -87,7 +91,7 @@ export function planInstall(
           : isUnchanged(existing, content)
             ? "skip"
             : statusOfOther(existing, text, mapping, file.target, version, installedAs(item.name, file.target), requested.includes(item.name));
-      entries.push({ item: item.name, target: file.target, sha256: version, content, displayPath, physicalPath, status });
+      entries.push({ item: item.name, target: file.target, sha256: version, themeless: file.original === undefined ? version : sha256(file.original), content, displayPath, physicalPath, existing, status });
     }
   }
   return entries;
@@ -122,10 +126,10 @@ function isUnchanged(existing: Buffer, content: Buffer): boolean {
   return lf(existing) === lf(content);
 }
 
-/** Writes the planned files that are missing, and `others`, such as the record of what was installed. */
+/** Writes the planned files, and `others`, such as the record of what was installed. */
 export function commitInstall(entries: InstallEntry[], others: FileChange[] = []): void {
-  const missing = entries.filter(({ status }) => status === "write").map((entry) => ({ ...entry, before: null }));
-  commitChanges([...missing, ...others]);
+  const changes = entries.filter(({ status }) => status === "write" || status === "replace").map((entry) => ({ ...entry, before: entry.existing }));
+  commitChanges([...changes, ...others]);
 }
 
 /** A file to write. `before` is what it replaces, or null when nothing may be there. */

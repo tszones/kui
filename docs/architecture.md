@@ -24,7 +24,10 @@ core/ui  →  registry  →  kui add  →  the user's project
 
 `KuiTheme(appearance, colors, radius, spacing, motion, typography, controlSizes, highContrast, content)` provides six CompositionLocals: `KuiColors`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, `KuiTypography`, and `KuiControlSizes`.
 
-- Without `colors`, `Light` uses `neutralLightColors()`, `Dark` uses `neutralDarkColors()`, and `System` follows `isSystemInDarkTheme()`. With `colors`, that palette is used as it is.
+- Without `colors`, `Light` uses `KuiThemeDefaults.lightColors`, `Dark` uses `KuiThemeDefaults.darkColors`, and `System` follows `isSystemInDarkTheme()`. With `colors`, that palette is used as it is.
+- `KuiThemeDefaults.kt` is the one file with values that make an app look like itself: four palettes, the radius, the spacing, and the control sizes. `kui add --theme` writes only this file differently, so a theme never touches the logic of a component. `registry/theme/themes.json` has the parts that a theme is put together from, and `tooling/cli/src/theme.ts` does it for the CLI and for the site.
+- `KuiThemesContrastTest` checks every combination of those parts in Kotlin, the same way as the default palettes. It reads them from `themes.txt`, which `bun run registry:sync` writes.
+- A hovered or pressed button fades towards the page. Where that would leave its label with too little contrast, `stateFill` moves the fill away from the label instead.
 - Common code cannot read the contrast setting of the system, so the app passes `highContrast`. It picks a second pair of palettes; `apps/android` shows how to follow Android.
 - Colors are semantic (background, primary, muted, border, ring, and so on), not a numbered scale.
 - `destructive` is bright enough on dark palettes to be read as text and borders. As a fill behind a light label, Button, IconButton, and Badge use it at 60% there. `KuiDestructiveContrastTest` keeps text and labels at 4.5:1 or more.

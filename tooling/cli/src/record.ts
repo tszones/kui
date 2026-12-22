@@ -2,13 +2,21 @@ import { existsSync, readdirSync, rmdirSync, rmSync, unlinkSync } from "node:fs"
 import { dirname, join } from "node:path";
 import { commitChanges, type FileChange } from "./install";
 import { inspectDestination, parseTarget } from "./paths";
+import type { RegistryItem } from "./registry";
 import { sha256 } from "./text";
+import { themeTarget } from "./theme";
 
 /**
  * What was installed, one file per item: `.kui/button.json`, `.kui/icon/search.json`. Two branches that add different
  * components never touch the same file, so git has nothing to merge.
  */
 export const recordDirectory = ".kui";
+
+/**
+ * `KuiThemeDefaults.kt` as it was installed, with a theme that the project chose. The registry has only its own, and an
+ * update merges with the version that was installed. It is not `.kt`, so that no formatter changes it.
+ */
+export const themeOriginalPath = `${recordDirectory}/theme.txt`;
 
 /** An item cannot have this name, because of the underscore. */
 const journalName = "unfinished_update.json";
@@ -24,6 +32,8 @@ export type Records = {
   items: Map<string, ItemRecord>;
   /** Records that exist and cannot be used, by item name. */
   damaged: Map<string, string>;
+  /** The content of `themeOriginalPath`. */
+  themeOriginal: { sha256: string; text: string } | null;
   /** Whether there is a record of anything. */
   exists: boolean;
   /** An update that was killed. The records already say which of its files got there. */
@@ -74,7 +84,7 @@ function decodeRecord(text: string): ItemRecord {
 
 /** Never fails because of what is in `.kui`: a record that cannot be read is the same as none. */
 export function readRecords(projectRoot: string): Records {
-  const records: Records = { items: new Map(), damaged: new Map(), exists: false, unfinished: null };
+  const records: Records = { items: new Map(), damaged: new Map(), themeOriginal: null, exists: false, unfinished: null };
   const root = join(projectRoot, recordDirectory);
   if (!existsSync(root)) return records;
   const read = (path: string) => inspectDestination(projectRoot, path.split("/")).existing?.toString("utf8");
@@ -91,6 +101,8 @@ export function readRecords(projectRoot: string): Records {
       }
     }
   }
+  const original = read(themeOriginalPath)?.replaceAll("\r\n", "\n");
+  if (original !== undefined) records.themeOriginal = { sha256: sha256(original), text: original };
   try {
     const text = read(journalPath);
     if (text !== undefined) records.unfinished = decodeJournal(text);
@@ -131,6 +143,15 @@ function recordChange(projectRoot: string, path: string, content: Buffer): FileC
 /** What has to be written so that `.kui` says this about these items. */
 export function recordChanges(projectRoot: string, items: Map<string, ItemRecord>): FileChange[] {
   return [...items].flatMap(([item, record]) => (record.files.size > 0 ? (recordChange(projectRoot, recordPath(item), encodeRecord(record)) ?? []) : []));
+}
+
+/** Keeps the file with the theme as it is installed now, if `theme` is what the records are about to say. */
+export function themeOriginalChange(projectRoot: string, record: ItemRecord | undefined, theme: RegistryItem | undefined, chosen: boolean): FileChange[] {
+  const text = theme?.files.find(({ target }) => target === themeTarget)?.content.replaceAll("\r\n", "\n");
+  if (text === undefined || record?.files.get(themeTarget) !== sha256(text)) return [];
+  // The theme of the registry is in its history. A file from an earlier theme would only be confusing.
+  if (!chosen && !existsSync(join(projectRoot, themeOriginalPath))) return [];
+  return [recordChange(projectRoot, themeOriginalPath, Buffer.from(text)) ?? []].flat();
 }
 
 /** Tidies up after an update that was killed: what got there goes into the records, and what did not is removed. */

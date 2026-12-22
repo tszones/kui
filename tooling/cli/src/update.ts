@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { configFileName } from "./config";
+import { configFileName, themeChange } from "./config";
 import type { GradleProject } from "./gradle";
 import { uncommittedFiles } from "./git";
 import { adviseGradle } from "./guide";
 import { type FileChange, tempName } from "./install";
 import { merge3, unifiedDiff } from "./merge";
 import { confirm } from "./prompt";
-import { commitWithJournal, finishJournal, type ItemRecord, recordChanges, recordDirectory, recordPath } from "./record";
+import { commitWithJournal, finishJournal, type ItemRecord, recordChanges, recordDirectory, recordPath, themeOriginalChange } from "./record";
 import { isScreen } from "./registry";
 import { quote } from "./runner";
 import { desktopDirOf, type FileState, type FileStatus, inspectItems, installedNames, type ItemState, sourceDirectory, withDependencies, type Workspace } from "./state";
@@ -351,7 +351,14 @@ export async function runUpdate(context: UpdateContext, names: string[], options
     console.log(`\nThere is a new version of ${list(offered)}. A screen is yours to change, so it is only updated when you name it:\n  ${command(context, "update", offered)}`);
   }
 
-  const newRecords = recordChanges(projectRoot, nextRecords(context, states));
+  const next = nextRecords(context, states);
+  const theme = states.find(({ name }) => name === "theme")?.item ?? undefined;
+  const newConfig = context.config.theme === undefined ? null : themeChange(projectRoot, context.config.theme);
+  const newRecords = [
+    ...recordChanges(projectRoot, next),
+    ...themeOriginalChange(projectRoot, next.get("theme"), theme, source.theme !== undefined),
+    ...(newConfig ? [newConfig] : []),
+  ];
   const conflicts = actions.filter(({ kind }) => kind === "conflict");
   if (dryRun) {
     console.log("\nDry run: no files were changed.");

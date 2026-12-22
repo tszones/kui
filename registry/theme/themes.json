@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "bases": {
+    "neutral": {
+      "title": "Neutral"
+    },
+    "cool": {
+      "title": "Cool",
+      "light": {
+        "background": "F8FAFD",
+        "foreground": "0B121A",
+        "card": "FFFFFF",
+        "cardForeground": "0B121A",
+        "primary": "172432",
+        "primaryForeground": "F8FAFD",
+        "secondary": "EAF0F6",
+        "secondaryForeground": "172432",
+        "muted": "EAF0F6",
+        "mutedForeground": "5B6673",
+        "accent": "EAF0F6",
+        "accentForeground": "172432",
+        "border": "DAE1EA",
+        "input": "778391",
+        "ring": "647282"
+      },
+      "dark": {
+        "background": "080D12",
+        "foreground": "F6F9FC",
+        "card": "121820",
+        "cardForeground": "F6F9FC",
+        "primary": "EFF4F9",
+        "primaryForeground": "121820",
+        "secondary": "202831",
+        "secondaryForeground": "F6F9FC",
+        "muted": "202831",
+        "mutedForeground": "9DA7B3",
+        "accent": "202831",
+        "accentForeground": "F6F9FC",
+        "border": "212932",
+        "input": "667382",
+        "ring": "8391A0"
+      },
+      "highContrastLight": {
+        "secondary": "DFE5EC",
+        "muted": "DFE5EC",
+        "mutedForeground": "35414E",
+        "accent": "DFE5EC",
+        "border": "647282",
+        "input": "35414E"
+      },
+      "highContrastDark": {
+        "card": "121820",
+        "secondary": "37414C",
+        "muted": "202831",
+        "mutedForeground": "CED5DC",
+        "accent": "202831",
+        "border": "8391A0",
+        "input": "CED5DC"
+      }
+    },
+    "warm": {
+      "title": "Warm",
+      "light": {
+        "background": "FBFAF8",
+        "foreground": "16110B",
+        "card": "FFFFFF",
+        "cardForeground": "16110B",
+        "primary": "2A2117",
+        "primaryForeground": "FBFAF8",
+        "secondary": "F4F0EC",
+        "secondaryForeground": "2A2117",
+        "muted": "F4F0EC",
+        "mutedForeground": "6B635A",
+        "accent": "F4F0EC",
+        "accentForeground": "2A2117",
+        "border": "E5E0DA",
+        "input": "898077",
+        "ring": "786E64"
+      },
+      "dark": {
+        "background": "0F0C08",
+        "foreground": "FAF8F6",
+        "card": "1B1712",
+        "cardForeground": "FAF8F6",
+        "primary": "F6F3EF",
+        "primaryForeground": "1B1712",
+        "secondary": "2B2620",
+        "secondaryForeground": "FAF8F6",
+        "muted": "2B2620",
+        "mutedForeground": "ACA59D",
+        "accent": "2B2620",
+        "accentForeground": "FAF8F6",
+        "border": "2D2721",
+        "input": "797066",
+        "ring": "978D83"
+      },
+      "highContrastLight": {
+        "secondary": "E8E4DF",
+        "muted": "E8E4DF",
+        "mutedForeground": "463E35",
+        "accent": "E8E4DF",
+        "border": "786E64",
+        "input": "463E35"
+      },
+      "highContrastDark": {
+        "card": "1B1712",
+        "secondary": "453E37",
+        "muted": "2B2620",
+        "mutedForeground": "D8D3CE",
+        "accent": "2B2620",
+        "border": "978D83",
+        "input": "D8D3CE"
+      }
+    }
+  },
+  "accents": {
+    "blue": {
+      "title": "Blue",
+      "light": {
+        "primary": "2563EB",
+        "primaryForeground": "FFFFFF",
+        "ring": "2563EB"
+      },
+      "dark": {
+        "primary": "60A5FA",
+        "primaryForeground": "07142B",
+        "ring": "60A5FA"
+      },
+      "highContrastLight": {
+        "primary": "1E3A8A",
+        "ring": "1E3A8A"
+      },
+      "highContrastDark": {
+        "primary": "93C5FD",
+        "ring": "93C5FD"
+      }
+    },
+    "violet": {
+      "title": "Violet",
+      "light": {
+        "primary": "7C3AED",
+        "primaryForeground": "FFFFFF",
+        "ring": "7C3AED"
+      },
+      "dark": {
+        "primary": "A78BFA",
+        "primaryForeground": "170B33",
+        "ring": "A78BFA"
+      },
+      "highContrastLight": {
+        "primary": "4C1D95",
+        "ring": "4C1D95"
+      },
+      "highContrastDark": {
+        "primary": "C4B5FD",
+        "ring": "C4B5FD"
+      }
+    },
+    "pink": {
+      "title": "Pink",
+      "light": {
+        "primary": "BE1874",
+        "primaryForeground": "FFFFFF",
+        "ring": "BE1874"
+      },
+      "dark": {
+        "primary": "F472B6",
+        "primaryForeground": "330A1E",
+        "ring": "F472B6"
+      },
+      "highContrastLight": {
+        "primary": "831843",
+        "ring": "831843"
+      },
+      "highContrastDark": {
+        "primary": "F9A8D4",
+        "ring": "F9A8D4"
+      }
+    },
+    "orange": {
+      "title": "Orange",
+      "light": {
+        "primary": "B84A00",
+        "primaryForeground": "FFFFFF",
+        "ring": "B84A00"
+      },
+      "dark": {
+        "primary": "FB923C",
+        "primaryForeground": "2B1204",
+        "ring": "FB923C"
+      },
+      "highContrastLight": {
+        "primary": "7C2D12",
+        "ring": "7C2D12"
+      },
+      "highContrastDark": {
+        "primary": "FDBA74",
+        "ring": "FDBA74"
+      }
+    },
+    "green": {
+      "title": "Green",
+      "light": {
+        "primary": "14773A",
+        "primaryForeground": "FFFFFF",
+        "ring": "14773A"
+      },
+      "dark": {
+        "primary": "4ACB7D",
+        "primaryForeground": "04210F",
+        "ring": "4ACB7D"
+      },
+      "highContrastLight": {
+        "primary": "14532D",
+        "ring": "14532D"
+      },
+      "highContrastDark": {
+        "primary": "86EFAC",
+        "ring": "86EFAC"
+      }
+    }
+  },
+  "corners": {
+    "square": { "title": "Square", "sm": 0, "md": 0, "lg": 0 },
+    "sharp": { "title": "Sharp", "sm": 3, "md": 4, "lg": 6 },
+    "round": { "title": "Round", "sm": 10, "md": 14, "lg": 18 }
+  },
+  "sizes": {
+    "compact": { "title": "Compact", "spacing": "Compact", "controlSizes": "Compact" },
+    "touch": { "title": "Touch", "controlSizes": "Touch" }
+  }
+}

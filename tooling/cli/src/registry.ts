@@ -3,8 +3,16 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { hasControlCharacter, isInside, parseTarget } from "./paths";
 import { suggestIcons, suggestNames } from "./suggest";
+import { defaultBase, parseThemeName, themeFile, themeName, themeTarget, type ThemeChoice, type Themes, validateThemes } from "./theme";
 
-export type RegistryFile = { path: string; target: string; type?: string; content: string };
+export type RegistryFile = {
+  path: string;
+  target: string;
+  type?: string;
+  content: string;
+  /** What the registry has, when `content` has the theme of the project in it. */
+  original?: string;
+};
 
 export type RegistryIndexItem = {
   name: string;
@@ -13,7 +21,7 @@ export type RegistryIndexItem = {
   type: string;
   dependencies: string[];
   registryDependencies: string[];
-  files: Omit<RegistryFile, "content">[];
+  files: Omit<RegistryFile, "content" | "original">[];
   /** The oldest entry of `composeVersions` that the item works with. */
   minCompose?: string;
   /** "desktop" when the files do not compile for other platforms. Without it they are common code. */
@@ -67,6 +75,8 @@ export type RegistrySource = {
   index: RegistryIndex;
   /** Unvalidated examples by item name, only for "local-source": its index is the whole registry. */
   examples?: Map<string, unknown>;
+  /** The theme of the project. Its files come from `loadItem` with the values of this theme. */
+  theme?: { name: string; choice: ThemeChoice; themes: Themes };
 };
 
 export const limits = {
@@ -583,6 +593,42 @@ export async function loadVersion(source: RegistrySource, digest: string): Promi
   return text;
 }
 
+/** The themes that the registry offers. */
+export async function loadThemes(source: RegistrySource): Promise<Themes> {
+  const none = `The registry ${source.root} has no themes to choose from.`;
+  if (source.kind === "remote") {
+    const url = `${source.root}/themes.json`;
+    try {
+      return validateThemes(await fetchJson(url, { allowHttp: source.allowHttp }), url);
+    } catch (error) {
+      if (error instanceof NotFoundError) throw new Error(none);
+      throw error;
+    }
+  }
+  const path = resolve(source.root, source.kind === "local-source" ? "theme/themes.json" : "themes.json");
+  if (!existsSync(path)) throw new Error(none);
+  return validateThemes(readLocalJson(path), path);
+}
+
+/** Gives the source the theme with this name, if there is one. The name comes back in its usual form. */
+export async function chooseTheme(source: RegistrySource, name: string | undefined): Promise<RegistrySource> {
+  if (name === undefined || name.trim().toLowerCase() === defaultBase) return { ...source, theme: undefined };
+  const themes = await loadThemes(source);
+  const choice = parseThemeName(name, themes);
+  return { ...source, theme: { name: themeName(choice), choice, themes } };
+}
+
+/** The item with the values of the project's theme in the file that has them. */
+function inTheme({ theme }: RegistrySource, item: RegistryItem): RegistryItem {
+  if (!theme || item.name !== "theme") return item;
+  const files = item.files.map((file) => {
+    if (file.target !== themeTarget) return file;
+    const original = file.content.replaceAll("\r\n", "\n");
+    return { ...file, original, content: themeFile(original, theme.choice, theme.themes) };
+  });
+  return { ...item, files };
+}
+
 export async function loadIconIndex(source: RegistrySource): Promise<IconIndex> {
   if (source.kind === "remote") {
     const url = `${source.root}/icon/index.json`;
@@ -655,6 +701,10 @@ export async function resolveNames(
 }
 
 export async function loadItem(source: RegistrySource, name: string, listed?: RegistryIndexItem): Promise<RegistryItem> {
+  return inTheme(source, await loadOriginal(source, name, listed));
+}
+
+async function loadOriginal(source: RegistrySource, name: string, listed?: RegistryIndexItem): Promise<RegistryItem> {
   if (listed?.sourceSet !== undefined && listed.sourceSet !== "desktop") {
     throw new Error(`This version of the CLI cannot install "${name}". Nothing was written. Use the newest one: npx kui-kt@latest add ${name}`);
   }

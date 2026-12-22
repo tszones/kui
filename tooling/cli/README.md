@@ -35,6 +35,15 @@ To choose the place yourself, add both options to the first command:
 npx kui-kt@latest add button --source-dir app/src/main/java/com/example/app --package com.example.app
 ```
 
+To start with colors, corners, or sizes of your own, add a theme, or change it later:
+
+```bash
+npx kui-kt@latest init --theme cool-blue-round
+npx kui-kt@latest add theme --theme 7c3aed
+```
+
+See https://kui.tszones.com/docs/theming.
+
 `bunx kui-kt@latest` works too. With pnpm, name the version: `pnpm dlx kui-kt@0.7.0`. By default pnpm passes over versions that are less than a day old, so `@latest` can run an older one. Yarn does the same and also refuses a version you name, so use `npx` there.
 
 Almost all components work with Compose 1.8.0 and Kotlin 2.0.21, or later; on Android, `compileSdk` 35 is enough. When a component needs something newer, `add` names it and says what to raise.

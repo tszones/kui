@@ -125,6 +125,18 @@ source file from `registry/`, so it always says `dev.kui.*`. The CLI rewrites it
 to the user's package at install time when `kui.json` has a `package` field; the
 artifacts do not change.
 
+## `themes.json`
+
+What `--theme` puts together, copied from `registry/theme/themes.json`: `bases` (the grays), `accents`
+(the colors), `corners`, and `sizes`. A base or an accent has up to four palettes, `light`, `dark`,
+`highContrastLight`, and `highContrastDark`, each with only the roles that differ from
+`KuiThemeDefaults.kt`. The build fails if a role or a name is not known. A registry without the file
+works, but not with `--theme`.
+
+After changing it, run `bun run registry:sync`. That writes every combination into
+`core/ui/src/jvmTest/resources/themes.txt`, where `KuiThemesContrastTest` checks it. Look at the result
+in a real page before you add one: the tests say that it can be read, not that it looks good.
+
 ## `history/`: every version of every file
 
 `kui update` merges three texts: the file as it was installed, the file as it is in

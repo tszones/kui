@@ -20,6 +20,7 @@ import {
 } from "./registry";
 import { originalOf, type PackageMapping, rewritePackage } from "./rewrite";
 import { readSource, sha256, type SourceText } from "./text";
+import { themeTarget } from "./theme";
 
 /**
  * - `same`: what the registry has now.
@@ -149,7 +150,7 @@ export async function inspectItems(workspace: Workspace, names: string[]): Promi
   });
   const bytes = items.flatMap((item) => item?.files ?? []).reduce((sum, { content }) => sum + Buffer.byteLength(content), 0);
   if (bytes > limits.installBytes) throw new Error(`Refusing to compare more than ${limits.installBytes} bytes at once.`);
-  const versions = new Versions(workspace);
+  const versions = new Versions(workspace, items.flatMap((item) => item?.files.flatMap(({ original }) => original ?? []) ?? []));
   const moved = new MovedFiles(workspace);
   // A file can go from one item to another. It is only gone when no item has it.
   const recorded = new Map([...records.items.values()].flatMap(({ files }) => [...files]));
@@ -222,7 +223,8 @@ async function inspectFile(
     // Somebody went back to an earlier version, and not in the record.
     [installed, intact] = [exact, true];
   }
-  if (recorded && intact && latest && installed !== latest.sha256 && (await versions.has(target, installed)) === false) {
+  // With a theme that the project chose, the registry never had this file.
+  if (recorded && intact && latest && target !== themeTarget && installed !== latest.sha256 && (await versions.has(target, installed)) === false) {
     return state("unknown", { installed, reason: "this registry has never had the version that was installed. Was it another one? Then add --registry" });
   }
   base ??= intact ? source.text : installed === latest?.sha256 ? latest.text : await versions.textOf(installed, target);
@@ -235,15 +237,21 @@ async function inspectFile(
 class Versions {
   private history: Promise<RegistryHistory | null> | undefined;
   private readonly texts = new Map<string, Promise<string | null>>();
+  private readonly known: Map<string, string>;
 
-  constructor(private readonly workspace: Workspace) {}
+  /** @param known contents that are at hand already. */
+  constructor(private readonly workspace: Workspace, known: string[]) {
+    this.known = new Map(known.map((text) => [sha256(text), text]));
+  }
 
   private load(): Promise<RegistryHistory | null> {
     return (this.history ??= loadHistory(this.workspace.source));
   }
 
   textOf(digest: string, target: string): Promise<string | null> {
-    const { source, mapping } = this.workspace;
+    const { source, mapping, records } = this.workspace;
+    const known = this.known.get(digest) ?? (records.themeOriginal?.sha256 === digest ? records.themeOriginal.text : undefined);
+    if (known !== undefined) return Promise.resolve(mapping ? rewritePackage(known, mapping, target) : known);
     let text = this.texts.get(digest);
     if (!text) {
       text = loadVersion(source, digest).then((content) => (content !== null && mapping ? rewritePackage(content, mapping, target) : content));

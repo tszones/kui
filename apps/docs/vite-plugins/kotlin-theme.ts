@@ -1,3 +1,5 @@
+import { readTheme } from "../../../tooling/cli/src/theme";
+
 /** Reads the Neutral token values out of the Kotlin theme sources, so the site never restates them. */
 
 export type ColorToken = { name: string; light: string; dark: string };
@@ -12,29 +14,19 @@ export type KuiTokens = {
   typography: TypeToken[];
 };
 
-function palette(source: string, fn: string): Map<string, string> {
-  const body = source.split(`fun ${fn}(`)[1]?.split("\n)")[0];
-  if (!body) throw new Error(`Could not find ${fn}() in KuiTheme.kt`);
-  return new Map(
-    [...body.matchAll(/(\w+) = Color\(0xFF([0-9A-Fa-f]{6})\)/g)].map((m) => [m[1]!, `#${m[2]!.toUpperCase()}`]),
-  );
-}
-
 function scale(source: string, pattern: RegExp): ScaleToken[] {
   return [...source.matchAll(pattern)].map((m) => ({ name: m[1]!, value: Number(m[2]) }));
 }
 
 export function parseKuiTokens(read: (file: string) => string): KuiTokens {
-  const theme = read("KuiTheme.kt");
-  const light = palette(theme, "neutralLightColors");
-  const dark = palette(theme, "neutralDarkColors");
+  const { light, dark, radius } = readTheme(read("KuiThemeDefaults.kt"));
   const tokens: KuiTokens = {
-    colors: [...light].map(([name, value]) => {
-      const darkValue = dark.get(name);
-      if (!darkValue) throw new Error(`No dark value for ${name} in KuiTheme.kt`);
-      return { name, light: value, dark: darkValue };
+    colors: Object.entries(light).map(([name, value]) => {
+      const darkValue = dark[name];
+      if (!darkValue) throw new Error(`No dark value for ${name} in KuiThemeDefaults.kt`);
+      return { name, light: `#${value}`, dark: `#${darkValue}` };
     }),
-    radius: scale(read("KuiRadius.kt"), /val (\w+): Dp = (\d+)\.dp/g),
+    radius: Object.entries(radius).map(([name, value]) => ({ name, value })),
     spacing: scale(read("KuiSpacing.kt"), /val (\w+): Dp = (\d+)\.dp/g),
     motion: scale(read("KuiMotion.kt"), /val (\w+): Int = (\d+)/g),
     typography: [

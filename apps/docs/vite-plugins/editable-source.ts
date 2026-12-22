@@ -5,42 +5,35 @@ import { toHtml } from "hast-util-to-html";
  * The excerpts behind the home page editor. Lines and values are read from `registry/`; only the anchors are written here,
  * and the build fails when one no longer matches exactly one line.
  *
- * - `from` and `to` are the first and last line. `show` keeps only the matching lines between them and folds the rest.
+ * - A part goes from the line `from` to the line `to`. `show` keeps only the matching lines between them. What is left out,
+ *   also between two parts, is folded.
  * - `edits` names the literals a visitor can change: the first group is everything before the value, the second the value.
  */
 type Excerpt = {
   file: string;
   appearance?: "light" | "dark";
-  from: RegExp;
-  to: RegExp;
-  show?: RegExp;
+  parts: { from: RegExp; to: RegExp; show?: RegExp }[];
   edits: Record<string, RegExp>;
 };
 
 const color = (name: string) => new RegExp(`^(\\s+${name} = Color\\(0xFF)([0-9A-F]{6})\\)`);
-const radius = (name: string) => new RegExp(`^(\\s+val ${name}: Dp = )(\\d+)\\.dp`);
-const palette = (appearance: "light" | "dark", fn: string): Excerpt => ({
-  file: "theme/files/KuiTheme.kt",
+const radius = (name: string) => new RegExp(`^(\\s+${name} = )(\\d+)\\.dp,$`);
+const theme = (appearance: "light" | "dark"): Excerpt => ({
+  file: "theme/files/KuiThemeDefaults.kt",
   appearance,
-  from: new RegExp(`^fun ${fn}\\(`),
-  to: /^\)$/,
-  show: /^\s+(primary|primaryForeground|border) =/,
-  edits: { primary: color("primary"), border: color("border") },
+  parts: [
+    { from: new RegExp(`^    val ${appearance}Colors: `), to: /^    \)$/, show: /^\s+(primary|primaryForeground|border) =/ },
+    { from: /^    val radius: /, to: /^    \)$/ },
+  ],
+  edits: { primary: color("primary"), border: color("border"), radiusSm: radius("sm"), radiusMd: radius("md"), radiusLg: radius("lg") },
 });
 
 const excerpts: Excerpt[] = [
-  {
-    file: "theme/files/KuiRadius.kt",
-    from: /^data class KuiRadius\($/,
-    to: /^\) \{$/,
-    edits: { radiusSm: radius("sm"), radiusMd: radius("md"), radiusLg: radius("lg") },
-  },
-  palette("light", "neutralLightColors"),
-  palette("dark", "neutralDarkColors"),
+  theme("light"),
+  theme("dark"),
   {
     file: "components/card/files/KuiCard.kt",
-    from: /^\s+KuiSurface\($/,
-    to: /^\s+\) \{$/,
+    parts: [{ from: /^\s+KuiSurface\($/, to: /^\s+\) \{$/ }],
     edits: { cardBorder: /^(\s+border = BorderStroke\()(\d+)\.dp/ },
   },
 ];
@@ -79,7 +72,7 @@ export async function readExcerpts(
   highlight: (code: string) => Promise<Root>,
 ): Promise<EditableExcerpt[]> {
   return Promise.all(
-    excerpts.map(async ({ file, appearance, from, to, show, edits }) => {
+    excerpts.map(async ({ file, appearance, parts, edits }) => {
       const fail = (what: string): never => {
         throw new Error(`${what} in registry/${file}; update vite-plugins/editable-source.ts`);
       };
@@ -90,22 +83,20 @@ export async function readExcerpts(
       const highlighted = findLines(await highlight(source));
       if (highlighted.length !== code.length) fail("Highlighting changed the number of lines");
 
-      const first = code.findIndex((line) => from.test(line));
-      const last = code.findIndex((line, index) => index > first && to.test(line));
-      if (first < 0 || last < 0) fail(`No excerpt ${from}`);
+      const shown = parts.flatMap(({ from, to, show }) => {
+        const first = code.findIndex((line) => from.test(line));
+        const last = code.findIndex((line, index) => index > first && to.test(line));
+        if (first < 0 || last < 0) fail(`No excerpt ${from}`);
+        const lines = Array.from({ length: last - first + 1 }, (_, index) => first + index);
+        return show ? lines.filter((index) => index === first || index === last || show.test(code[index]!)) : lines;
+      });
 
-      const indent = Math.min(...code.slice(first, last + 1).filter(Boolean).map((line) => line.search(/\S/)));
+      const indent = Math.min(...shown.map((index) => code[index]!).filter(Boolean).map((line) => line.search(/\S/)));
       const found = new Set<string>();
       const lines: EditableLine[] = [];
-      let folded = 0;
-      for (let index = first; index <= last; index += 1) {
+      for (const [at, index] of shown.entries()) {
         const text = code[index]!;
-        if (show && index !== first && index !== last && !show.test(text)) {
-          folded += 1;
-          continue;
-        }
-        const line: EditableLine = { number: index + 1, folded, html: "" };
-        folded = 0;
+        const line: EditableLine = { number: index + 1, folded: at === 0 ? 0 : index - shown[at - 1]! - 1, html: "" };
         const node = highlighted[index]!;
         for (const [key, pattern] of Object.entries(edits)) {
           const match = text.match(pattern);

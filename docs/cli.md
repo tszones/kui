@@ -25,13 +25,14 @@ Remote registries are static directories built by `bun run registry:build` and s
 
 ## Commands
 
-- `kui add <item...> [--source-dir <dir>] [--package <name>] [--registry <url-or-dir>] [--allow-http] [--dry-run]` fetches each item, recursively resolves `registryDependencies` (deduplicated, cycle-checked, dependency first), and copies files into the project. Without `kui.json` it first works out the same values as `init` and writes them along with the files. With `kui.json`, `--source-dir` and `--package` must agree with it.
+- `kui add <item...> [--source-dir <dir>] [--package <name>] [--theme <name>] [--registry <url-or-dir>] [--allow-http] [--dry-run]` fetches each item, recursively resolves `registryDependencies` (deduplicated, cycle-checked, dependency first), and copies files into the project. Without `kui.json` it first works out the same values as `init` and writes them along with the files. With `kui.json`, `--source-dir` and `--package` must agree with it.
 - `kui add icon/<name>` adds a single Lucide icon as one Kotlin file, together with `KuiIcon`. An old Lucide name installs the icon that replaced it. A name that does not exist is an error with the closest ones, found by name and by tag.
 - `kui add ./logo.svg` converts an SVG file of the project the same way. The icon is named after the file. See [Your own SVG files](#your-own-svg-files).
 - `kui add <item...> --dry-run` prints what would be written, skipped, or treated as a conflict, including the package mapping, without changing disk.
+- `kui add theme --theme <name>` installs the theme with other colors, corners, or sizes. See [Themes](#themes).
 - `kui diff [item...] [--registry <url-or-dir>] [--allow-http] [--json]` compares every installed file with what was installed and with what the registry has now. It never writes. With names it prints the changes of the user and those of the update as two unified diffs per file.
-- `kui update [item...] [--registry <url-or-dir>] [--allow-http] [--dry-run] [--yes]` installs the newest version of the named items, or of all but the screens, with their dependencies. See [Updates](#updates).
-- `kui init [--source-dir <dir>] [--package <name>] [--registry <url-or-dir>] [--allow-http]` writes `kui.json` in the current directory and never overwrites an existing file or link. It does not use the network. `--registry` is saved in the file.
+- `kui update [item...] [--theme <name>] [--registry <url-or-dir>] [--allow-http] [--dry-run] [--yes]` installs the newest version of the named items, or of all but the screens, with their dependencies. See [Updates](#updates).
+- `kui init [--source-dir <dir>] [--package <name>] [--theme <name>] [--registry <url-or-dir>] [--allow-http]` writes `kui.json` in the current directory and never overwrites an existing file or link. It uses the network only to check the name in `--theme`. `--registry` and `--theme` are saved in the file.
 - `kui list [--registry <url-or-dir>] [--allow-http]` prints the items in the registry index, and one line for all icons.
 - `kui help`, `--help`, `-h` (also after a command) print usage.
 
@@ -78,7 +79,7 @@ In a new multiplatform project, `kui init` writes:
 }
 ```
 
-`package`, `registry`, and `screensDir` are optional strings; the other four fields must be non-empty strings. Files written before 0.5 also have `platform`, which nothing used. It is ignored, but the CLI before 0.5 refuses a file without it. Files written before 0.7 have no `screensDir`, which then is `ui/screens`. The four directories are project-relative and use `/`. Absolute paths, `..`, empty segments, backslashes, and `:` are refused.
+`package`, `theme`, `registry`, and `screensDir` are optional strings; the other four fields must be non-empty strings. Files written before 0.5 also have `platform`, which nothing used. It is ignored, but the CLI before 0.5 refuses a file without it. Files written before 0.7 have no `screensDir`, which then is `ui/screens`. The four directories are project-relative and use `/`. Absolute paths, `..`, empty segments, backslashes, and `:` are refused.
 
 ## Package rewriting
 
@@ -123,6 +124,15 @@ All targets are checked before the first write. New files are staged as `.kui-<u
 - Edited by the user, in an item that only comes along with the requested ones, and the registry has no newer version (`.kui/` says which one it was made from): left untouched, listed as `keep`.
 - As it was installed, with a newer version in the registry: left untouched and listed as `older`. The command exits `1` and names the `update` to run, because the new files may need the newer version.
 - Any other different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
+
+## Themes
+
+`--theme` changes one file, `KuiThemeDefaults.kt`. `theme.ts` reads the name, takes its parts from `themes.json` in the registry, and writes the values into the Kotlin of the registry before anything else sees it. Comments and the order of the declarations stay, so a later version merges as usual. The site uses the same module, so both give the same file.
+
+- A name is `<grays>-<color>-<corners>-<sizes>` with parts left out, in any order. The usual form is saved as `theme` in `kui.json`, and a name that means the default is saved as `neutral`. A color can be six hex digits.
+- `add --theme` replaces the file if it is as it was installed, and otherwise stops before it writes anything. `update --theme` merges, like any update.
+- A theme that was chosen is not in the history of the registry. Its text as installed is kept in `.kui/theme.txt`, and the next update merges from there. Without that file, an unchanged theme is still recognized by its checksum, and a changed one is left as it is.
+- For a color given in hex, `add` and `update` print the pairs that have too little contrast, and the nearest color that has enough.
 
 ## Updates
 

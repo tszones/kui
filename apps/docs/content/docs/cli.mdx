@@ -20,6 +20,7 @@ Run them in the root of your Gradle project, where `kui.json` is or will be. [In
 | --- | --- | --- |
 | `--source-dir <dir>` | `init`, `add` | Where Kotlin sources go, such as `app/src/main/java/com/example/app`. Saved in `kui.json`. |
 | `--package <name>` | `init`, `add` | Your Kotlin package. Saved in `kui.json`. |
+| `--theme <name>` | `init`, `add`, `update` | [Colors, corners, and sizes](/docs/theming#choose-a-theme), such as `cool-blue-round` or `7c3aed`. Saved in `kui.json`. |
 | `--registry <url-or-dir>` | all | Reads from this registry. `init` also saves it. |
 | `--allow-http` | all | Accepts a plain `http://` registry on another machine. |
 | `--dry-run` | `add`, `update` | Prints the plan and writes nothing. |
@@ -102,7 +103,9 @@ This prints every file as a write, a skip, a file of yours to keep, or a conflic
 | An older version that you did not change | Left as it is. The command ends with the `kui update` to run |
 | Changed otherwise | Left as it is and reported as a conflict |
 
-After the last two, the other missing files are still written and the command exits with `1`, so scripts notice. To get a new version and keep your changes, use [`kui update`](/docs/updating). To take the registry version of a file, delete yours and run `add` again.
+After the last two, the other missing files are still written and the command exits with `1`, so scripts notice. `--theme` is the one exception: it replaces `KuiThemeDefaults.kt`, unless you have edited it.
+
+To get a new version and keep your changes, use [`kui update`](/docs/updating). To take the registry version of a file, delete yours and run `add` again.
 
 If writing fails halfway, the files from that run are removed again.
 
@@ -127,6 +130,7 @@ If writing fails halfway, the files from that run are removed again.
 | `componentsDir` | Yes | Where components go, inside `sourceDir`. |
 | `themeDir` | Yes | Where the theme goes, inside `sourceDir`. |
 | `screensDir` | No | Where [screens](/docs/screens) go, inside `sourceDir`. `ui/screens` if it is not there. |
+| `theme` | No | The [theme](/docs/theming#choose-a-theme) that `--theme` chose. To change it, use the option again: editing the field alone does not change your files. |
 | `registry` | No | A registry URL or directory, saved by `init --registry`. |
 
 Files from before 0.5.0 also have `platform`. Nothing reads it any more, and you can delete it. Keep it if somebody on your team still uses an older version of the command, which refuses a file without it.

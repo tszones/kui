@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isScreen, readSourceRegistry } from "./cli/src/registry";
+import { parseThemeName, palettes, readTheme, resolveTheme, themeName, type Themes } from "./cli/src/theme";
 import { buildIcons } from "./icons/build";
 
 type RegistryFile = {
@@ -105,6 +106,29 @@ for (const name of new Set([...wanted.keys(), ...(existsSync(iconRoot) ? readdir
       rmSync(path);
     }
     console.log(`Synced: ${name} for the examples`);
+    changed += 1;
+  }
+}
+
+// Every theme that the registry offers, for the contrast tests in Kotlin: one line for each palette.
+const themes = JSON.parse(readFileSync(resolve(registryRoot, "theme/themes.json"), "utf8")) as Themes;
+const originalTheme = readTheme(readFileSync(resolve(repoRoot, "core/ui/src/commonMain/kotlin/dev/kui/theme/KuiThemeDefaults.kt"), "utf8"));
+const themeList = Object.keys(themes.bases)
+  .flatMap((base) => [undefined, ...Object.keys(themes.accents)].map((accent) => themeName({ base, accent })))
+  .flatMap((name) => {
+    const theme = resolveTheme(originalTheme, parseThemeName(name, themes), themes);
+    return palettes.map((palette) => [name, palette, ...Object.entries(theme[palette]).map(([role, color]) => `${role}=${color}`)].join(" "));
+  });
+const themeListPath = resolve(repoRoot, "core/ui/src/jvmTest/resources/themes.txt");
+const themeListText = `${themeList.join("\n")}\n`;
+if (!existsSync(themeListPath) || readFileSync(themeListPath, "utf8").replaceAll("\r\n", "\n") !== themeListText) {
+  if (checkOnly) {
+    console.error(`Out of sync: ${themeListPath}`);
+    mismatched += 1;
+  } else {
+    mkdirSync(dirname(themeListPath), { recursive: true });
+    writeFileSync(themeListPath, themeListText);
+    console.log("Synced: themes.txt for the tests");
     changed += 1;
   }
 }

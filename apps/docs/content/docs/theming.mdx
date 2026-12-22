@@ -23,6 +23,69 @@ Every component installs the theme for you. To add it on its own:
 
 <Installation name="theme" />
 
+## Choose a theme
+
+The colors, corners, and sizes of your app are in one file, `KuiThemeDefaults.kt`. `--theme` picks what is in it when you install:
+
+<Kui>init --theme cool-blue-round</Kui>
+
+If you already have components, change the theme alone:
+
+<Kui>add theme --theme cool-blue-round</Kui>
+
+A name has up to four parts, joined with `-`. Leave out the ones you do not want to change.
+
+| Part | Names | Without it |
+| --- | --- | --- |
+| Grays | `neutral`, `cool`, `warm` | `neutral` |
+| Color | `blue`, `violet`, `pink`, `orange`, `green`, or six digits such as `7c3aed` | Black in light, white in dark |
+| Corners | `square`, `sharp`, `round` | 6, 8, and 10dp |
+| Sizes | `compact`, `touch` | 32, 36, and 40dp high buttons |
+
+Every combination of the names has a light, a dark, and two high contrast palettes. Tests keep text in them at 4.5:1 or more, in high contrast at 7:1, and the outlines of controls and the focus ring at 3:1.
+
+With a color of your own, the light theme uses exactly that color. In the other palettes it is made lighter or darker until it can be read there. If it is hard to read in the light theme, the command says where, and names the closest color that is not.
+
+The theme is saved in [`kui.json`](/docs/cli#kuijson), and `kui update` goes on from it. If you have edited `KuiThemeDefaults.kt`, `add` leaves the file alone and prints the command that merges the new theme with your changes.
+
+### Change it yourself
+
+Edit `KuiThemeDefaults.kt`. `kui diff` shows what you changed, and `kui update` keeps it.
+
+```kotlin title="KuiThemeDefaults.kt"
+object KuiThemeDefaults {
+    val lightColors: KuiColors = KuiColors(
+        primary = Color(0xFF1D4ED8), // [!code highlight]
+        primaryForeground = Color(0xFFFFFFFF), // [!code highlight]
+        // …
+    )
+    // …
+    val radius: KuiRadius = KuiRadius(
+        sm = 4.dp, // [!code highlight]
+        md = 6.dp, // [!code highlight]
+        lg = 8.dp, // [!code highlight]
+    )
+}
+```
+
+Change the same role in `darkColors` and in the two high contrast palettes, each with a color that can be read there.
+
+### Another theme for a part of the app
+
+`KuiTheme` takes the same values as parameters. When you pass `colors`, it uses exactly those, so choose the palette for each appearance yourself:
+
+```kotlin
+val dark = isSystemInDarkTheme()
+
+KuiTheme(colors = if (dark) PromoDarkColors else PromoLightColors) {
+    Promo()
+}
+```
+
+`KuiThemeDefaults.lightColors.copy(primary = …)` makes such a palette from yours. Themes nest, and the inner one starts from `KuiThemeDefaults` and not from the one around it.
+
+If your app has a Material theme, [take the colors from there](/docs/material#share-your-colors).
+
 ## Colors
 
 Colors are named by role. A component asks for `primary` or `border`, and the theme decides what that means in light and dark.
@@ -70,7 +133,7 @@ Box(
 
 ## High contrast
 
-Android 14 and iOS let people ask for more contrast. `highContrast` switches to a second pair of palettes, in which text has at least 7:1 and the borders of cards and outline buttons are visible lines. Only a hovered or pressed destructive button is lower, down to 5.7:1:
+Android 14 and iOS let people ask for more contrast. `highContrast` switches to a second pair of palettes, in which text has at least 7:1 and the borders of cards and outline buttons are visible lines. That includes buttons while they are hovered or pressed:
 
 ```kotlin
 KuiTheme(highContrast = true) {
@@ -97,13 +160,34 @@ fun isSystemInHighContrast(): Boolean {
 }
 ```
 
-The palettes are `neutralHighContrastLightColors()` and `neutralHighContrastDarkColors()`. When you pass your own `colors`, `highContrast` has no effect: choose between your palettes yourself.
+The palettes are `KuiThemeDefaults.highContrastLightColors` and `KuiThemeDefaults.highContrastDarkColors`. When you pass your own `colors`, `highContrast` has no effect: choose between your palettes yourself.
 
 ## Typography
 
 <TypographyTokens />
 
-Use a role through [Text](/docs/components/text), or read the style from `LocalKuiTypography`. Every component takes its font from here, so setting `fontFamily` on the roles changes all of them. A button keeps the text size of its own `size` and takes the font and weight from `label`.
+Use a role through [Text](/docs/components/text), or read the style from `LocalKuiTypography`. A button keeps the text size of its own `size` and takes the font and weight from `label`.
+
+### Your own font
+
+Put the font files into the resources of your app, and pass the family to the theme. Every component takes its font from there. Kui uses the weights 400, 500, and 600.
+
+```kotlin title="AppTheme.kt"
+@Composable
+fun AppTheme(content: @Composable () -> Unit) {
+    val inter = FontFamily(
+        Font(Res.font.inter_regular, FontWeight.Normal),
+        Font(Res.font.inter_medium, FontWeight.Medium),
+        Font(Res.font.inter_semibold, FontWeight.SemiBold),
+    )
+
+    KuiTheme(typography = KuiTypography.Default.withFontFamily(inter), content = content)
+}
+```
+
+`Res.font` and its `Font` are from [Compose Multiplatform resources](https://kotlinlang.org/docs/multiplatform/compose-multiplatform-resources-usage.html#fonts). In an Android project, use `Font(R.font.inter_regular, FontWeight.Normal)` from `androidx.compose.ui.text.font`, and keep the family in a `val` outside the function.
+
+A character that your font does not have comes from the fonts of the system. With a Latin font such as Inter, Chinese, Japanese, Korean, and Arabic text therefore looks as it does without it, next to Latin text in Inter. For one look everywhere, use a family that has the characters you need, such as Noto Sans SC. Those files are several megabytes, and all of them end up in your app.
 
 ## Radius
 
@@ -115,15 +199,17 @@ The corners are drawn at four times their size.
 
 <SpacingTokens />
 
+`KuiSpacing.Compact` has less: 3, 6, 8, 12, 16, and 24dp.
+
 ## Motion
 
 <MotionTokens />
 
 `KuiMotion(fastMillis = 0, baseMillis = 0)` turns animation off, including the [Spinner](/docs/components/spinner), the [Skeleton](/docs/components/skeleton), the [Toast](/docs/components/toast), and everything that opens over the page, such as the [Dialog](/docs/components/dialog) and the [Popover](/docs/components/popover).
 
-## Touch sizes
+## Control sizes
 
-Buttons, icon buttons, text fields, and menus start at sizes that suit a mouse. For an app used mainly on phones, switch to the larger set:
+Buttons, icon buttons, text fields, and menus start at sizes that suit a mouse. For an app used mainly on phones, switch to the larger set. For one that shows a lot at once on a desktop, there is a smaller one, too small for fingers.
 
 ```kotlin
 KuiTheme(controlSizes = KuiControlSizes.Touch) {
@@ -131,46 +217,17 @@ KuiTheme(controlSizes = KuiControlSizes.Touch) {
 }
 ```
 
-| | `Default` | `Touch` |
-| --- | --- | --- |
-| Small button | 32dp | 36dp |
-| Medium button, text field | 36dp | 40dp |
-| Large button | 40dp | 44dp |
-| Row in a menu or a select | 32dp | 44dp |
-| Text in fields, menus, and selects | From `typography.body`, 14sp | 16sp |
+| | `Compact` | `Default` | `Touch` |
+| --- | --- | --- | --- |
+| Small button | 28dp | 32dp | 36dp |
+| Medium button, text field | 32dp | 36dp | 40dp |
+| Large button | 36dp | 40dp | 44dp |
+| Row in a menu or a select | 28dp | 32dp | 44dp |
+| Text in fields, menus, and selects | 14sp | 14sp | 16sp |
+
+The themes with `compact` in their name use `KuiControlSizes.Compact` and `KuiSpacing.Compact`, and those with `touch` use `KuiControlSizes.Touch`. For the whole app, you can also set `controlSizes` in `KuiThemeDefaults.kt`.
 
 Button labels keep their size. For your own sizes, pass `KuiControlSizes(small = …, medium = …, large = …, menuItem = …)`, or start from `KuiControlSizes.Touch.copy(…)`. The Android showcase uses `Touch`.
-
-## Custom themes
-
-Start from the Neutral palette and change the roles you care about. When you pass `colors`, the theme uses exactly those, so choose the palette for each appearance yourself:
-
-```kotlin title="BrandTheme.kt"
-@Composable
-fun BrandTheme(content: @Composable () -> Unit) {
-    val colors = if (isSystemInDarkTheme()) {
-        neutralDarkColors().copy(
-            primary = Color(0xFF93C5FD),
-            primaryForeground = Color(0xFF0B1220),
-        )
-    } else {
-        neutralLightColors().copy(
-            primary = Color(0xFF1D4ED8),
-            primaryForeground = Color(0xFFFFFFFF),
-        )
-    }
-
-    KuiTheme(
-        colors = colors,
-        radius = KuiRadius(sm = 4.dp, md = 6.dp, lg = 8.dp),
-        content = content,
-    )
-}
-```
-
-Themes nest. Wrap part of a screen in another `KuiTheme` to change only that subtree. The inner theme starts from the defaults and not from the one around it, so pass `colors` again if yours are not the neutral ones.
-
-If your app has a Material theme, [take the colors from there](/docs/material#share-your-colors).
 
 ## API reference
 
@@ -180,10 +237,25 @@ If your app has a Material theme, [take the colors from there](/docs/material#sh
 | --- | --- | --- |
 | `appearance` | `KuiAppearance` | `KuiAppearance.System` |
 | `colors` | `KuiColors?` | `null` |
-| `radius` | `KuiRadius` | `KuiRadius.Default` |
-| `spacing` | `KuiSpacing` | `KuiSpacing.Default` |
+| `radius` | `KuiRadius` | `KuiThemeDefaults.radius` |
+| `spacing` | `KuiSpacing` | `KuiThemeDefaults.spacing` |
 | `motion` | `KuiMotion` | `KuiMotion.Default` |
 | `typography` | `KuiTypography` | `KuiTypography.Default` |
-| `controlSizes` | `KuiControlSizes` | `KuiControlSizes.Default` |
+| `controlSizes` | `KuiControlSizes` | `KuiThemeDefaults.controlSizes` |
 | `highContrast` | `Boolean` | `false` |
 | `content` | `@Composable () -> Unit` | Required |
+
+`appearance` and `highContrast` choose one of the four palettes in `KuiThemeDefaults`. `colors` replaces them.
+
+### Names that changed
+
+The palettes used to be functions in `KuiTheme.kt`. If your code calls them, use the new names after an update:
+
+| Before | Now |
+| --- | --- |
+| `neutralLightColors()` | `KuiThemeDefaults.lightColors` |
+| `neutralDarkColors()` | `KuiThemeDefaults.darkColors` |
+| `neutralHighContrastLightColors()` | `KuiThemeDefaults.highContrastLightColors` |
+| `neutralHighContrastDarkColors()` | `KuiThemeDefaults.highContrastDarkColors` |
+
+If you changed colors in `KuiTheme.kt`, move them to `KuiThemeDefaults.kt` when `kui update` asks about those lines.

@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import type { FileChange } from "./install";
 import { parseConfigDir, screensDirOf } from "./paths";
 import { createPackageMapping } from "./rewrite";
 
@@ -12,6 +13,8 @@ export type KuiConfig = {
   /** Files written before 0.7 do not have it. */
   screensDir?: string;
   registry?: string;
+  /** Name of the theme that `KuiThemeDefaults.kt` is made from. Without it that is the one of the registry. */
+  theme?: string;
 };
 
 export const configFileName = "kui.json";
@@ -66,8 +69,8 @@ export function readConfig(projectRoot: string): KuiConfig | null {
   if (record.screensDir !== undefined && (typeof record.screensDir !== "string" || record.screensDir.trim() === "")) {
     throw new Error(`${configFileName} has a "screensDir" that is not a non-empty string.`);
   }
-  if (record.package !== undefined && typeof record.package !== "string") {
-    throw new Error(`${configFileName} has a non-string "package" field.`);
+  for (const key of ["package", "theme"] as const) {
+    if (record[key] !== undefined && typeof record[key] !== "string") throw new Error(`${configFileName} has a non-string "${key}" field.`);
   }
   const config = record as unknown as KuiConfig;
   for (const key of ["sourceDir", "componentsDir", "themeDir"] as const) {
@@ -94,4 +97,15 @@ export function writeNewConfig(projectRoot: string, config: KuiConfig): boolean 
     if ((error as NodeJS.ErrnoException).code === "EEXIST") return false;
     throw error;
   }
+}
+
+/** The change that puts `theme` into an existing kui.json, or null when it says that already. Everything else stays. */
+export function themeChange(projectRoot: string, theme: string): FileChange | null {
+  const physicalPath = resolve(projectRoot, configFileName);
+  const before = readFileSync(physicalPath);
+  const text = before.toString("utf8");
+  const config = JSON.parse(text) as Partial<KuiConfig>;
+  if (config.theme === theme) return null;
+  const indent = text.match(/\n([ \t]+)"/)?.[1] ?? "  ";
+  return { displayPath: configFileName, physicalPath, before, content: Buffer.from(`${JSON.stringify({ ...config, theme }, null, indent)}\n`) };
 }

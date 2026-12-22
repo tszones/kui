@@ -9,6 +9,7 @@ import {
   type KuiConfig,
   readConfig,
   readConfiguredRegistry,
+  themeChange,
   writeNewConfig,
 } from "./config";
 import { desktopSourceDir } from "./desktop";
@@ -18,12 +19,14 @@ import { adviseGradle, usageExample } from "./guide";
 import { commitInstall, type InstallEntry, planInstall } from "./install";
 import { parseConfigDir } from "./paths";
 import { isInteractive } from "./prompt";
-import { type ItemRecord, readRecords, recordChanges, recordDirectory, type Records } from "./record";
+import { type ItemRecord, readRecords, recordChanges, recordDirectory, type Records, themeOriginalChange } from "./record";
 import { isLocalSvg, readLocalSvg } from "./local-svg";
-import { isScreen, openRegistry, resolveInstallOrder, resolveNames, resolveRegistryBase } from "./registry";
-import { createPackageMapping } from "./rewrite";
+import { chooseTheme, isScreen, openRegistry, type RegistrySource, resolveInstallOrder, resolveNames, resolveRegistryBase } from "./registry";
+import { createPackageMapping, originalOf, type PackageMapping } from "./rewrite";
 import { detectRunner, quote } from "./runner";
 import { resolveSetup, type Setup } from "./setup";
+import { readSource } from "./text";
+import { checkContrast, defaultBase, readableAccent, readTheme, themeTarget } from "./theme";
 import { runDiff, runUpdate, type UpdateContext } from "./update";
 
 const scriptPath = fileURLToPath(import.meta.url);
@@ -34,6 +37,7 @@ const defaultRegistry = isRepoSource
 const componentDocs = "https://kui.tszones.com/docs/components";
 /** With more components than this, `add` prints the example of the first one only. */
 const maxExamples = 3;
+const themesPage = "https://kui.tszones.com/themes";
 const materialDocs = "https://kui.tszones.com/docs/material";
 const screenDocs = "https://kui.tszones.com/screens";
 const runner = detectRunner(
@@ -48,6 +52,7 @@ type Options = {
   registry?: string;
   package?: string;
   sourceDir?: string;
+  theme?: string;
   allowHttp: boolean;
   dryRun: boolean;
   json: boolean;
@@ -58,13 +63,14 @@ const valueOptions = {
   "--registry": "registry",
   "--package": "package",
   "--source-dir": "sourceDir",
+  "--theme": "theme",
 } as const;
 
 const commandOptions: Record<string, string[]> = {
-  init: ["--source-dir", "--package", "--registry", "--allow-http"],
-  add: ["--source-dir", "--package", "--registry", "--allow-http", "--dry-run"],
+  init: ["--source-dir", "--package", "--theme", "--registry", "--allow-http"],
+  add: ["--source-dir", "--package", "--theme", "--registry", "--allow-http", "--dry-run"],
   diff: ["--registry", "--allow-http", "--json"],
-  update: ["--registry", "--allow-http", "--dry-run", "--yes"],
+  update: ["--theme", "--registry", "--allow-http", "--dry-run", "--yes"],
   list: ["--registry", "--allow-http"],
 };
 const flags = { "--allow-http": "allowHttp", "--dry-run": "dryRun", "--json": "json", "--yes": "yes" } as const;
@@ -72,10 +78,11 @@ const flags = { "--allow-http": "allowHttp", "--dry-run": "dryRun", "--json": "j
 const help = `Kui CLI ${version}
 
 Usage:
-  ${runner} add <item...> [--source-dir <dir>] [--package <name>] [--dry-run]
+  ${runner} add <item...> [--source-dir <dir>] [--package <name>] [--theme <name>]
+      [--dry-run]
   ${runner} diff [item...] [--json]
-  ${runner} update [item...] [--dry-run] [--yes]
-  ${runner} init [--source-dir <dir>] [--package <name>]
+  ${runner} update [item...] [--theme <name>] [--dry-run] [--yes]
+  ${runner} init [--source-dir <dir>] [--package <name>] [--theme <name>]
   ${runner} list
 
 Commands:
@@ -108,6 +115,11 @@ Options:
                     for example app/src/main/java. Saved in kui.json.
   --package <name>  Your Kotlin package, for example com.example.app. Saved in
                     kui.json; add rewrites dev.kui.* to your package.
+  --theme <name>    Colors, corners, and sizes, for example cool-blue-round or
+                    7c3aed. Saved in kui.json. To choose one:
+                    ${themesPage}
+                    add replaces the theme you have if you have not changed it.
+                    update merges the new one with your changes.
   --registry <url-or-dir>
                     Registry to use. init saves it in kui.json.
   --allow-http      Allow a plain http:// registry that is not on this machine.
@@ -165,6 +177,7 @@ function rerun(command: "init" | "add", options: Options, setup: { sourceDir?: s
     ...options.names,
     ...(sourceDir !== undefined ? ["--source-dir", quote(sourceDir)] : []),
     ...(packageName !== undefined ? ["--package", quote(packageName)] : []),
+    ...(options.theme !== undefined ? ["--theme", quote(options.theme)] : []),
     ...(options.registry !== undefined ? ["--registry", quote(options.registry)] : []),
     ...(options.allowHttp ? ["--allow-http"] : []),
     ...(options.dryRun ? ["--dry-run"] : []),
@@ -193,6 +206,7 @@ function printConfig(title: string, config: KuiConfig, module: GradleModule | nu
   console.log(`${title}${describeModule(module)}`);
   console.log(`  sourceDir  ${config.sourceDir}`);
   if (config.package !== undefined) console.log(`  package    ${config.package}`);
+  if (config.theme !== undefined) console.log(`  theme      ${config.theme}`);
 }
 
 /** The problem with a source directory that Gradle does not compile, or null. */
@@ -210,18 +224,36 @@ function sourceDirWarning(project: GradleProject | null, config: KuiConfig): str
   );
 }
 
+/** What cannot be read well in the theme of `source`. Only a color that somebody chose can cause that. */
+function contrastWarning({ theme }: RegistrySource, content: string | undefined): string | null {
+  if (!theme || content === undefined) return null;
+  const values = readTheme(content);
+  const failed = checkContrast(values).filter(({ passes }) => !passes);
+  if (failed.length === 0) return null;
+  const names = { light: "light", dark: "dark", highContrastLight: "high contrast light", highContrastDark: "high contrast dark" };
+  const better = theme.choice.accent && readableAccent(theme.choice.accent, values).toLowerCase();
+  return (
+    "Hard to read in this theme:\n" +
+    failed.map(({ palette, color, on, ratio, minimum }) => `  ${names[palette]}: ${color} on ${on} has a contrast of ${(Math.floor(ratio * 10) / 10).toFixed(1)}, needs ${minimum}`).join("\n") +
+    (better && better !== theme.choice.accent ? `\nThe nearest color that can be read is ${better}.` : "")
+  );
+}
+
 async function runInit(options: Options): Promise<void> {
   const root = process.cwd();
   const exists = () =>
     new Error(
       `${configFileName} already exists in ${root}.\n` +
-        "Left unchanged. Edit it, or delete it first if you want to regenerate it.",
+        "Left unchanged. Edit it, or delete it first if you want to regenerate it." +
+        (options.theme === undefined ? "" : `\nTo change the theme:\n  ${runner} add theme --theme ${quote(options.theme)}`),
     );
   if (lstatSync(resolve(root, configFileName), { throwIfNoEntry: false })) throw exists();
   // Reject a bad --registry before it is saved.
-  selectRegistry(options);
+  const base = selectRegistry(options);
+  const theme = options.theme === undefined ? undefined : await nameOfTheme(await openRegistry(base, options.allowHttp), options.theme);
   const project = readGradleProject(root);
-  const { config, module, detected } = await setUp("init", options, project);
+  const { config: found, module, detected } = await setUp("init", options, project);
+  const config = theme === undefined ? found : { ...found, theme };
   if (!writeNewConfig(root, config)) throw exists();
 
   printConfig(`Created ${configFileName}`, config, module);
@@ -234,6 +266,9 @@ async function runInit(options: Options): Promise<void> {
   if (warning) console.log(`\n${warning}`);
   console.log(`\nNext:\n  ${runner} add button`);
 }
+
+/** The usual form of a name that somebody typed, once it is known that the registry has such a theme. */
+const nameOfTheme = async (source: RegistrySource, name: string) => (await chooseTheme(source, name)).theme?.name ?? defaultBase;
 
 async function runList(options: Options): Promise<void> {
   const base = selectRegistry(options, readConfiguredRegistry(process.cwd()));
@@ -283,20 +318,21 @@ async function runAdd(options: Options): Promise<void> {
   const base = selectRegistry(options, saved?.registry);
   const project = readGradleProject(projectRoot);
   const setup = saved ? null : await setUp("add", options, project);
-  const config = saved ?? setup!.config;
+  const found = saved ?? setup!.config;
   const mapping =
-    config.package === undefined
+    found.package === undefined
       ? null
-      : createPackageMapping({ ...config, package: config.package });
+      : createPackageMapping({ ...found, package: found.package });
 
   if (base !== defaultRegistry) console.log(`Registry: ${base}`);
-  const source = await openRegistry(base, options.allowHttp);
+  const source = await chooseTheme(await openRegistry(base, options.allowHttp), options.theme ?? found.theme);
+  const config = options.theme === undefined ? found : { ...found, theme: source.theme?.name ?? defaultBase };
   const { names: listed, renamed } = await resolveNames(
     source,
     options.names.filter((name) => !isLocalSvg(name)),
     `${runner} list`,
   );
-  const needed = [...listed, ...ownIcons.flatMap((item) => item.registryDependencies)];
+  const needed = [...listed, ...ownIcons.flatMap((item) => item.registryDependencies), ...(options.theme === undefined ? [] : ["theme"])];
   const items = [...(await resolveInstallOrder(source, needed, `${runner} list`)), ...ownIcons];
   const names = [...listed, ...ownIcons.map(({ name }) => name)];
   const module =
@@ -306,9 +342,13 @@ async function runAdd(options: Options): Promise<void> {
   const desktopDir = desktopItems.length > 0 ? desktopSourceDir(config, module, desktopItems) : undefined;
   const records = readRecords(projectRoot);
   const entries = planInstall(projectRoot, config, mapping, items, desktopDir, (item, target) => records.items.get(item)?.files.get(target), names);
+  if (options.theme !== undefined) replaceTheme(options, entries, records, mapping);
   // An SVG file of the user has no newer version to look for.
   const recorded = entries.filter(({ item }) => !ownIcons.some(({ name }) => name === item));
-  const newRecords = recordChanges(projectRoot, recordsAfterAdd(records, recorded, source.index.version));
+  const after = recordsAfterAdd(records, recorded, source.index.version);
+  const theme = items.find(({ name }) => name === "theme");
+  const newRecords = [...recordChanges(projectRoot, after), ...themeOriginalChange(projectRoot, after.get("theme"), theme, source.theme !== undefined)];
+  const newConfig = saved && options.theme !== undefined ? themeChange(projectRoot, config.theme!) : null;
 
   if (!dryRun) {
     // kui.json goes first, so a repeated run finds the same place. It is part of the install: undo both or none.
@@ -316,7 +356,7 @@ async function runAdd(options: Options): Promise<void> {
       throw new Error(`${configFileName} appeared during the install. Nothing was written. Run the command again.`);
     }
     try {
-      commitInstall(entries, newRecords);
+      commitInstall(entries, [...newRecords, ...(newConfig ? [newConfig] : [])]);
     } catch (error) {
       if (setup) unlinkSync(resolve(projectRoot, configFileName));
       throw error;
@@ -335,7 +375,7 @@ async function runAdd(options: Options): Promise<void> {
   console.log(
     `${dryRun ? "Dry run: " : ""}Installing ${names.join(", ")} (${items.map((item) => item.name).join(" -> ")})`,
   );
-  const counts = { write: 0, skip: 0, kept: 0, older: 0, conflict: 0 };
+  const counts = { write: 0, replace: 0, skip: 0, kept: 0, older: 0, conflict: 0 };
   for (const { status } of entries) counts[status] += 1;
   if (dryRun) {
     if (mapping) {
@@ -343,8 +383,8 @@ async function runAdd(options: Options): Promise<void> {
       console.log(`Package: dev.kui.theme -> ${mapping.theme}`);
       if (items.some(isScreen)) console.log(`Package: dev.kui.screens -> ${mapping.screens}`);
     }
-    const labels = { write: "would write", skip: "skip       ", kept: "keep       ", older: "older      ", conflict: "conflict   " };
-    const notes = { write: "", skip: " (identical)", kept: " (changed by you, no newer version)", older: " (there is a newer version; left unchanged)", conflict: " (differs; left unchanged)" };
+    const labels = { write: "would write", replace: "would replace", skip: "skip       ", kept: "keep       ", older: "older      ", conflict: "conflict   " };
+    const notes = { write: "", replace: ` (${config.theme})`, skip: " (identical)", kept: " (changed by you, no newer version)", older: " (there is a newer version; left unchanged)", conflict: " (differs; left unchanged)" };
     for (const { status, displayPath, item } of entries) {
       console.log(`  ${labels[status]}  ${displayPath}  [${item}]${notes[status]}`);
     }
@@ -352,6 +392,7 @@ async function runAdd(options: Options): Promise<void> {
     // Identical files only show up in the count.
     const lines = {
       write: (path: string) => `  write     ${path}`,
+      replace: (path: string) => `  replace   ${path} (${config.theme})`,
       kept: (path: string) => `  keep      ${path} (changed by you, no newer version)`,
       older: (path: string) => `  older     ${path} (there is a newer version; left unchanged)`,
       conflict: (path: string) => `  conflict  ${path} (differs; left unchanged)`,
@@ -367,10 +408,12 @@ async function runAdd(options: Options): Promise<void> {
     }
   }
   console.log(
-    `${dryRun ? "Dry run complete" : "Done"}: ${counts.write} ${dryRun ? "to write" : "written"}, ` +
+    `${dryRun ? "Dry run complete" : "Done"}: ${counts.write + counts.replace} ${dryRun ? "to write" : "written"}, ` +
       `${counts.skip} identical, ${counts.kept > 0 ? `${counts.kept} kept, ` : ""}${counts.older > 0 ? `${counts.older} older, ` : ""}${counts.conflict} conflict(s).${dryRun ? " No files changed." : ""}`,
   );
 
+  const unreadable = options.theme === undefined ? null : contrastWarning(source, theme?.files.find(({ target }) => target === themeTarget)?.content);
+  if (unreadable) console.log(`\n${unreadable}`);
   const warning = sourceDirWarning(project, config);
   if (warning) console.log(`\n${warning}`);
 
@@ -424,13 +467,36 @@ async function runAdd(options: Options): Promise<void> {
   }
 }
 
+/**
+ * Lets the file with the theme be replaced if it is as it was installed. If somebody changed it, nothing is written at
+ * all: the other files would say one theme and this one another.
+ */
+function replaceTheme(options: Options, entries: InstallEntry[], records: Records, mapping: PackageMapping | null): void {
+  const entry = entries.find(({ target }) => target === themeTarget);
+  if (!entry) throw new Error("The theme of this registry has no file that --theme could change. Nothing was written.");
+  if (entry.status === "older") entry.status = "replace";
+  if (entry.status !== "conflict") return;
+  const text = entry.existing && readSource(entry.existing)?.text;
+  // Installed without a record, which only the CLI before 0.5 did, and never changed.
+  const known = new Set([records.items.get("theme")?.files.get(themeTarget), entry.themeless]);
+  if (text && known.has(originalOf(text, mapping, themeTarget))) {
+    entry.status = "replace";
+    return;
+  }
+  throw new Error(
+    `${entry.displayPath} has changes of yours, so it was not replaced. Nothing was written.\n` +
+      `To get the theme and keep your changes:\n  ${[runner, "update theme --theme", quote(options.theme!), ...sharedOptions(options).map(quote)].join(" ")}\n` +
+      `To start over with it, delete the file and run this again:\n  ${rerun("add", options)}`,
+  );
+}
+
 /** What the records say once `entries` are there. A file that is left alone keeps the version it had, if there is one. */
 function recordsAfterAdd(records: Records, entries: InstallEntry[], version: string): Map<string, ItemRecord> {
   const after = new Map<string, ItemRecord>();
   for (const { item, target, status, sha256 } of entries) {
     const before = records.items.get(item);
     if (!after.has(item)) after.set(item, { version: before?.version || version, files: new Map(before?.files) });
-    if (status !== "write" && status !== "skip") continue;
+    if (status !== "write" && status !== "replace" && status !== "skip") continue;
     const { files } = after.get(item)!;
     if (files.get(target) !== sha256) after.set(item, { version, files: files.set(target, sha256) });
   }
@@ -453,17 +519,18 @@ async function openInstalled(options: Options): Promise<{ context: UpdateContext
   }
   const base = selectRegistry(options, config.registry);
   if (base !== defaultRegistry && !options.json) console.log(`Registry: ${base}\n`);
-  const source = await openRegistry(base, options.allowHttp);
+  const source = await chooseTheme(await openRegistry(base, options.allowHttp), options.theme ?? config.theme);
   const records = readRecords(projectRoot);
   // Something that the registry no longer has can still be installed.
   const known = options.names.filter((name) => records.items.has(name) || records.damaged.has(name));
   const { names } = await resolveNames(source, options.names.filter((name) => !known.includes(name)), `${runner} list`);
+  if (options.theme !== undefined && options.names.length > 0) names.push("theme");
   const project = readGradleProject(projectRoot);
   return {
     names: [...new Set([...known, ...names])],
     context: {
       projectRoot,
-      config,
+      config: options.theme === undefined ? config : { ...config, theme: source.theme?.name ?? defaultBase },
       mapping: config.package === undefined ? null : createPackageMapping({ ...config, package: config.package }),
       source,
       records,

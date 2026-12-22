@@ -15,6 +15,7 @@ import { Route as IconsRouteImport } from './routes/icons';
 import { Route as PrivacyRouteImport } from './routes/privacy';
 import { Route as SearchDotjsonRouteImport } from './routes/search[.]json';
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
+import { Route as ThemesRouteImport } from './routes/themes';
 import { Route as DocsSplatRouteImport } from './routes/docs/$';
 import { Route as DocsIntroductionRouteImport } from './routes/docs/introduction';
 import { Route as ScreensIndexRouteImport } from './routes/screens/index';
@@ -50,6 +51,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any);
+const ThemesRoute = ThemesRouteImport.update({
+  id: '/themes',
+  path: '/themes',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const DocsSplatRoute = DocsSplatRouteImport.update({
   id: '/$',
   path: '/$',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/themes': typeof ThemesRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
   '/screens/$name': typeof ScreensNameRoute;
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/themes': typeof ThemesRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
   '/screens/$name': typeof ScreensNameRoute;
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
+  '/themes': typeof ThemesRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
   '/screens/$name': typeof ScreensNameRoute;
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
+    | '/themes'
     | '/docs/$'
     | '/docs/introduction'
     | '/screens/$name'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
+    | '/themes'
     | '/docs/$'
     | '/docs/introduction'
     | '/screens/$name'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
+    | '/themes'
     | '/docs/$'
     | '/docs/introduction'
     | '/screens/$name'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute;
   SearchDotjsonRoute: typeof SearchDotjsonRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
+  ThemesRoute: typeof ThemesRoute;
   ScreensNameRoute: typeof ScreensNameRoute;
   ScreensIndexRoute: typeof ScreensIndexRoute;
 }
@@ -200,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml';
       fullPath: '/sitemap.xml';
       preLoaderRoute: typeof SitemapDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/themes': {
+      id: '/themes';
+      path: '/themes';
+      fullPath: '/themes';
+      preLoaderRoute: typeof ThemesRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/docs/$': {
@@ -254,6 +274,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SearchDotjsonRoute: SearchDotjsonRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ThemesRoute: ThemesRoute,
   ScreensNameRoute: ScreensNameRoute,
   ScreensIndexRoute: ScreensIndexRoute,
 };
