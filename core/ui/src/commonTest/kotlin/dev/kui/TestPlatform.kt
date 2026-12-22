@@ -26,6 +26,9 @@ expect val shortcutKey: Key
 /** Whether a popup is drawn in the window of the page. On Android it has its own, which a picture of the page leaves out. */
 expect val popupsAreInTheSameWindow: Boolean
 
+/** Whether a control gets the focus when it is clicked with a mouse. Compose does that on the desktop and in the browser. */
+expect val clicksMoveTheFocus: Boolean
+
 /** Presses the back key of the device, on systems that have one. Call it from the test thread. */
 expect val pressBackKey: (() -> Unit)?
 

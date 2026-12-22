@@ -66,3 +66,5 @@ private fun waitForWindowFocus() {
         if (!focused) Thread.sleep(20)
     }
 }
+
+actual val clicksMoveTheFocus: Boolean = false

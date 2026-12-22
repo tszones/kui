@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import dev.kui.TestWindow
+import dev.kui.clicksMoveTheFocus
 import dev.kui.drawnColors
 import dev.kui.focusFromKeyboard
 import dev.kui.isCloseTo
@@ -236,8 +237,14 @@ class KuiTabsTest {
     @Test
     fun arrowKeysGoOnFromAClickedTab() = runComposeUiTest {
         var tab by mutableStateOf("One")
-        setTabs { Tabs(tab, { tab = it }) }
+        setTabs {
+            Box(Modifier.testTag("before").size(10.dp).focusable())
+            Tabs(tab, { tab = it })
+        }
+        onNodeWithTag("before").focusFromKeyboard()
         onNodeWithTag("Three").performMouseInput { click() }
+        // On Android and iOS, a click leaves the focus where it is, for every control. There, Tab goes to the clicked tab.
+        if (!clicksMoveTheFocus) press(Key.Tab)
         onNodeWithTag("Three").assertIsFocused()
         press(Key.DirectionRight)
         assertEquals("Four", tab)
@@ -514,7 +521,10 @@ class KuiTabsTest {
         setTabs(width = 200.dp, fontScale = 2f) { Tabs(long, names = listOf("One", long)) }
         assertTrue(layoutOf(long).isLineEllipsized(0))
         assertEquals(194.dp, bounds(long).width)
-        assertTrue(bounds("bar").height > 40.dp, "grows with the text")
+        // Android enlarges 14 sp less than other systems do, so the height differs. The text and its padding have to fit.
+        val height = layoutOf(long).size.height.dp + 8.dp
+        assertTrue(height > 36.dp, "taller than the smallest tab: $height")
+        assertTrue(bounds("bar").height >= height, "grows with the text: ${bounds("bar").height}, not $height")
     }
 
     @Test
