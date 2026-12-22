@@ -109,6 +109,17 @@ Take a component named `DatePicker`. Everything is a new file, so two components
 
 The sidebar, the overview, search, the registry, both Showcase apps, and the screenshot test pick the new files up by themselves.
 
+### Add a screen
+
+A screen is a whole page made from components that are already there, such as `login-01`. See [Screens](docs/architecture.md#screens) for why it is built this way.
+
+1. **Source.** Create `examples/src/commonMain/kotlin/dev/kui/screens/profile01/` with `ProfileState.kt` (the state, the events, and `after`) and `ProfileScreen.kt`. Loading, an error, and nothing to show are part of the state. No requests, and nothing that `add` cannot install.
+2. **Preview.** Create `previews/Profile01.kt` next to `screens`, a function `Profile01()` that runs the screen with the data of a real-looking product.
+3. **States.** Add the ones that the preview does not start with to `examples/src/jvmTest/kotlin/dev/kui/examples/ScreenStates.kt`, and run `./gradlew :examples:renderScreens`. It draws each one in every window, light and dark, with text at 200%, and right to left, into `examples/build/screens`. Look at all of them.
+4. **Tests.** Test `after`, and what someone does on the page, in `examples/src/jvmTest`.
+5. **Registry.** Create `registry/screens/profile-01/item.json`, like the one of `login-01`, and run `bun run registry:sync`. The site finds it there.
+6. Install it into an empty project with a package of its own and compile that.
+
 ### Add a desktop component
 
 `window` is the only one so far. It differs from the steps above:

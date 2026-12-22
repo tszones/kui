@@ -16,7 +16,7 @@ type Item = { name: string; minCompose?: string; registryDependencies: string[] 
 export function versionsFor(files: string[], versions: string[], items: Item[]): string[] {
   const changed = new Set<Item>();
   for (const file of files) {
-    const part = file.match(/^(?:registry|core\/ui\/src\/(?:common|jvm)(?:Main|Test)\/kotlin\/dev\/kui)\/(?:components\/([^/]+)|(theme))\//);
+    const part = file.match(/^(?:registry|core\/ui\/src\/(?:common|jvm)(?:Main|Test)\/kotlin\/dev\/kui)\/(?:(?:components|screens)\/([^/]+)|(theme))\//);
     const name = part?.[2] ?? part?.[1]?.replaceAll("-", "");
     const item = items.find((one) => one.name.replaceAll("-", "") === name);
     if (item) changed.add(item);

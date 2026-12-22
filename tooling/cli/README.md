@@ -13,6 +13,7 @@ It finds your module and package in the Gradle files, copies the button with eve
 ```bash
 npx kui-kt@latest list                    # every component
 npx kui-kt@latest add card input          # several at once
+npx kui-kt@latest add login-01            # a whole page, ready to edit
 npx kui-kt@latest add icon/search icon/x  # single icons, from Lucide
 npx kui-kt@latest add ./logo.svg          # an icon from your own SVG file
 npx kui-kt@latest add button --dry-run    # show the plan, write nothing
@@ -34,7 +35,7 @@ To choose the place yourself, add both options to the first command:
 npx kui-kt@latest add button --source-dir app/src/main/java/com/example/app --package com.example.app
 ```
 
-`bunx kui-kt@latest` works too. With pnpm, name the version: `pnpm dlx kui-kt@0.6.1`. By default pnpm passes over versions that are less than a day old, so `@latest` can run an older one. Yarn does the same and also refuses a version you name, so use `npx` there.
+`bunx kui-kt@latest` works too. With pnpm, name the version: `pnpm dlx kui-kt@0.7.0`. By default pnpm passes over versions that are less than a day old, so `@latest` can run an older one. Yarn does the same and also refuses a version you name, so use `npx` there.
 
 Almost all components work with Compose 1.8.0 and Kotlin 2.0.21, or later; on Android, `compileSdk` 35 is enough. When a component needs something newer, `add` names it and says what to raise.
 

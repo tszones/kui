@@ -15,6 +15,8 @@ There is no Gradle wrapper here, because each row needs its own Gradle. `gradle`
 
 [compat.yml](../../.github/workflows/compat.yml) runs every row on `main`, every two hours when there is something new. A pull request gets one row, the oldest `minCompose` of the components it changes; [versions.ts](versions.ts) decides. The newest version is not part of it, because CI tests that. A run fails when a component no longer works with the version in its `minCompose`.
 
+A screen counts as an item too. It has no tests here: it is compiled with the components and icons it brings along.
+
 A pull request fails while a component has no `minCompose`, because `kui add` would ask for the newest Compose. It runs with the oldest row, and says so when that is the version to write down. When the component does not work with it, run every row by hand: each run names what works with its version.
 
 `differences.json` lists the tests that cannot pass on some versions because Compose itself behaves differently there, each with the reason. They still run, and the report shows them. Add one only after finding the cause in Compose. When a user would notice it, say so under Supported versions in the documentation.

@@ -6,7 +6,7 @@ import { readSourceRegistry } from "../src/registry";
 import { createPackageMapping, rewritePackage, validatePackageName } from "../src/rewrite";
 import { item, kui, makeProject, repoRoot, snapshot, sourceDir, writeArtifacts } from "./helpers";
 
-type SourceItem = { name: string; files: { path: string; target: string }[] };
+type SourceItem = { name: string; registryDependencies: string[]; files: { path: string; target: string }[] };
 const registryRoot = join(repoRoot, "registry");
 const registryItems = (readSourceRegistry(registryRoot) as { items: SourceItem[] }).items;
 
@@ -95,13 +95,17 @@ describe("every repository registry item", () => {
   }
 
   test("all of them install together through the CLI", async () => {
+    // A build, because it makes the icons that the screens use.
+    const registry = join(temp, "registry");
+    expect(await Bun.spawn(["bun", join(repoRoot, "tooling/build-registry.ts"), "--out", registry], { stdout: "ignore" }).exited).toBe(0);
     const project = makeProject(join(temp, "p"), {
       package: "com.example.app",
       componentsDir: "design/widgets",
       themeDir: "design/tokens",
+      screensDir: "design/pages",
     });
     const names = registryItems.map((entry) => entry.name);
-    const result = await kui(["add", ...names], project);
+    const result = await kui(["add", ...names, "--registry", registry], project);
     expect(result.stderr).toBe("");
     expect(result.exitCode).toBe(0);
 
@@ -110,7 +114,8 @@ describe("every repository registry item", () => {
         .filter((file) => file.endsWith(".kt"))
         .map((file) => ({ root: join(project, root), file })),
     );
-    expect(installed.length).toBe(registryItems.flatMap((entry) => entry.files).length);
+    const icons = new Set(registryItems.flatMap((entry) => entry.registryDependencies).filter((name) => name.startsWith("icon/")));
+    expect(installed.length).toBe(registryItems.flatMap((entry) => entry.files).length + icons.size);
     for (const { root, file } of installed) {
       const text = readFileSync(join(root, file), "utf8");
       expect(text).not.toContain("dev.kui");

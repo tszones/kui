@@ -8,10 +8,10 @@
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { readSourceRegistry } from "../cli/src/registry";
+import { isScreen, readSourceRegistry } from "../cli/src/registry";
 
 type Row = { version: string; androidCompileSdk: string } & Record<string, string>;
-type Item = { name: string; minCompose?: string; sourceSet?: string; registryDependencies: string[] };
+type Item = { name: string; type: string; minCompose?: string; sourceSet?: string; registryDependencies: string[] };
 type Result = { jvm: boolean; android: boolean; tests: number; failed: string[] };
 /** A test that cannot pass on some versions because of Compose itself. `from` is included, `before` is not. */
 type Difference = { test: string; from?: string; before: string; why: string };
@@ -21,6 +21,8 @@ const projects = resolve(import.meta.dir, "build/projects");
 const testSources = resolve(import.meta.dir, "../../core/ui/src/commonTest/kotlin/dev/kui");
 const registryRoot = resolve(import.meta.dir, "../../registry");
 const { composeVersions: rows, items } = readSourceRegistry(registryRoot) as { composeVersions: Row[]; items: Item[] };
+/** Without single icons, which work with every version. */
+const dependenciesOf = ({ registryDependencies }: Item) => items.filter(({ name }) => registryDependencies.includes(name));
 const differences: Difference[] = JSON.parse(readFileSync(join(import.meta.dir, "differences.json"), "utf8"));
 const desktopOnly = new Set(items.filter(({ sourceSet }) => sourceSet === "desktop").map(({ name }) => name));
 const order = (version: string) => rows.findIndex((row) => row.version === version);
@@ -128,12 +130,11 @@ if (first === "--table" && second) {
     found.set(name, oldest);
   }
   /** An item needs at least what the items it brings along need. */
-  const needed = ({ name, registryDependencies }: Item): number =>
-    Math.max(found.get(name)!, ...registryDependencies.map((other) => needed(items.find((item) => item.name === other)!)));
+  const needed = (item: Item): number => Math.max(found.get(item.name)!, ...dependenciesOf(item).map(needed));
 
   for (const item of items) {
     const { version } = rows[needed(item)];
-    const file = join(registryRoot, item.name === "theme" ? "theme" : `components/${item.name}`, "item.json");
+    const file = join(registryRoot, item.name === "theme" ? "theme" : `${isScreen(item) ? "screens" : "components"}/${item.name}`, "item.json");
     const { name, title, description, type, minCompose: _, ...rest } = JSON.parse(readFileSync(file, "utf8"));
     writeFileSync(file, `${JSON.stringify({ name, title, description, type, minCompose: version, ...rest }, null, 2)}\n`);
     console.log(`${item.name}: Compose ${version}`);

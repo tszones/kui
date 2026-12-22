@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type ComposeRequirement, itemPath, readSourceRegistry, validateHistory, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
+import { type ComposeRequirement, isScreen, itemPath, readSourceRegistry, validateHistory, validateIconIndex, validateIndex, validateItem } from "./cli/src/registry";
 import { addVersion, type History, isTracked, readHistory } from "./history";
 import { buildIcons } from "./icons/build";
 
@@ -111,8 +111,16 @@ for (const item of sourceRegistry.items) {
 
 const itemsByName = new Map(sourceRegistry.items.map((item) => [item.name, item]));
 
+// Icons are listed on their own: they would drown the components in `kui list`, and the CLI up to
+// 0.2.0 refuses an index with more than 1000 items. A registry without KuiIcon cannot use them.
+const icons = names.has("icon") ? buildIcons() : null;
+const iconNames = new Set(icons?.icons.map(({ item }) => item.name));
+
+/** The items of this registry that an item needs. A single icon needs KuiIcon. */
+const dependenciesOf = (item: SourceItem) => (item.registryDependencies ?? []).map((name) => (iconNames.has(name) ? "icon" : name));
+
 for (const item of sourceRegistry.items) {
-  for (const dependency of item.registryDependencies ?? []) {
+  for (const dependency of dependenciesOf(item)) {
     if (!itemsByName.has(dependency)) {
       fail(`item "${item.name}" depends on unknown registry item "${dependency}"`);
     }
@@ -129,7 +137,7 @@ function assertAcyclic(name: string, trail: string[]): void {
   }
   visiting.add(name);
   const item = itemsByName.get(name)!;
-  for (const dependency of item.registryDependencies ?? []) {
+  for (const dependency of dependenciesOf(item)) {
     assertAcyclic(dependency, [...trail, name]);
   }
   visiting.delete(name);
@@ -146,7 +154,7 @@ function composeRow(item: SourceItem): number {
   if (item.minCompose === undefined) return composeVersions.length - 1;
   const row = composeVersions.findIndex(({ version }) => version === item.minCompose);
   if (row < 0) fail(`item "${item.name}" has minCompose ${item.minCompose}, which is not in composeVersions`);
-  for (const dependency of item.registryDependencies ?? []) {
+  for (const dependency of dependenciesOf(item)) {
     if (composeRow(itemsByName.get(dependency)!) > row) {
       fail(`item "${item.name}" has minCompose ${item.minCompose}, but "${dependency}" needs a newer Compose or has no minCompose yet. See tooling/compat/README.md`);
     }
@@ -227,10 +235,6 @@ for (const item of [...sourceRegistry.items].sort((a, b) => a.name.localeCompare
 // The CLI before 0.4 knows only one requirement for everything, so that is the highest.
 const everything = composeVersions[Math.max(...sourceRegistry.items.map(composeRow))];
 
-// Icons are listed on their own: they would drown the components in `kui list`, and the CLI up to
-// 0.2.0 refuses an index with more than 1000 items. A registry without KuiIcon cannot use them.
-const icons = names.has("icon") ? buildIcons() : null;
-
 const index = {
   schemaVersion: 1,
   name: sourceRegistry.name,
@@ -241,32 +245,41 @@ const index = {
     : {}),
   ...(everything ? { compose: everything, composeVersions } : {}),
   ...(icons ? { icons: { name: "Lucide", version: icons.version, count: icons.icons.length, homepage: "https://kui.tszones.com/icons" } } : {}),
-  items: outputItems.map((item) => {
-    const { name, title, description, type, category, dependencies, registryDependencies } = item;
-    const entry: Record<string, unknown> = {
-      name,
-      title,
-      description,
-      type,
-      ...(category !== undefined ? { category } : {}),
-      dependencies,
-      registryDependencies,
-      files: item.files.map((file) => ({
-        path: file.path,
-        target: file.target,
-        ...(file.type !== undefined ? { type: file.type } : {}),
-      })),
-    };
-    for (const key of ["variants", "sizes", "platforms", "minCompose", "minCompileSdk", "sourceSet"]) {
-      if (key in item) entry[key] = item[key];
-    }
-    return entry;
-  }),
+  items: outputItems.map((item) => (isScreen(item) ? forOlderIndex(item) : indexEntry(item))),
+  ...(outputItems.some(isScreen) ? { screens: outputItems.filter(isScreen).map(indexEntry) } : {}),
 };
+
+function indexEntry(item: OutputItem) {
+  const { name, title, description, type, category, dependencies, registryDependencies } = item;
+  const entry: Record<string, unknown> = {
+    name,
+    title,
+    description,
+    type,
+    ...(category !== undefined ? { category } : {}),
+    dependencies,
+    registryDependencies,
+    files: item.files.map((file) => ({
+      path: file.path,
+      target: file.target,
+      ...(file.type !== undefined ? { type: file.type } : {}),
+    })),
+  };
+  for (const key of ["variants", "sizes", "platforms", "minCompose", "minCompileSdk", "sourceSet"]) {
+    if (key in item) entry[key] = item[key];
+  }
+  return entry;
+}
+
+/** The CLI before 0.7 checks the target of every file in the index, also for `kui diff`, and knows no screens. */
+function forOlderIndex({ name, title, description, type }: OutputItem) {
+  return { name, title, description, type, dependencies: [], registryDependencies: [], files: [] };
+}
 
 /**
  * The CLI before 0.6 ignores `sourceSet` and would put the files into common code, where they do not
- * compile. It prints an invalid entry when it refuses an item, so the entry says what to do.
+ * compile, and the one before 0.7 knows no screens. It prints an invalid entry when it refuses an item,
+ * so the entry says what to do.
  */
 const forOlderCli = ({ name, title, description, type }: OutputItem) => ({
   name,
@@ -283,7 +296,7 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 builtFiles.set("index.json", json(index));
 for (const item of outputItems) {
   builtFiles.set(itemPath(item), json(item));
-  if (item.sourceSet !== undefined) builtFiles.set(`${item.name}.json`, json(forOlderCli(item)));
+  if (itemPath(item) !== `${item.name}.json`) builtFiles.set(`${item.name}.json`, json(forOlderCli(item)));
 }
 const iconIndex = icons && {
   version: icons.version,
@@ -310,7 +323,14 @@ if (past) {
     // Not committed yet, or the same as the last version.
     for (const file of item.files) addVersion(past.history, past.contents, item.name, file.target, file.content!);
   }
-  builtFiles.set("history/index.json", `${JSON.stringify({ schemaVersion: 1, items: past.history })}\n`);
+  // Once a screen, always a screen: an item that is gone has only its targets to tell.
+  const screens = new Set(Object.keys(past.history).filter((name) => Object.keys(past!.history[name]!).some((target) => target.startsWith("ui/screens/"))));
+  const historyOf = (screen: boolean) => {
+    const items = Object.fromEntries(Object.entries(past!.history).filter(([name]) => screens.has(name) === screen));
+    return `${JSON.stringify({ schemaVersion: 1, items })}\n`;
+  };
+  builtFiles.set("history/index.json", historyOf(false));
+  if (screens.size > 0) builtFiles.set("history/screens.json", historyOf(true));
   for (const [digest, content] of past.contents) builtFiles.set(`history/${digest}.kt`, content);
 } else if (requireHistory) {
   fail(`cannot read the older versions: ${noHistory}`);
@@ -320,7 +340,7 @@ if (past) {
 try {
   validateIndex(index, "index.json");
   for (const item of outputItems) validateItem(item, item.name, `${item.name}.json`);
-  if (past) validateHistory(JSON.parse(builtFiles.get("history/index.json")!), "history/index.json");
+  for (const name of ["history/index.json", "history/screens.json"]) if (builtFiles.has(name)) validateHistory(JSON.parse(builtFiles.get(name)!), name);
   if (icons) {
     validateIconIndex(iconIndex, "icon/index.json");
     for (const { item } of icons.icons) validateItem(item, item.name, `${item.name}.json`);
