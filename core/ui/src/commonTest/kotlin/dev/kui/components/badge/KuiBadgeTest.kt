@@ -48,9 +48,4 @@ class KuiBadgeTest {
             onNodeWithText("New").assertExists()
         }
     }
-
-    @Test
-    fun brokenOnPurpose() {
-        kotlin.test.assertEquals(1, 2)
-    }
 }
