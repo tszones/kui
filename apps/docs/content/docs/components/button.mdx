@@ -40,6 +40,12 @@ Use one Default button for the main action on a screen and quieter variants arou
 
 <ComponentPreview name="ButtonSizes" />
 
+### With an icon
+
+Put an [Icon](/docs/components/icon) before or after the label. They stand in a row and need no `Row` or `Spacer` of their own. The icon gets its color from the button.
+
+<ComponentPreview name="ButtonWithIcon" />
+
 ### Loading
 
 A loading button shows a [Spinner](/docs/components/spinner) and ignores clicks until it is done. It keeps keyboard focus, and screen readers announce it as disabled with `loadingDescription`.
@@ -63,7 +69,7 @@ A loading button shows a [Spinner](/docs/components/spinner) and ignores clicks 
 | `enabled` | `Boolean` | `true` | Dims the button and ignores clicks when false. |
 | `loading` | `Boolean` | `false` | Shows a spinner and ignores clicks. |
 | `loadingDescription` | `String` | `"Loading"` | Announced by screen readers while `loading` is true. Pass a localized text. |
-| `content` | `@Composable () -> Unit` | Required | The label or icon. |
+| `content` | `@Composable () -> Unit` | Required | A label, an icon, or both. Laid out in a row with 8dp in between. |
 
 ### KuiButtonText
 

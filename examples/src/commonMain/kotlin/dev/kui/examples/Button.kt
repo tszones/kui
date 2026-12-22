@@ -15,6 +15,7 @@ import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonSize
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.button.KuiButtonVariant
+import dev.kui.components.icon.Copy
 import dev.kui.components.icon.KuiIcon
 import dev.kui.components.icon.KuiIcons
 import dev.kui.components.icon.Plus
@@ -54,6 +55,20 @@ fun ButtonSizes() {
         KuiButton(onClick = {}, size = KuiButtonSize.Medium) { KuiButtonText("Medium") }
         KuiButton(onClick = {}, size = KuiButtonSize.Large) { KuiButtonText("Large") }
         KuiButton(onClick = {}, size = KuiButtonSize.Icon) { KuiIcon(KuiIcons.Plus, contentDescription = "Add") }
+    }
+}
+
+@Composable
+fun ButtonWithIcon() {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        KuiButton(onClick = {}) {
+            KuiIcon(KuiIcons.Plus, contentDescription = null)
+            KuiButtonText("New project")
+        }
+        KuiButton(onClick = {}, variant = KuiButtonVariant.Outline) {
+            KuiIcon(KuiIcons.Copy, contentDescription = null)
+            KuiButtonText("Copy link")
+        }
     }
 }
 

@@ -67,8 +67,8 @@ val LocalKuiButtonTextStyle = compositionLocalOf { TextStyle.Default }
  *
  * When [loading] is true the button does not accept clicks and shows a spinner. It keeps
  * keyboard focus, and accessibility services announce it as disabled with [loadingDescription];
- * pass a localized text. [content] is rendered inside the button;
- * use [KuiButtonText] or read [LocalKuiButtonContentColor] / [LocalKuiButtonTextStyle]
+ * pass a localized text. [content] is laid out in a row, so an icon and a label stand next to
+ * each other. Use [KuiButtonText] or read [LocalKuiButtonContentColor] / [LocalKuiButtonTextStyle]
  * so custom content follows the variant's foreground color.
  *
  * Heights come from [dev.kui.theme.KuiControlSizes] and are minimums: a label that wraps, for example at a large
@@ -177,20 +177,13 @@ fun KuiButton(
             LocalKuiContentColor provides contentColor,
             LocalKuiButtonTextStyle provides textStyle,
         ) {
-            if (loading) {
-                if (size == KuiButtonSize.Icon) {
-                    KuiSpinner(size = 16.dp, color = contentColor, contentDescription = null)
-                } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    ) {
-                        KuiSpinner(size = 14.dp, color = contentColor, contentDescription = null)
-                        content()
-                    }
-                }
-            } else {
-                content()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                val iconOnly = size == KuiButtonSize.Icon
+                if (loading) KuiSpinner(size = if (iconOnly) 16.dp else 14.dp, color = contentColor, contentDescription = null)
+                if (!loading || !iconOnly) content()
             }
         }
     }

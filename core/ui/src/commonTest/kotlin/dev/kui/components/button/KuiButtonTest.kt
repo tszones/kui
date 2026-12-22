@@ -1,6 +1,8 @@
 package dev.kui.components.button
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -13,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,6 +39,27 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class KuiButtonTest {
+
+    @Test
+    fun anIconStandsNextToTheLabel() = runComposeUiTest {
+        var loading by mutableStateOf(false)
+        setContent {
+            KuiTheme(appearance = KuiAppearance.Light) {
+                KuiButton(onClick = {}, loading = loading) {
+                    Box(Modifier.size(16.dp).testTag("icon"))
+                    KuiButtonText("Download", Modifier.testTag("label"))
+                }
+            }
+        }
+        for (state in listOf(false, true)) {
+            loading = state
+            waitForIdle()
+            val icon = onNodeWithTag("icon", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            val label = onNodeWithTag("label", useUnmergedTree = true).getUnclippedBoundsInRoot()
+            assertEquals(8f, (label.left - icon.right).value, 0.5f)
+            assertEquals((icon.top + icon.bottom).value, (label.top + label.bottom).value, 2f)
+        }
+    }
 
     @Test
     fun composesAllVariantsAndSizes() = runComposeUiTest {
