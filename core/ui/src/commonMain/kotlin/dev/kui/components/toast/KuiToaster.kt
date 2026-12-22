@@ -116,6 +116,9 @@ private val SwipeSpeed = 400.dp
 /** How long the time stands still after a finger let go. */
 private const val TouchRest = 3_000L
 
+/** Around each toast. A layer that is not opaque is cut off at its bounds, so the shadow has to be inside. */
+private val ShadowSpace = 16.dp
+
 /** The [KuiToasterState] of the [KuiToaster] around this content. */
 val LocalKuiToaster = staticCompositionLocalOf<KuiToasterState> {
     error("There is no KuiToaster. Put one around the content of the app, inside KuiTheme.")
@@ -320,7 +323,8 @@ private fun Stack(state: KuiToasterState, top: Boolean, usable: Boolean, modifie
     ) { measurables, constraints ->
         val width = minOf(MaxWidth.roundToPx(), constraints.maxWidth)
         // The front one first: the height of the others depends on it.
-        val cards = measurables.map { it.measure(Constraints.fixedWidth(width)) }
+        val space = ShadowSpace.roundToPx()
+        val cards = measurables.map { it.measure(Constraints.fixedWidth(width + 2 * space)) }
         val offsets = FloatArray(cards.size)
         var listed = 0f
         var height = 0f
@@ -331,7 +335,7 @@ private fun Stack(state: KuiToasterState, top: Boolean, usable: Boolean, modifie
             offsets[index] = piled + (listed - piled) * state.expansion
             val seen = presence * (VisibleToasts - order).coerceIn(0f, 1f)
             listed += (toasts[index].height + Gap.toPx()) * seen
-            height = maxOf(height, (offsets[index] + card.height) * seen)
+            height = maxOf(height, (offsets[index] + card.height - 2 * space) * seen)
         }
         layout(width, height.roundToInt()) {
             for (index in cards.indices.reversed()) {
@@ -340,13 +344,14 @@ private fun Stack(state: KuiToasterState, top: Boolean, usable: Boolean, modifie
                 val opacity = toast.presence * (VisibleToasts - order).coerceIn(0f, 1f)
                 if (opacity == 0f) continue
                 val card = cards[index]
+                val cardHeight = card.height - 2 * space
                 val front = (1f - order).coerceIn(0f, 1f)
                 // The front one comes from outside of the window and leaves the same way.
-                val outside = if (toast.swipedAway) 0f else (1f - toast.presence) * front * (card.height + margin.toPx())
+                val outside = if (toast.swipedAway) 0f else (1f - toast.presence) * front * (cardHeight + margin.toPx())
                 val offset = offsets[index] - outside
-                val y = if (top) offset else height.roundToInt() - card.height - offset
+                val y = if (top) offset else height.roundToInt() - cardHeight - offset
                 val piled = 1f - state.expansion
-                card.placeWithLayer(0, 0, zIndex = -index.toFloat()) {
+                card.placeWithLayer(-space, -space, zIndex = -index.toFloat()) {
                     alpha = opacity
                     translationX = toast.swipe.x
                     translationY = y + toast.swipe.y
@@ -354,7 +359,7 @@ private fun Stack(state: KuiToasterState, top: Boolean, usable: Boolean, modifie
                     scaleX = scale
                     scaleY = scale
                     // It shrinks towards the side that looks out.
-                    transformOrigin = TransformOrigin(0.5f, if (top) 1f else 0f)
+                    transformOrigin = TransformOrigin(0.5f, (if (top) space + cardHeight else space) / card.height.toFloat())
                 }
             }
         }
@@ -405,6 +410,7 @@ private fun ToastCard(state: KuiToasterState, pile: ToastPile, index: Int, top: 
     val content = toast.content
     KuiSurface(
         modifier = Modifier
+            .padding(ShadowSpace)
             .onFocusChanged { toast.focused = it.hasFocus }
             .semantics {
                 liveRegion = if (content.variant == KuiToastVariant.Error) LiveRegionMode.Assertive else LiveRegionMode.Polite

@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
@@ -497,6 +499,27 @@ class KuiToasterTest {
         toaster.dismiss(first)
         repeat(20) { mainClock.advanceTimeByFrame() }
         assertTrue(toaster.toasts.isEmpty())
+    }
+
+    @Test
+    fun theShadowIsThereFromTheStart() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        setPage(motion = KuiMotion(200, 200))
+        mainClock.advanceTimeByFrame()
+        toaster.show("Shadow", durationMillis = Int.MAX_VALUE)
+        fun shadow(): Float {
+            val toast = bounds("Shadow")
+            val page = onNodeWithTag("page").captureToImage().toPixelMap()
+            val y = with(density) { (toast.bottom + 3.dp).roundToPx() }
+            return 1f - page[with(density) { ((toast.left + toast.right) / 2).roundToPx() }, y].red
+        }
+        mainClock.advanceTimeBy(300)
+        val before = toaster.toasts.single().presence
+        assertTrue(before > 0.8f && before < 1f, "$before")
+        val entering = shadow()
+        mainClock.advanceTimeBy(300)
+        assertTrue(shadow() > 0.01f)
+        assertEquals(shadow(), entering, 0.02f)
     }
 
     @Test
