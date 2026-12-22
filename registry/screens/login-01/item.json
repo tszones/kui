@@ -1,0 +1,62 @@
+{
+  "name": "login-01",
+  "title": "Sign in",
+  "description": "Email and password, other accounts, and a code by email.",
+  "type": "registry:screen",
+  "minCompose": "1.8.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "alert",
+    "button",
+    "field",
+    "icon",
+    "icon-button",
+    "input",
+    "separator",
+    "surface",
+    "text",
+    "icon/anchor",
+    "icon/circle-exclamation-point",
+    "icon/eye",
+    "icon/eye-off"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var state by remember { mutableStateOf(LoginState()) }",
+    "LoginScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/login-01/files/LoginCodeInput.kt",
+      "target": "ui/screens/login01/LoginCodeInput.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/login-01/files/LoginProviderIcons.kt",
+      "target": "ui/screens/login01/LoginProviderIcons.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/login-01/files/LoginScreen.kt",
+      "target": "ui/screens/login01/LoginScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/login-01/files/LoginState.kt",
+      "target": "ui/screens/login01/LoginState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
