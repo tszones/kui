@@ -385,8 +385,12 @@ def page(name, example=1):
 # Pictures
 
 
-def shot(name):
-    """Takes a picture: <name>.png."""
+def shot(name, wait=True):
+    """Takes a picture: <name>.png. Waits until the app has drawn what the last action started, which can take seconds in
+    an app that has just been opened. Without [wait] it shows this very moment, for example of an animation."""
+    if wait:
+        # Android describes the screen only when the app has nothing left to do, or after ten seconds.
+        _adb("exec-out", "uiautomator", "dump", "/dev/null", check=False)
     (_out / f"{name}.png").write_bytes(_adb("exec-out", "screencap", "-p"))
     log(f"{name}.png")
 
