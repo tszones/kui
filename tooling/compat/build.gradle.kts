@@ -60,17 +60,16 @@ fun Project.testSources(pattern: String, main: Set<String>) {
     val minor = compose.split(".")[1].toInt()
     val copy = tasks.register<Sync>("testSources") {
         from(tests) {
-            // The helpers. What they expect of a platform comes from jvmTest.
+            // Every helper, so that a new one needs no change here.
             include("dev/kui/*.kt")
-            exclude("dev/kui/TestPlatform.kt")
             if (minor < 10) exclude("dev/kui/TestBack.kt") // It needs navigationevent, see below.
             include(used.keys.map { it.relativeTo(tests).invariantSeparatorsPath })
             includeEmptyDirs = false
         }
         // Not the tests in there. They use what is internal in the newest Compose.
         from(testDir.resolve("jvmTest/kotlin")) { include("dev/kui/*.kt") }
-        // This is one platform, so there is nothing to expect.
-        filter { it.removePrefix("actual ") }
+        // This is one platform, so there is nothing to expect: jvmTest has it.
+        filter { if (it.startsWith("expect ")) "" else it.removePrefix("actual ") }
         // Before Compose 1.11 there is no `v2` of runComposeUiTest.
         if (minor < 11) {
             from(rootProject.file("RunComposeUiTest.kt"))

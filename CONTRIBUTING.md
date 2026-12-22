@@ -35,7 +35,7 @@ bun run docs:build       # needs `bun run docs:install` once; also compiles the 
 | --- | --- | --- |
 | [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android app on Linux; the JVM and CLI tests on Windows |
 | [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on an iOS simulator and on Android emulators (API 24 and 36) |
-| [Older Compose](.github/workflows/compat.yml) | `main`, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. A pull request that touches components gets the oldest version. See [tooling/compat](tooling/compat/README.md) |
+| [Older Compose](.github/workflows/compat.yml) | `main`, or by hand on a branch | Every component on its own with each older Compose version, compiled for the JVM and Android and tested on the JVM. A pull request gets the oldest version, and the oldest one that each component it changes works with. See [tooling/compat](tooling/compat/README.md) |
 
 In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. It runs in a pull request that is not a draft, and only for these changes:
 
@@ -97,7 +97,7 @@ Take a component named `DatePicker`. Everything is a new file except one line in
 3. **Screenshots.** Run `./gradlew :examples:recordScreenshots` and look at the new files in `examples/screenshots`.
 4. **Page.** Copy `apps/docs/content/docs/components/button.mdx` to `date-picker.mdx` and edit it. `<ComponentPreview name="DatePickerExample" />` shows a running example and its source; there is nothing to copy by hand. If it opens something over the page, make room for that with `height={320}`. Keep the order: preview, Installation, Usage, Examples, API Reference, Source.
 5. **Look at it.** `./gradlew :apps:showcase:run` for the desktop, `./gradlew :apps:android:installDebug` for touch, the on-screen keyboard, and large system fonts, and `bun run docs:dev` for the site. Try light and dark, a narrow window, and the keyboard.
-6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, the Older Compose run says which `minCompose` to add.
+6. **Registry.** Create `registry/components/date-picker/item.json`, like the one of `button`: the files, their Gradle modules in `dependencies`, and the items they build on in `registryDependencies`. `bun run registry:sync` then copies the Kotlin files next to it. In the pull request, the Older Compose runs fail and say which `minCompose` to add.
 7. **README.** Add the name to the list of components in `README.md`.
 8. Run `bun run check` and `bun run docs:build`.
 

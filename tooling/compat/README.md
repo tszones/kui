@@ -11,9 +11,11 @@ There is no Gradle wrapper here, because each row needs its own Gradle. `gradle`
 
 - `composeVersions` in `registry/registry.json` holds the rows: a Compose version, and the oldest Kotlin, `compileSdk`, and Android Gradle Plugin that this build uses with it. Each row is the first release of a minor version, so that "1.8.0 or later" is true for 1.8.0 too.
 - Every item is a project for the JVM and one for Android, made from the files in `registry/` and the items in its `registryDependencies`. One component that does not compile does not hide the others, and a missing entry in `registryDependencies` shows up as well.
-- The tests are those of `core/ui`, on the JVM. `together` holds the ones that look at several components at once; a file that uses a component which needs a newer Compose is left out. On Android the components are compiled and Compose's own requirements on the project are checked, but nothing runs.
+- The tests are those of `core/ui`, on the JVM, with every helper in `commonTest/kotlin/dev/kui`. Keep an `expect` declaration there on one line, because this build leaves those lines out. `together` holds the ones that look at several components at once; a file that uses a component which needs a newer Compose is left out. On Android the components are compiled and Compose's own requirements on the project are checked, but nothing runs.
 
-[compat.yml](../../.github/workflows/compat.yml) runs every row on `main`, and the oldest one in a pull request that changes components. The newest version is not part of it, because CI tests that. A run fails when a component no longer works with the version in its `minCompose`.
+[compat.yml](../../.github/workflows/compat.yml) runs every row on `main`. A pull request gets the oldest row, and the row in the `minCompose` of each component it changes and of what builds on them; [versions.ts](versions.ts) decides. The newest version is not part of it, because CI tests that. A run fails when a component no longer works with the version in its `minCompose`.
+
+A component without `minCompose` gets every row in its pull request, which fails until `item.json` names the oldest version that works. Without it, `kui add` asks for the newest Compose.
 
 `differences.json` lists the tests that cannot pass on some versions because Compose itself behaves differently there, each with the reason. They still run, and the report shows them. Add one only after finding the cause in Compose. When a user would notice it, say so under Supported versions in the documentation.
 
@@ -33,5 +35,4 @@ A run of every version on a branch: `gh workflow run compat.yml --ref <branch>`.
 
 ## A new Compose version
 
-1. Add a row at the end of `composeVersions`. The versions come from the [Compose Multiplatform releases](https://github.com/JetBrains/compose-multiplatform/releases), the [BOM mapping](https://developer.android.com/develop/ui/compose/bom/bom-mapping), and `META-INF/com/android/build/gradle/aar-metadata.properties` in the Android artifacts.
-2. Add the version before it to the list in `compat.yml`.
+Add a row at the end of `composeVersions`. The versions come from the [Compose Multiplatform releases](https://github.com/JetBrains/compose-multiplatform/releases), the [BOM mapping](https://developer.android.com/develop/ui/compose/bom/bom-mapping), and `META-INF/com/android/build/gradle/aar-metadata.properties` in the Android artifacts.

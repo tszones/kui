@@ -731,10 +731,8 @@ describe("registry metadata", () => {
     const listed = index.composeVersions!.map(({ version }) => version);
     const { versions } = parseCatalog(readFileSync(join(repoRoot, "gradle/libs.versions.toml"), "utf8"));
     expect(listed.at(-1)).toBe(versions.get("compose")!);
-    const workflow = readFileSync(join(repoRoot, ".github/workflows/compat.yml"), "utf8");
-    const [oldest, all] = [...workflow.matchAll(/'(\["[\d.", ]+"\])'/g)].map((match) => JSON.parse(match[1]));
-    expect(all).toEqual(listed.slice(0, -1));
-    expect(oldest).toEqual(listed.slice(0, 1));
+    const matrix = Bun.spawnSync(["bun", join(repoRoot, "tooling/compat/versions.ts")]).stdout.toString();
+    expect(JSON.parse(matrix)).toEqual(listed.slice(0, -1));
   });
 
   test("every component has an example, and all its Kui names can be imported", async () => {

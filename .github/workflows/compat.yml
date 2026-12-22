@@ -2,13 +2,15 @@ name: Older Compose
 
 # Every component on its own, with the Compose versions a project may still have: compiled for the JVM and
 # for Android, and tested on the JVM. CI covers the newest version. See tooling/compat/README.md.
-# main gets every version. A pull request gets the oldest one, because CI tests the newest.
+# main gets every version. A pull request gets the oldest one, and the oldest one that each component it changes
+# works with; all of them for a component that does not say. See tooling/compat/versions.ts.
 on:
   push:
     branches: [main]
     paths: &paths
       - core/ui/src/commonMain/**
       - core/ui/src/commonTest/**
+      - core/ui/src/jvmTest/**
       - registry/registry.json
       - registry/**/item.json
       - tooling/compat/**
@@ -29,14 +31,35 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  versions:
+    name: Versions
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      compose: ${{ steps.versions.outputs.compose }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - id: versions
+        env:
+          CHANGED: ${{ github.event_name == 'pull_request' && '--changed' || '' }}
+        run: |
+          versions=$(git diff --name-only --no-renames HEAD^1 HEAD | bun tooling/compat/versions.ts $CHANGED)
+          echo "compose=$versions" | tee -a "$GITHUB_OUTPUT"
+
   compose:
     name: Compose ${{ matrix.compose }}
-    if: github.event.action != 'closed'
+    needs: versions
     strategy:
       fail-fast: false
       matrix:
-        # The same versions as in composeVersions of registry/registry.json, without the newest.
-        compose: ${{ fromJSON(github.event_name == 'pull_request' && '["1.8.0"]' || '["1.8.0", "1.9.0", "1.10.0", "1.11.0", "1.12.0"]') }}
+        compose: ${{ fromJSON(needs.versions.outputs.compose) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -61,8 +84,11 @@ jobs:
       - run: bash tooling/compat/retry.sh gradle -p tooling/compat "-Pcompose=$COMPOSE" help
       # What fails here is judged by the next step, which knows what each component promises.
       - run: bash tooling/compat/retry.sh gradle -p tooling/compat "-Pcompose=$COMPOSE" compiled test --continue || true
-      - run: bun tooling/compat/report.ts "$COMPOSE" --out "results/$COMPOSE.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      # Main does not fail when a component could ask for less. The pull request that adds it does.
+      - run: bun tooling/compat/report.ts "$COMPOSE" --out "results/$COMPOSE.json" $STRICT | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash
+        env:
+          STRICT: ${{ github.event_name == 'pull_request' && '--strict' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
