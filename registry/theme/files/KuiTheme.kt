@@ -23,6 +23,9 @@ val LocalKuiControlSizes = staticCompositionLocalOf { KuiControlSizes.Default }
 /**
  * Theme entry point for Kui.
  *
+ * It supplies tokens and draws nothing. Paint the background once, at the root of the app:
+ * `Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background))`.
+ *
  * Color resolution:
  * - When [colors] is provided, it is used as-is regardless of [appearance].
  * - When [colors] is `null` (the default), [KuiAppearance.Light] uses

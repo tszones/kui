@@ -33,31 +33,38 @@ If you already use Compose, keep the version you have.
 
 ## Use it
 
-Wrap your app in `KuiTheme` and call the component. The command prints this with your own package:
+Wrap your app in `KuiTheme` and paint the background once, around everything else. The theme supplies the colors but draws nothing itself, so without this a dark theme puts light text on a white window.
 
 ```kotlin title="App.kt"
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import com.example.app.ui.components.button.KuiButton
 import com.example.app.ui.components.button.KuiButtonText
 import com.example.app.ui.theme.KuiTheme
+import com.example.app.ui.theme.LocalKuiColors
 
 @Composable
 fun App() {
     KuiTheme {
-        KuiButton(onClick = { println("Saved") }) {
-            KuiButtonText("Save changes")
+        Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
+            KuiButton(onClick = { println("Saved") }) {
+                KuiButtonText("Save changes")
+            }
         }
     }
 }
 ```
 
-Examples on this site use `com.example.app`. Replace it with the `package` in your `kui.json`.
+Examples on this site use `com.example.app`. Replace it with the `package` in your `kui.json`. After each install the command prints an example with your own package.
 
 ## Choose the place yourself
 
 Name the directory and package on the first `add`, or run `init` to write `kui.json` without installing anything:
 
-<Kui>init --source-dir app/src/main/java --package com.example.app</Kui>
+<Kui>init --source-dir app/src/main/java/com/example/app --package com.example.app</Kui>
 
 After that, edit `kui.json` to change them.
 

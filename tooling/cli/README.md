@@ -21,7 +21,7 @@ npx kui-kt@latest add button --dry-run    # show the plan, write nothing
 To choose the place yourself, add both options to the first command:
 
 ```bash
-npx kui-kt@latest add button --source-dir app/src/main/java --package com.example.app
+npx kui-kt@latest add button --source-dir app/src/main/java/com/example/app --package com.example.app
 ```
 
 `bunx kui-kt@latest` and `pnpm dlx kui-kt@latest` work too. Almost all components work with Compose 1.8.0 and Kotlin 2.0.21, or later; on Android, `compileSdk` 35 is enough. When a component needs something newer, `add` names it and says what to raise.

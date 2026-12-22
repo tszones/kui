@@ -466,8 +466,16 @@
       ],
       "example": [
         "import androidx.compose.runtime.*",
+        "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.semantics.contentDescription",
+        "import androidx.compose.ui.semantics.semantics",
         "var email by remember { mutableStateOf(\"\") }",
-        "KuiInput(value = email, onValueChange = { email = it }, placeholder = \"you@example.com\")"
+        "KuiInput(",
+        "    value = email,",
+        "    onValueChange = { email = it },",
+        "    modifier = Modifier.semantics { contentDescription = \"Email\" },",
+        "    placeholder = \"you@example.com\",",
+        ")"
       ],
       "files": [
         {
@@ -510,8 +518,16 @@
       ],
       "example": [
         "import androidx.compose.runtime.*",
+        "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.semantics.contentDescription",
+        "import androidx.compose.ui.semantics.semantics",
         "var notes by remember { mutableStateOf(\"\") }",
-        "KuiTextarea(value = notes, onValueChange = { notes = it }, placeholder = \"Notes\")"
+        "KuiTextarea(",
+        "    value = notes,",
+        "    onValueChange = { notes = it },",
+        "    modifier = Modifier.semantics { contentDescription = \"Notes\" },",
+        "    placeholder = \"Notes\",",
+        ")"
       ],
       "files": [
         {
@@ -543,9 +559,26 @@
         "desktop"
       ],
       "example": [
+        "import androidx.compose.foundation.interaction.MutableInteractionSource",
+        "import androidx.compose.foundation.layout.Arrangement",
+        "import androidx.compose.foundation.layout.Row",
+        "import androidx.compose.foundation.selection.toggleable",
+        "import androidx.compose.foundation.text.BasicText",
         "import androidx.compose.runtime.*",
+        "import androidx.compose.ui.Alignment",
+        "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.semantics.Role",
+        "import androidx.compose.ui.unit.dp",
         "var checked by remember { mutableStateOf(false) }",
-        "KuiCheckbox(checked = checked, onCheckedChange = { checked = it })"
+        "val checkboxSource = remember { MutableInteractionSource() }",
+        "Row(",
+        "    modifier = Modifier.toggleable(checked, checkboxSource, indication = null, role = Role.Checkbox, onValueChange = { checked = it }),",
+        "    horizontalArrangement = Arrangement.spacedBy(8.dp),",
+        "    verticalAlignment = Alignment.CenterVertically,",
+        ") {",
+        "    KuiCheckbox(checked = checked, onCheckedChange = null, interactionSource = checkboxSource)",
+        "    BasicText(\"Remember me\", style = LocalKuiTypography.current.label.copy(color = LocalKuiColors.current.foreground))",
+        "}"
       ],
       "files": [
         {
@@ -577,9 +610,26 @@
         "desktop"
       ],
       "example": [
+        "import androidx.compose.foundation.interaction.MutableInteractionSource",
+        "import androidx.compose.foundation.layout.Arrangement",
+        "import androidx.compose.foundation.layout.Row",
+        "import androidx.compose.foundation.selection.toggleable",
+        "import androidx.compose.foundation.text.BasicText",
         "import androidx.compose.runtime.*",
+        "import androidx.compose.ui.Alignment",
+        "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.semantics.Role",
+        "import androidx.compose.ui.unit.dp",
         "var enabled by remember { mutableStateOf(false) }",
-        "KuiSwitch(checked = enabled, onCheckedChange = { enabled = it })"
+        "val switchSource = remember { MutableInteractionSource() }",
+        "Row(",
+        "    modifier = Modifier.toggleable(enabled, switchSource, indication = null, role = Role.Switch, onValueChange = { enabled = it }),",
+        "    horizontalArrangement = Arrangement.spacedBy(8.dp),",
+        "    verticalAlignment = Alignment.CenterVertically,",
+        ") {",
+        "    KuiSwitch(checked = enabled, onCheckedChange = null, interactionSource = switchSource)",
+        "    BasicText(\"Airplane mode\", style = LocalKuiTypography.current.label.copy(color = LocalKuiColors.current.foreground))",
+        "}"
       ],
       "files": [
         {
@@ -610,11 +660,28 @@
         "desktop"
       ],
       "example": [
+        "import androidx.compose.foundation.interaction.MutableInteractionSource",
+        "import androidx.compose.foundation.layout.Arrangement",
+        "import androidx.compose.foundation.layout.Row",
+        "import androidx.compose.foundation.selection.selectable",
+        "import androidx.compose.foundation.text.BasicText",
         "import androidx.compose.runtime.*",
+        "import androidx.compose.ui.Alignment",
+        "import androidx.compose.ui.Modifier",
+        "import androidx.compose.ui.semantics.Role",
+        "import androidx.compose.ui.unit.dp",
         "var plan by remember { mutableStateOf(\"Free\") }",
         "KuiRadioGroup {",
         "    for (name in listOf(\"Free\", \"Pro\")) {",
-        "        KuiRadioButton(selected = plan == name, onClick = { plan = name })",
+        "        val source = remember { MutableInteractionSource() }",
+        "        Row(",
+        "            modifier = Modifier.selectable(plan == name, source, indication = null, role = Role.RadioButton, onClick = { plan = name }),",
+        "            horizontalArrangement = Arrangement.spacedBy(8.dp),",
+        "            verticalAlignment = Alignment.CenterVertically,",
+        "        ) {",
+        "            KuiRadioButton(selected = plan == name, onClick = null, interactionSource = source)",
+        "            BasicText(name, style = LocalKuiTypography.current.label.copy(color = LocalKuiColors.current.foreground))",
+        "        }",
         "    }",
         "}"
       ],

@@ -16,7 +16,7 @@ Run them in the root of your Gradle project, where `kui.json` is or will be. [In
 
 | Option | Commands | Effect |
 | --- | --- | --- |
-| `--source-dir <dir>` | `init`, `add` | Where Kotlin sources go, such as `app/src/main/java`. Saved in `kui.json`. |
+| `--source-dir <dir>` | `init`, `add` | Where Kotlin sources go, such as `app/src/main/java/com/example/app`. Saved in `kui.json`. |
 | `--package <name>` | `init`, `add` | Your Kotlin package. Saved in `kui.json`. |
 | `--registry <url-or-dir>` | all | Reads from this registry. `init` also saves it. |
 | `--allow-http` | all | Accepts a plain `http://` registry on another machine. |
@@ -60,7 +60,7 @@ The package comes from the Android `namespace` if your sources use it, and other
 
 When a guess is wrong, pass `--source-dir` and `--package`, or edit `kui.json`:
 
-<Kui>add button --source-dir app/src/main/java --package com.example.app</Kui>
+<Kui>add button --source-dir app/src/main/java/com/example/app --package com.example.app</Kui>
 
 If `sourceDir` is not in any module of the build, `add` still copies the files and warns that Gradle will not compile them.
 
