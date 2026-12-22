@@ -15,7 +15,11 @@ fun RangePicker() {
 
     KuiToggleGroup(variant = KuiToggleVariant.Outline) {
         for (option in listOf("Day", "Week", "Month")) {
-            KuiToggleGroupItem(selected = option == range, onClick = { range = option }, label = option)
+            KuiToggleGroupItem(
+                selected = option == range,
+                onClick = { range = option },
+                label = option,
+            )
         }
     }
 }

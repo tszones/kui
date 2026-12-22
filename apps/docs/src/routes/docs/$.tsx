@@ -1,9 +1,10 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
-import { Suspense, use } from "react";
+import { Suspense, use, useMemo } from "react";
 import { mdxComponents } from "@/components/docs/mdx";
 import { PageActions } from "@/components/docs/page-actions";
+import { wrapLongNames } from "@/lib/long-names";
 import { pageMeta, site } from "@/lib/site";
 import { docsClient, source } from "@/lib/source";
 
@@ -56,9 +57,10 @@ function Content({ path, url, title, description, full }: ContentProps) {
   if (!page) throw new Error(`Unknown docs page: ${path}`);
   const { toc } = use(page.load());
   const Body = page.body;
+  const contents = useMemo(() => toc.map((item) => ({ ...item, title: wrapLongNames(item.title) })), [toc]);
 
   return (
-    <DocsPage toc={toc} full={full} breadcrumb={{ enabled: false }}>
+    <DocsPage toc={contents} full={full} breadcrumb={{ enabled: false }}>
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
       <PageActions url={url} />

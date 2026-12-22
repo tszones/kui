@@ -11,5 +11,9 @@ import dev.kui.components.toggle.KuiToggle
 fun MuteToggle() {
     var muted by remember { mutableStateOf(false) }
 
-    KuiToggle(checked = muted, onCheckedChange = { muted = it }, label = "Mute")
+    KuiToggle(
+        checked = muted,
+        onCheckedChange = { muted = it },
+        label = "Mute",
+    )
 }

@@ -18,7 +18,10 @@ fun OrderDetails() {
     var open by remember { mutableStateOf(false) }
 
     Column {
-        KuiButton(onClick = { open = !open }, modifier = Modifier.kuiExpands(open) { open = it }) {
+        KuiButton(
+            onClick = { open = !open },
+            modifier = Modifier.kuiExpands(open) { open = it },
+        ) {
             KuiButtonText("Details")
         }
         KuiCollapsible(open) { KuiText("Your content goes here.") }

@@ -27,12 +27,18 @@ val list = rememberLazyListState()
 
 KuiScaffold(
     navigation = Page.entries.map {
-        KuiNavigationItem(it.title, selected = it == page, onClick = { page = it }) {
+        KuiNavigationItem(
+            label = it.title,
+            selected = it == page,
+            onClick = { page = it },
+        ) {
             KuiIcon(it.icon, contentDescription = null, size = 20.dp)
         }
     },
     topBar = {
-        KuiTopBar(scrolled = list.canScrollBackward) { KuiTopBarTitle(page.title) }
+        KuiTopBar(scrolled = list.canScrollBackward) {
+            KuiTopBarTitle(page.title)
+        }
     },
 ) { padding ->
     LazyColumn(state = list, contentPadding = padding) { … }
@@ -98,10 +104,13 @@ KuiScaffold(
     navigation = Page.entries.map { page ->
         KuiNavigationItem(
             label = page.title,
-            selected = entry?.destination?.hierarchy?.any { it.route == page.route } == true,
+            selected = entry?.destination?.hierarchy
+                ?.any { it.route == page.route } == true,
             onClick = {
                 controller.navigate(page.route) {
-                    popUpTo(controller.graph.findStartDestination().id) { saveState = true }
+                    popUpTo(controller.graph.findStartDestination().id) {
+                        saveState = true
+                    }
                     launchSingleTop = true
                     restoreState = true
                 }

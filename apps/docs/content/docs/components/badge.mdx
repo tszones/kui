@@ -22,7 +22,11 @@ A badge takes any content. With [Text](/docs/components/text) installed, a one-l
 ```kotlin
 @Composable
 fun BadgeLabel(text: String) {
-    KuiText(text, variant = KuiTextVariant.Caption, color = LocalKuiBadgeContentColor.current)
+    KuiText(
+        text,
+        variant = KuiTextVariant.Caption,
+        color = LocalKuiBadgeContentColor.current,
+    )
 }
 ```
 
@@ -45,7 +49,10 @@ fun BadgeLabel(text: String) {
 A number alone says little to someone who cannot see where it is, so describe it. A dot without a description is skipped by screen readers.
 
 ```kotlin
-KuiCountBadge(if (unread > 99) "99+" else "$unread", contentDescription = "$unread unread")
+KuiCountBadge(
+    text = if (unread > 99) "99+" else "$unread",
+    contentDescription = "$unread unread",
+)
 ```
 
 ## API Reference

@@ -20,7 +20,9 @@ import com.example.app.ui.components.progress.KuiProgress
 ```kotlin
 KuiProgress(
     progress = uploaded.toFloat() / total,
-    modifier = Modifier.semantics { contentDescription = "Uploading photos" },
+    modifier = Modifier.semantics {
+        contentDescription = "Uploading photos"
+    },
 )
 ```
 

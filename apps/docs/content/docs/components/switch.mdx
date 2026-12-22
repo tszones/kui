@@ -25,7 +25,9 @@ To place a switch without a row, pass `onCheckedChange` and describe it:
 KuiSwitch(
     checked = notifications,
     onCheckedChange = { notifications = it },
-    modifier = Modifier.semantics { contentDescription = "Email notifications" },
+    modifier = Modifier.semantics {
+        contentDescription = "Email notifications"
+    },
 )
 ```
 

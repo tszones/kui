@@ -18,7 +18,10 @@ fun HelpPopover() {
     var open by remember { mutableStateOf(false) }
 
     KuiPopover(open = open, onOpenChange = { open = it }) {
-        KuiButton(onClick = { open = true }, modifier = Modifier.kuiOpens(open) { open = it }) {
+        KuiButton(
+            onClick = { open = true },
+            modifier = Modifier.kuiOpens(open) { open = it },
+        ) {
             KuiButtonText("Help")
         }
         KuiPopoverContent { KuiText("Your content goes here.") }

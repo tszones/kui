@@ -18,9 +18,15 @@ fun AccountTabs() {
     Column {
         KuiTabs {
             for (name in listOf("Account", "Password")) {
-                KuiTab(selected = name == tab, onClick = { tab = name }, label = name)
+                KuiTab(
+                    selected = name == tab,
+                    onClick = { tab = name },
+                    label = name,
+                )
             }
         }
-        KuiTabContent(tab) { shown -> KuiText("Your content for $shown goes here.") }
+        KuiTabContent(tab) { shown ->
+            KuiText("Your content for $shown goes here.")
+        }
     }
 }

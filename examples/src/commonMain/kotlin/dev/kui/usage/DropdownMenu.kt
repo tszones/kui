@@ -18,7 +18,10 @@ fun ActionsMenu() {
     var open by remember { mutableStateOf(false) }
 
     KuiDropdownMenu(open = open, onOpenChange = { open = it }) {
-        KuiButton(onClick = { open = true }, modifier = Modifier.kuiOpens(open) { open = it }) {
+        KuiButton(
+            onClick = { open = true },
+            modifier = Modifier.kuiOpens(open) { open = it },
+        ) {
             KuiButtonText("Actions")
         }
         KuiDropdownMenuContent {

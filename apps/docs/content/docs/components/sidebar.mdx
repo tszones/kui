@@ -24,7 +24,9 @@ Row {
     KuiSidebar(
         collapsed = collapsed,
         footer = {
-            KuiSidebarItem(onClick = ::openAccount, label = "Maya Chen") { Avatar(user) }
+            KuiSidebarItem(onClick = ::openAccount, label = "Maya Chen") {
+                Avatar(user)
+            }
         },
     ) {
         KuiSidebarGroup("Workspace") {

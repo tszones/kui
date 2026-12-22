@@ -13,6 +13,10 @@ fun NameField() {
     var name by remember { mutableStateOf("") }
 
     KuiField("Name", description = "Shown on your profile.") { field ->
-        KuiInput(value = name, onValueChange = { name = it }, modifier = field)
+        KuiInput(
+            value = name,
+            onValueChange = { name = it },
+            modifier = field,
+        )
     }
 }

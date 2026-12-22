@@ -9,6 +9,6 @@ import dev.kui.components.alert.KuiAlertTitle
 fun MaintenanceAlert() {
     KuiAlert {
         KuiAlertTitle("Scheduled maintenance")
-        KuiAlertDescription("Projects are read-only on Sunday from 02:00 to 03:00.")
+        KuiAlertDescription("Projects are read-only on Sunday until 03:00.")
     }
 }

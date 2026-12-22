@@ -20,7 +20,11 @@ import com.example.app.ui.components.menu.KuiMenuItem
 KuiContextMenu(
     items = {
         KuiMenuItem("Rename", onClick = { rename(file) })
-        KuiMenuItem("Delete", onClick = { delete(file) }, destructive = true)
+        KuiMenuItem(
+            text = "Delete",
+            onClick = { delete(file) },
+            destructive = true,
+        )
     },
 ) {
     FileRow(file)

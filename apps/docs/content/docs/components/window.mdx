@@ -47,7 +47,11 @@ KuiTitleBar(
     leading = { FileMenu() },
     trailing = { ThemeButton() },
 ) {
-    KuiInput(rememberTextFieldState(), Modifier.width(240.dp), placeholder = "Search")
+    KuiInput(
+        state = rememberTextFieldState(),
+        modifier = Modifier.width(240.dp),
+        placeholder = "Search",
+    )
 }
 ```
 
@@ -58,7 +62,9 @@ Use two bars. The one above the sidebar has no window buttons. On macOS it leave
 ```kotlin
 Row {
     Column(Modifier.width(256.dp)) {
-        KuiTitleBar(windowControls = false, showDivider = false) { KuiTitleBarText("Mail") }
+        KuiTitleBar(windowControls = false, showDivider = false) {
+            KuiTitleBarText("Mail")
+        }
         Folders()
     }
     Column(Modifier.weight(1f)) {
