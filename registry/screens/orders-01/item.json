@@ -1,0 +1,63 @@
+{
+  "name": "orders-01",
+  "title": "List and detail",
+  "description": "Orders with search and a filter, and everything about the one that is open.",
+  "type": "registry:screen",
+  "minCompose": "1.10.0",
+  "category": "screen",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "alert",
+    "alert-dialog",
+    "badge",
+    "button",
+    "icon",
+    "input",
+    "item",
+    "scaffold",
+    "separator",
+    "skeleton",
+    "text",
+    "toggle",
+    "toggle-group",
+    "top-bar",
+    "icon/circle-exclamation-point",
+    "icon/cloud-off",
+    "icon/search",
+    "icon/shopping-bag"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "val order = Order(\"#1\", \"Ana Lima\", \"ana@example.com\", \"Dec 22\", OrderStatus.New, listOf(OrderLine(\"Mug\", 1, 1800)), 450, listOf(\"Lisbon\"))",
+    "var state by remember { mutableStateOf(OrdersState(listOf(order))) }",
+    "OrdersScreen(state, onEvent = { state = state.after(it) })"
+  ],
+  "files": [
+    {
+      "path": "screens/orders-01/files/OrderDetails.kt",
+      "target": "ui/screens/orders01/OrderDetails.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/orders-01/files/OrdersScreen.kt",
+      "target": "ui/screens/orders01/OrdersScreen.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "screens/orders-01/files/OrdersState.kt",
+      "target": "ui/screens/orders01/OrdersState.kt",
+      "type": "registry:file"
+    }
+  ]
+}
