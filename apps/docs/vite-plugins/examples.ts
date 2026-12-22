@@ -65,7 +65,8 @@ function exampleCode(directory: string, file: string, name: string): string {
   const code = shown.map((declaration) => declaration.code).join("\n\n");
 
   for (const other of readdirSync(directory).filter((entry) => entry.endsWith(".kt") && entry !== file)) {
-    const outside = read(other).find((declaration) => uses(code, declaration.name));
+    // A private helper may have the same name in several files.
+    const outside = read(other).find(({ name }) => uses(code, name) && !available.some((own) => own.name === name));
     if (outside) throw new Error(`${name} in ${file} uses ${outside.name} from ${other}, which its code block would not show`);
   }
 

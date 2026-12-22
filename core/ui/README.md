@@ -28,6 +28,7 @@ What is here now:
 - `components/modal/`: internals shared by `KuiDialog` and other modal components.
 - `components/item/`: `KuiItem`, `KuiItemTitle`, `KuiItemDescription`, `KuiItemValue`, `KuiItemChevron`, `KuiItemGroup`, `KuiItemVariant`.
 - `components/topbar/`: `KuiTopBar`, `KuiTopBarTitle`, `KuiTopBarBackButton`.
+- `components/tabbar/`: `KuiTabBar`, `KuiTabBarItem`.
 
 Targets and verification:
 

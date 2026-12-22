@@ -322,6 +322,11 @@
           "path": "components/badge/files/KuiBadgeVariant.kt",
           "target": "ui/components/badge/KuiBadgeVariant.kt",
           "type": "registry:file"
+        },
+        {
+          "path": "components/badge/files/KuiCountBadge.kt",
+          "target": "ui/components/badge/KuiCountBadge.kt",
+          "type": "registry:file"
         }
       ]
     },
@@ -913,6 +918,47 @@
         {
           "path": "components/top-bar/files/KuiTopBar.kt",
           "target": "ui/components/topbar/KuiTopBar.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "tab-bar",
+      "title": "Tab Bar",
+      "description": "Bottom navigation for phones with icons, labels, and counts. Keeps clear of the gesture bar.",
+      "type": "registry:ui",
+      "category": "navigation",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme",
+        "badge"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "example": [
+        "import androidx.compose.foundation.text.BasicText",
+        "import androidx.compose.runtime.*",
+        "var tab by remember { mutableStateOf(\"Home\") }",
+        "KuiTabBar {",
+        "    for (name in listOf(\"Home\", \"Search\", \"Profile\")) {",
+        "        KuiTabBarItem(selected = tab == name, onClick = { tab = name }, label = name) {",
+        "            BasicText(name.take(1), style = LocalKuiTypography.current.label.copy(color = LocalKuiContentColor.current))",
+        "        }",
+        "    }",
+        "}"
+      ],
+      "files": [
+        {
+          "path": "components/tab-bar/files/KuiTabBar.kt",
+          "target": "ui/components/tabbar/KuiTabBar.kt",
           "type": "registry:file"
         }
       ]
