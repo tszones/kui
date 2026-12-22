@@ -1,7 +1,7 @@
 # Registry build artifacts
 
 `bun run registry:build` merges `registry/registry.json` with the
-`item.json` of the theme and of every component, and turns them and their files into a
+`item.json` of the theme and of every component and screen, and turns them and their files into a
 static directory (default `dist/registry/`, gitignored) that can be hosted at
 `https://kui.tszones.com/r/`.
 
@@ -28,7 +28,7 @@ runs `registry:build` before the Kotlin and CLI checks.
 {
   "schemaVersion": 1,
   "name": "kui",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "style": "neutral",
   "description": "...",
   "compose": { "version": "...", "kotlin": "...", "...": "..." },
@@ -204,9 +204,28 @@ Android and iOS. So `<name>.json` is an item without files whose dependency is n
 valid name but a sentence: those versions refuse it before they write anything, and
 their error message has the command for the newest version in it.
 
+## Screens
+
+An item with `"type": "registry:screen"` is a whole page, such as `login-01`, in `registry/screens/<name>`. Its files
+have targets below `ui/screens/<name without hyphens>/` and the package `dev.kui.screens.<name without hyphens>`. A
+number in the name leaves room for another layout of the same page.
+
+The CLI before 0.7 refuses an index with a target it does not know, and with it every command in a project that has
+nothing to do with screens. So the parts it reads look as before, and the new ones are next to them:
+
+| File | What is in it |
+| --- | --- |
+| `index.json`, `items` | The screen without files, so that `kui list` shows it |
+| `index.json`, `screens` | The same with its files, like any other item |
+| `screen/<name>.json` | The item with the contents of its files |
+| `<name>.json` | An item that older versions refuse with the command for the newest one, as for `window` |
+| `history/screens.json` | What `history/index.json` is for the components |
+
+A screen may depend on single icons, because no version that refuses them reads it.
+
 ## Hosting on the documentation site
 
-`apps/docs` serves the artifacts at `/r/index.json`, `/r/<name>.json`, `/r/icon/<name>.json`, and `/r/desktop/<name>.json`. Its
+`apps/docs` serves the artifacts at `/r/index.json`, `/r/<name>.json`, `/r/icon/<name>.json`, `/r/desktop/<name>.json`, and `/r/screen/<name>.json`. Its
 `dev` and `build` scripts first run
 `bun ../../tooling/build-registry.ts --out public/r`, so there is no separate
 step. `apps/docs/public/r/` is generated and gitignored.

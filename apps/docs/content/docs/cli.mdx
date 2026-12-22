@@ -7,9 +7,9 @@ description: Every command and option, and the fields of kui.json.
 
 | Command | What it does |
 | --- | --- |
-| `kui add <item...>` | Copies one or more items and everything they need. An item is a component, `icon/<name>`, or the path of an SVG file. The first time, it also does what `init` does. |
+| `kui add <item...>` | Copies one or more items and everything they need. An item is a component, a [screen](/docs/screens), `icon/<name>`, or the path of an SVG file. The first time, it also does what `init` does. |
 | `kui diff [item...]` | Shows which installed components have updates and which you changed. With names, shows the changes line by line. |
-| `kui update [item...]` | Installs new versions of all components or the named ones, and keeps your changes. |
+| `kui update [item...]` | Installs new versions of all components or the named ones, and keeps your changes. Screens only when named. |
 | `kui init` | Finds your module and package and writes `kui.json`. Leaves an existing one alone. |
 | `kui list` | Lists the items in the registry. |
 | `kui help` | Prints usage. |
@@ -114,7 +114,8 @@ If writing fails halfway, the files from that run are removed again.
   "package": "com.example.app",
   "sourceDir": "shared/src/commonMain/kotlin/com/example/app",
   "componentsDir": "ui/components",
-  "themeDir": "ui/theme"
+  "themeDir": "ui/theme",
+  "screensDir": "ui/screens"
 }
 ```
 
@@ -125,21 +126,23 @@ If writing fails halfway, the files from that run are removed again.
 | `sourceDir` | Yes | The directory for Kui files, relative to the project. Desktop components go to the same place in the source set for the desktop. |
 | `componentsDir` | Yes | Where components go, inside `sourceDir`. |
 | `themeDir` | Yes | Where the theme goes, inside `sourceDir`. |
+| `screensDir` | No | Where [screens](/docs/screens) go, inside `sourceDir`. `ui/screens` if it is not there. |
 | `registry` | No | A registry URL or directory, saved by `init --registry`. |
 
 Files from before 0.5.0 also have `platform`. Nothing reads it any more, and you can delete it. Keep it if somebody on your team still uses an older version of the command, which refuses a file without it.
 
 ### Package and imports
 
-In the registry, sources use the `dev.kui` package. With `package` set, `add` rewrites it in package declarations, imports, and KDoc links. What you import follows from three fields:
+In the registry, sources use the `dev.kui` package. With `package` set, `add` rewrites it in package declarations, imports, and KDoc links. What you import follows from these fields:
 
 | Source | Import | With the file above |
 | --- | --- | --- |
 | Components | `package` + `componentsDir` | `com.example.app.ui.components.card.KuiCard` |
 | Theme | `package` + `themeDir` | `com.example.app.ui.theme.KuiTheme` |
+| Screens | `package` + `screensDir` | `com.example.app.ui.screens.login01.LoginScreen` |
 | Without `package` | Unchanged | `dev.kui.components.card.KuiCard` |
 
-- The last part of a component package has no hyphens: `icon-button` is imported from `components.iconbutton`, and `radio-group` from `components.radiogroup`.
+- The last part of a component package has no hyphens: `icon-button` is imported from `components.iconbutton`, `radio-group` from `components.radiogroup`, and the screen `login-01` from `screens.login01`.
 - Files go to `sourceDir` plus `componentsDir`. `package` does not change that, so the package directories are part of `sourceDir`, as above. Kotlin also allows leaving them out.
 - Set `package` before the first `add`. If you change it later, the files you already have are reported as conflicts.
 

@@ -22,6 +22,11 @@ describe("Compose versions to run for a pull request", () => {
     expect(run("registry/components/alert-dialog/item.json", "core/ui/src/commonMain/kotlin/dev/kui/components/overlay/KuiAnchor.kt")).toEqual(["1.9.0"]);
   });
 
+  test("for a screen, which can use single icons", () => {
+    const login = { name: "login-01", minCompose: "1.9.0", registryDependencies: ["button", "icon/eye"] };
+    expect(versionsFor(["registry/screens/login-01/files/LoginState.kt"], versions, [...items, login])).toEqual(["1.9.0"]);
+  });
+
   test("the oldest of all when the tests or this build change", () => {
     for (const file of [`${tests}/TestPlatform.kt`, "core/ui/src/jvmTest/kotlin/dev/kui/TestPlatform.jvm.kt", "tooling/compat/build.gradle.kts"]) {
       expect(run(file)).toEqual(["1.8.0"]);

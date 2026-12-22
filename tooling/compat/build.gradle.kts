@@ -28,11 +28,22 @@ fun list(item: Map<String, Any>, key: String) = (item[key] as? List<*>).orEmpty(
 
 /** An item and everything that `kui add` brings along with it. */
 fun closure(name: String): Set<String> =
-    list(byName.getValue(name), "registryDependencies").flatMap { closure(it as String) }.toSet() + name
+    list(byName[name].orEmpty(), "registryDependencies").flatMap { closure(it as String) }.toSet() + name
+
+/** Single icons, which screens use, are made by the build of the registry. The examples have the same files. */
+fun sourcesOf(name: String): List<File> {
+    val item = byName[name]
+    if (item != null) return list(item, "files").map { registryDir.resolve((it as Map<*, *>)["path"] as String) }
+    check(name.startsWith("icon/")) { "There is no item $name" }
+    val property = name.removePrefix("icon/").split("-").joinToString("") { it.replaceFirstChar(Char::uppercase) }
+    val source = rootProject.file("../../examples/src/commonMain/kotlin/dev/kui/components/icon/$property.kt")
+    check(source.exists()) { "$source is missing" }
+    return listOf(source)
+}
 
 /** The files of these items, and no others, so that a missing entry in `registryDependencies` is an error. */
 fun Project.itemSources(task: String, names: Set<String>) = tasks.register<Sync>(task) {
-    for (file in names.flatMap { list(byName.getValue(it), "files") }) from(registryDir.resolve((file as Map<*, *>)["path"] as String))
+    from(names.flatMap(::sourcesOf))
     into(layout.buildDirectory.dir(task))
 }
 

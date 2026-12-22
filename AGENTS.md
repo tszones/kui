@@ -5,15 +5,15 @@ Compose Multiplatform components that are copied into the user's project as sour
 | Path | Contents |
 | --- | --- |
 | `core/ui` | The only place components are developed (`dev.kui`) |
-| `examples` | One file of examples per component, for the site, the Showcase, and the screenshot test |
-| `registry` | Generated copies, and a hand-written `item.json` for the theme and each component |
+| `examples` | One file of examples per component, for the site, the Showcase, and the screenshot test, and the source of the screens |
+| `registry` | Generated copies, and a hand-written `item.json` for the theme, each component, and each screen |
 | `tooling` | Registry sync and build scripts, and the CLI |
 | `apps/showcase` | Compose for Desktop app |
 | `apps/mobile` | Phone showcase UI, shared code |
 | `apps/android` | Android app that hosts `apps/mobile` |
 | `apps/docs` | Documentation site |
 
-- After changing `core/ui`, run `bun run registry:sync`. Before committing, run `bun run check`.
+- After changing `core/ui` or a screen, run `bun run registry:sync`. Before committing, run `bun run check`.
 - Use Bun, not npm, pnpm, or yarn. Do not add Material dependencies.
 - Do not deploy or publish packages unless asked.
 - CI (`.github/workflows/ci.yml`) must pass before a change reaches `main`. Pin actions to a commit, keep permissions at `contents: read` and use no secrets. Only `release.yml` has more, for publishing and for the Android signing key.

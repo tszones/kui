@@ -9,15 +9,15 @@ core/ui  →  registry  →  kui add  →  the user's project
 ## Parts
 
 - `core/ui`: the Kotlin Multiplatform module where components are developed and tested, in the `dev.kui` package. User projects do not depend on it.
-- `registry/`: the files that are distributed. The theme and each component have an `item.json`, in which `dependencies` are Gradle modules and `registryDependencies` are other items. `registry.json` holds only what they share, so a new component does not touch it.
-- `tooling/sync-registry.ts`: copies `core/ui` into `registry/`, or compares them with `--check`.
+- `registry/`: the files that are distributed. The theme, each component, and each [screen](#screens) have an `item.json`, in which `dependencies` are Gradle modules and `registryDependencies` are other items. `registry.json` holds only what they share, so a new component does not touch it.
+- `tooling/sync-registry.ts`: copies `core/ui`, and the screens from `examples/`, into `registry/`, or compares them with `--check`.
 - `tooling/build-registry.ts`: builds `registry/` into static JSON. See [registry.md](registry.md).
 - `tooling/icons`: the pinned Lucide icons and what turns them into registry items. See [its README](../tooling/icons/README.md).
 - `tooling/cli`: the `kui` command. See [cli.md](cli.md). `paths.ts` decides where files may go, `registry.ts` fetches and validates, `rewrite.ts` changes packages, `install.ts` plans and writes, `desktop.ts` finds the source set for desktop components, and `config.ts` handles `kui.json`. On a first run, `gradle.ts` reads the build, `detect.ts` and `setup.ts` choose the module and package, and `guide.ts` prints what is left to do. `svg.ts` turns SVG into Kotlin, for Lucide and for files of the user.
 - `examples/`: one Kotlin file per component with the examples that everything below shows. See [Examples](#examples). `usage/` next to them has the code of "Usage" on the pages of the site: compiled, but not run or drawn.
 - `apps/docs`: the documentation site, a Cloudflare Worker. It reads colors, versions, file lists, and source from `registry/` and `gradle/` at build time, and serves the registry at `/r/`.
 - `apps/showcase`: a Compose for Desktop app with every component.
-- `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page for each with the examples from `examples/`, and three complete screens.
+- `apps/mobile`: the phone showcase, all in `commonMain`: a searchable list of components, a page for each with the examples from `examples/`, three complete screens, and the screens of the registry.
 - `apps/android`: the Android host for `apps/mobile`, with the Activity, the manifest, and the icon. It is separate because AGP 9 does not allow the multiplatform and `com.android.application` plugins in one module.
 
 ## Theme
@@ -168,6 +168,17 @@ The picture and the running version on the site have to match to the pixel, beca
 If the first control of an example opens something, the picture is of the whole window with that open, drawn with `PreviewWindow`, which is also what runs on the site. `mount` clicks the same point without animation before the running version is shown, or lets the mouse rest there for a tooltip. It stays closed when that would cover something else in the example, such as the next field of a form, and when a text field in it takes the keyboard, as in a combobox: the page would lose the focus as soon as the mouse is over the preview. Where things open can depend on the width of the window. So there is a picture for each width that phones, tablets, and desktops get, and the page gives the running version the next larger one and cuts off up to 7px at the sides.
 
 Compose for the web keeps the Tab key inside its canvas. `Focus.kt` in `wasmJsMain` lets it leave, so a keyboard user can move through a preview and on to the rest of the page.
+
+## Screens
+
+A screen is a whole page made from the components, such as `login-01`. `kui add` copies it like a component, but it is written in `examples/`, not in `core/ui`: it is an example that people keep, and it may use anything a user can install, single icons included, which `core/ui` does not have.
+
+- `examples/src/commonMain/kotlin/dev/kui/screens/<name>` is what users get. `bun run registry:sync` copies it to `registry/screens/<name>/files`.
+- `examples/src/commonMain/kotlin/dev/kui/previews/<Name>.kt` runs it with made-up data for the site and is not installed. It answers after a moment, like a server.
+
+Every screen is one state class, one sealed interface with the events, and one function that draws the state. `after(event)` is the next state and holds what does not need a server: taking over what was typed, checking it, opening and closing. It is a plain function, so its rules are tested without a user interface, and the preview and the `ViewModel` of a user share it. Leaving it out would leave every user to write the same twenty lines first. The other way round, a `ViewModel` in the files would need a library that not every project has.
+
+A screen reads the width it has, not the device. Its page on the site shows it in three windows (`ScreenSize`), as pictures that become the running screen like the examples, but scaled as a whole, so that a desktop window keeps its layout in less space.
 
 ## Versions
 

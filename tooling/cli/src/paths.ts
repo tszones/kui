@@ -12,8 +12,8 @@ export function hasControlCharacter(value: string): boolean {
 }
 
 export type LogicalTarget = {
-  root: "theme" | "components";
-  /** Path segments below `ui/theme` or `ui/components`. */
+  root: "theme" | "components" | "screens";
+  /** Path segments below `ui/theme`, `ui/components`, or `ui/screens`. */
   rest: string[];
 };
 
@@ -43,8 +43,8 @@ export function parseTarget(target: string): LogicalTarget {
     }
   }
   const [prefix, root, ...rest] = segments;
-  if (prefix !== "ui" || (root !== "theme" && root !== "components") || rest.length === 0) {
-    refuse("it must be below ui/theme/ or ui/components/");
+  if (prefix !== "ui" || !["theme", "components", "screens"].includes(root) || rest.length === 0) {
+    refuse("it must be below ui/theme/, ui/components/, or ui/screens/");
   }
   if (!rest[rest.length - 1].endsWith(allowedExtension)) {
     refuse(`only ${allowedExtension} files can be installed`);
@@ -79,6 +79,9 @@ export function parseConfigDir(value: string, key: string): string[] {
   }
   return segments;
 }
+
+/** Where screens go. A kui.json from before 0.7 does not say. */
+export const screensDirOf = ({ screensDir = "ui/screens" }: { screensDir?: string }): string => screensDir;
 
 export function isInside(parent: string, child: string): boolean {
   const rel = relative(parent, child);

@@ -18,6 +18,7 @@ on:
       - core/ui/src/jvmTest/**
       - registry/registry.json
       - registry/**/item.json
+      - registry/screens/**
       - tooling/compat/**
       - .github/workflows/compat.yml
   workflow_dispatch:

@@ -4,6 +4,12 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.7.0
+
+- `add` can install whole pages, called [screens](https://kui.tszones.com/screens): `npx kui-kt@latest add login-01`. A screen comes with every component and icon it uses, and is made of a state class and a function that draws it, without network requests and without a library. [Screens](https://kui.tszones.com/docs/screens) shows how to connect one to your data.
+- Screens go into `ui/screens`. New `kui.json` files have the field `screensDir` for another place, and older files work as they are.
+- `update` leaves screens alone, because they are pages of your app, and says when there is a new version. `kui update login-01` merges it.
+
 ## 0.6.1
 
 - In a module with Material 3, the first `add` says where `KuiTheme` goes and links to the new guide, [Using Kui with Material](https://kui.tszones.com/docs/material).

@@ -50,6 +50,10 @@ What happens to a file depends on whether you have changed it:
 
 Your changes are never dropped without a word. If something goes wrong on the way, such as a full disk, every file is put back. If the command is killed, run it again.
 
+## Screens
+
+A [screen](/docs/screens) is a page of your own app from the moment you add it. `kui update` leaves it as it is and says when there is a new version. `kui diff login-01` shows what is new, and `kui update login-01` merges it like a component.
+
 ## Resolve a conflict
 
 Say you made the corners rounder, and the new version changed the same line. Nobody but you can know which one is right, so both are in the file:
@@ -82,7 +86,7 @@ There is nothing to prepare. Earlier versions of the command did not write down 
 
 ## Files you moved
 
-`update` only reaches files in the place where `add` puts them. If you moved a single file, it says where it found it and leaves it alone; `kui diff` with the name of the component shows what to change by hand. If you moved all of them, set `sourceDir`, `componentsDir`, or `themeDir` in [`kui.json`](/docs/cli#kuijson) to the new place.
+`update` only reaches files in the place where `add` puts them. If you moved a single file, it says where it found it and leaves it alone; `kui diff` with the name of the component shows what to change by hand. If you moved all of them, set `sourceDir`, `componentsDir`, `themeDir`, or `screensDir` in [`kui.json`](/docs/cli#kuijson) to the new place.
 
 ## Other registries
 

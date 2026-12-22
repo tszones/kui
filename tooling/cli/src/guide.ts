@@ -1,7 +1,7 @@
 import { relative, sep } from "node:path";
 import { desktopSourceSet } from "./desktop";
 import { type GradleModule, type GradleProject, blocks, readCompileSdk } from "./gradle";
-import type { ComposeRequirement, RegistryIndex, RegistryItem } from "./registry";
+import { type ComposeRequirement, isScreen, type RegistryIndex, type RegistryItem } from "./registry";
 
 // --- Gradle dependencies --------------------------------------------------
 
@@ -327,9 +327,10 @@ export function usageExample(requested: RegistryItem[], installed: string[], wit
   const imports = new Set<string>();
   const linesOf = (items: RegistryItem[]) =>
     items.flatMap(({ example }) => example!).filter((line) => !line.startsWith("import ") || !imports.add(line));
-  // A window goes around an app and not between other components.
-  const windows = examples.filter(({ sourceSet }) => sourceSet === "desktop").map((item) => linesOf([item]));
-  const others = examples.filter(({ sourceSet }) => sourceSet !== "desktop");
+  // A window goes around an app and not between other components, and a screen fills one.
+  const alone = (item: RegistryItem) => item.sourceSet === "desktop" || isScreen(item);
+  const windows = examples.filter(alone).map((item) => linesOf([item]));
+  const others = examples.filter((item) => !alone(item));
   const body = linesOf(others);
   // KuiTheme does not arrange its content, so several examples would overlap.
   const stacked = others.length > 1;
@@ -346,6 +347,18 @@ export function usageExample(requested: RegistryItem[], installed: string[], wit
     const declaration = new RegExp(`^(?:[a-z]+ )*(?:fun(?: <.*?>)?|class|object|interface|val) (?:\\w+\\.)?${name}\\b`, "m");
     const packageName = installed.find((source) => declaration.test(source))?.match(/^package (\S+)/m)?.[1];
     if (packageName) imports.add(`import ${packageName}.${name}`);
+  }
+  // The names of a screen have no prefix, and two screens can have the same one.
+  for (const { example, files } of examples.filter(isScreen)) {
+    const words = new Set(example!.join("\n").match(/\b[A-Za-z]\w+/g));
+    const directory = files[0]!.target.split("/").at(-2);
+    for (const source of installed) {
+      const packageName = source.match(/^package (\S+)/m)?.[1];
+      if (packageName?.split(".").at(-1) !== directory) continue;
+      for (const [, name] of source.matchAll(/^(?:(?!private|internal)[a-z]+ )*(?:fun|class|object|interface|val) (?:\w+\.)?(\w+)/gm)) {
+        if (words.has(name!)) imports.add(`import ${packageName}.${name}`);
+      }
+    }
   }
   const themed = (block: string[]) => (withTheme ? ["KuiTheme {", ...block.map((line) => `    ${line}`), "}"] : block);
   return [...[...imports].sort(), ...blocks.flatMap((block) => ["", ...themed(block)])];

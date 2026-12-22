@@ -12,7 +12,7 @@ pluginManagement {
     val row = versions.find { it["version"] == wanted } ?: error("No Compose $wanted in composeVersions of registry.json")
     gradle.extra["row"] = row
     gradle.extra["versions"] = versions.map { it["version"] }
-    gradle.extra["items"] = (registryDir.resolve("components").listFiles().orEmpty().sorted() + registryDir.resolve("theme"))
+    gradle.extra["items"] = (listOf("components", "screens").flatMap { registryDir.resolve(it).listFiles().orEmpty().sorted() } + registryDir.resolve("theme"))
         .map { it.resolve("item.json") }.filter { it.exists() }.map(::read)
 
     repositories {
