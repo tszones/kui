@@ -229,3 +229,45 @@
 - 未验证真实网络环境（HTTPS、代理、DNS 失败）：远程测试用本机 `Bun.serve` 随机端口；离线用连接已关闭端口模拟。
 - 未验证文档站 `/r/` 实际托管（`apps/docs` 属并行任务，未修改）；集成步骤见 `docs/registry.md`。
 - 未发布 npm（`private: true` 保留），未部署，未 push，未合并 `main`。包名暂用 `kotlin-ui-cli`，最终名称与是否发布需主人决定。
+
+## 2026-12-21：CLI 发布前复核、加固与按项目包名改写
+
+分支：`tszones/kotlin-ui-registry-cli`（基于 `74cc6ff`）。只改 `tooling/**` 与仓库文档；未改 `apps/docs`、`core/ui`、`apps/showcase`、`registry/`；未 push、部署、发布，保留 `"private": true`。
+
+### 复核结论
+
+标「已复现」的问题在改动前用旧代码实际跑出；其余来自读代码。行为说明见 `tooling/cli/README.md`。
+
+| 项目 | 严重度 | 发现 | 处理位置 |
+| --- | --- | --- | --- |
+| 路径 | 高 | 已复现：目录符号链接、悬空文件链接、悬空 `kui.json` 链接都会写到项目外，退出码 0 | `paths.ts` `inspectDestination`；`config.ts` 以 `wx` 创建 |
+| 路径 | 中 | 已复现：target 接受反斜杠、空段、`C:` 段 | `paths.ts` `parseTarget` 白名单 |
+| 响应 | 高 | 已复现：可安装任意扩展名（如 `run.sh`）；返回的 item 名与请求不符也接受 | 仅 `.kt`；`registry.ts` `validateItem` |
+| 响应 | 中 | 缺字段静默补空；响应、文件、总量无上限；元数据控制字符直接进终端 | `registry.ts` 校验与 `limits`；`index.ts` 清洗错误输出 |
+| 网络 | 中 | 任意主机的 `http://` 无提示；跟随任意重定向；带凭据的 URL 会被打印 | `registry.ts` `resolveRegistryBase`、`fetchJson` |
+| 写入 | 中 | 已复现：中途失败留下 6 个文件，且无完整清单；直接写目标文件 | `install.ts` 先暂存再改名，失败回滚 |
+| 命令行 | 中 | 已复现：`init --dry-run` 会写盘；`--registry --dry-run` 吞掉参数；`add --help` 被当成 item；多余参数被忽略 | `index.ts` `parseOptions` |
+| 依赖 | 低 | 环检测、去重、顺序正确；环报错不含路径；依赖项 404 会误报为未知 item | `registry.ts` `resolveInstallOrder` |
+| 命令行 | 低 | `list` 遇到损坏的 `kui.json` 时静默改用默认 registry | `config.ts` |
+| 打包 | 低 | `dist/` 被忽略且无 `prepack`，直接 `npm pack` 会缺少或带旧产物 | `package.json` `prepack` |
+| 构建 | 中 | `registry:build --out <dir>` 会清空任意目录 | `build-registry.ts` 拒绝非产物目录 |
+
+无问题：默认 registry 为 HTTPS；源码中只有一处 `fetch`，测试断言只请求 index 与所需 item；冲突不覆盖、退出码 1 的语义保持不变。
+
+### 已运行
+
+- `bun run check`：通过。`Registry matches core/ui.`；`Built registry (8 items)`；`BUILD SUCCESSFUL`（Gradle 任务命中缓存）；CLI 测试 87 pass / 0 fail（原 23 项保留）。重定向、超时、大小上限的用例在 Bun 与 Node 24 下各跑一遍。
+- TypeScript 5.9 `strict` 检查 `tooling/cli/src`（在 `/tmp` 临时安装，未加入仓库）：无错误。
+- `npm pack`：3 个文件（`dist/index.js`、`README.md`、`package.json`），11.8 kB。
+- tarball 端到端，本地 HTTP registry，分别用 Node 20.20.2、Node 24.18.0、Bun 1.4.3（`bunx --bun`）：`init --package com.example.app` → `add card --dry-run`（未写盘）→ `add card`（10 written）→ `grep 'dev\.kui'` 无结果 → 重复执行（10 identical，退出 0）→ 改动 `KuiCard.kt` 后退出 1 且保留改动。三者安装结果 `diff -r` 无差异。另在 PATH 无 node 时用 Bun 运行安装后的二进制成功。
+- 改写后源码的编译：独立 Gradle 工程（本仓库 wrapper 与 version catalog，JDK 17），从 tarball CLI 安装到 `com.example.app`，外加一个从 `com.example.app.ui.*` import 的调用方，`./gradlew :composeApp:compileKotlinJvm`：仅 `card` 依赖链（10 文件）与全部 8 个 item（20 文件）都 `BUILD SUCCESSFUL`，class 位于 `com/example/app/ui/...`。
+- 打包产物访问默认 registry：真实 HTTPS 可达，但 `https://kui.tszones.com/r/index.json` 返回 500（`/r/` 尚未接入），CLI 报 `Registry request failed (500)` 并退出 1。
+- 证据（本机临时目录）：`/tmp/kui-review/`（`e2e/*.log`、`compile/*.log`、`check/*.log`、`old/` 为旧代码复现）。
+
+### 未验证 / 说明
+
+- Windows 与 macOS 未运行；盘符、反斜杠、保留名规则只在 Linux 上做了单元测试。
+- 改写后的源码只编译了 JVM 目标，未编译 Android / iOS，未运行界面。
+- 从真实 HTTPS registry 完整安装未验证，需等 `/r/` 上线。
+- 进程在写入中被强制结束时无法回滚，可能留下 `.kui-*.tmp`；重跑 `add` 可补齐。
+- 符号链接检查与改名之间仍有极小的竞态窗口，本机其他进程可利用；不在网络 registry 的威胁范围内。

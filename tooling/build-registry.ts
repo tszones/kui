@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateIndex, validateItem } from "./cli/src/registry";
 
 type SourceFile = {
   path: string;
@@ -53,7 +54,11 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function argValue(flag: string): string | undefined {
   const index = process.argv.indexOf(flag);
-  if (index >= 0) return process.argv[index + 1];
+  if (index >= 0) {
+    const value = process.argv[index + 1];
+    if (!value || value.startsWith("--")) fail(`${flag} requires a value`);
+    return value;
+  }
   const prefix = `${flag}=`;
   const match = process.argv.find((arg) => arg.startsWith(prefix));
   return match ? match.slice(prefix.length) : undefined;
@@ -232,6 +237,14 @@ for (const item of outputItems) {
   builtFiles.set(`${item.name}.json`, json(item));
 }
 
+// Apply the same rules as the CLI, so nothing is published that it would refuse.
+try {
+  validateIndex(index, "index.json");
+  for (const item of outputItems) validateItem(item, item.name, `${item.name}.json`);
+} catch (error) {
+  fail((error as Error).message);
+}
+
 if (checkOnly) {
   for (const [name, expected] of builtFiles) {
     const path = resolve(outDir, name);
@@ -241,13 +254,22 @@ if (checkOnly) {
     }
   }
   const existing = new Set(
-    [...(await import("node:fs")).readdirSync(outDir)].filter((name) => name.endsWith(".json")),
+    readdirSync(outDir).filter((name) => name.endsWith(".json")),
   );
   for (const name of existing) {
     if (!builtFiles.has(name)) fail(`unexpected build output ${name} in ${outDir}`);
   }
   console.log(`Registry build artifacts match source (${builtFiles.size} files).`);
 } else {
+  // The output directory is replaced, so only accept an empty one or a previous build.
+  if (existsSync(outDir)) {
+    const entries = readdirSync(outDir);
+    const isPreviousBuild =
+      entries.includes("index.json") && entries.every((name) => name.endsWith(".json"));
+    if (entries.length > 0 && !isPreviousBuild) {
+      fail(`refusing to replace ${outDir}: it contains files that are not registry artifacts`);
+    }
+  }
   if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   for (const [name, content] of builtFiles) {
