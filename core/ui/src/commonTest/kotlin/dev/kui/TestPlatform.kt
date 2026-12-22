@@ -3,6 +3,7 @@ package dev.kui
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.unit.DpRect
 
 /** `captureToImage`, also on Android versions that do not have it. */
 expect fun SemanticsNodeInteraction.captureImage(): ImageBitmap
@@ -18,3 +19,16 @@ expect val popupsAreInTheSameWindow: Boolean
 
 /** Presses the back key of the device, on systems that have one. Call it from the test thread. */
 expect val pressBackKey: (() -> Unit)?
+
+/**
+ * Where the node is on the screen, also outside of what clips it. To compare a node of the page with
+ * one in a popup: on Android 14 and earlier the page starts below the status bar, but the popup of a
+ * modal layer starts at the top of the screen, so positions in their roots differ.
+ */
+fun SemanticsNodeInteraction.boundsOnScreen(): DpRect {
+    val node = fetchSemanticsNode()
+    return with(node.layoutInfo.density) {
+        val at = node.positionOnScreen
+        DpRect(at.x.toDp(), at.y.toDp(), (at.x + node.size.width).toDp(), (at.y + node.size.height).toDp())
+    }
+}

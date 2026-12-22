@@ -41,7 +41,6 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -60,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import dev.kui.TestBack
+import dev.kui.boundsOnScreen
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.components.dialog.KuiDialog
@@ -134,7 +134,7 @@ class KuiPopoverTest {
         waitForIdle()
     }
 
-    private fun ComposeUiTest.bounds(tag: String): DpRect = onNodeWithTag(tag).getUnclippedBoundsInRoot()
+    private fun ComposeUiTest.bounds(tag: String): DpRect = onNodeWithTag(tag).boundsOnScreen()
 
     private fun ComposeUiTest.press(key: Key, shift: Boolean = false) {
         onNodeWithTag("card").performKeyInput {
