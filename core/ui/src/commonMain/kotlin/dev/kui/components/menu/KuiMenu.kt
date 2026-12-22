@@ -248,35 +248,7 @@ internal fun KuiMenuLayer(
         open = open,
         onClose = menu::close,
         takesFocus = !menu.isHeld,
-        modifier = Modifier.kuiAnchor(menu.layer).pointerInput(menu) {
-            awaitPointerEventScope {
-                var pressed = false
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    val change = event.changes.first()
-                    if (change.type != PointerType.Mouse) continue
-                    when (event.type) {
-                        PointerEventType.Move, PointerEventType.Enter -> menu.mouseMoved(change.position)
-                        PointerEventType.Press -> {
-                            pressed = event.buttons.isPrimaryPressed && menu.contains(change.position)
-                            val move = currentMovesTo
-                            val onAnchor = menu.onAnchor(change.position)
-                            if (move != null && onAnchor != null && event.buttons.isSecondaryPressed && !menu.contains(change.position)) {
-                                // Otherwise the press closes the menu.
-                                change.consume()
-                                menu.list.opened = null
-                                menu.list.moveToNone()
-                                move(onAnchor)
-                            }
-                        }
-                        PointerEventType.Release -> {
-                            if (pressed) menu.mouseReleased(change.position)
-                            pressed = false
-                        }
-                    }
-                }
-            }
-        },
+        modifier = Modifier.kuiMenuMouse(menu) { currentMovesTo },
     ) { progress ->
         val scope = rememberCoroutineScope()
         DisposableEffect(menu) {
@@ -289,6 +261,45 @@ internal fun KuiMenuLayer(
         }
     }
 }
+
+/**
+ * Belongs on the layer around the menus. Marks the row under the mouse, and chooses it when the mouse
+ * is let go.
+ */
+internal fun Modifier.kuiMenuMouse(
+    menu: KuiMenu,
+    movesTo: () -> ((Offset) -> Unit)? = { null },
+): Modifier = this
+    .kuiAnchor(menu.layer)
+    .pointerInput(menu) {
+        awaitPointerEventScope {
+            var pressed = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.first()
+                if (change.type != PointerType.Mouse) continue
+                when (event.type) {
+                    PointerEventType.Move, PointerEventType.Enter -> menu.mouseMoved(change.position)
+                    PointerEventType.Press -> {
+                        pressed = event.buttons.isPrimaryPressed && menu.contains(change.position)
+                        val move = movesTo()
+                        val onAnchor = menu.onAnchor(change.position)
+                        if (move != null && onAnchor != null && event.buttons.isSecondaryPressed && !menu.contains(change.position)) {
+                            // Otherwise the press closes the menu.
+                            change.consume()
+                            menu.list.opened = null
+                            menu.list.moveToNone()
+                            move(onAnchor)
+                        }
+                    }
+                    PointerEventType.Release -> {
+                        if (pressed) menu.mouseReleased(change.position)
+                        pressed = false
+                    }
+                }
+            }
+        }
+    }
 
 @Composable
 private fun MenuLevel(

@@ -105,6 +105,9 @@ internal open class KuiMenuList {
 
     var current: KuiMenuEntry? by mutableStateOf(null)
 
+    /** `false` when a search field keeps the keyboard focus. The row that the user is on is then only marked. */
+    open val rowsTakeFocus: Boolean get() = true
+
     /** Where the arrow keys and typing go on from. */
     protected open val position: KuiMenuEntry? get() = current
 
@@ -138,7 +141,7 @@ internal open class KuiMenuList {
         entry.focusRequester.requestFocus()
     }
 
-    fun moveToNone() {
+    open fun moveToNone() {
         if (current != null) cardFocus.requestFocus()
     }
 
@@ -285,11 +288,7 @@ internal fun KuiMenuRow(
             .fillMaxWidth()
             .kuiAnchor(entry.anchor)
             .then(IntoViewByKeyboardElement(list, paddings.content))
-            .focusRequester(entry.focusRequester)
-            .onFocusChanged {
-                if (it.isFocused) list.current = entry else if (list.current == entry) list.current = null
-            }
-            .focusable(enabled)
+            .then(if (list.rowsTakeFocus) Modifier.takesFocus(entry, enabled) else Modifier)
             .semantics(mergeDescendants = true) {
                 semantics()
                 if (enabled) onClick { entry.onSelect(); true } else disabled()
@@ -330,6 +329,14 @@ internal fun KuiMenuRow(
         if (trailing != null) trailing()
     }
 }
+
+private fun Modifier.takesFocus(entry: KuiMenuEntry, enabled: Boolean): Modifier = this
+    .focusRequester(entry.focusRequester)
+    .onFocusChanged {
+        val list = entry.list
+        if (it.isFocused) list.current = entry else if (list.current == entry) list.current = null
+    }
+    .focusable(enabled)
 
 /**
  * Lets a row scroll into view only when the keyboard got there. The mouse is on a row that can be
