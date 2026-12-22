@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # `closed` runs no job. It is here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, closed]
   push:
     branches: [main]
   workflow_call:
@@ -11,15 +13,17 @@ permissions:
   contents: read
 
 concurrency:
-  # A new push to a pull request replaces the run before it. Every commit on main gets its own run.
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  # Only the newest commit of a pull request, and of main, is checked.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
-  changes:
-    name: Changes
+  registry-cli:
+    # Also decides what else runs, so that a pull request needs one runner less.
+    name: Registry and CLI
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       kotlin: ${{ steps.filter.outputs.kotlin }}
       docs: ${{ steps.filter.outputs.docs }}
@@ -30,45 +34,59 @@ jobs:
           # On a pull request HEAD is the merge commit, and its first parent is the base.
           fetch-depth: 2
           persist-credentials: false
-      - id: filter
+      - name: Choose what to run
+        id: filter
         env:
           EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$EVENT" != pull_request ]; then
-            echo "Outside a pull request everything runs."
-            printf 'kotlin=true\ndocs=true\ncli=true\n' >> "$GITHUB_OUTPUT"
+          choose() {
+            printf 'registry=%s\nkotlin=%s\ndocs=%s\ncli=%s\n' "$@" | tee -a "$GITHUB_OUTPUT"
             exit 0
+          }
+          base=HEAD^1
+          if [ "$EVENT" != pull_request ]; then
+            # main moves by fast-forward, so a pull request has often passed with this very commit.
+            # Then only the jobs that it skipped are left to run.
+            passed=0
+            if [ "$EVENT" = push ]; then
+              passed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&event=pull_request&status=success" --jq .total_count) ||
+                { echo "::warning::Could not look up earlier runs, so everything runs."; passed=0; }
+            fi
+            if [ "$passed" = 0 ] || ! git fetch -q --depth=1 origin "$BEFORE"; then
+              choose true true true true
+            fi
+            base=$BEFORE
           fi
-          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          files=$(git diff --name-only --no-renames "$base" HEAD)
           printf '%s\n' "$files"
+          matches() { if grep -q "$@" <<< "$files"; then echo true; else echo false; fi; }
           # Kotlin is skipped only when every file is known not to affect it, so new modules are covered.
-          kotlin=false
-          if grep -qvE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/)|\.md$|^(package\.json|LICENSE)$' <<< "$files"; then kotlin=true; fi
-          docs=false
-          if grep -qE '^(apps/docs/|registry/|tooling/|gradle/|package\.json$|\.github/workflows/ci\.yml$)' <<< "$files"; then docs=true; fi
-          cli=false
-          if grep -qE '^(registry/|tooling/|package\.json$|\.gitattributes$|\.github/workflows/)' <<< "$files"; then cli=true; fi
-          printf 'kotlin=%s\ndocs=%s\ncli=%s\n' "$kotlin" "$docs" "$cli" | tee -a "$GITHUB_OUTPUT"
-
-  registry-cli:
-    name: Registry and CLI
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+          kotlin=$(matches -vE '^(apps/docs/|docs/|registry/|tooling/|\.githooks/|\.github/workflows/(platforms|release)\.yml$)|\.md$|^(package\.json|LICENSE)$')
+          docs=$(matches -E '^(apps/docs/|registry/|tooling/|gradle/|package\.json$|\.github/workflows/ci\.yml$)')
+          cli=$(matches -E '^(registry/|tooling/|package\.json$|\.gitattributes$|\.github/workflows/(ci|desktop)\.yml$)')
+          if [ "$EVENT" = push ]; then
+            echo "The pull request passed with this commit. Running only what it skipped." | tee -a "$GITHUB_STEP_SUMMARY"
+            not() { if [ "$1" = true ]; then echo false; else echo true; fi; }
+            choose false "$(not "$kotlin")" "$(not "$docs")" "$(not "$cli")"
+          fi
+          choose true "$kotlin" "$docs" "$cli"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: steps.filter.outputs.registry == 'true'
         with:
           bun-version-file: package.json
-      - run: bun run check:registry
-      - run: bun run registry:build
-      - run: bun run check:cli
+      - if: steps.filter.outputs.registry == 'true'
+        run: bun run check:registry
+      - if: steps.filter.outputs.registry == 'true'
+        run: bun run registry:build
+      - if: steps.filter.outputs.registry == 'true'
+        run: bun run check:cli
 
   docs:
     name: Documentation site
-    needs: changes
-    if: needs.changes.outputs.docs == 'true'
+    needs: registry-cli
+    if: needs.registry-cli.outputs.docs == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -91,10 +109,10 @@ jobs:
       - run: bun run build
       - run: bun run deploy:dry-run
 
-  jvm:
-    name: JVM tests and Showcase
-    needs: changes
-    if: needs.changes.outputs.kotlin == 'true'
+  kotlin:
+    name: Kotlin tests and apps
+    needs: registry-cli
+    if: needs.registry-cli.outputs.kotlin == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -106,7 +124,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew :core:ui:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin --continue
+      - run: ./gradlew :core:ui:jvmTest :apps:mobile:jvmTest :apps:showcase:compileKotlin :apps:android:assembleRelease --continue
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -116,51 +134,22 @@ jobs:
             apps/mobile/build/reports/tests
           if-no-files-found: ignore
 
-  android:
-    name: Android Showcase
-    needs: changes
-    if: needs.changes.outputs.kotlin == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: ./gradlew :apps:android:assembleRelease
-
   windows:
     name: Windows
-    needs: changes
-    if: needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true'
+    needs: registry-cli
+    if: needs.registry-cli.outputs.kotlin == 'true' || needs.registry-cli.outputs.cli == 'true'
     uses: ./.github/workflows/desktop.yml
     with:
       name: Windows
       runner: windows-latest
-      kotlin: ${{ needs.changes.outputs.kotlin == 'true' }}
-      cli: ${{ needs.changes.outputs.cli == 'true' }}
-
-  macos:
-    # Not part of `CI passed`: a macOS runner can take longer to arrive than all other jobs take to finish.
-    name: macOS
-    needs: changes
-    if: needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true'
-    uses: ./.github/workflows/desktop.yml
-    with:
-      name: macOS
-      runner: macos-26
-      kotlin: ${{ needs.changes.outputs.kotlin == 'true' }}
-      cli: ${{ needs.changes.outputs.cli == 'true' }}
+      kotlin: ${{ needs.registry-cli.outputs.kotlin == 'true' }}
+      cli: ${{ needs.registry-cli.outputs.cli == 'true' }}
 
   passed:
     # The one result to wait for: green only when nothing in `needs` failed. A skipped job is fine.
     name: CI passed
-    needs: [changes, registry-cli, docs, jvm, android, windows]
-    if: always()
+    needs: [registry-cli, docs, kotlin, windows]
+    if: ${{ !cancelled() && github.event.action != 'closed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

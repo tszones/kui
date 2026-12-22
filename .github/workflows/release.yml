@@ -21,15 +21,13 @@ concurrency:
   group: release
 
 jobs:
-  check:
-    uses: ./.github/workflows/ci.yml
-
   version:
     name: Version
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.version }}
+      checked: ${{ steps.checked.outputs.checked }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,11 +36,31 @@ jobs:
         run: |
           version=$(jq -er .version tooling/cli/package.json)
           echo "version=$version" | tee -a "$GITHUB_OUTPUT"
+      - name: See whether CI has passed with this commit
+        id: checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success"
+          # What gets published needs the run on main. For a trial on a branch its pull request is enough.
+          if [ "$GITHUB_REF" = refs/heads/main ]; then runs="$runs&event=push&branch=main"; fi
+          passed=$(gh api "$runs" --jq '.workflow_runs[0].html_url // empty') || passed=
+          if [ -n "$passed" ]; then
+            echo "CI has already passed: $passed" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo checked=true >> "$GITHUB_OUTPUT"
+          fi
+
+  check:
+    # Skipped when CI has already passed with this commit.
+    needs: version
+    if: needs.version.outputs.checked != 'true'
+    uses: ./.github/workflows/ci.yml
 
   npm:
     name: npm
     needs: [check, version]
-    if: inputs.npm
+    # The check may be skipped. `cancelled` is also what a job gets when GitHub finds no machine for it.
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && inputs.npm }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -88,6 +106,10 @@ jobs:
           - { name: windows-x64, os: windows-latest }
           - { name: macos-arm64, os: macos-26 }
           - { name: macos-x64, os: macos-26-intel }
+    # A trial on a branch shares the one Mac that branches get. See platforms.yml.
+    concurrency:
+      group: ${{ github.ref != 'refs/heads/main' && startsWith(matrix.name, 'macos') && 'mac-branches' || format('app-{0}-{1}', matrix.name, github.run_id) }}
+      queue: max
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -166,8 +188,8 @@ jobs:
   github:
     name: GitHub release
     needs: [check, version, npm, desktop, android]
-    # npm may be skipped, but nothing may fail.
-    if: ${{ !cancelled() && !failure() && inputs.github && github.ref == 'refs/heads/main' }}
+    # The check and npm may be skipped, but nothing may fail or be left out.
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && inputs.github && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -1,28 +1,86 @@
 name: Platforms
 
-# Slower than CI, so this runs after a change reaches main, or by hand on any branch.
-# Pull requests that touch the components get the quicker emulator only, and need not wait for it.
-# Windows and macOS are part of CI.
+# macOS, the iOS simulator, and Android emulators. They are slow or scarce, so they run for the newest
+# commit on main, or by hand on a branch:
+#   gh workflow run platforms.yml --ref <branch> -f run=macos
+# A pull request gets an emulator when it changes the components, and macOS when it changes the CLI
+# or code for one platform. It need not wait for either.
 on:
   push:
     branches: [main]
+    paths-ignore: [apps/docs/**, docs/**, "**.md", .githooks/**, LICENSE, .github/workflows/ci.yml, .github/workflows/release.yml]
   pull_request:
     branches: [main]
-    paths: [core/ui/**, gradle/**, .github/workflows/platforms.yml]
+    # `closed` runs no job. It is here to cancel what is still running for the pull request.
+    types: [opened, synchronize, reopened, closed]
+    paths: [core/ui/src/**, "**/*.gradle.kts", gradle/**, tooling/**, .github/workflows/desktop.yml, .github/workflows/platforms.yml]
   workflow_dispatch:
+    inputs:
+      run:
+        description: What to run
+        type: choice
+        options: [all, android, ios, macos]
+        default: all
 
 permissions:
   contents: read
 
 concurrency:
-  # On main a running check is finished, and of the ones waiting behind it only the newest is kept.
-  group: platforms-${{ github.ref == 'refs/heads/main' && 'main' || github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # One run per branch, whether a push, a pull request, or a person started it. The newest one wins.
+  # Branches in forks can have any name, also `main`, so they go by number.
+  group: platforms-${{ github.event.pull_request.head.repo.fork && github.event.number || github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changes
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      emulator: ${{ steps.filter.outputs.emulator }}
+      kotlin: ${{ steps.filter.outputs.kotlin }}
+      cli: ${{ steps.filter.outputs.cli }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: filter
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          printf '%s\n' "$files"
+          matches() { if grep -qE "$1" <<< "$files"; then echo true; else echo false; fi; }
+          {
+            echo "emulator=$(matches '^core/ui/src/')"
+            echo "kotlin=$(matches '^core/ui/src/(jvm|ios|apple|native)|\.gradle\.kts$|^gradle/|^\.github/workflows/(desktop|platforms)\.yml$')"
+            echo "cli=$(matches '^tooling/|^\.github/workflows/(desktop|platforms)\.yml$')"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  macos:
+    name: macOS
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' && (needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.cli == 'true') || github.event_name != 'pull_request' && contains('all macos', inputs.run || 'all')) }}
+    # GitHub gives a free account five Macs at a time. main uses at most two and all branches together one,
+    # which leaves two for a release.
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'mac-main-macos' || 'mac-branches' }}
+      queue: max
+    uses: ./.github/workflows/desktop.yml
+    with:
+      name: macOS
+      # GitHub often has no Apple silicon to spare and gives up on the job, so only the simulator uses it.
+      # A release starts the app on both.
+      runner: macos-26-intel
+      kotlin: ${{ github.event_name != 'pull_request' || needs.changes.outputs.kotlin == 'true' }}
+      cli: ${{ github.event_name != 'pull_request' || needs.changes.outputs.cli == 'true' }}
+
   ios:
     name: iOS simulator
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && contains('all ios', inputs.run || 'all')
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'mac-main-ios' || 'mac-branches' }}
+      queue: max
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -51,6 +109,8 @@ jobs:
 
   android:
     name: Android API ${{ matrix.api }} emulator
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.emulator == 'true' || github.event_name != 'pull_request' && contains('all android', inputs.run || 'all')) }}
     strategy:
       fail-fast: false
       matrix:

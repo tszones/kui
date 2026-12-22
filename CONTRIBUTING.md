@@ -32,10 +32,22 @@ Other targets, which `check` does not cover. CI builds the Android ones:
 
 | Workflow | Runs | What |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android compile on Linux; the JVM and CLI tests on Windows and macOS |
-| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch with `gh workflow run platforms.yml --ref <branch>` | `commonTest` on an iOS simulator and on Android emulators (API 24 and 36). A pull request that touches `core/ui` gets API 24 |
+| [CI](.github/workflows/ci.yml) | Every pull request, and `main` | Everything in `bun run check`, the documentation site, and the Android app on Linux; the JVM and CLI tests on Windows |
+| [Platforms](.github/workflows/platforms.yml) | `main`, or by hand on a branch | The JVM and CLI tests on macOS; `commonTest` on an iOS simulator and on Android emulators (API 24 and 36) |
 
-In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. macOS is not part of `CI passed`, because its runners can take long to arrive, but fix it when it fails. When you add a Gradle target or a check, add it to a workflow too.
+In a pull request, wait for `CI passed`. Jobs that a change cannot affect are skipped. Platforms is not part of it, because its machines can take long to arrive, but fix it when it fails. It runs in a pull request only for these changes:
+
+- `core/ui/src`: the emulator with API 24
+- the CLI, Gradle files, or code for one platform: macOS
+
+Start the rest by hand when you need it:
+
+```bash
+gh workflow run platforms.yml --ref <branch>               # everything
+gh workflow run platforms.yml --ref <branch> -f run=ios    # or android, macos
+```
+
+The project shares 20 machines, 5 of them Macs. So only the newest commit of a branch is checked: a new run replaces the one before it, also when one was started by hand and the other by a push, and closing a pull request stops its runs. On `main`, CI runs only the jobs that the pull request skipped, because the commit is the same one. When you add a Gradle target or a check, add it to a workflow too, and use macOS only for what needs it.
 
 The run page of each job on a device or another system shows how many tests ran. To run the device tests yourself:
 
@@ -73,7 +85,7 @@ The site and the registry go live when a change reaches `main`. Only the CLI nee
 1. Raise `version` in `tooling/cli/package.json` in a pull request.
 2. On `main`, run the [Release](.github/workflows/release.yml) workflow: `gh workflow run release.yml`.
 
-It runs CI again, publishes `kui-kt` to npm, and creates the GitHub release `v<version>` with the Showcase app for Windows, macOS, Linux, and Android. Each desktop app has to start before it is uploaded. A version that is already on npm is not published again, and the files of an existing release are replaced, so the workflow can be run again after a failure. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
+It publishes `kui-kt` to npm, and creates the GitHub release `v<version>` with the Showcase app for Windows, macOS, Linux, and Android. Each desktop app has to start before it is uploaded. A version that is already on npm is not published again, and the files of an existing release are replaced, so the workflow can be run again after a failure. If CI has not passed on `main` with this commit, it runs first. `-f npm=false` or `-f github=false` leaves out one half. On a branch it does everything except publish.
 
 npm accepts the workflow itself instead of a token ([trusted publishing](https://docs.npmjs.com/trusted-publishers)) and adds provenance. The package settings on npm name the repository and `release.yml`, so renaming that file breaks publishing.
 
