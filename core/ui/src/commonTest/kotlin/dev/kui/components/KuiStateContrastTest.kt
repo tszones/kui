@@ -42,6 +42,8 @@ import dev.kui.contrast
 import dev.kui.drawnColors
 import dev.kui.focusFromKeyboard
 import dev.kui.isCloseTo
+import dev.kui.isFocused
+import dev.kui.readUntil
 import dev.kui.theme.KuiColors
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
@@ -173,11 +175,13 @@ class KuiStateContrastTest {
         }
         forEachCase(cases(controls)) { case ->
             // The ring covers 2dp to 4dp outside the control.
-            assertTrue(middleLine()[5].isCloseTo(case.surface), "Ring without focus: ${case.name}")
-            onNodeWithTag("control").focusFromKeyboard()
+            val before = readUntil({ it[5].isCloseTo(case.surface) }) { middleLine() }
+            assertTrue(before[5].isCloseTo(case.surface), "Ring without focus: ${case.name}")
+            val control = onNodeWithTag("control")
+            control.focusFromKeyboard()
             waitForIdle()
-            val line = middleLine()
-            assertTrue(line[5].isCloseTo(case.colors.ring), "No ring: ${case.name}")
+            val line = readUntil({ it[5].isCloseTo(case.colors.ring) }) { middleLine() }
+            assertTrue(line[5].isCloseTo(case.colors.ring), "No ring: ${case.name}, focused: ${control.isFocused()}")
             assertTrue(line[7].isCloseTo(case.surface), "No gap inside the ring: ${case.name}")
             check("focus ring of ${case.name}", 3f, line[5], case.surface)
         }

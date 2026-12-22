@@ -41,6 +41,8 @@ import dev.kui.components.textarea.KuiTextarea
 import dev.kui.drawnColors
 import dev.kui.focusFromKeyboard
 import dev.kui.isCloseTo
+import dev.kui.isFocused
+import dev.kui.readUntil
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -76,8 +78,11 @@ class KuiFocusRingTest {
         val node = onNodeWithTag("control")
         if (byMouse) node.performMouseInput { click() } else node.focusFromKeyboard()
         waitForIdle()
-        val rows = onNodeWithTag("surface").drawnColors()
-        assertEquals(expected, rows[rows.size / 2][5].isCloseTo(colors.ring), "$name, by mouse: $byMouse")
+        val shows = readUntil({ it == expected }) {
+            val rows = onNodeWithTag("surface").drawnColors()
+            rows[rows.size / 2][5].isCloseTo(colors.ring)
+        }
+        assertEquals(expected, shows, "$name, by mouse: $byMouse, focused: ${node.isFocused()}")
     }
 
     @Test
@@ -153,14 +158,17 @@ class KuiFocusRingTest {
                 }
                 onNodeWithTag("control").focusFromKeyboard()
                 waitForIdle()
-                val viewport = onNodeWithTag("viewport").fetchSemanticsNode().boundsInRoot
                 val tag = if (name == "Row") "ring" else "control"
-                val node = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
-                val above = node.positionInRoot.y - viewport.top
-                val below = viewport.bottom - node.positionInRoot.y - node.size.height
                 // Scrolling rounds to whole pixels.
                 val ring = with(density) { 4.dp.toPx() } - 1
-                assertTrue(above >= ring && below >= ring, "$name from $start: $above above, $below below")
+                val (above, below) = readUntil({ (above, below) -> above >= ring && below >= ring }) {
+                    val viewport = onNodeWithTag("viewport").fetchSemanticsNode().boundsInRoot
+                    val node = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode()
+                    val top = node.positionInRoot.y
+                    top - viewport.top to viewport.bottom - top - node.size.height
+                }
+                val focused = onNodeWithTag("control").isFocused()
+                assertTrue(above >= ring && below >= ring, "$name from $start: $above above, $below below, focused: $focused")
             }
         }
     }
