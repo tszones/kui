@@ -42,14 +42,14 @@ jobs:
           - { name: Windows Server 2025, runner: windows-2025, java: 25 }
           - { name: Windows Server 2025 with JetBrains Runtime, runner: windows-2025, java: 21, distribution: jetbrains }
           - { name: Windows Server 2025, runner: windows-2025, java: 17 }
-          - { name: Windows 11 arm64, runner: windows-11-arm, java: 25, distribution: microsoft }
-          - { name: macOS 26 arm64, runner: macos-26, java: 25 }
+          - { name: Windows 11 arm64, runner: windows-11-arm, java: 25, distribution: microsoft, scales: "150 200" }
+          - { name: macOS 26 arm64, runner: macos-26, java: 25, scales: "200" }
           - { name: macOS 26 Intel, runner: macos-26-intel, java: 21 }
-          - { name: GNOME, runner: ubuntu-24.04, java: 25, wm: "mutter --x11", packages: mutter }
-          - { name: KDE, runner: ubuntu-24.04, java: 21, wm: kwin_x11, packages: kwin-x11 breeze }
+          - { name: GNOME, runner: ubuntu-24.04, java: 25, wm: "mutter --x11", packages: mutter, scales: "200" }
+          - { name: KDE, runner: ubuntu-24.04, java: 21, wm: kwin_x11, packages: kwin-x11 breeze, scales: "200" }
           - { name: Openbox, runner: ubuntu-24.04, java: 17, wm: openbox, packages: openbox }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash
@@ -58,6 +58,9 @@ jobs:
         with:
           distribution: ${{ matrix.distribution || 'temurin' }}
           java-version: ${{ matrix.java }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: window-lab
@@ -79,23 +82,37 @@ jobs:
       - name: Run
         env:
           WM: ${{ matrix.wm }}
+          SCALES: ${{ matrix.scales }}
         run: |
+          # A scale needs more pixels for the same window.
+          if [ -n "$SCALES" ]; then SCREEN=2560x1600; else SCREEN=1280x800; fi
           if [ "$RUNNER_OS" = Linux ]; then
             # GNOME Shell turns this on. Here it is only its window manager.
             printf '[org.gnome.mutter]\nedge-tiling=true\n' | sudo tee /usr/share/glib-2.0/schemas/99_window.gschema.override > /dev/null
             sudo glib-compile-schemas /usr/share/glib-2.0/schemas
-            Xvfb :7 -screen 0 1280x800x24 & sleep 2
+            Xvfb :7 -screen 0 ${SCREEN}x24 & sleep 2
             export DISPLAY=:7
             dbus-run-session -- $WM > wm.log 2>&1 & sleep 5
           fi
           status=0
-          for part in plain native custom keys picture; do
-            echo "== $part"
+          use() { # <folder> <part> [option for Java]
+            echo "== $1 $2"
             if [ "$RUNNER_OS-$RUNNER_ARCH" = Windows-ARM64 ]; then
               # The first start of Windows 11 also opens these, at any time. On Windows Server the runner is in a terminal.
               for name in StartMenuExperienceHost wsl WindowsTerminal; do taskkill //F //IM $name.exe > /dev/null 2>&1 || true; done
             fi
-            java -Dkui.window.log=1 --enable-native-access=ALL-UNNAMED -cp 'lab/*' dev.kui.components.window.WindowLabKt "out/$part" "$part" || status=$?
+            java -Dkui.window.log=1 $3 --enable-native-access=ALL-UNNAMED -cp 'lab/*' dev.kui.components.window.WindowLabKt "out/$1/$2" "$2" || status=$?
+          }
+          for part in plain native custom keys picture; do use 100 $part; done
+          for scale in $SCALES; do
+            option=
+            # Java reads the scale from Windows and macOS. On X11 each desktop keeps it in another place, so Java is told.
+            case "$RUNNER_OS" in
+              Windows) powershell -NoProfile -ExecutionPolicy Bypass -File .github/scripts/windows-display.ps1 1920 1080 $scale || option="-Dsun.java2d.uiScale=$scale%" ;;
+              macOS) swift .github/scripts/mac-retina.swift || continue ;;
+              Linux) option="-Dsun.java2d.uiScale=$scale%" ;;
+            esac
+            for part in custom keys picture; do use $scale $part $option; done
           done
           exit $status
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

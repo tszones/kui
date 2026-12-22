@@ -46,10 +46,12 @@ import java.awt.Robot
 import java.awt.Toolkit
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
+import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 import javax.swing.SwingUtilities
 import kotlin.concurrent.thread
+import kotlin.math.abs
 import kotlin.system.exitProcess
 
 /**
@@ -61,7 +63,7 @@ fun main(args: Array<String>) {
     val part = args.getOrElse(1) { "custom" }
     val native = part == "native" || part == "plain"
     thread(isDaemon = true) {
-        Thread.sleep(100_000)
+        Thread.sleep(150_000)
         Thread.getAllStackTraces().forEach { (thread, stack) -> println("$thread\n  ${stack.joinToString("\n  ")}") }
         println("TIMEOUT")
         Runtime.getRuntime().halt(3)
@@ -69,7 +71,8 @@ fun main(args: Array<String>) {
     println("os ${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")}")
     println("java ${System.getProperty("java.version")} ${System.getProperty("java.vendor")} native calls ${KuiNativeCalls.isAvailable}")
 
-    val state = WindowState(position = WindowPosition(200.dp, 120.dp), size = DpSize(720.dp, 440.dp))
+    val home = home()
+    val state = WindowState(position = WindowPosition(home.x.dp, home.y.dp), size = DpSize(home.width.dp, home.height.dp))
     var dark by mutableStateOf(false)
     var clicks by mutableIntStateOf(0)
     var closing by mutableIntStateOf(0)
@@ -97,7 +100,8 @@ fun main(args: Array<String>) {
                     Mail()
                 }
             } else {
-                KuiWindow(onCloseRequest = { closing++ }, state = state, title = "Lab") {
+                // On top, because the machines of GitHub open windows of their own.
+                KuiWindow(onCloseRequest = { closing++ }, state = state, title = "Lab", alwaysOnTop = part == "custom") {
                     window = this.window
                     Column(Modifier.fillMaxSize()) {
                         KuiTitleBar(
@@ -119,6 +123,9 @@ fun main(args: Array<String>) {
         }
     }
 }
+
+/** Where the window starts. With a scale of 200%, a screen has room for little more than the window. */
+private fun home() = if (Toolkit.getDefaultToolkit().screenSize.height < 700) Rectangle(100, 40, 720, 440) else Rectangle(200, 120, 720, 440)
 
 /** What the picture on the site shows. */
 @Composable
@@ -183,8 +190,11 @@ private class Lab(
 
     private fun shot(name: String) {
         val area = Rectangle(Toolkit.getDefaultToolkit().screenSize)
-        ImageIO.write(robot.createScreenCapture(area), "png", File(out, "%02d-%s.png".format(++number, name)))
+        ImageIO.write(pixels(area), "png", File(out, "%02d-%s.png".format(++number, name)))
     }
+
+    /** Every pixel, also with a scale of more than 100%. */
+    private fun pixels(area: Rectangle) = robot.createMultiResolutionScreenCapture(area).resolutionVariants.last() as BufferedImage
 
     private fun check(name: String, passed: Boolean, detail: Any = "") = println("${if (passed) "ok  " else "FAIL"} $name  $detail")
 
@@ -210,7 +220,7 @@ private class Lab(
     private fun reset() {
         ui { state.placement = WindowPlacement.Floating }
         pause()
-        ui { window.setBounds(200, 120, 720, 440) }
+        ui { window.bounds = home() }
         pause()
     }
 
@@ -318,6 +328,22 @@ private class Lab(
         move(file.x, file.y); click(); pause()
         check("a button in the title bar is clicked", clicks() == 1, clicks())
 
+        // 28dp high, in the middle of a bar of 40dp.
+        origin().let {
+            for ((y, count) in listOf(it.y + 8 to 2, it.y + 32 to 3, it.y + 3 to 3, it.y + 37 to 3)) {
+                pause(400)
+                move(file.x, y); click(); pause(400)
+                check("the button is where it is drawn, ${y - it.y} below the top", clicks() == count, clicks())
+            }
+        }
+        reset()
+        val scale = ui { window.graphicsConfiguration.defaultTransform.scaleX }
+        // To the right of the field, from the middle of the bar down to its line.
+        val column = pixels(Rectangle(origin().x + 565, origin().y, 1, 60))
+        val background = column.getRGB(0, (4 * scale).toInt())
+        val line = (0 until column.height).firstOrNull { y -> y > 4 * scale && column.getRGB(0, y) != background } ?: -1
+        check("the bar is 40dp high", abs(line + 1 - 40 * scale) <= 1.5, "$line, scale $scale")
+
         var before = bounds()
         drag(file, Point(file.x + 60, file.y + 60))
         check("dragging a button does not move the window", bounds() == before, bounds())
@@ -326,7 +352,7 @@ private class Lab(
         drag(grip(), grip().let { Point(it.x + 90, it.y + 50) })
         check("dragging the title bar moves the window", bounds().let { it.x - before.x in 60..100 && it.y - before.y in 30..60 }, "$before -> ${bounds()}")
         move(file.x + 90, file.y + 50); click(); pause()
-        check("the button works after a move", clicks() >= 2, clicks())
+        check("the button works after a move", clicks() >= 4, clicks())
 
         reset()
         val normal = bounds()
@@ -374,6 +400,13 @@ private class Lab(
             click(); pause(1000)
             check("the maximize button maximizes", ui { state.placement } == WindowPlacement.Maximized, ui { state.placement })
             reset()
+            // Each is 46dp wide. The last pixels at both ends belong to it.
+            for (x in listOf(right.x - 90, right.x - 48)) {
+                move(x, right.y + 20); pause()
+                click(); pause(1000)
+                check("the maximize button ends where it is drawn, ${right.x - x} from the right", ui { state.placement } == WindowPlacement.Maximized)
+                reset()
+            }
             move(right.x - 23, right.y + 20); pause()
             shot("close-hover")
             click(); pause()
@@ -382,7 +415,7 @@ private class Lab(
 
         move(20, 400)
 
-        val other = ui { javax.swing.JFrame("Other").apply { setBounds(900, 500, 240, 160); isVisible = true } }
+        val other = ui { javax.swing.JFrame("Other").apply { setBounds(screen.width - 380, screen.height - 300, 240, 160); isVisible = true } }
         pause(1200)
         ui { other.toFront(); other.requestFocus() }; pause(1000)
         shot("unfocused")
