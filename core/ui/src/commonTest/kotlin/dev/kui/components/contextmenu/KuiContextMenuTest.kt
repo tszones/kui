@@ -84,7 +84,8 @@ class KuiContextMenuTest {
             assertTrue(abs((row.left - 127.dp).value) <= 2f, "left is ${row.left}")
             assertTrue(abs((row.top - 105.dp).value) <= 2f, "top is ${row.top}")
         }
-        onNode(isPopup()).performMouseInput { click(at(140, 120)) }
+        // By its place in the popup: on Android 7 that is a window which starts higher than the page.
+        onNodeWithText("Rename").performMouseInput { click() }
         waitForIdle()
         assertEquals(listOf("Rename"), chosen)
         assertClosed()
