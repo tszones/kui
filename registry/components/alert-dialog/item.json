@@ -3,6 +3,7 @@
   "title": "Alert Dialog",
   "description": "Asks before something that is hard to undo. Always has cancel and confirm, starts on cancel, and ignores clicks beside it.",
   "type": "registry:ui",
+  "minCompose": "1.10.0",
   "category": "feedback",
   "dependencies": [
     "org.jetbrains.compose.runtime:runtime",
