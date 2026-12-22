@@ -1,0 +1,136 @@
+name: Platforms
+
+# Slower than CI, so this runs after a change reaches main, or by hand on any branch.
+on:
+  push:
+    branches: [main, tszones/kui-platforms]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A running check is finished. Of the ones waiting behind it, only the newest is kept.
+  group: platforms-${{ github.ref }}
+
+jobs:
+  ios:
+    name: iOS simulator
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - run: ./gradlew :core:ui:iosSimulatorArm64Test --continue
+      - name: Count the tests
+        if: ${{ !cancelled() }}
+        run: python3 -I .github/scripts/test-summary.py "iOS simulator" core/ui/build/test-results/iosSimulatorArm64Test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ios-test-report
+          path: core/ui/build/reports/tests
+          if-no-files-found: ignore
+
+  desktop:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS, os: macos-26 }
+          - { name: Windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun run check:registry
+      - name: CLI tests
+        if: ${{ !cancelled() }}
+        run: bun run check:cli
+      - name: Install the packed CLI and add every component
+        if: ${{ !cancelled() }}
+        run: bun tooling/check-package.ts
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: ${{ !cancelled() }}
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: ${{ !cancelled() }}
+      - name: JVM tests and Showcase
+        if: ${{ !cancelled() }}
+        run: ./gradlew :core:ui:jvmTest :apps:showcase:compileKotlin --continue
+      - name: Count the tests
+        if: ${{ !cancelled() }}
+        run: python3 -I .github/scripts/test-summary.py "${{ matrix.name }}" core/ui/build/test-results/jvmTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ${{ matrix.name }}-test-report
+          path: core/ui/build/reports/tests
+          if-no-files-found: ignore
+
+  android:
+    name: Android API ${{ matrix.api }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 24, target: default }
+          - { api: 36, target: google_apis }
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: ./gradlew :core:ui:assembleAndroidDeviceTest
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          disable-animations: true
+          script: ./gradlew :core:ui:connectedAndroidDeviceTest
+      - name: Count the tests
+        if: ${{ !cancelled() }}
+        run: python3 -I .github/scripts/test-summary.py "Android API ${{ matrix.api }}" core/ui/build/outputs/androidTest-results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: android-${{ matrix.api }}-test-report
+          path: |
+            core/ui/build/reports/androidTests
+            core/ui/build/outputs/androidTest-results
+          if-no-files-found: ignore

@@ -198,6 +198,21 @@ describe("kui add", () => {
     expect(readFileSync(target, "utf8")).toBe(edited);
   });
 
+  test("a file that only has other line endings is not a conflict", () => {
+    run(["init"]);
+    run(["add", "button"]);
+    const target = join(workdir, buttonFiles[0]);
+    const crlf = readFileSync(target, "utf8").replaceAll("\n", "\r\n");
+    writeFileSync(target, crlf);
+
+    const result = run(["add", "button"]);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("0 written");
+    expect(result.stdout).toContain("0 conflict(s)");
+    expect(readFileSync(target, "utf8")).toBe(crlf);
+  });
+
   test("dry-run prints the plan without touching disk", () => {
     run(["init"]);
 

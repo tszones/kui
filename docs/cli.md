@@ -90,8 +90,8 @@ All targets are checked before the first write. New files are staged as `.kui-<u
 Existing files are never overwritten:
 
 - Missing target: written.
-- Identical bytes: skipped.
-- Different bytes: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
+- Same content: skipped. CRLF and LF line endings count as the same, because Git for Windows checks files out with CRLF by default.
+- Different content: left untouched, listed as `conflict`, and the command exits `1`. Other missing files are still written.
 
 ## Network behavior
 

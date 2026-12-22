@@ -58,11 +58,19 @@ export function planInstall(
 
       const text = mapping ? rewritePackage(file.content, mapping, file.target) : file.content;
       const content = Buffer.from(text, "utf8");
-      const status = existing === null ? "write" : existing.equals(content) ? "skip" : "conflict";
+      const status = existing === null ? "write" : isUnchanged(existing, content) ? "skip" : "conflict";
       entries.push({ item: item.name, content, displayPath, physicalPath, status });
     }
   }
   return entries;
+}
+
+/** Line endings do not count: Git for Windows checks files out with CRLF by default. */
+function isUnchanged(existing: Buffer, content: Buffer): boolean {
+  if (existing.equals(content)) return true;
+  // latin1 keeps every byte apart, so files that are not UTF-8 cannot look equal.
+  const lf = (bytes: Buffer) => bytes.toString("latin1").replaceAll("\r\n", "\n");
+  return lf(existing) === lf(content);
 }
 
 /**

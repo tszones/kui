@@ -50,7 +50,7 @@ This prints every file as a write, a skip, or a conflict, along with the package
 | Your file | Result |
 | --- | --- |
 | Missing | Written |
-| Identical | Skipped |
+| Identical, or only the line endings differ | Skipped |
 | Changed | Left as it is and reported as a conflict |
 
 After a conflict, the other missing files are still written and the command exits with `1`, so scripts notice. To take the registry version of a file, delete yours and run `add` again.
