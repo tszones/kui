@@ -4,6 +4,14 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.6.1
+
+- In a module with Material 3, the first `add` says where `KuiTheme` goes and links to the new guide, [Using Kui with Material](https://kui.tszones.com/docs/material).
+- After the first component, the code that `add` prints no longer has `KuiTheme` around it. Pasted into an app that has its own colors, that put the neutral ones back.
+- When a component needs a newer Kotlin and the project has a KSP for the old one, the output says that KSP has to follow.
+- *Needed by* names every component you asked for. One that another of them brings along was left out.
+- `add` no longer stops at a component you changed when another one needs it and there is no newer version. Your file stays, and the command succeeds.
+
 ## 0.6.0
 
 - `add` can install components that exist for the desktop alone. The first one is [Window](https://kui.tszones.com/docs/components/window), a window with a title bar of your own: `npx kui-kt@latest add window`. In a multiplatform project its files go into `jvmMain` or `desktopMain`, and what it shares with other components stays in `commonMain`. In a project for Android only, `add` writes nothing and says why.
