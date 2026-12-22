@@ -30,7 +30,11 @@ Row {
         },
     ) {
         KuiSidebarGroup("Workspace") {
-            KuiSidebarItem(page == Page.Inbox, onClick = { page = Page.Inbox }, label = "Inbox") {
+            KuiSidebarItem(
+                selected = page == Page.Inbox,
+                onClick = { page = Page.Inbox },
+                label = "Inbox",
+            ) {
                 KuiIcon(KuiIcons.Inbox, contentDescription = null)
             }
         }

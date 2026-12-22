@@ -30,7 +30,11 @@ KuiTabBar {
     ) {
         KuiIcon(KuiIcons.Inbox, contentDescription = null, size = 20.dp)
     }
-    KuiTabBarItem(page == Page.Settings, onClick = { page = Page.Settings }, label = "Settings") {
+    KuiTabBarItem(
+        selected = page == Page.Settings,
+        onClick = { page = Page.Settings },
+        label = "Settings",
+    ) {
         KuiIcon(KuiIcons.Settings, contentDescription = null, size = 20.dp)
     }
 }
