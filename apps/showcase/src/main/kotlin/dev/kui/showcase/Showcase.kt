@@ -60,8 +60,8 @@ private enum class ShowcaseAppearance(val label: String) {
 
 /**
  * Desktop showcase for Kui.
- * Displays typography, buttons, icon buttons, badges, form controls, surfaces, cards, and
- * separators in Light and Dark appearance.
+ * Displays typography, buttons, icon buttons, badges, form controls, feedback, surfaces, cards,
+ * and separators in Light and Dark appearance.
  */
 @Composable
 fun KuiShowcase() {
@@ -90,13 +90,13 @@ fun KuiShowcase() {
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().widthIn(max = 1040.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         KuiText(text = "Kui Showcase", variant = KuiTextVariant.Heading)
                         KuiText(
-                            text = "Typography, Button, IconButton, Badge, Form controls, Surface, Card, Separator on Compose Multiplatform Desktop",
+                            text = "Typography, Button, IconButton, Badge, Form controls, Feedback, Surface, Card, Separator on Compose Multiplatform Desktop",
                             variant = KuiTextVariant.Body,
                             color = colors.mutedForeground,
                         )
@@ -288,6 +288,16 @@ fun KuiShowcase() {
                             }
                         }
                     }
+                }
+
+                KuiSeparator()
+
+                ShowcaseSection(title = "Feedback") { FeedbackStates() }
+
+                KuiSeparator()
+
+                ShowcaseSection(title = "Example import") {
+                    ImportContacts(onEvent = { message = it }, modifier = Modifier.width(480.dp))
                 }
 
                 KuiSeparator()

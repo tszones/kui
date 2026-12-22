@@ -1,0 +1,114 @@
+---
+title: Progress
+description: A bar that shows how much of a task is done.
+---
+
+<ComponentPreview name="progress">
+```kotlin
+Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row {
+        KuiText(
+            text = "Uploading photos",
+            modifier = Modifier.weight(1f),
+            variant = KuiTextVariant.Label,
+        )
+        KuiText("64%", color = LocalKuiColors.current.mutedForeground)
+    }
+    KuiProgress(
+        progress = 0.64f,
+        modifier = Modifier.semantics { contentDescription = "Uploading photos" },
+    )
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="progress" />
+
+The preview above also uses [Text](/docs/components/text).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.progress.KuiProgress
+```
+
+```kotlin
+KuiProgress(
+    progress = uploaded.toFloat() / total,
+    modifier = Modifier.semantics { contentDescription = "Uploading photos" },
+)
+```
+
+`progress` runs from 0 to 1. Values outside are clamped, and zero divided by zero counts as 0. The bar fills the available width and is 8dp tall.
+
+Screen readers read the value as a percentage. `contentDescription` says what it belongs to.
+
+When you do not know how long something takes, use [Spinner](/docs/components/spinner).
+
+## Examples
+
+### Values
+
+<ComponentPreview name="progress-values">
+```kotlin
+KuiProgress(progress = 0f)
+KuiProgress(progress = 0.25f)
+KuiProgress(progress = 0.64f)
+KuiProgress(progress = 1f)
+```
+</ComponentPreview>
+
+### Changing value
+
+The bar moves to a new value. Screen readers get it right away.
+
+<ComponentPreview name="progress-animated">
+```kotlin
+var percent by remember { mutableIntStateOf(40) }
+
+Column(
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    KuiProgress(
+        progress = percent / 100f,
+        modifier = Modifier.semantics { contentDescription = "Upload" },
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        KuiButton(
+            onClick = { percent -= 20 },
+            variant = KuiButtonVariant.Outline,
+            size = KuiButtonSize.Small,
+            enabled = percent > 0,
+        ) {
+            KuiButtonText("Back")
+        }
+        KuiButton(
+            onClick = { percent += 20 },
+            variant = KuiButtonVariant.Outline,
+            size = KuiButtonSize.Small,
+            enabled = percent < 100,
+        ) {
+            KuiButtonText("Next")
+        }
+    }
+}
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiProgress
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `progress` | `Float` | Required | How much is done, from 0 to 1. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the bar. |
+
+Changes animate over `baseMillis` from the theme's [motion](/docs/theming#motion) values. With 0 the bar jumps. In right-to-left layouts it grows from the right.
+
+## Source
+
+<ComponentSource name="progress" />

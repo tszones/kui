@@ -1,14 +1,8 @@
 package dev.kui.components.button
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,11 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -48,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.kui.components.spinner.KuiSpinner
 import dev.kui.theme.LocalKuiColors
 import dev.kui.theme.LocalKuiMotion
 import dev.kui.theme.LocalKuiRadius
@@ -175,13 +166,13 @@ fun KuiButton(
         ) {
             if (loading) {
                 if (size == KuiButtonSize.Icon) {
-                    LoadingSpinner(color = contentColor, size = 16.dp)
+                    KuiSpinner(size = 16.dp, color = contentColor, contentDescription = null)
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
-                        LoadingSpinner(color = contentColor, size = 14.dp)
+                        KuiSpinner(size = 14.dp, color = contentColor, contentDescription = null)
                         content()
                     }
                 }
@@ -347,50 +338,5 @@ private fun buttonStyle(
         styled.copy(border = colors.ring, borderWidth = 2.dp)
     } else {
         styled
-    }
-}
-
-@Composable
-private fun LoadingSpinner(
-    color: Color,
-    size: Dp,
-) {
-    val transition = rememberInfiniteTransition(label = "kui-button-spinner")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 800, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "kui-button-spinner-angle",
-    )
-
-    Canvas(modifier = Modifier.size(size)) {
-        val strokeWidth = 2.dp.toPx()
-        val radius = (this.size.minDimension - strokeWidth) / 2f
-        val topLeft = Offset(
-            (this.size.width - radius * 2f) / 2f,
-            (this.size.height - radius * 2f) / 2f,
-        )
-        val arcSize = Size(radius * 2f, radius * 2f)
-        drawArc(
-            color = color.copy(alpha = color.alpha * 0.35f),
-            startAngle = 0f,
-            sweepAngle = 360f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokeWidth),
-        )
-        drawArc(
-            color = color,
-            startAngle = angle - 90f,
-            sweepAngle = 90f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-        )
     }
 }

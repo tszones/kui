@@ -61,7 +61,8 @@
         "org.jetbrains.compose.animation:animation"
       ],
       "registryDependencies": [
-        "theme"
+        "theme",
+        "spinner"
       ],
       "variants": [
         "default",
@@ -162,7 +163,8 @@
         "org.jetbrains.compose.animation:animation"
       ],
       "registryDependencies": [
-        "theme"
+        "theme",
+        "spinner"
       ],
       "variants": [
         "default",
@@ -477,6 +479,128 @@
         {
           "path": "components/radio-group/files/KuiRadioButton.kt",
           "target": "ui/components/radiogroup/KuiRadioButton.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "title": "Spinner",
+      "description": "Loading indicator for work of unknown length, with progress semantics. Any size and color; stands still when motion is off.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/spinner/files/KuiSpinner.kt",
+          "target": "ui/components/spinner/KuiSpinner.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "description": "Horizontal progress bar from 0 to 1 with animated changes, percentage semantics, and right-to-left support.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/progress/files/KuiProgress.kt",
+          "target": "ui/components/progress/KuiProgress.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "Skeleton",
+      "description": "Pulsing placeholder for loading content. The caller sets size and shape; hidden from accessibility services.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui",
+        "org.jetbrains.compose.animation:animation"
+      ],
+      "registryDependencies": [
+        "theme"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/skeleton/files/KuiSkeleton.kt",
+          "target": "ui/components/skeleton/KuiSkeleton.kt",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "title": "Alert",
+      "description": "Message in the page with title, description, and optional icon. Two variants; announced as a polite live region.",
+      "type": "registry:ui",
+      "category": "feedback",
+      "dependencies": [
+        "org.jetbrains.compose.runtime:runtime",
+        "org.jetbrains.compose.foundation:foundation",
+        "org.jetbrains.compose.ui:ui"
+      ],
+      "registryDependencies": [
+        "theme",
+        "text",
+        "surface"
+      ],
+      "variants": [
+        "default",
+        "destructive"
+      ],
+      "platforms": [
+        "android",
+        "ios",
+        "desktop"
+      ],
+      "files": [
+        {
+          "path": "components/alert/files/KuiAlert.kt",
+          "target": "ui/components/alert/KuiAlert.kt",
+          "type": "registry:file"
+        },
+        {
+          "path": "components/alert/files/KuiAlertVariant.kt",
+          "target": "ui/components/alert/KuiAlertVariant.kt",
           "type": "registry:file"
         }
       ]

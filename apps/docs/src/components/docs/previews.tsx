@@ -1,6 +1,9 @@
-import { Archive, Bell, Copy, Ellipsis, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Archive, Bell, CircleAlert, Copy, Info, Ellipsis, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import {
+  KuiAlert,
+  KuiAlertDescription,
+  KuiAlertTitle,
   KuiBadge,
   KuiButton,
   KuiCard,
@@ -14,9 +17,12 @@ import {
   KuiInput,
   KuiLabel,
   KuiPasswordInput,
+  KuiProgress,
   KuiRadioButton,
   KuiRadioGroup,
   KuiSeparator,
+  KuiSkeleton,
+  KuiSpinner,
   KuiSurface,
   KuiSwitch,
   KuiText,
@@ -115,8 +121,65 @@ function Radios({ options, initial, disabled }: { options: string[]; initial: st
   );
 }
 
+function UploadProgress() {
+  const [percent, setPercent] = useState(40);
+  const step = (by: number) => setPercent(Math.min(100, Math.max(0, percent + by)));
+  return (
+    <Stack>
+      <KuiProgress label="Upload" progress={percent / 100} />
+      <Row>
+        <KuiButton variant="outline" size="small" disabled={percent === 0} onClick={() => step(-20)}>Back</KuiButton>
+        <KuiButton variant="outline" size="small" disabled={percent === 100} onClick={() => step(20)}>Next</KuiButton>
+      </Row>
+    </Stack>
+  );
+}
+
+function PersonSkeleton() {
+  return (
+    <div className="flex items-center gap-3">
+      <KuiSkeleton className="size-10 shrink-0 rounded-full" />
+      <div className="flex flex-col gap-2">
+        <KuiSkeleton className="h-4 w-50" />
+        <KuiSkeleton className="h-4 w-35" />
+      </div>
+    </div>
+  );
+}
+
 /** Used by `<ComponentPreview name="…">` in MDX. */
 export const previews: Record<string, () => ReactNode> = {
+  alert: () => (
+    <KuiAlert className="max-w-105" icon={<Info />}>
+      <KuiAlertTitle>Scheduled maintenance</KuiAlertTitle>
+      <KuiAlertDescription>Projects are read-only on Sunday from 02:00 to 03:00.</KuiAlertDescription>
+    </KuiAlert>
+  ),
+  "alert-variants": () => (
+    <div className="flex w-full max-w-105 flex-col gap-4">
+      <KuiAlert icon={<Info />}>
+        <KuiAlertTitle>Your export is ready</KuiAlertTitle>
+        <KuiAlertDescription>The link works for 24 hours.</KuiAlertDescription>
+      </KuiAlert>
+      <KuiAlert variant="destructive" icon={<CircleAlert />}>
+        <KuiAlertTitle>Payment failed</KuiAlertTitle>
+        <KuiAlertDescription>Your card was declined. Update it before March 1 to keep the Team plan.</KuiAlertDescription>
+      </KuiAlert>
+    </div>
+  ),
+  "alert-title-only": () => (
+    <KuiAlert className="max-w-105" variant="destructive">
+      <KuiAlertTitle>Connection lost</KuiAlertTitle>
+    </KuiAlert>
+  ),
+  "alert-action": () => (
+    <KuiAlert className="max-w-105" icon={<Info />}>
+      <KuiAlertTitle>Version 2.4 is available</KuiAlertTitle>
+      <KuiAlertDescription>Restart the app to update.</KuiAlertDescription>
+      <KuiButton size="small" variant="outline" className="mt-2">Restart</KuiButton>
+    </KuiAlert>
+  ),
+
   badge: () => (
     <Row>
       <KuiBadge>New</KuiBadge>
@@ -227,6 +290,26 @@ export const previews: Record<string, () => ReactNode> = {
     </Row>
   ),
 
+  progress: () => (
+    <Stack>
+      <div className="flex flex-col gap-2">
+        <div className="flex justify-between gap-3">
+          <KuiText variant="label">Uploading photos</KuiText>
+          <KuiText muted>64%</KuiText>
+        </div>
+        <KuiProgress label="Uploading photos" progress={0.64} />
+      </div>
+    </Stack>
+  ),
+  "progress-values": () => (
+    <Stack>
+      {[0, 0.25, 0.64, 1].map((value) => (
+        <KuiProgress key={value} label="Example" progress={value} />
+      ))}
+    </Stack>
+  ),
+  "progress-animated": () => <UploadProgress />,
+
   separator: () => (
     <div className="flex w-full max-w-80 flex-col gap-3">
       <KuiText variant="label">Kui</KuiText>
@@ -257,6 +340,46 @@ export const previews: Record<string, () => ReactNode> = {
       <KuiSeparator orientation="vertical" />
       <KuiText>Archive</KuiText>
     </div>
+  ),
+
+  skeleton: () => <PersonSkeleton />,
+  "skeleton-shapes": () => (
+    <Row>
+      <KuiSkeleton className="size-12 rounded-full" />
+      <KuiSkeleton className="h-12 w-24" />
+      <KuiSkeleton className="h-12 w-24 rounded-none" />
+    </Row>
+  ),
+  "skeleton-card": () => (
+    <KuiCard className="max-w-80">
+      <KuiSkeleton className="h-36" />
+      <KuiSkeleton className="h-5 w-40" />
+      <div className="flex flex-col gap-2">
+        <KuiSkeleton className="h-4" />
+        <KuiSkeleton className="h-4 w-52" />
+      </div>
+    </KuiCard>
+  ),
+
+  spinner: () => (
+    <div className="flex items-center gap-2">
+      <KuiSpinner />
+      <KuiText>Loading invoices</KuiText>
+    </div>
+  ),
+  "spinner-sizes": () => (
+    <Row>
+      <KuiSpinner label="Loading" />
+      <KuiSpinner label="Loading" size={24} />
+      <KuiSpinner label="Loading" size={32} />
+    </Row>
+  ),
+  "spinner-colors": () => (
+    <Row>
+      <KuiSpinner label="Loading" size={24} />
+      <KuiSpinner label="Loading" size={24} className="text-muted-foreground" />
+      <KuiSpinner label="Loading" size={24} className="text-destructive" />
+    </Row>
   ),
 
   surface: () => (
@@ -387,6 +510,31 @@ export const previews: Record<string, () => ReactNode> = {
 
 /** Tiles on `/docs/components`, keyed by page slug. A page without one shows its main preview. */
 export const thumbnails: Record<string, () => ReactNode> = {
+  alert: () => (
+    <KuiAlert className="w-52" icon={<CircleAlert />} variant="destructive">
+      <KuiAlertTitle>Payment failed</KuiAlertTitle>
+      <KuiAlertDescription>Update your card.</KuiAlertDescription>
+    </KuiAlert>
+  ),
+  progress: () => (
+    <div className="flex w-44 flex-col gap-2">
+      <div className="flex justify-between">
+        <KuiText variant="label">Uploading</KuiText>
+        <KuiText muted>64%</KuiText>
+      </div>
+      <KuiProgress label="Uploading" progress={0.64} />
+    </div>
+  ),
+  skeleton: () => (
+    <div className="flex items-center gap-3">
+      <KuiSkeleton className="size-10 shrink-0 rounded-full" />
+      <div className="flex flex-col gap-2">
+        <KuiSkeleton className="h-4 w-28" />
+        <KuiSkeleton className="h-4 w-20" />
+      </div>
+    </div>
+  ),
+  spinner: () => <KuiSpinner size={32} />,
   badge: () => (
     <Row>
       <KuiBadge>New</KuiBadge>

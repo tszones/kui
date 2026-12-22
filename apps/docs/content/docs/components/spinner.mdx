@@ -1,0 +1,79 @@
+---
+title: Spinner
+description: Shows that something is loading when you cannot say how long it takes.
+---
+
+<ComponentPreview name="spinner">
+```kotlin
+Row(
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    KuiSpinner(contentDescription = null)
+    KuiText("Loading invoices")
+}
+```
+</ComponentPreview>
+
+## Installation
+
+<Installation name="spinner" />
+
+The preview above also uses [Text](/docs/components/text).
+
+## Usage
+
+```kotlin
+import com.example.app.ui.components.spinner.KuiSpinner
+```
+
+```kotlin
+KuiSpinner(contentDescription = "Loading invoices")
+```
+
+Screen readers announce `contentDescription` and an indeterminate progress. Next to a text that already says what is loading, pass `null` so it is not read twice.
+
+When you know how much is done, use [Progress](/docs/components/progress). [Button](/docs/components/button) and [IconButton](/docs/components/icon-button) show a spinner on their own with `loading = true`.
+
+## Examples
+
+### Sizes
+
+The stroke stays 2dp at every size.
+
+<ComponentPreview name="spinner-sizes">
+```kotlin
+KuiSpinner()
+KuiSpinner(size = 24.dp)
+KuiSpinner(size = 32.dp)
+```
+</ComponentPreview>
+
+### Colors
+
+<ComponentPreview name="spinner-colors">
+```kotlin
+val colors = LocalKuiColors.current
+
+KuiSpinner(size = 24.dp)
+KuiSpinner(size = 24.dp, color = colors.mutedForeground)
+KuiSpinner(size = 24.dp, color = colors.destructive)
+```
+</ComponentPreview>
+
+## API Reference
+
+### KuiSpinner
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the spinner. |
+| `size` | `Dp` | `16.dp` | Width and height. |
+| `color` | `Color` | `LocalKuiColors.current.foreground` | Arc color. The ring behind it is the same color at 35%. |
+| `contentDescription` | `String?` | `"Loading"` | Announced by screen readers. With `null`, the spinner is skipped. |
+
+One turn takes 800ms. `KuiMotion(baseMillis = 0)` stops it.
+
+## Source
+
+<ComponentSource name="spinner" />
