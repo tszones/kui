@@ -27,9 +27,11 @@ permissions:
 
 concurrency:
   # One run per branch, whether a push, a pull request, or a person started it. The newest one wins.
+  # On main a run that has started is finished, and only the newest one waits behind it. Changes arrive there faster
+  # than the simulator finishes, and GitHub shows a commit with a cancelled job as failed.
   # Branches in forks can have any name, also `main`, so they go by number.
   group: platforms-${{ github.event.pull_request.head.repo.fork && github.event.number || github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   changes:
