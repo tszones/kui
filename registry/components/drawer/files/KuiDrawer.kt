@@ -48,13 +48,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -234,8 +229,7 @@ private fun DrawerPanel(
     val radius = LocalKuiRadius.current.lg
     val labels = remember { KuiModalLabels() }
     val flick = with(LocalDensity.current) { FlickSpeed.dp.toPx() }
-    val speed = remember { FingerSpeed() }
-    val nested = remember(state, flick) { DrawerNestedScroll(state, speed, flick) }
+    val nested = remember(state, flick) { DrawerNestedScroll(state, flick) }
 
     BoxWithConstraints(
         modifier
@@ -248,16 +242,11 @@ private fun DrawerPanel(
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                         nested.press()
-                        speed.start(down)
                         // A finger on a moving drawer stops it and does not click. What it drags is decided
                         // as always, so that a second flick scrolls the list.
                         if (state.catch()) down.consume()
                         try {
-                            do {
-                                // Before anything that lets go of the drawer asks for the speed.
-                                speed.add(awaitPointerEvent(PointerEventPass.Initial))
-                                val event = awaitPointerEvent(PointerEventPass.Final)
-                            } while (event.changes.any { it.pressed })
+                            do { val event = awaitPointerEvent(PointerEventPass.Final) } while (event.changes.any { it.pressed })
                         } finally {
                             launch { nested.lift() }
                             state.letGo(flick)
@@ -269,7 +258,7 @@ private fun DrawerPanel(
                 state = rememberDraggableState { state.drag(it) },
                 orientation = Orientation.Vertical,
                 onDragStarted = { state.startDrag() },
-                onDragStopped = { state.release(speed.current(), flick) },
+                onDragStopped = { velocity -> state.release(velocity, flick) },
             )
             .nestedScroll(nested)
             .drawBehind { drawPanel(colors.card, colors.border, radius) }
@@ -345,40 +334,9 @@ private fun Handle(state: KuiDrawerState, description: String, modifier: Modifie
     }
 }
 
-/**
- * How fast a finger moves down, from the way it went.
- *
- * On iOS, Compose takes the speed from where the finger is in the drawer. The drawer moves with the
- * finger, so there it would be 0.
- */
-private class FingerSpeed {
-    private var tracker = VelocityTracker()
-    private var finger = PointerId(0)
-    private var way = 0f
-
-    fun start(down: PointerInputChange) {
-        tracker = VelocityTracker()
-        finger = down.id
-        way = 0f
-        tracker.addPosition(down.uptimeMillis, Offset.Zero)
-    }
-
-    fun add(event: PointerEvent) {
-        val change = event.changes.firstOrNull { it.id == finger } ?: return
-        way += change.positionChangeIgnoreConsumed().y
-        tracker.addPosition(change.uptimeMillis, Offset(0f, way))
-        // Another finger goes on with the drag.
-        if (!change.pressed) event.changes.firstOrNull { it.pressed }?.let { finger = it.id }
-    }
-
-    /** In pixels per second. */
-    fun current(): Float = tracker.calculateVelocity().y
-}
-
 /** Gives the drawer what a list inside cannot use, and takes back its height before the list scrolls. */
 private class DrawerNestedScroll(
     private val state: KuiDrawerState,
-    private val speed: FingerSpeed,
     private val flick: Float,
 ) : NestedScrollConnection {
     /** A mouse wheel reports the same kind of scrolling but never lets go, so it does not move the drawer. */
@@ -413,7 +371,7 @@ private class DrawerNestedScroll(
             state.restAtTop()
             return Velocity.Zero
         }
-        state.release(speed.current(), flick)
+        state.release(available.y, flick)
         return available.copy(x = 0f)
     }
 }

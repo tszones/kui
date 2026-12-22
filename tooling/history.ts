@@ -58,7 +58,7 @@ export function readHistory(sourceRoot: string): { history: History; contents: M
     }
     return tree;
   });
-  const isManifest = (path: string) => /^(registry\.json|theme\/item\.json|components\/[^/]+\/item\.json)$/.test(path);
+  const isManifest = (path: string) => /^(registry\.json|theme\/item\.json|(components|screens)\/[^/]+\/item\.json)$/.test(path);
   const wanted = new Set<string>();
   for (const tree of trees) for (const [path, id] of tree) if (isManifest(path) || path.endsWith(".kt")) wanted.add(id);
   const blobs = readBlobs(top, [...wanted]);

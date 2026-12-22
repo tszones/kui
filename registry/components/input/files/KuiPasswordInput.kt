@@ -114,7 +114,7 @@ fun KuiPasswordInput(
             modifier = modifier
                 .fillMaxWidth()
                 .kuiTextFieldIntoView()
-                .kuiKeepsLongPress(rightButton = true)
+                .kuiKeepsLongPress()
                 .kuiTextFieldError(isError, errorDescription),
             enabled = enabled,
             readOnly = readOnly,

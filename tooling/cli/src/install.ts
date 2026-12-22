@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import type { KuiConfig } from "./config";
-import { inspectDestination, parentIsUnchanged, parseConfigDir, parseTarget } from "./paths";
+import { inspectDestination, parentIsUnchanged, parseConfigDir, parseTarget, screensDirOf } from "./paths";
 import type { RegistryItem } from "./registry";
 import { type PackageMapping, rewritePackage } from "./rewrite";
 import { sha256 } from "./text";
@@ -33,11 +33,12 @@ export type InstallEntry = {
 /** Where the file of a registry goes, as segments below the project directory. */
 export function destinationOf(config: KuiConfig, target: string, sourceDir = config.sourceDir): string[] {
   const { root, rest } = parseTarget(target);
-  return [
-    ...parseConfigDir(sourceDir, "sourceDir"),
-    ...parseConfigDir(root === "theme" ? config.themeDir : config.componentsDir, root === "theme" ? "themeDir" : "componentsDir"),
-    ...rest,
-  ];
+  const directory = {
+    theme: () => parseConfigDir(config.themeDir, "themeDir"),
+    components: () => parseConfigDir(config.componentsDir, "componentsDir"),
+    screens: () => parseConfigDir(screensDirOf(config), "screensDir"),
+  }[root]();
+  return [...parseConfigDir(sourceDir, "sourceDir"), ...directory, ...rest];
 }
 
 /** Decides what would happen to every file. Never writes. */

@@ -1,0 +1,42 @@
+name: Probe
+on:
+  push:
+    branches: [tszones/blocks-probe]
+permissions:
+  contents: read
+concurrency:
+  group: blocks-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"n": 1, "run": ":examples:renderScreens"}, {"n": 2, "run": ":examples:web"}]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - if: contains(matrix.run, 'showcase:run')
+        run: sudo apt-get install -y -q openbox > /dev/null && echo SKIKO_RENDER_API=SOFTWARE >> $GITHUB_ENV
+      - run: xvfb-run -a -s "-screen 0 1280x1000x24" bash -c "(command -v openbox && openbox &) ; sleep 1; ./gradlew ${{ matrix.run }} --continue"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: out-${{ matrix.n }}
+          retention-days: 1
+          path: |
+            core/ui/build/test-results/jvmTest
+            examples/screenshots
+            examples/build/screenshots
+            examples/build/screens
+            examples/build/web
+            apps/android/build/outputs/apk/debug/*.apk
+

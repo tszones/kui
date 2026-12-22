@@ -8,6 +8,7 @@ import { type FileChange, tempName } from "./install";
 import { merge3, unifiedDiff } from "./merge";
 import { confirm } from "./prompt";
 import { commitWithJournal, finishJournal, type ItemRecord, recordChanges, recordDirectory, recordPath } from "./record";
+import { isScreen } from "./registry";
 import { quote } from "./runner";
 import { desktopDirOf, type FileState, type FileStatus, inspectItems, installedNames, type ItemState, sourceDirectory, withDependencies, type Workspace } from "./state";
 import { writeSource } from "./text";
@@ -277,7 +278,10 @@ export async function runUpdate(context: UpdateContext, names: string[], options
   const { dryRun } = options;
   if (!dryRun) finishJournal(projectRoot, records);
 
-  const chosen = chooseItems(context, names);
+  const everything = chooseItems(context, names);
+  // Somebody made a screen into a page of their own app, so a new version of it is an offer and not an update.
+  const screens = names.length > 0 ? [] : everything.filter((name) => source.index.items.some((item) => item.name === name && isScreen(item)));
+  const chosen = everything.filter((name) => !screens.includes(name));
   // What an item needs is updated with it: the new version is made for the new version of that.
   const owners = new Map(source.index.items.flatMap((item) => item.files.map(({ target }) => [target, item.name] as const)));
   const parts = chosen.flatMap((name) => [...(records.items.get(name)?.files.keys() ?? [])].flatMap((target) => owners.get(target) ?? []));
@@ -340,6 +344,11 @@ export async function runUpdate(context: UpdateContext, names: string[], options
   if (dirty.length > 0) {
     console.log(`\nNot committed to git yet:\n${dirty.map(({ file }) => `  ${file.displayPath}`).join("\n")}`);
     console.log("Commit first if you want to be able to go back to them.");
+  }
+
+  const offered = screens.length > 0 ? (await inspectItems(context, screens)).filter(({ files }) => files.some(hasUpdate)).map(({ name }) => name) : [];
+  if (offered.length > 0) {
+    console.log(`\nThere is a new version of ${list(offered)}. A screen is yours to change, so it is only updated when you name it:\n  ${command(context, "update", offered)}`);
   }
 
   const newRecords = recordChanges(projectRoot, nextRecords(context, states));

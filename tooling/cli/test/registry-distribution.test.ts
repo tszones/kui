@@ -198,13 +198,13 @@ describe("registry:build", () => {
       expect(result.exitCode).toBe(0);
     }
 
-    const sourceRegistry = readSourceRegistry(repoRegistry) as { items: { name: string; sourceSet?: string; files: { path: string }[] }[] };
+    const sourceRegistry = readSourceRegistry(repoRegistry) as { items: { name: string; type: string; sourceSet?: string; files: { path: string }[] }[] };
     const index = JSON.parse(readFileSync(join(out1, "index.json"), "utf8"));
     expect(index.schemaVersion).toBe(1);
     expect(index.items.map((item: { name: string }) => item.name)).toEqual(
       sourceRegistry.items.map((item) => item.name).sort(),
     );
-    for (const entry of index.items) {
+    for (const entry of [...index.items.filter((item: { type: string }) => item.type !== "registry:screen"), ...index.screens]) {
       expect(entry.files.length).toBeGreaterThan(0);
       for (const file of entry.files) {
         expect(typeof file.path).toBe("string");

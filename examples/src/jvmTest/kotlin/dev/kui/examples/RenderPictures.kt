@@ -3,6 +3,7 @@ package dev.kui.examples
 import androidx.compose.ui.unit.Density
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewWidths
+import dev.kui.examples.preview.ScreenSize
 import dev.kui.theme.KuiAppearance
 import java.io.File
 import java.security.MessageDigest
@@ -27,6 +28,7 @@ fun main(args: Array<String>) {
         )
     }
     output.resolve("examples.json").writeText(groups.joinToString(",\n", "[", "]\n"))
+    output.resolve("screens.json").writeText(json("sha256" to json(sha256OfScreens()), "screens" to json(*ScreenPreviews.map { it.name to drawScreen(it, output) }.toTypedArray())) + "\n")
 }
 
 /** Lets the site check that the source it is about to show is the one that was drawn. */
@@ -34,6 +36,28 @@ private fun sha256(file: String): String {
     val source = File("src/commonMain/kotlin/dev/kui/examples/$file").readBytes()
     return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(source))
 }
+
+/** The same for the source of all screens, whose previews can show each other. */
+private fun sha256OfScreens(): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val sources = File("src/commonMain/kotlin/dev/kui")
+    val files = listOf("previews", "screens").flatMap { sources.resolve(it).walk().filter(File::isFile) }.map { it.relativeTo(sources).invariantSeparatorsPath }
+    for (file in files.sorted()) digest.update("$file\n".toByteArray() + sources.resolve(file).readBytes())
+    return HexFormat.of().formatHex(digest.digest())
+}
+
+/** A screen in every window that the site shows it in. The largest is shown smaller than it is, so it needs fewer pixels. */
+private fun drawScreen(screen: Example, output: File): String = json(
+    *ScreenSize.entries.map { size ->
+        val density = Density(if (size == ScreenSize.Desktop) 1.5f else 2f)
+        val files = listOf(KuiAppearance.Light, KuiAppearance.Dark).map { appearance ->
+            val file = "${screen.name}-${size.name}-${appearance.name}.png".lowercase()
+            output.resolve(file).writeBytes(renderScreen(screen, size, appearance, density).use(::encode))
+            json(file)
+        }
+        size.name.lowercase() to json("width" to "${size.width.value.roundToInt()}", "height" to "${size.height.value.roundToInt()}", "light" to files[0], "dark" to files[1])
+    }.toTypedArray(),
+)
 
 /** Ordinary screens, laptops, and phones. */
 private val Scales = 1..3

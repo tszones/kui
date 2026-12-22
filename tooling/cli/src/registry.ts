@@ -327,9 +327,15 @@ function validateMetadata(value: unknown, source: string): RegistryIndexItem {
   };
 }
 
-/** Path of an item in a built registry. What an older CLI would put in the wrong place is in a directory of its own. */
-export const itemPath = ({ name, sourceSet }: { name: string; sourceSet?: string }): string =>
-  `${sourceSet === undefined ? "" : `${sourceSet}/`}${name}.json`;
+/** A whole screen of an app. It is made to be changed, so `kui update` only touches it when it is named. */
+export const isScreen = ({ type }: { type: string }): boolean => type === "registry:screen";
+
+/**
+ * Path of an item in a built registry. What an older CLI would refuse or put in the wrong place is in a
+ * directory of its own.
+ */
+export const itemPath = ({ name, type, sourceSet }: { name: string; type: string; sourceSet?: string }): string =>
+  [...(isScreen({ type }) ? ["screen"] : []), ...(sourceSet === undefined ? [] : [sourceSet]), `${name}.json`].join("/");
 
 function validateCompose(value: unknown, what: string): ComposeRequirement {
   const record = asRecord(value, what);
@@ -423,9 +429,12 @@ export function validateIndex(value: unknown, source: string): RegistryIndex {
         `${supportedSchemaVersion}. Update the CLI.`,
     );
   }
-  const items = requireList(record, "items", what, limits.indexItems).map((item) =>
-    validateMetadata(item, source),
-  );
+  const listed = requireList(record, "items", what, limits.indexItems).map((item) => validateMetadata(item, source));
+  // The CLI before 0.7 stops at a target that it does not know, so the screens in `items` have no files there.
+  const screens = record.screens === undefined ? [] : requireList(record, "screens", what, limits.indexItems).map((item) => validateMetadata(item, source));
+  const complete = new Map(screens.map((item) => [item.name, item]));
+  if (complete.size < screens.length) throw new Error(`${what} lists a screen more than once`);
+  const items = listed.map((item) => complete.get(item.name) ?? item);
   const names = new Set<string>();
   for (const { name } of items) {
     if (names.has(name)) throw new Error(`${what} lists "${name}" more than once`);
@@ -455,7 +464,9 @@ export function validateItem(value: unknown, expectedName: string, source: strin
   const { files: rawFiles, example } = value as { files: Record<string, unknown>[]; example?: unknown };
   const files = metadata.files.map((file, index) => {
     const what = `${source}: ${file.target}`;
-    parseTarget(file.target);
+    if ((parseTarget(file.target).root === "screens") !== isScreen(metadata)) {
+      throw new Error(`${what}: only a screen can have files in ui/screens/, and it has them nowhere else`);
+    }
     const content = rawFiles[index].content;
     if (typeof content !== "string") throw new Error(`${what} is missing a "content" string`);
     if (Buffer.byteLength(content, "utf8") > limits.fileBytes) {
@@ -496,13 +507,12 @@ function withSourceDefaults(value: unknown): unknown {
   };
 }
 
-/** `registry.json` with its items: a list in the file itself, or else `theme/item.json` and every `components/<name>/item.json`. */
+/** `registry.json` with its items: a list in the file itself, or else `theme/item.json` and every `item.json` in `components/` and `screens/`. */
 export function readSourceRegistry(root: string): unknown {
   const head = asRecord(readLocalJson(join(root, "registry.json")), join(root, "registry.json"));
   if ("items" in head) return head;
-  const components = join(root, "components");
-  const names = existsSync(components) ? readdirSync(components).sort() : [];
-  const paths = [join(root, "theme/item.json"), ...names.map((name) => join(components, name, "item.json"))];
+  const inside = (directory: string) => (existsSync(join(root, directory)) ? readdirSync(join(root, directory)).sort().map((name) => join(root, directory, name, "item.json")) : []);
+  const paths = [join(root, "theme/item.json"), ...inside("components"), ...inside("screens")];
   return { ...head, items: paths.filter((path) => existsSync(path)).map(readLocalJson) };
 }
 
@@ -531,8 +541,14 @@ export async function openRegistry(base: string, allowHttp: boolean): Promise<Re
 
 /** What the files of the registry were before, or null when it does not say. */
 export async function loadHistory(source: RegistrySource): Promise<RegistryHistory | null> {
+  // The screens are in a file of their own, because the CLI before 0.7 refuses their targets.
+  const [components, screens] = await Promise.all([readHistory(source, "history/index.json"), readHistory(source, "history/screens.json")]);
+  return components && new Map([...components, ...(screens ?? [])]);
+}
+
+async function readHistory(source: RegistrySource, file: string): Promise<RegistryHistory | null> {
   if (source.kind === "remote") {
-    const url = `${source.root}/history/index.json`;
+    const url = `${source.root}/${file}`;
     try {
       return validateHistory(await fetchJson(url, { allowHttp: source.allowHttp }), url);
     } catch (error) {
@@ -540,7 +556,7 @@ export async function loadHistory(source: RegistrySource): Promise<RegistryHisto
       throw error;
     }
   }
-  const path = resolve(source.root, "history/index.json");
+  const path = resolve(source.root, file);
   return existsSync(path) ? validateHistory(readLocalJson(path), path) : null;
 }
 
@@ -642,7 +658,7 @@ export async function loadItem(source: RegistrySource, name: string, listed?: Re
   if (listed?.sourceSet !== undefined && listed.sourceSet !== "desktop") {
     throw new Error(`This version of the CLI cannot install "${name}". Nothing was written. Use the newest one: npx kui-kt@latest add ${name}`);
   }
-  const file = itemPath(listed ?? { name });
+  const file = itemPath(listed ?? { name, type: "registry:icon" });
   if (source.kind === "remote") {
     const url = `${source.root}/${file}`;
     return validateItem(await fetchJson(url, { allowHttp: source.allowHttp }), name, url);
@@ -681,6 +697,8 @@ export async function resolveInstallOrder(
       throw new Error(`Registry dependency cycle detected: ${cycle}.`);
     }
     const entry = listed.get(name);
+    // Says how to get the icons.
+    if (!entry && name.startsWith(iconPrefix) && source.kind === "local-source") await loadIconIndex(source);
     if (!entry && !(name.startsWith(iconPrefix) && source.index.icons)) {
       const parent = trail[trail.length - 1];
       throw new Error(

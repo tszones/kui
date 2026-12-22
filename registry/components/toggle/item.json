@@ -1,0 +1,45 @@
+{
+  "name": "toggle",
+  "title": "Toggle",
+  "description": "A button that stays on until it is pressed again, with a label, an icon, or both.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "roving-focus"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var bold by remember { mutableStateOf(false) }",
+    "KuiToggle(checked = bold, onCheckedChange = { bold = it }, label = \"Bold\")"
+  ],
+  "files": [
+    {
+      "path": "components/toggle/files/KuiToggle.kt",
+      "target": "ui/components/toggle/KuiToggle.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/toggle/files/KuiToggleSize.kt",
+      "target": "ui/components/toggle/KuiToggleSize.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/toggle/files/KuiToggleVariant.kt",
+      "target": "ui/components/toggle/KuiToggleVariant.kt",
+      "type": "registry:file"
+    }
+  ]
+}

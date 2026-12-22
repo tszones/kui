@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readSourceRegistry } from "./cli/src/registry";
+import { isScreen, readSourceRegistry } from "./cli/src/registry";
 import { buildIcons } from "./icons/build";
 
 type RegistryFile = {
@@ -13,6 +13,7 @@ type RegistryFile = {
 
 type RegistryItem = {
   name: string;
+  type: string;
   sourceSet?: string;
   files: RegistryFile[];
 };
@@ -23,6 +24,7 @@ type Registry = {
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const registryRoot = resolve(repoRoot, "registry");
+const examplesRoot = resolve(repoRoot, "examples/src/commonMain/kotlin/dev/kui");
 const registry = readSourceRegistry(registryRoot) as Registry;
 
 const checkOnly = process.argv.includes("--check");
@@ -30,7 +32,10 @@ let changed = 0;
 let mismatched = 0;
 
 for (const item of registry.items) {
-  const sourceRoot = resolve(repoRoot, `core/ui/src/${item.sourceSet === "desktop" ? "jvmMain" : "commonMain"}/kotlin/dev/kui`);
+  // A screen uses single icons, which only the examples have.
+  const sourceRoot = isScreen(item)
+    ? examplesRoot
+    : resolve(repoRoot, `core/ui/src/${item.sourceSet === "desktop" ? "jvmMain" : "commonMain"}/kotlin/dev/kui`);
   for (const file of item.files) {
     if (!file.target.startsWith("ui/")) {
       console.error(`Unsupported target (expected ui/ prefix): ${file.target}`);
@@ -68,10 +73,11 @@ for (const item of registry.items) {
 }
 
 // The examples use icons as a project does: one file for each, as `kui add icon/<name>` writes it.
-const examplesRoot = resolve(repoRoot, "examples/src/commonMain/kotlin/dev/kui");
 const iconRoot = resolve(examplesRoot, "components/icon");
-const examples = ["examples", "usage"].flatMap((directory) =>
-  readdirSync(resolve(examplesRoot, directory)).map((name) => readFileSync(resolve(examplesRoot, directory, name), "utf8")),
+const examples = ["examples", "usage", "screens"].flatMap((directory) =>
+  readdirSync(resolve(examplesRoot, directory), { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".kt"))
+    .map((name) => readFileSync(resolve(examplesRoot, directory, name), "utf8")),
 );
 const iconFiles = new Map(buildIcons().icons.map(({ property, item }) => [property, item.files[0]!]));
 const wanted = new Map<string, string>();

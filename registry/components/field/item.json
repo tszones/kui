@@ -1,0 +1,37 @@
+{
+  "name": "field",
+  "title": "Field",
+  "description": "A form control with a label above it, and a description and an error message below. Ties the texts to the control for screen readers.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text",
+    "label"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.text.BasicText",
+    "KuiField(\"Email\", description = \"Receipts are sent to this address.\") { field ->",
+    "    // Your control goes here. It gets the modifier.",
+    "    BasicText(\"you@example.com\", field)",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/field/files/KuiField.kt",
+      "target": "ui/components/field/KuiField.kt",
+      "type": "registry:file"
+    }
+  ]
+}

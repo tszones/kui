@@ -50,3 +50,9 @@ declare module "virtual:kui-example-tiles" {
   const tiles: Record<string, { alt: string; pictures: [import("./components/docs/example-picture").Tile] }>;
   export default tiles;
 }
+
+declare module "virtual:kui-screens" {
+  type Window = { width: number; height: number; light: string; dark: string };
+  const screens: Record<string, Record<"phone" | "tablet" | "desktop", Window>>;
+  export default screens;
+}

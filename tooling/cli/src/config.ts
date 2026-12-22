@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseConfigDir } from "./paths";
+import { parseConfigDir, screensDirOf } from "./paths";
 import { createPackageMapping } from "./rewrite";
 
 export type KuiConfig = {
@@ -9,6 +9,8 @@ export type KuiConfig = {
   sourceDir: string;
   componentsDir: string;
   themeDir: string;
+  /** Files written before 0.7 do not have it. */
+  screensDir?: string;
   registry?: string;
 };
 
@@ -19,6 +21,7 @@ export const defaultConfig: KuiConfig = {
   sourceDir: "composeApp/src/commonMain/kotlin",
   componentsDir: "ui/components",
   themeDir: "ui/theme",
+  screensDir: "ui/screens",
 };
 
 function readConfigObject(projectRoot: string): Record<string, unknown> | null {
@@ -60,6 +63,9 @@ export function readConfig(projectRoot: string): KuiConfig | null {
       throw new Error(`${configFileName} is missing a non-empty "${key}" string.`);
     }
   }
+  if (record.screensDir !== undefined && (typeof record.screensDir !== "string" || record.screensDir.trim() === "")) {
+    throw new Error(`${configFileName} has a "screensDir" that is not a non-empty string.`);
+  }
   if (record.package !== undefined && typeof record.package !== "string") {
     throw new Error(`${configFileName} has a non-string "package" field.`);
   }
@@ -67,6 +73,7 @@ export function readConfig(projectRoot: string): KuiConfig | null {
   for (const key of ["sourceDir", "componentsDir", "themeDir"] as const) {
     parseConfigDir(config[key], key);
   }
+  parseConfigDir(screensDirOf(config), "screensDir");
   if (config.package !== undefined) createPackageMapping({ ...config, package: config.package });
   return config;
 }

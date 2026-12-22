@@ -20,7 +20,7 @@ import { parseConfigDir } from "./paths";
 import { isInteractive } from "./prompt";
 import { type ItemRecord, readRecords, recordChanges, recordDirectory, type Records } from "./record";
 import { isLocalSvg, readLocalSvg } from "./local-svg";
-import { openRegistry, resolveInstallOrder, resolveNames, resolveRegistryBase } from "./registry";
+import { isScreen, openRegistry, resolveInstallOrder, resolveNames, resolveRegistryBase } from "./registry";
 import { createPackageMapping } from "./rewrite";
 import { detectRunner, quote } from "./runner";
 import { resolveSetup, type Setup } from "./setup";
@@ -32,6 +32,7 @@ const defaultRegistry = isRepoSource
   ? resolve(dirname(scriptPath), "../../../registry")
   : "https://kui.tszones.com/r";
 const componentDocs = "https://kui.tszones.com/docs/components";
+const screenDocs = "https://kui.tszones.com/screens";
 const runner = detectRunner(
   isRepoSource ? scriptPath : (process.argv[1] ?? ""),
   process.env,
@@ -80,13 +81,15 @@ Commands:
                     files with different content are left untouched and reported
                     as conflicts (non-zero exit).
                     icon/<name> adds a single icon, for example icon/search.
+                    A screen, such as login-01, is a whole page of an app.
                     ./logo.svg turns an SVG file of yours into an icon.
   diff [item...]    Show which installed items have updates and which you have
                     changed. With names, show the changes line by line.
   update [item...]  Install new versions, all or by name, with what they need.
                     Your changes are kept: they are merged with the new version,
                     and lines that you both changed are marked for you to choose
-                    (non-zero exit). Asks before it writes. Without a terminal
+                    (non-zero exit). A screen is yours to change, so it is
+                    only updated when you name it. Asks before it writes. Without a terminal
                     to ask in, it writes, but it stops before it merges into
                     files that are not committed to git, unless you add --yes.
   init              Write kui.json in the current directory. Never overwrites.
@@ -335,6 +338,7 @@ async function runAdd(options: Options): Promise<void> {
     if (mapping) {
       console.log(`Package: dev.kui.components -> ${mapping.components}`);
       console.log(`Package: dev.kui.theme -> ${mapping.theme}`);
+      if (items.some(isScreen)) console.log(`Package: dev.kui.screens -> ${mapping.screens}`);
     }
     const labels = { write: "would write", skip: "skip       ", conflict: "conflict   " };
     const notes = { write: "", skip: " (identical)", conflict: " (differs; left unchanged)" };
@@ -388,10 +392,10 @@ async function runAdd(options: Options): Promise<void> {
     console.log("\nUse it:\n");
     for (const line of usage) console.log(line ? `  ${line}` : "");
   }
-  if (base === defaultRegistry && requested.some((item) => item.type === "registry:ui")) {
-    console.log(
-      `\nDocs: ${requested.length === 1 ? `${componentDocs}/${requested[0].name}` : componentDocs}`,
-    );
+  const documented = requested.filter((item) => item.type === "registry:ui" || isScreen(item));
+  if (base === defaultRegistry && documented.length > 0) {
+    const docs = documented.every(isScreen) ? screenDocs : componentDocs;
+    console.log(`\nDocs: ${requested.length === 1 ? `${docs}/${requested[0].name}` : docs}`);
   }
 }
 

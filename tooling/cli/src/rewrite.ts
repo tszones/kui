@@ -1,4 +1,4 @@
-import { parseConfigDir } from "./paths";
+import { parseConfigDir, screensDirOf } from "./paths";
 
 /** Hard keywords cannot be used as a bare package segment. */
 const kotlinHardKeywords = new Set([
@@ -13,6 +13,8 @@ export type PackageMapping = {
   components: string;
   /** Replaces `dev.kui.theme`. */
   theme: string;
+  /** Replaces `dev.kui.screens`. */
+  screens: string;
 };
 
 function packageSegmentProblem(segment: string): string | null {
@@ -44,15 +46,17 @@ export function createPackageMapping(config: {
   package: string;
   componentsDir: string;
   themeDir: string;
+  screensDir?: string;
 }): PackageMapping {
   validatePackageName(config.package);
-  const toPackage = (key: "componentsDir" | "themeDir") => {
-    const segments = parseConfigDir(config[key], key);
+  const toPackage = (key: "componentsDir" | "themeDir" | "screensDir") => {
+    const directory = key === "screensDir" ? screensDirOf(config) : config[key];
+    const segments = parseConfigDir(directory, key);
     for (const segment of segments) {
       const problem = packageSegmentProblem(segment);
       if (problem) {
         throw new Error(
-          `kui.json "${key}" (${JSON.stringify(config[key])}) cannot be part of a Kotlin package: ` +
+          `kui.json "${key}" (${JSON.stringify(directory)}) cannot be part of a Kotlin package: ` +
             `${problem}. Rename the directory, or remove "package" to keep dev.kui.*.`,
         );
       }
@@ -63,14 +67,15 @@ export function createPackageMapping(config: {
     root: config.package,
     components: toPackage("componentsDir"),
     theme: toPackage("themeDir"),
+    screens: toPackage("screensDir"),
   };
 }
 
 const kuiReference =
-  /(?<![\p{L}\p{N}_$.`])dev\.kui(?![\p{L}\p{N}_])(?:\.(components|theme)(?![\p{L}\p{N}_]))?/gu;
+  /(?<![\p{L}\p{N}_$.`])dev\.kui(?![\p{L}\p{N}_])(?:\.(components|theme|screens)(?![\p{L}\p{N}_]))?/gu;
 
 /**
- * Rewrites every `dev.kui.components` / `dev.kui.theme` reference (package
+ * Rewrites every `dev.kui.components`, `dev.kui.theme`, and `dev.kui.screens` reference (package
  * declaration, imports, qualified names, KDoc links, strings) in one pass, so
  * the result never depends on what the user's own package is called. Any other
  * `dev.kui` reference has no destination and is an error.
@@ -78,12 +83,12 @@ const kuiReference =
 export function rewritePackage(source: string, mapping: PackageMapping, label: string): string {
   return source.replace(
     kuiReference,
-    (match: string, root: "components" | "theme" | undefined, offset: number) => {
+    (match: string, root: "components" | "theme" | "screens" | undefined, offset: number) => {
       if (root) return mapping[root];
       const line = source.slice(0, offset).split("\n").length;
       throw new Error(
-        `Cannot rewrite ${label}:${line} to package ${mapping.root}: only dev.kui.components ` +
-          `and dev.kui.theme can be mapped, found "${match}".`,
+        `Cannot rewrite ${label}:${line} to package ${mapping.root}: only dev.kui.components, ` +
+          `dev.kui.theme, and dev.kui.screens can be mapped, found "${match}".`,
       );
     },
   );
@@ -97,6 +102,7 @@ export function restorePackage(source: string, mapping: PackageMapping): string 
   const names = new Map([
     [mapping.components, "dev.kui.components"],
     [mapping.theme, "dev.kui.theme"],
+    [mapping.screens, "dev.kui.screens"],
   ]);
   // The longer name first: one can be the start of the other.
   const alternatives = [...names.keys()].sort((a, b) => b.length - a.length).map((name) => name.replaceAll(".", "\\."));

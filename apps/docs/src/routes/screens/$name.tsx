@@ -1,0 +1,50 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { ScreenPreview } from "@/components/screens/screen-preview";
+import { ScreenSource } from "@/components/screens/screen-source";
+import { Kui } from "@/components/docs/cli-setup";
+import { NotFound } from "@/components/site/not-found";
+import { SiteFooter } from "@/components/site/site-footer";
+import { screens } from "@/lib/registry";
+import { notFoundTitle, pageMeta, site } from "@/lib/site";
+
+const find = (name: string) => screens.find((screen) => screen.name === name);
+
+export const Route = createFileRoute("/screens/$name")({
+  loader: ({ params }) => {
+    if (!find(params.name)) throw notFound();
+  },
+  head: ({ params }) => {
+    const screen = find(params.name);
+    if (!screen) return { meta: [{ title: notFoundTitle }] };
+    return pageMeta({ title: `${screen.title} – ${site.name}`, description: screen.description, path: `/screens/${screen.name}` });
+  },
+  notFoundComponent: NotFound,
+  component: Screen,
+});
+
+function Screen() {
+  const { name } = Route.useParams();
+  const screen = find(name)!;
+  return (
+    <>
+      <main className="mx-auto w-full max-w-332 flex-1 px-4 pb-20 md:px-6 lg:px-10">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5 pt-10 pb-6 md:pt-14">
+          <div>
+            <h1 className="text-3xl font-semibold tracking-[-0.035em]">{screen.title}</h1>
+            <p className="mt-2 max-w-2xl text-base leading-7 text-pretty text-muted-foreground">{screen.description}</p>
+          </div>
+          <Kui className="my-0 max-w-full">{`add ${name}`}</Kui>
+        </div>
+        <ScreenPreview key={name} name={name} title={screen.title} />
+        <h2 className="mt-12 mb-4 text-xl font-semibold tracking-tight">Source</h2>
+        <ScreenSource key={name} files={screen.files} />
+        <p className="mt-4 text-sm leading-6 text-muted-foreground">
+          <a href="/docs/screens" className="rounded-sm text-foreground underline decoration-foreground/35 underline-offset-4 hover:decoration-current">
+            How to connect a screen to your data
+          </a>
+        </p>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

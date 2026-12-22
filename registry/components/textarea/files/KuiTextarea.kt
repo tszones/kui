@@ -138,7 +138,7 @@ fun KuiTextarea(
             modifier = modifier
                 .fillMaxWidth()
                 .kuiTextFieldIntoView()
-                .kuiKeepsLongPress(rightButton = true)
+                .kuiKeepsLongPress()
                 .kuiTextFieldError(isError, errorDescription)
                 .onPreviewKeyEvent { event ->
                     val plainTab = event.key == Key.Tab &&

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,14 +19,18 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
 import dev.kui.components.toast.KuiToaster
 import dev.kui.examples.ExampleGroups
+import dev.kui.examples.ScreenPreviews
 import dev.kui.examples.preview.PreviewPadding
 import dev.kui.examples.preview.PreviewWidths
 import dev.kui.examples.preview.PreviewedExample
+import dev.kui.examples.preview.PreviewedScreen
+import dev.kui.examples.preview.ScreenSize
 import dev.kui.examples.preview.background
 import dev.kui.examples.preview.previewTypography
 import dev.kui.theme.KuiAppearance
@@ -88,6 +93,37 @@ fun mount(host: Element, name: String, onReady: () -> Unit) {
                         PreviewedExample(example, appearance, PreviewWidths.lastOrNull { it <= space } ?: space, typography, motion = motion)
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The window that [mountScreen] pretends to be. */
+private var screenSize by mutableStateOf(ScreenSize.Desktop)
+
+/** Changes the width of the screen on the page, which keeps what is in it. [size] is `phone`, `tablet`, or `desktop`. */
+@JsExport
+fun setScreenSize(size: String) {
+    screenSize = ScreenSize.entries.first { it.name.lowercase() == size }
+}
+
+/** Runs a whole screen in [host], which has the shape of the window from [setScreenSize] and may be smaller. */
+@JsExport
+fun mountScreen(host: Element, name: String, onReady: () -> Unit) {
+    val screen = ScreenPreviews.first { it.name == name }
+    val motion = if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) KuiMotion(0, 0) else KuiMotion.Default
+    ComposeViewport(host) {
+        LaunchedEffect(Unit) {
+            typeAfterLastLineBreak(host)
+            withFrameNanos { }
+            withFrameNanos { }
+            onReady()
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().background(appearance.background).tabLeavesPreview(host)) {
+            // Smaller instead of narrower: the screen lays itself out for the whole width of its window.
+            val density = Density(constraints.maxWidth / screenSize.width.value, LocalDensity.current.fontScale)
+            CompositionLocalProvider(LocalDensity provides density) {
+                PreviewedScreen(screen, screenSize, appearance, typography, motion)
             }
         }
     }
