@@ -1,0 +1,80 @@
+---
+title: Input Group
+description: One frame around a text field and the text, icons, and buttons that belong to it.
+---
+
+<ComponentPreview name="InputGroupExample" />
+
+## Installation
+
+<Installation name="input-group" />
+
+## Usage
+
+<ComponentUsage name="InputGroup" />
+
+Put a [`KuiInput` or `KuiPasswordInput`](/docs/components/input) in the group, and what belongs to it before and after it. The field has no frame of its own there and takes the width that is left, so it needs no `Modifier.weight`.
+
+- A click on the text or on an icon moves the focus to the field.
+- The frame shows the focus and the error of the field, and is dimmed when the field is disabled. There is nothing to repeat on the group.
+- For one icon or a short text without a button, the slots `leadingIcon` and `trailingIcon` of [Input](/docs/components/input) are enough.
+
+## Examples
+
+### Text
+
+Screen readers read the text on its own, before or after the field. Say what the number means in the name of the field, too.
+
+<ComponentPreview name="InputGroupTexts" />
+
+### Buttons
+
+Tab goes to them. Their touch target is as high as the frame.
+
+<ComponentPreview name="InputGroupButtons" />
+
+### Error and disabled
+
+<ComponentPreview name="InputGroupStates" />
+
+## Keyboard
+
+| Key | Function |
+| --- | --- |
+| Tab, Shift+Tab | Move between the field and the buttons. |
+| Enter, Space | Press the button that has the focus. |
+
+## Known limitations
+
+- There is no version for a [Textarea](/docs/components/textarea) with a row of buttons below it.
+
+## API Reference
+
+### KuiInputGroup
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the frame. It fills the available width. |
+| `content` | `RowScope.() -> Unit` | Required | One text field, and what is before and after it. |
+
+### KuiInputGroupText
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `text` | `String` | Required | Such as a currency, a unit, or `https://`. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the text. |
+| `color` | `Color` | `mutedForeground` | Color of the text. |
+
+### KuiInputGroupButton
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `() -> Unit` | Required | Called for a click, a tap, Enter, and Space. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the button. |
+| `contentDescription` | `String?` | `null` | What the button does, for screen readers. Needed when the content is only an icon. |
+| `enabled` | `Boolean` | `true` | A disabled button is dimmed and cannot be focused. |
+| `content` | `@Composable () -> Unit` | Required | An icon or a short text. |
+
+## Source
+
+<ComponentSource name="input-group" />

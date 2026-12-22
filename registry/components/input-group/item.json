@@ -1,0 +1,38 @@
+{
+  "name": "input-group",
+  "title": "Input Group",
+  "description": "One frame around a text field and the text, icons, and buttons that belong to it.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "form",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "input"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var site by remember { mutableStateOf(\"\") }",
+    "KuiInputGroup {",
+    "    KuiInputGroupText(\"https://\")",
+    "    KuiInput(value = site, onValueChange = { site = it })",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/input-group/files/KuiInputGroup.kt",
+      "target": "ui/components/inputgroup/KuiInputGroup.kt",
+      "type": "registry:file"
+    }
+  ]
+}
