@@ -70,10 +70,15 @@ function Home() {
               </a>
             </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-2">
-            <Kui className="my-0">init --package com.example.app</Kui>
-            <Kui className="my-0">add button</Kui>
-          </div>
+          {/* `add` needs the kui.json that `init` writes, so it never stands alone. */}
+          <ol className="flex min-w-0 flex-col gap-2">
+            {["init", "add button"].map((command, index) => (
+              <li key={command} className="flex items-center gap-4">
+                <span aria-hidden="true" className="w-3 shrink-0 text-sm text-muted-foreground tabular-nums">{index + 1}</span>
+                <Kui className="my-0 min-w-0 flex-1">{command}</Kui>
+              </li>
+            ))}
+          </ol>
         </section>
       </main>
       <SiteFooter />

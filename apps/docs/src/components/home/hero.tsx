@@ -23,9 +23,9 @@ export function Hero() {
             {/* Two lines in any font, so nothing below moves when Geist arrives. */}
             <span className="block whitespace-nowrap">Compose Multiplatform</span> <span className="block whitespace-nowrap">components you own.</span>
           </h1>
-          <p className="mt-2.5 text-sm leading-5 text-muted-foreground md:text-[15px]">One command puts the Kotlin source in your repo.</p>
+          <p className="mt-2.5 text-sm leading-5 text-muted-foreground md:text-[15px]">The CLI copies the Kotlin source into your repo.</p>
           <div className="mt-4 flex gap-3">
-            <Kui className="my-0 h-10 min-w-0 flex-1 rounded-kui-md py-0">add button</Kui>
+            <Kui className="my-0 h-10 min-w-0 flex-1 rounded-kui-md py-0">init</Kui>
             <Link to="/docs/$" params={{ _splat: "installation" }} className={cn(buttonLink(), "max-md:hidden")}>Get started</Link>
           </div>
         </div>

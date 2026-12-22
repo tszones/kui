@@ -10,7 +10,7 @@ const REGISTRY_URL = "https://kui.tszones.com/r";
 export type CliRun = { item: string; add: string[]; edited: string; again: string[] };
 
 /**
- * Runs the real CLI in a temporary project: `add card`, then an edit to one file, then `add card` again.
+ * Runs the real CLI in a temporary project: `init`, `add card`, then an edit to one file, then `add card` again.
  * The home page prints this output, so it cannot drift from the CLI.
  */
 export async function runCli(repoRoot: string): Promise<CliRun> {
@@ -28,7 +28,7 @@ export async function runCli(repoRoot: string): Promise<CliRun> {
     return stdout.replaceAll(registry, REGISTRY_URL).trimEnd().split("\n");
   };
   try {
-    await kui("init", "--package", "com.example.app");
+    await kui("init");
     const add = await kui("add", "card");
     const edited = add.find((line) => line.includes("/KuiRadius.kt"))?.trim().split(/\s+/)[1];
     if (!edited) throw new Error("`kui add card` no longer writes KuiRadius.kt; update vite-plugins/cli-run.ts");
