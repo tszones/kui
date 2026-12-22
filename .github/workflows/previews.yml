@@ -1,0 +1,45 @@
+name: Try previews
+on:
+  push:
+    branches: [tszones/kui-try-previews]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: try-previews
+  cancel-in-progress: true
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chromium
+            steps: "'chromium|act|ONLY=click,held,hover,keys,right,tap,first' 'chromium|tip' 'chromium|enter||x' 'chromium|again|TIMES=6' 'chromium|badge'"
+          - name: chromium-pictures
+            steps: "'chromium|open|SETUPS=[[1440,1,\"light\"],[1440,2,\"dark\"],[390,3,\"light\"],[360,2,\"dark\"],[768,1,\"light\"]]' 'chromium|swap||dropdown-menu DropdownMenuExample dark 1440 1' 'chromium|swap||dialog DialogExample dark 390 2' 'chromium|swap||sheet SheetExample light 1440 1' 'chromium|swap||toast ToastExample light 1440 1' 'chromium|swap|AT=328,95|tooltip TooltipExample light 1440 1' 'chromium|interact||chromium light'"
+          - name: firefox
+            steps: "'firefox|act|ONLY=click,held,hover,keys,right' 'firefox|tip' 'firefox|enter||x' 'firefox|open|SETUPS=[[1440,1,\"light\"],[390,2,\"dark\"]]' 'firefox|interact||firefox light'"
+          - name: webkit
+            steps: "'webkit|act|ONLY=click,held,hover,keys,right,tap,first' 'webkit|tip' 'webkit|enter||x' 'webkit|again|TIMES=6' 'webkit|open|SETUPS=[[1440,1,\"light\"],[390,2,\"dark\"]]' 'webkit|interact||webkit light'"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh run download "$(cat site-run.txt)" -R "$GITHUB_REPOSITORY" -n site -D site
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm install --no-audit --no-fund && npx playwright install --with-deps chromium firefox webkit
+      - run: cat site/commit.json; node save.mjs site/server site/client site/pages /docs /docs/components $(ls site/client/docs/components/*.md | sed 's|.*/|/docs/components/|; s|\.md$||') | grep -v ^200 || true
+      - run: node run.mjs ${{ matrix.steps }}
+        env:
+          OUT_DIR: out
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.name }}
+          path: out
+          retention-days: 2

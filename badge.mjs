@@ -1,0 +1,7 @@
+// badge.mjs: on a phone, the badge of every open preview at rest ("Run") and while the example loads (the WebAssembly is held back)
+import { launch, box, BASE } from "./lib.mjs"; import { mkdirSync } from "node:fs"; const out = process.env.OUT; mkdirSync(out, { recursive: true }); const b = await launch(process.env.ENGINE ?? "chromium");
+for (const slug of process.env.PAGES.split(",")) { const c = await b.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }); const p = await c.newPage(); await p.route(/\.wasm/, () => {});
+  await p.goto(`${BASE}/docs/components/${slug}`, { waitUntil: "domcontentloaded" }); await p.waitForTimeout(2500); const n = await p.evaluate(() => document.querySelector("[data-preview]").dataset.preview); const v = box(p, n); await v.scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+  await v.screenshot({ path: `${out}/${slug}-1-rest.png` }); const r = await v.boundingBox(); await p.touchscreen.tap(r.x + 6, r.y + r.height - 6); await p.waitForTimeout(1200); await v.screenshot({ path: `${out}/${slug}-2-loading.png` }); console.log(slug, n, await v.getAttribute("data-state"), Math.round(r.width) + "x" + Math.round(r.height)); await c.close(); }
+const c = await b.newContext({ viewport: { width: 1440, height: 2600 } }); const p = await c.newPage(); await p.goto(`${BASE}/docs/components`, { waitUntil: "networkidle" }); await p.waitForTimeout(500); await p.screenshot({ path: `${out}/overview.png` });
+await b.close();
