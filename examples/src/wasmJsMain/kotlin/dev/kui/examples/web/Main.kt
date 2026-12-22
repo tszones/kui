@@ -19,6 +19,7 @@ import dev.kui.theme.KuiMotion
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsExport
 import kotlinx.browser.window
+import kotlinx.coroutines.delay
 import org.khronos.webgl.Int8Array
 import org.khronos.webgl.toByteArray
 import org.w3c.dom.Element
@@ -43,7 +44,8 @@ fun setDark(dark: Boolean) {
 
 /**
  * Runs an example in [host] until [host] leaves the page. [top] is how far below the upper edge it is, or -1 for the middle.
- * If [x] is not -1, it is clicked at [x] and [y] with [button] first, to open something. Calls [onReady] when it is on screen.
+ * If [x] is not -1, it is clicked at [x] and [y] with [button] first, to open something, or if that is -1, the mouse rests there.
+ * Calls [onReady] when it is on screen.
  */
 @JsExport
 fun mount(host: Element, name: String, top: Int, x: Int, y: Int, button: Int, onReady: () -> Unit) {
@@ -56,7 +58,13 @@ fun mount(host: Element, name: String, top: Int, x: Int, y: Int, button: Int, on
             typeAfterLastLineBreak(host)
             repeat(2) { withFrameNanos { } }
             if (opening) {
-                host.clickCanvas(x, y, button, "mouse")
+                if (button == -1) {
+                    host.hoverCanvas(x, y)
+                    // A tooltip waits a moment.
+                    delay(600)
+                } else {
+                    host.clickCanvas(x, y, button, "mouse")
+                }
                 repeat(8) { withFrameNanos { } }
                 opening = false
             }

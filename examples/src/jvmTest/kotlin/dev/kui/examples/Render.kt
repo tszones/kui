@@ -3,6 +3,7 @@ package dev.kui.examples
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
@@ -39,7 +40,11 @@ import dev.kui.theme.KuiTheme
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.resume
+import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Delay
+import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.Runnable
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Image
@@ -88,25 +93,37 @@ class OpenedRendering(val image: Image, val dims: Boolean)
  * null when it opens nothing. A window that is dimmed is drawn from side to side. Otherwise the whole example is in the picture,
  * except with a toast.
  */
-@OptIn(ExperimentalComposeUiApi::class)
 fun renderOpened(
     example: Example,
     maxWidth: Dp,
     appearance: KuiAppearance = KuiAppearance.Light,
     density: Density = Density(1f),
     layoutDirection: LayoutDirection = LayoutDirection.Ltr,
-): OpenedRendering? {
+): OpenedRendering? = renderOpened(example, maxWidth, appearance, density, layoutDirection, top = 0.dp)
+
+/** Above the example, because a tooltip prefers that side. */
+private val RoomForTooltip = 96.dp
+
+@OptIn(ExperimentalComposeUiApi::class)
+private fun renderOpened(example: Example, maxWidth: Dp, appearance: KuiAppearance, density: Density, layoutDirection: LayoutDirection, top: Dp): OpenedRendering? {
     val padding = with(density) { PreviewPadding.roundToPx() }
     val window = with(density) { IntRect(0, 0, (maxWidth + PreviewPadding * 2).roundToPx(), 640.dp.roundToPx()) }
     var bounds = IntRect.Zero
-    ImageComposeScene(window.width, window.height, density, layoutDirection) {
+    val effects = Effects()
+    ImageComposeScene(window.width, window.height, density, layoutDirection, effects) {
         KuiTheme(appearance, typography = typography) {
             KuiToaster(Modifier.fillMaxSize().background(appearance.background)) {
-                Box { PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }) }
+                Box(Modifier.padding(top = top)) {
+                    PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+                }
             }
         }
     }.use { scene ->
-        val opened = scene.open({ bounds }) ?: return null
+        val opened = scene.open({ bounds }, effects) ?: return null
+        if (opened.click.button == null && top < RoomForTooltip) {
+            opened.image.close()
+            return renderOpened(example, maxWidth, appearance, density, layoutDirection, RoomForTooltip)
+        }
         val card = opened.card ?: window
         return opened.image.use { image ->
             val dims = image.backdrop(card) != appearance.background.toArgb()
@@ -140,8 +157,8 @@ class OpenPreviewRendering(
     val backdrop: Int,
 )
 
-/** Where the mouse opened something, and with which button. */
-class Click(val at: IntOffset, val button: PointerButton)
+/** Where the mouse opened something, and with which button. Without one, it only rested there. */
+class Click(val at: IntOffset, val button: PointerButton?)
 
 private val OpenPreviewMargin = 48.dp
 private val MaxOpenPreviewHeight = 480.dp
@@ -204,31 +221,73 @@ private class Opened(val control: IntRect, val click: Click, val card: IntRect?,
 
 /**
  * Runs effects after each frame, as an app does. The scene would run them at once, when the control that a dialog wants to give
- * the focus to is not there yet.
+ * the focus to is not there yet. A `delay` takes as long as the frames do.
  */
-private class Effects : CoroutineDispatcher() {
+@OptIn(InternalCoroutinesApi::class)
+private class Effects : CoroutineDispatcher(), Delay {
     private val waiting = ConcurrentLinkedQueue<Runnable>()
+    private val timers = mutableListOf<Pair<Long, CancellableContinuation<Unit>>>()
+    private var now = 0L
+
+    val hasTimers get() = timers.any { (_, timer) -> timer.isActive }
 
     override fun dispatch(context: CoroutineContext, block: Runnable) {
         waiting += block
     }
 
-    fun run() {
+    override fun scheduleResumeAfterDelay(timeMillis: Long, continuation: CancellableContinuation<Unit>) {
+        timers += now + timeMillis to continuation
+    }
+
+    fun run(millis: Long) {
+        now += millis
+        val due = timers.filter { (at, _) -> at <= now }
+        timers -= due.toSet()
+        due.forEach { (_, timer) -> timer.resume(Unit) }
         while (true) (waiting.poll() ?: return).run()
     }
 }
 
+private const val FrameMillis = 16L
+
+/** So long the mouse rests on a control to see whether it has a tooltip. */
+private const val HoverMillis = 600L
+
 /**
- * Clicks the first control and draws [frames], in which everything stops moving. Without a control, it clicks the first thing
- * that can be held with the right mouse button, which opens a context menu. Returns null when nothing opens.
+ * Opens what the first control opens and draws [frames], in which everything stops moving. First the mouse rests on the control,
+ * for a tooltip, then it clicks. Without a control, it clicks the first thing that can be held with the right mouse button, which
+ * opens a context menu. Returns null when nothing opens.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects? = null, frames: Int = 60): Opened? {
-    var drawn = 0
-    fun frame() = render(drawn++ * 16_000_000L).also { effects?.run() }
-    repeat(4) { frame().close() }
+private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects, frames: Int = 60): Opened? {
+    var drawn = 0L
+    fun frame() = render(drawn++ * FrameMillis * 1_000_000).also { effects.run(FrameMillis) }
+    fun frames(count: Int) = repeat(count) { frame().close() }
+    frames(4)
     val page = semanticsOwners.single()
-    val enabled = page.rootSemanticsNode.all().filter { SemanticsProperties.Disabled !in it.config }
+    fun opened(control: IntRect, click: Click, toasts: List<SemanticsNode>? = null): Opened {
+        // The popup may fill the window, and so may what only arranges its content.
+        val nodes = toasts ?: (semanticsOwners - page).flatMap { it.rootSemanticsNode.all() }.filter { node -> node.config.any { it.key !in Arranging } }
+        return Opened(control, click, nodes.map { it.boundsInRoot.roundToIntRect() }.reduceOrNull(IntRect::union), toasts != null, frame())
+    }
+
+    val controls = page.rootSemanticsNode.all()
+    // Also a control that is disabled can have a tooltip.
+    controls.firstOrNull { SemanticsActions.OnClick in it.config }?.let { control ->
+        val area = control.boundsInRoot.roundToIntRect()
+        val hover = Click(area.center, button = null)
+        sendPointerEvent(PointerEventType.Move, hover.at.toOffset())
+        frames(2)
+        if (effects.hasTimers) frames((HoverMillis / FrameMillis).toInt())
+        if (semanticsOwners.size > 1) {
+            frames(frames)
+            return opened(area, hover)
+        }
+        sendPointerEvent(PointerEventType.Exit, hover.at.toOffset())
+        frames(2)
+    }
+
+    val enabled = controls.filter { SemanticsProperties.Disabled !in it.config }
     val control = enabled.firstOrNull { SemanticsActions.OnClick in it.config }
     val area = (control ?: enabled.firstOrNull { SemanticsActions.OnLongClick in it.config } ?: return null).boundsInRoot.roundToIntRect()
     // A context menu opens at the mouse, and must not cover what is in the middle.
@@ -239,14 +298,12 @@ private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects? = n
         .filterNot { example().encloses(it.boundsInRoot.roundToIntRect()) }
     val before = toasts().map { it.id }
     click(click)
-    repeat(4) { frame().close() }
+    frames(4)
     val isToast = semanticsOwners.size == 1
     if (isToast && toasts().all { it.id in before }) return null
 
-    repeat(frames) { frame().close() }
-    // The popup may fill the window, and so may what only arranges its content.
-    val nodes = if (isToast) toasts() else (semanticsOwners - page).flatMap { it.rootSemanticsNode.all() }.filter { node -> node.config.any { it.key !in Arranging } }
-    return Opened(area, click, nodes.map { it.boundsInRoot.roundToIntRect() }.reduceOrNull(IntRect::union), isToast, frame())
+    frames(frames)
+    return opened(area, click, if (isToast) toasts() else null)
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

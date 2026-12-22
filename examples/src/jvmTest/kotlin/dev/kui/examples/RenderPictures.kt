@@ -76,7 +76,7 @@ private val WindowStep = 16.dp
 
 /**
  * Pictures of whole previews in which the first control has opened something. The page opens it too before the live version
- * takes over, by clicking at `click`: x, y, and the button as browsers count them. The areas are x, y, width, and height. Every
+ * takes over, by clicking or resting at `click`: x, y, and the button. The areas are x, y, width, and height. Every
  * x is counted from the middle.
  */
 private fun drawOpen(example: Example, output: File): String {
@@ -100,7 +100,7 @@ private fun drawOpen(example: Example, output: File): String {
         fun area(rect: IntRect) = "[${rect.left - middle},${rect.top},${rect.width},${rect.height}]"
         val open = json(
             "top" to "${preview.top?.value?.roundToInt()}",
-            "click" to "[${first.click.at.x - middle},${first.click.at.y},${if (first.click.button == PointerButton.Secondary) 2 else 0}]",
+            "click" to "[${first.click.at.x - middle},${first.click.at.y},${first.click.button.inBrowser()}]",
             "control" to area(first.control),
             "card" to area(first.card),
             "backdrop" to list(listOf(first, renderings.last()).map { json("#%06x".format(it.backdrop and 0xFFFFFF)) }),
@@ -110,6 +110,13 @@ private fun drawOpen(example: Example, output: File): String {
         json("container" to "${container.value.roundToInt()}", "open" to open, *write("${example.name}-open-${width.value.roundToInt()}", sizes, files, output))
     }
     return json("alt" to json(description), "pictures" to list(pictures))
+}
+
+/** As in `MouseEvent.button`, where -1 is for a mouse that only moved. */
+private fun PointerButton?.inBrowser() = when (this) {
+    null -> -1
+    PointerButton.Secondary -> 2
+    else -> 0
 }
 
 /** Whether the page would show the same in the wider preview with the narrower picture, which has the backdrop around it there. */

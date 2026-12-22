@@ -131,13 +131,14 @@ export function LivePreview({ example, height }: { example: Example; height?: nu
         if (!host.current) return;
         // Keyboard users pressed Tab once to get here; the example takes over from the button. After a click or a tap it does not,
         // because its first control would get a focus ring that nobody asked for.
-        if (button.current?.matches(":focus-visible")) app.focus(host.current, open !== undefined);
+        if (button.current?.matches(":focus-visible")) app.focus(host.current, open !== undefined && mouseButton !== -1);
         setState("live");
         const at = click.current;
         if (!at) return;
         // Next to what is open, it was only meant to start the example. So was a left click on something with a context menu.
-        const areas = open && (at.button === open.click[2] ? [open.control, open.card] : [open.card]);
-        if (areas?.some((area) => covers(area, at.x, at.y)) ?? true) app.click(host.current, middle + at.x, at.y, at.button, at.pointer);
+        // A tooltip is in nobody's way.
+        const areas = open && mouseButton !== -1 && (at.button === open.click[2] ? [open.control, open.card] : [open.card]);
+        if (!areas || areas.some((area) => covers(area, at.x, at.y))) app.click(host.current, middle + at.x, at.y, at.button, at.pointer);
       });
     } catch (error) {
       console.error(error);

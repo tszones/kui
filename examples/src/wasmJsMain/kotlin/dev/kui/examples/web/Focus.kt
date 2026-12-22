@@ -126,3 +126,17 @@ private fun clickCanvasOf(host: Element, x: Int, y: Int, button: Int, pointer: S
         }
     }""",
 )
+
+/** What the browser tells the canvas about a mouse that rests at [x] and [y]. */
+internal fun Element.hoverCanvas(x: Int, y: Int): Unit = hoverCanvasOf(this, x, y)
+
+// language=JavaScript
+private fun hoverCanvasOf(host: Element, x: Int, y: Int): Unit = js(
+    """{
+        const canvas = host.querySelector('compose-component').firstElementChild.shadowRoot.querySelector('canvas');
+        const corner = canvas.getBoundingClientRect();
+        for (const type of ['pointerenter', 'pointermove']) {
+            canvas.dispatchEvent(new PointerEvent(type, { view: window, clientX: corner.left + x, clientY: corner.top + y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: -1 }));
+        }
+    }""",
+)
