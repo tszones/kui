@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -358,7 +360,8 @@ class KuiSliderTest {
             val low = if (direction == LayoutDirection.Ltr) row[20] else row[195]
             val high = if (direction == LayoutDirection.Ltr) row[195] else row[20]
             assertTrue(low.isCloseTo(colors.primary), "$direction: $low")
-            assertTrue(high.alpha < 0.5f, "$direction: $high")
+            // The picture that Android 16 takes has the window behind it, which is almost white.
+            assertTrue(high.compositeOver(Color.White).red > 0.7f, "$direction: $high")
         }
     }
 
