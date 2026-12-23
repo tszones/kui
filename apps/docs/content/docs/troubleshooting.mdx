@@ -1,0 +1,112 @@
+---
+title: Troubleshooting
+description: Fix common Kui problems, from Compose and Kotlin version errors to Gradle setup, dark backgrounds, Material leftovers, fonts, icons, updates, and IDE sync.
+---
+
+Most problems come from the project around Kui: a Compose version that is too old, a missing Gradle module, or files that were edited before an update. Each entry below starts with what you see, explains why, and gives the steps to fix it. For short answers about how Kui works, see [FAQ](/docs/faq); if nothing here helps, [open an issue](https://github.com/tszones/kui/issues/new/choose) with your versions and the exact output.
+
+## `add` cannot find a module or a package
+
+**What you see.** `kui add` exits with code 1 and reports that there is no `kui.json` or Gradle project, no module with Kotlin sources, several modules that could hold the components, or that it could not tell the Kotlin package. Nothing was written.
+
+**Why.** The CLI starts at the current directory, finds the nearest `settings.gradle(.kts)` above it, and only counts modules below the current directory. If several modules fit, it asks in a terminal; without a terminal it stops with the commands to choose from. The package is inferred from the Android `namespace` or from existing Kotlin files.
+
+**What to do.** Change to the directory with `settings.gradle.kts` and run the command again. If several modules fit, run the command it prints for the one you want, or pass `--source-dir` and `--package` to `add`. `npx kui-kt@latest init --source-dir ... --package ...` writes `kui.json` without installing anything, and you can edit it afterwards. If `kui.json` already exists, edit it: options passed to `add` must match it. See [Choose the place yourself](/docs/installation#choose-the-place-yourself) and [How it finds your module](/docs/cli#how-it-finds-your-module).
+
+## `add` ends with `Change these first:`
+
+**What you see.** After copying files, `kui add` prints `Change these first:` and lists a newer Compose, Compose BOM, `compileSdk`, Android Gradle Plugin, Kotlin, or the Compose compiler plugin. Building without raising them fails or uses an older Compose.
+
+**Why.** Most components need Compose Multiplatform 1.8.0 and Kotlin 2.0.21 or later, and components that open over the page need Compose 1.10.0. Android requirements follow the Compose version: 1.8 through 1.11 fit `compileSdk` 35 and Android Gradle Plugin 8.6.0, 1.12.0 asks for `compileSdk` 37 with AGP 9.1.0, and 1.13.0 asks for `compileSdk` 37.1.
+
+**What to do.** Raise the versions in your build scripts, `gradle/libs.versions.toml`, or `gradle.properties`, then run `npx kui-kt@latest add button --dry-run` to check again. If you raise Kotlin and use KSP, raise KSP in the same step; its version starts with the Kotlin version it belongs to, and Hilt must follow, as [Using Kui with Material](/docs/material#add-the-first-component) notes. The CLI does not read versions from convention plugins; ask Gradle with `./gradlew :app:dependencyInsight --configuration debugRuntimeClasspath --dependency androidx.compose.foundation:foundation` and compare with [Supported versions](/docs/installation#supported-versions).
+
+## Compilation fails on Compose Foundation or UI references
+
+**What you see.** Gradle cannot resolve `androidx.compose.foundation` or `org.jetbrains.compose.foundation`, or component files report unresolved references to Compose UI or Animation after Kui is installed. This often appears right after removing Material 3.
+
+**Why.** Kui files use only Compose Runtime, Foundation, UI, and Animation. Material used to bring Foundation in transitively, so a module that removes Material has to declare Foundation itself. The CLI never edits Gradle files.
+
+**What to do.** Paste the block that `add` prints under `Add at the end of ...` into the module's build script, or add Compose Foundation with the version your Compose setup uses: `androidx.compose.foundation:foundation` in an Android module, or `org.jetbrains.compose.foundation:foundation` in Compose Multiplatform. On a desktop module before Compose 1.13.0, add `compose.desktop.currentOs` with `org.jetbrains.compose.material` excluded. Then sync Gradle and build the module. [Check the Gradle setup](/docs/installation#check-the-gradle-setup) and [Take Material out](/docs/material#take-material-out) show the snippets.
+
+## `window` is refused, or `sourceDir` is not in a module
+
+**What you see.** Adding `window` stops because the item is only for desktop apps and the module is Android only or has no desktop target. Or `add` prints `Warning: ... is not in any module of this Gradle project, so Gradle will not compile these files.` Or files are written to a directory Gradle does not build.
+
+**Why.** `window` is in `jvmMain` and uses desktop APIs, so the CLI puts it in the desktop source set, such as `jvmMain` or `desktopMain` for `jvm("desktop")`. An Android module or a multiplatform module without a `jvm()` target has no such source set. A `sourceDir` outside every Gradle module is never compiled.
+
+**What to do.** Run the command in a module with a JVM or desktop target, or add `jvm()` to the `kotlin {}` block of a multiplatform module and run again. If `sourceDir` is wrong, set it in `kui.json` to a directory in a module's `commonMain` (or the desktop source set for desktop-only items); passing `--source-dir` does not override an existing `kui.json`. For a web or wasm target, use the common components: `window` and `compose.desktop.currentOs` are JVM-only. See [How it finds your module](/docs/cli#how-it-finds-your-module) and [Installation](/docs/installation#add-a-component).
+
+## A dark theme puts light text on a white background
+
+**What you see.** The app switches to a dark palette, but the page behind the controls stays white or empty. Or Kui controls look like the default black and white theme inside your own app theme.
+
+**Why.** `KuiTheme` provides tokens but draws no background, so the background has to be painted once; Material's `Scaffold` or `Surface` used to do that. A `KuiTheme` without `colors` uses the neutral palette, and wrapping only a few controls in another `KuiTheme` inside `MaterialTheme` resets them to that palette.
+
+**What to do.** Wrap the whole app once in `KuiTheme` and paint the root once, for example `Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) { ... }`. In an app that keeps Material 3, put one `KuiTheme(colors = MaterialTheme.colorScheme.toKuiColors())` inside `MaterialTheme` and let Material's `Scaffold` or `Surface` paint the background. To pin the mode, pass `appearance = KuiAppearance.Light` or `Dark`. See [Use it](/docs/installation#use-it), [Share your colors](/docs/material#share-your-colors), and [Design tokens](/docs/theming).
+
+## Text on a Kui button is hard to read, or Material colors disappear
+
+**What you see.** Material `Text` or `Icon` inside a filled Kui button is hard to read. After removing Material 3, the page has no background, dynamic wallpaper colors stop working, or the build still fails on an `androidx.compose.material3` import.
+
+**Why.** Material `Text` and `Icon` read their color from `MaterialTheme`, not from `KuiTheme`. Material's `Scaffold` or `Surface` also painted the background, and dynamic color is a Material 3 feature. A remaining Material import keeps the dependency required until every file is migrated.
+
+**What to do.** Use `KuiButtonText` and `KuiIcon` inside Kui controls; `KuiIcon` accepts any `ImageVector`, including Material icons you keep. Run `grep -rln "androidx.compose.material3" app/src` to find Material files. While any remain, keep `MaterialTheme` and the dependency, and share colors with `toKuiColors()`. Once the last one is gone, paint the background with a `Box` or Kui's [Scaffold](/docs/components/scaffold) and add Compose Foundation directly; to keep dynamic color, keep the Material dependency and `toKuiColors()`. See [Using Kui with Material](/docs/material) and [Take Material out](/docs/material#take-material-out).
+
+## Choosing a theme or editing `kui.json` does not change the files
+
+**What you see.** Editing `"theme"` in `kui.json` leaves `KuiThemeDefaults.kt` unchanged. `add --theme` says the theme file was changed by you and was not replaced. A custom hex color prints a `Hard to read in this theme:` contrast warning.
+
+**Why.** The `"theme"` field records the chosen theme for later commands; it does not rewrite files. `add --theme` replaces `KuiThemeDefaults.kt` only when you have not edited it, while `update --theme` merges into your version. For a hex color, the light palette uses the exact color, the other palettes are adjusted for contrast, and the command names pairs in the light palette that are too faint along with the nearest readable color.
+
+**What to do.** To replace an unedited theme, run `npx kui-kt@latest add theme --theme cool-blue-round`; to keep your edits, run `npx kui-kt@latest update --theme cool-blue-round`. `--theme` needs CLI 0.8.0 or later, and CSS themes from tweakcn or shadcn/ui need 0.9.0 or later. To change values by hand, edit the same role in `lightColors`, `darkColors`, `highContrastLightColors`, and `highContrastDarkColors` in `KuiThemeDefaults.kt`; `kui diff` shows what changed. See [Choose a theme](/docs/theming#choose-a-theme) and [Colors](/docs/theming#colors).
+
+## `kui update` stops on conflicts or uncommitted files
+
+**What you see.** `kui update` exits with code 1 and leaves `<<<<<<< yours` and `>>>>>>> update from Kui` markers in a Kotlin file. In a script or CI it writes nothing and says it would merge into files that are not committed. Or `kui diff` shows `update available, changed by you`.
+
+**Why.** Update is a line-based merge between the version recorded in `.kui/<item>.json`, your file, and the newest registry version. When both changed the same or neighboring lines, it keeps both and asks you to choose. Without a terminal it refuses to merge into files whose edits are not committed, because the earlier text could not be recovered. Screens are not updated unless you name them.
+
+**What to do.** Commit your work first, run `npx kui-kt@latest diff <item>` to read the changes, then `npx kui-kt@latest update`. Open each file it names, keep the line you want, and delete the three marker lines; the next update does not ask about that line again. Use `--yes` only when you intend to merge into uncommitted files without a terminal. To update a screen, name it: `npx kui-kt@latest update login-01`. Keep `.kui/` committed with your code; if you delete a component, delete its `.kui/<name>.json` too. See [Update](/docs/updating#update), [Resolve a conflict](/docs/updating#resolve-a-conflict), and [The .kui folder](/docs/updating#the-kui-folder).
+
+## `add` reports conflicts after changing `package`, or moved files are left alone
+
+**What you see.** After changing `"package"` in `kui.json`, `add` reports conflicts for files already there. After moving files by hand, `update` leaves them alone and says where it found one. Passing `--package` or `--source-dir` does not override an existing `kui.json`.
+
+**Why.** File comparisons use the content after package rewriting, so a changed package makes old files look different. `add` never overwrites an existing file. `update` only reaches files where the current `kui.json` places them, and reports a single moved file rather than guessing.
+
+**What to do.** Set `package` before the first `add`. If you change it later, delete the files you have not edited and run `add` again, or rewrite the package in them by hand. If you moved a whole directory, update `sourceDir`, `componentsDir`, `themeDir`, or `screensDir` in `kui.json` to the new location. For one moved file, run `kui diff <component>` and apply the changes yourself. If you undo an update with Git, undo the matching change in `.kui/` too. See [`kui.json`](/docs/cli#kuijson), [Package and imports](/docs/cli#package-and-imports), and [Files you moved](/docs/updating#files-you-moved).
+
+## Gradle or Android Studio still shows errors after the files are written
+
+**What you see.** The CLI finished and the files exist, but the IDE still marks `Kui...` symbols red, imports are unresolved, or Gradle does not compile the new files.
+
+**Why.** The CLI only reads Gradle files and writes Kotlin files; it never runs Gradle or edits your build. The IDE needs a Gradle sync to see new source directories, files outside every module source set are not compiled, and the build may still need the Compose Foundation block from above.
+
+**What to do.**
+
+1. Run Gradle sync in Android Studio, or `./gradlew --refresh-dependencies`, then build the affected module, for example `./gradlew :app:compileDebugKotlin` or `./gradlew :shared:compileKotlinJvm`.
+2. Check that `sourceDir` in `kui.json` is inside a module's Kotlin source set and that `package` matches your imports; the CLI warning lists the modules it found.
+3. Make sure Compose Foundation and the Compose compiler plugin are present; `npx kui-kt@latest add button --dry-run` prints the missing Gradle block for your project.
+
+If the error still names a Kui file, open an issue with the command, your `kui.json`, the full Gradle error, and your Compose and Kotlin versions. See [Installation](/docs/installation) and [How it finds your module](/docs/cli#how-it-finds-your-module).
+
+## An icon name is not found, a custom SVG is refused, or fonts do not apply
+
+**What you see.** `add icon/<name>` stops and lists the closest names. `add ./logo.svg` says it cannot use the file and writes nothing. Or text keeps the default font, or other scripts look different from Latin text.
+
+**Why.** Icons are single Lucide icons keyed by name, 2,204 in the set, so a typo returns suggestions. Your own SVG is converted only for plain shapes: gradients, patterns, masks, filters, text, `<style>`, `<use>`, dashed lines, clip paths, and `transform` are refused, and nothing is written. Kui text reads `KuiTypography` from `KuiTheme` and uses weights 400, 500, and 600; a character missing from your font comes from the system fonts. On web, the font has to be delivered with the app, for example through Compose Multiplatform resources; the site's own examples bundle Geist and load Noto from Google Fonts only for characters outside its Latin subset.
+
+**What to do.** Find the name on [Icons](/icons) or with `npx kui-kt@latest list`, then run `npx kui-kt@latest add icon/<name>`; old Lucide names install the icon that replaced them. For your own SVG, remove unsupported features or run the file through `npx svgo` first, or draw it as an `ImageVector` and pass it to `KuiIcon`. For a custom font, put the files in your resources and pass `KuiTypography.Default.withFontFamily(...)` or `KuiTypography(body = ...)` with the 400, 500, and 600 weights; for several scripts, use a family that covers them, such as Noto Sans SC. See [Icon](/docs/components/icon), [Your own SVG](/docs/components/icon#your-own-svg), and [Your own font](/docs/theming#your-own-font).
+
+## Registry requests fail, time out, or plain HTTP is refused
+
+**What you see.** `add`, `diff`, `update`, or `list` stops with a timeout, a missing registry file, an unsupported protocol, or a refused plain `http://` address. `list` prints the registry it tried to use.
+
+**Why.** The CLI downloads static JSON from the registry, by default `https://kui.tszones.com/r`. Each request, including redirects, has a 10-second limit. Plain `http://` is accepted only for this machine unless you pass `--allow-http`, and remote redirects are followed only on the same origin, or from `http` to `https`, up to 5 times.
+
+**What to do.** Check that the network or proxy can reach `https://kui.tszones.com/r/index.json` and retry. For your own registry, pass `--registry <url-or-dir>` or set `KUI_REGISTRY`; a local directory works, and `http://127.0.0.1` or `http://localhost` is accepted, while another `http://` host needs `--allow-http` on each command. Registry URLs must not contain credentials, a query string, or a fragment. See [Registries](/docs/cli#registries) and [Network behavior](https://github.com/tszones/kui/blob/main/docs/cli.md#network-behavior).
+
+## Still stuck
+
+If none of these fixes your problem, [open an issue](https://github.com/tszones/kui/issues/new/choose) with the command, what you expected, what happened, your platform, and your Compose and Kotlin versions. For questions about how Kui is meant to work, see [FAQ](/docs/faq). Do not open a public issue for a security problem; [report it privately](https://github.com/tszones/kui/security/advisories/new).

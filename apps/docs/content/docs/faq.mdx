@@ -1,0 +1,96 @@
+---
+title: FAQ
+description: Answers to common questions about Kui for Compose Multiplatform, from what it is and shadcn/ui to Material, versions, themes, icons, updates, and license.
+---
+
+Short answers about Kui. Each answer links to the page with the full detail. If something fails during setup or a build, [Troubleshooting](/docs/troubleshooting) lists the common causes and fixes.
+
+## What Kui is
+
+### What is Kui?
+
+Kui is a set of Compose Multiplatform components copied into your project as Kotlin source, not added as a library. It has 56 components, 11 screens, and 2,204 Lucide icons as of December 23, 2026, and is licensed under MIT. Kui was first published in December 2026, so its API can still change; [Status](/docs#status) lists what has been tested. See [Introduction](/docs) and [Components](/docs/components).
+
+### Is Kui a port of shadcn/ui?
+
+No. Kui brings the shadcn/ui workflow to Compose Multiplatform: one command per item copies source you own, with neutral theme tokens and a `kui.json` file. The components are written in Kotlin for Compose, not in React or Tailwind, and a shadcn/ui component cannot be copied into a Kui project. [shadcn for Compose Multiplatform](/docs/shadcn-for-compose) has the side-by-side mapping.
+
+### Does Kui depend on Material? Can I keep Material in my app?
+
+No component imports or depends on Material; Kui uses Compose Runtime, Foundation, UI, and Animation only. If your app still uses Material 3, keep `MaterialTheme` and put `KuiTheme` inside it: the two themes do not interfere, and you can replace one control at a time. [Compose without Material](/docs/compose-without-material) covers dropping the dependency, and [Using Kui with Material](/docs/material) shows how to share colors.
+
+### Which platforms does Kui support?
+
+Kui targets Compose Multiplatform on Android, iOS, and desktop, and the examples on this site also run in the browser compiled to WebAssembly. Shared components live in `commonMain`; [Window](/docs/components/window) is desktop only and installs into the source set for the JVM target. [Status](/docs#status) lists what was tested: desktop on Linux, Windows, and macOS; iOS on a simulator; Android on emulators; and the web examples in Chromium, Firefox, and WebKit on Linux, not on physical phones. See [Installation](/docs/installation).
+
+### Which Compose and Kotlin versions do I need?
+
+Most components work with Compose Multiplatform 1.8.0 and Kotlin 2.0.21 or later; components that open over the page, such as dialogs, menus, and popovers, need Compose 1.10.0. On Android, `compileSdk` 35 is enough for the 1.8 through 1.11 lines, while 1.12.0 and later ask for newer SDK and Android Gradle Plugin versions. Run `npx kui-kt@latest add button --dry-run` to see what your project needs. [Supported versions](/docs/installation#supported-versions) has the full table.
+
+## Installing and configuring
+
+### How do I add a component?
+
+Run `npx kui-kt@latest add button` in the root of a Gradle project that uses Compose, the directory with `settings.gradle.kts`. It needs Node 20 or later, and `bunx kui-kt@latest add button` works too. The first run finds your module and package, writes them to `kui.json`, and copies the component with the theme and everything else it needs. See [Installation](/docs/installation) and [CLI](/docs/cli).
+
+### Do I need to change my Gradle build?
+
+Most Compose projects already have Compose Foundation and need no change. If Foundation is missing, the command prints a block to paste at the end of the module's build script; you do not need Material or any other Kui dependency. On a desktop module with Compose before 1.13.0, it prints `compose.desktop.currentOs` with `org.jetbrains.compose.material` excluded. See [Check the Gradle setup](/docs/installation#check-the-gradle-setup).
+
+### Where do the files go?
+
+`kui.json` stores `sourceDir` and the `componentsDir`, `themeDir`, and `screensDir` folders inside it. Multiplatform projects get the files in `src/commonMain/kotlin` of the module with the shared Compose code, Android projects in `src/main/kotlin` or `src/main/java`, and desktop projects in `src/main/kotlin`. Components that are desktop only go into the JVM source set, such as `jvmMain` or `desktopMain`. To choose a place yourself, run `kui init --source-dir ... --package ...` or pass the same options to the first `add`. [Choose the place yourself](/docs/installation#choose-the-place-yourself) and [`kui.json`](/docs/cli#kuijson) have the details.
+
+### What if several modules match, or the CLI cannot find my module?
+
+Run the command from the directory with `settings.gradle.kts`; the CLI reads Gradle files upward from the current directory and only considers modules below it. In a terminal it asks which module to use; without a terminal, as in CI or an agent, it exits with code 1 and prints one command per module with `--source-dir` and `--package`. [How it finds your module](/docs/cli#how-it-finds-your-module) has the order it follows.
+
+### Can I use Kui with a coding assistant or MCP?
+
+The docs are published for assistants: `/llms.txt` is an index, `/llms-full.txt` has every page, every docs URL also answers with `.md`, and a page request with `Accept: text/markdown` returns the same text. [Coding assistants](/docs/assistants) has a ready prompt and a project-instructions snippet. Kui does not provide an MCP server; the Markdown files are the interface.
+
+### How do updates work when I can edit the source?
+
+Copied files never change on their own. `npx kui-kt@latest diff` shows which files have updates and which you edited, and `npx kui-kt@latest update` replaces unchanged files, merges new versions into the ones you edited, and leaves conflict markers when both changed the same lines. Screens are left alone until you name them, as in `npx kui-kt@latest update login-01`. Commit the `.kui/` folder with your code; it stores the checksums that updates compare against. See [Updating components](/docs/updating).
+
+## Theming and appearance
+
+### Do I need to wrap my app in KuiTheme?
+
+Yes. Wrap the app once in `KuiTheme`; it provides the theme tokens: colors, typography, radius, spacing, motion, and control sizes. The theme draws no background itself, so paint it once with `LocalKuiColors.current.background`, or leave that to a Material `Scaffold` or `Surface` if you use one. Without that, a dark theme puts light text on a white window. See [Use it](/docs/installation#use-it) and [Design tokens](/docs/theming).
+
+### How do I change colors, corners, or sizes?
+
+Edit `KuiThemeDefaults.kt` in your theme folder; `kui diff` shows your edits and `kui update` keeps them. For a starting point, pass `--theme` to `init`, `add`, or `update` with a name such as `cool-blue-round` or a hex color such as `7c3aed`; [Themes](/themes) shows the built-in choices. `--theme` needs CLI 0.8.0 or later, and the themes page also turns CSS variables from tweakcn or a shadcn/ui project into a `css.` theme, which needs 0.9.0 or later. See [Choose a theme](/docs/theming#choose-a-theme).
+
+### How do light, dark, high contrast, and dynamic color work?
+
+`KuiTheme` follows the system appearance by default; pass `appearance = KuiAppearance.Light` or `Dark` to pin it. High contrast is a second pair of palettes, enabled by `highContrast = true`; shared code cannot read the system setting, so pass it from the platform, as [High contrast](/docs/theming#high-contrast) shows for Android. Dynamic color comes from Material 3: if you want it, keep the Material dependency and pass its colors to Kui with `toKuiColors()`. See [Using Kui with Material](/docs/material#share-your-colors).
+
+### Can I use my own font?
+
+Yes. Put the font files in your app's resources and pass a `FontFamily` through `KuiTypography` to `KuiTheme`; Kui uses weights 400, 500, and 600. Characters your font does not include fall back to the system fonts, so pick a family with the scripts you need. [Your own font](/docs/theming#your-own-font) has the code for Compose Multiplatform resources and Android.
+
+## Icons and screens
+
+### How do icons work?
+
+Icons are Lucide `ImageVector` files added one at a time by name, for example `npx kui-kt@latest add icon/search`; there are 2,204 to choose from on [Icons](/icons). Only the icons you add are in your project and your app. `KuiIcon` takes any `ImageVector`, and you can also convert your own SVG with `kui add ./logo.svg`; gradients, masks, text, and transforms are refused. See [Icon](/docs/components/icon).
+
+### What are screens, and how do they update?
+
+A screen is a whole page copied as Kotlin source, such as `login-01`, with a state class, events, and an `after` function that you can edit. Add one with `npx kui-kt@latest add login-01`; screens need `kui-kt` 0.7.0 or later. Because a screen is meant to be changed, `kui update` leaves it alone until you name it, as in `npx kui-kt@latest update login-01`. See [Using screens](/docs/screens).
+
+## Support and license
+
+### Is Kui free for commercial use?
+
+Kui is released under the MIT License: you can use, copy, modify, merge, publish, distribute, sublicense, and sell copies, provided you keep the copyright and license notice. The Lucide icons used by the icon command are under ISC, with portions under MIT; see [THIRD_PARTY_NOTICES.md](https://github.com/tszones/kui/blob/main/THIRD_PARTY_NOTICES.md). The full terms are in [LICENSE](https://github.com/tszones/kui/blob/main/LICENSE).
+
+### How do I choose between Kui and another library?
+
+Pick Kui when you want to own the source, avoid Material, and work with Compose 1.8.0 or later; [Choosing a library](/docs/compare) and [Material 3 alternatives](/docs/material-3-alternatives) compare it with Material 3, Compose Unstyled, shadcn-compose, Jewel, and Compose Fluent. Kui has no charts, is at 0.x, and has not been tested on a physical phone, so another library can fit better. The comparison pages list which one fits which case.
+
+### Where do I report a bug or ask a question?
+
+Open an [issue](https://github.com/tszones/kui/issues/new/choose); the bug report form asks for the component or command, platform, Compose and Kotlin versions, and steps or output. Use [GitHub Discussions](https://github.com/tszones/kui/discussions) for usage questions and ideas if you prefer a conversation. Do not open a public issue for a security problem: [report it privately](https://github.com/tszones/kui/security/advisories/new). [Troubleshooting](/docs/troubleshooting) covers common problems first.
