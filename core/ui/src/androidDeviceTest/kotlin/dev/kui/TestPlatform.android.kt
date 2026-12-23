@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.WindowInsets
 import android.view.inspector.WindowInspector
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -40,6 +41,25 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
     val view = composeView()
     InstrumentationRegistry.getInstrumentation().runOnMainSync { view.requestFocusFromTouch() }
     requestFocus()
+}
+
+actual fun SemanticsNodeInteraction.waitForSoftKeyboard(shown: Boolean) {
+    if (Build.VERSION.SDK_INT < 30) return
+    val view = composeView()
+    val deadline = SystemClock.uptimeMillis() + 5_000
+    var last = -1
+    var stable = 0
+    while (SystemClock.uptimeMillis() < deadline) {
+        var bottom = 0
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            bottom = view.rootWindowInsets.getInsets(WindowInsets.Type.ime()).bottom
+        }
+        if ((bottom > 0) == shown && bottom == last) stable++ else stable = 0
+        last = bottom
+        if (stable >= 3) break
+        SystemClock.sleep(40)
+    }
+    fetchSemanticsNode()
 }
 
 actual val measuresEveryColor: Boolean = false

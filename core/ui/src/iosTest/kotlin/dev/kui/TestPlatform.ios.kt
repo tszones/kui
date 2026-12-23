@@ -18,6 +18,8 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
     requestFocus()
 }
 
+actual fun SemanticsNodeInteraction.waitForSoftKeyboard(shown: Boolean) {}
+
 actual val measuresEveryColor: Boolean = false
 
 actual val shortcutKey: Key = Key.MetaLeft

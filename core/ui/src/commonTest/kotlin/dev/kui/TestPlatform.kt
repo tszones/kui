@@ -12,6 +12,12 @@ expect fun SemanticsNodeInteraction.captureImage(): ImageBitmap
 expect fun SemanticsNodeInteraction.focusFromKeyboard()
 
 /**
+ * Waits until the on-screen keyboard is shown or hidden, where a phone opens one when a text field
+ * takes focus. Elsewhere, and on phones that do not show one, this returns at once.
+ */
+expect fun SemanticsNodeInteraction.waitForSoftKeyboard(shown: Boolean)
+
+/**
  * Whether to measure the colors of every theme and surface. They are the same on every system, so only
  * the desktop does. An Android emulator needs a second for each picture, which took it seven minutes.
  */

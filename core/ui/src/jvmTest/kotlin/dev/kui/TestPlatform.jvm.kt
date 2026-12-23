@@ -15,6 +15,8 @@ actual fun SemanticsNodeInteraction.focusFromKeyboard() {
     requestFocus()
 }
 
+actual fun SemanticsNodeInteraction.waitForSoftKeyboard(shown: Boolean) {}
+
 actual val measuresEveryColor: Boolean = true
 
 actual val shortcutKey: Key =

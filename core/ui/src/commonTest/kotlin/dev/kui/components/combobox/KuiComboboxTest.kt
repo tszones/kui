@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import dev.kui.TestBack
 import dev.kui.boundsOnScreen
 import dev.kui.focusFromKeyboard
+import dev.kui.waitForSoftKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
 import dev.kui.theme.KuiThemeDefaults
@@ -199,9 +200,15 @@ class KuiComboboxTest {
         waitForIdle()
         type("ro")
         assertEquals("ro", state.query)
+        search().waitForSoftKeyboard(true)
         runOnIdle { state.open = true }
         // On a phone, back first closes the keyboard.
-        repeat(2) { if (state.open) back.press(this) }
+        repeat(2) {
+            if (state.open) {
+                back.press(this)
+                if (state.open) search().waitForSoftKeyboard(false)
+            }
+        }
         assertClosed()
         assertEquals("", state.query)
         assertNull(value)
@@ -495,6 +502,7 @@ class KuiComboboxTest {
         for (at in listOf(Alignment.TopStart, Alignment.BottomStart)) runComposeUiTest {
             setPage(at = at)
             openByTouch()
+            search().waitForSoftKeyboard(true)
             val control = combobox().boundsOnScreen()
             val list = onNodeWithTag("list").boundsOnScreen()
             assertEquals(at == Alignment.BottomStart, list.bottom <= control.top)
