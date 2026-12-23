@@ -155,7 +155,7 @@ private fun PasswordStep(state: LoginState, onEvent: (LoginEvent) -> Unit) {
             KuiInput(
                 value = state.email,
                 onValueChange = { onEvent(LoginEvent.EmailChange(it)) },
-                modifier = field.focusRequester(email).semantics { contentType = ContentType.Username + ContentType.EmailAddress },
+                modifier = field.focusRequester(email).semantics { contentType = ContentType.EmailAddress },
                 enabled = state.loading == null,
                 isError = state.emailError != null,
                 placeholder = "name@example.com",

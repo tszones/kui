@@ -177,7 +177,7 @@ private fun Form(state: SignUpState, onEvent: (SignUpEvent) -> Unit, showsLogo: 
             KuiInput(
                 value = state.email,
                 onValueChange = { onEvent(SignUpEvent.EmailChange(it)) },
-                modifier = field.focusRequester(email).semantics { contentType = ContentType.NewUsername + ContentType.EmailAddress },
+                modifier = field.focusRequester(email).semantics { contentType = ContentType.EmailAddress },
                 enabled = state.loading == null,
                 isError = state.emailError != null,
                 placeholder = "name@example.com",
