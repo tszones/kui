@@ -38,6 +38,7 @@ import dev.kui.boundsOnScreen
 import dev.kui.components.button.KuiButton
 import dev.kui.components.button.KuiButtonText
 import dev.kui.focusFromKeyboard
+import dev.kui.waitForSoftKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
 import dev.kui.theme.KuiThemeDefaults
@@ -258,7 +259,13 @@ class KuiCommandTest {
         waitForIdle()
         command("Stay").assertIsDisplayed()
         // On a phone, back first closes the keyboard.
-        repeat(2) { if (open) back.press(this) }
+        search().waitForSoftKeyboard(true)
+        repeat(2) {
+            if (open) {
+                back.press(this)
+                if (open) search().waitForSoftKeyboard(false)
+            }
+        }
         assertFalse(open)
     }
 }
