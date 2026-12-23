@@ -40,7 +40,7 @@ import dev.kui.components.button.KuiButtonText
 import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -70,7 +70,7 @@ class KuiCommandTest {
     }
 
     private fun ComposeUiTest.setPage(content: KuiCommandScope.() -> Unit = commands) = setContent {
-        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
             KuiCommand(
                 modifier = Modifier.width(400.dp).testTag("command"),
                 searchPlaceholder = "Type a command",
@@ -84,7 +84,7 @@ class KuiCommandTest {
     private fun ComposeUiTest.setDialog() = setContent {
         back.Provide {
             TestWindow {
-                KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
+                KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0)) {
                     Column {
                         KuiButton(onClick = { open = true }, modifier = Modifier.testTag("open")) { KuiButtonText("Open") }
                         KuiCommandDialog(open, { open = false }, Modifier.testTag("dialog"), title = "All commands") {

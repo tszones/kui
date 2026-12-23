@@ -38,7 +38,7 @@ import dev.kui.readUntil
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -47,7 +47,7 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalTestApi::class)
 class KuiInputOtpTest {
 
-    private val colors = neutralLightColors()
+    private val colors = KuiThemeDefaults.lightColors
     private var code by mutableStateOf("")
     private val completed = mutableListOf<String>()
 

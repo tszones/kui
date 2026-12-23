@@ -51,7 +51,7 @@ import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -117,7 +117,7 @@ class KuiDatePickerTest {
     private fun ComposeUiTest.set(content: @Composable () -> Unit) = setContent {
         back.Provide { TestWindow {
             KuiTheme(KuiAppearance.Light, motion = KuiMotion(0, 0)) {
-                Column(Modifier.fillMaxSize().background(neutralLightColors().background).padding(8.dp).verticalScroll(rememberScrollState())) {
+                Column(Modifier.fillMaxSize().background(KuiThemeDefaults.lightColors.background).padding(8.dp).verticalScroll(rememberScrollState())) {
                     KuiButton({}, Modifier.testTag("before")) { KuiButtonText("Before") }
                     content()
                 }

@@ -37,15 +37,15 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import dev.kui.TestWindow
+import dev.kui.components.calendar.KuiMonth
+import dev.kui.focusFromKeyboard
 import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import dev.kui.components.calendar.KuiMonth
-import dev.kui.focusFromKeyboard
 
 @OptIn(ExperimentalTestApi::class)
 class KuiMonthPickerTest {
@@ -58,7 +58,7 @@ class KuiMonthPickerTest {
     private fun ComposeUiTest.set(content: @Composable () -> Unit) = setContent {
         TestWindow {
             KuiTheme(KuiAppearance.Light, motion = KuiMotion(0, 0)) {
-                Column(Modifier.fillMaxSize().background(neutralLightColors().background).padding(8.dp)) {
+                Column(Modifier.fillMaxSize().background(KuiThemeDefaults.lightColors.background).padding(8.dp)) {
                     content()
                     Box(Modifier.size(8.dp).testTag("elsewhere").focusable())
                 }

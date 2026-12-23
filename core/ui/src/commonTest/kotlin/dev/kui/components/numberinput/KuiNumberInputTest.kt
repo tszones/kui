@@ -41,7 +41,7 @@ import dev.kui.components.input.KuiInput
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
-import dev.kui.theme.neutralLightColors
+import dev.kui.theme.KuiThemeDefaults
 import kotlin.math.round
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,7 +62,7 @@ class KuiNumberInputTest {
         sizes: KuiControlSizes = KuiControlSizes.Default,
         adopt: (Int?) -> Int? = { it },
     ) = setContent {
-        KuiTheme(colors = neutralLightColors(), motion = KuiMotion(fastMillis = 0, baseMillis = 0), controlSizes = sizes) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors, motion = KuiMotion(fastMillis = 0, baseMillis = 0), controlSizes = sizes) {
             Column(Modifier.width(240.dp)) {
                 KuiNumberInput(
                     value = whole,
@@ -84,7 +84,7 @@ class KuiNumberInputTest {
         format: ((Double) -> String)? = null,
         parse: ((String) -> Double?)? = null,
     ) = setContent {
-        KuiTheme(colors = neutralLightColors()) {
+        KuiTheme(colors = KuiThemeDefaults.lightColors) {
             Column(Modifier.width(240.dp)) {
                 val modifier = Modifier.testTag("number")
                 val change: (Double?) -> Unit = { reported += it; value = it }

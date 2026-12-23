@@ -47,8 +47,8 @@ import dev.kui.theme.KuiAppearance
 import dev.kui.theme.KuiControlSizes
 import dev.kui.theme.KuiMotion
 import dev.kui.theme.KuiTheme
+import dev.kui.theme.KuiThemeDefaults
 import dev.kui.theme.LocalKuiTypography
-import dev.kui.theme.neutralLightColors
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,7 +75,7 @@ class KuiCalendarTest {
     ) = setContent {
         TestWindow(fontScale, direction) {
             KuiTheme(KuiAppearance.Light, motion = KuiMotion(0, 0), controlSizes = sizes) {
-                Column(Modifier.requiredWidth(width).background(neutralLightColors().background).padding(8.dp)) { content() }
+                Column(Modifier.requiredWidth(width).background(KuiThemeDefaults.lightColors.background).padding(8.dp)) { content() }
             }
         }
     }
@@ -459,7 +459,7 @@ class KuiCalendarTest {
     @Test
     fun theRingIsForKeysOnly() = runComposeUiTest {
         set { Single() }
-        val ring = neutralLightColors().ring
+        val ring = KuiThemeDefaults.lightColors.ring
         // 3dp out of the day at the middle of its height.
         fun drawn(day: Int): Boolean {
             val box = onNodeWithTag("calendar").getUnclippedBoundsInRoot()
