@@ -1,3 +1,5 @@
+import type { FaqEntry } from "./faq";
+
 /** The product name. Everything on the site that shows it reads it from here. */
 const name = "Kui";
 
@@ -38,6 +40,30 @@ export function isDocsPage(pathname: string): boolean {
 
 const schemaOrg = "https://schema.org";
 
+/** A page in a breadcrumb trail, with the absolute address of that page. */
+export type Breadcrumb = { name: string; url: string };
+
+/**
+ * The trail of a docs page: Home, Docs as the main navigation names it, the pages above this one in the sidebar, and
+ * the page itself. The page at `/docs` is Docs already, so it is not listed twice.
+ */
+export function breadcrumbs({ title, path, parents = [] }: { title: string; path: string; parents?: { name: string; path: string }[] }): Breadcrumb[] {
+  const absolute = (path: string) => `${site.url}${path}`;
+  // `mainNav` is where the site says that `/docs` is called Docs.
+  const docs = mainNav.find(({ to }) => to === "/docs")!;
+  const trail: Breadcrumb[] = [
+    { name: "Home", url: `${site.url}/` },
+    { name: docs.label, url: absolute(docs.to) },
+  ];
+  for (const parent of parents) {
+    const url = absolute(parent.path);
+    if (!trail.some((crumb) => crumb.url === url)) trail.push({ name: parent.name, url });
+  }
+  const page = { name: title, url: absolute(path) };
+  if (page.url !== trail[trail.length - 1]!.url) trail.push(page);
+  return trail;
+}
+
 /** The site itself, referenced by its own `@id` from every page. */
 function websiteNode() {
   return {
@@ -71,8 +97,38 @@ const homeData = {
   ],
 };
 
+/** Where this page sits on the site, as a `BreadcrumbList`. */
+function breadcrumbNode(url: string, trail: Breadcrumb[]) {
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: trail.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.url,
+    })),
+  };
+}
+
+/** The questions the page answers, as a `FAQPage`. */
+function faqNode(url: string, faq: readonly FaqEntry[]) {
+  return {
+    "@type": "FAQPage",
+    "@id": `${url}#faq`,
+    url,
+    inLanguage: "en",
+    isPartOf: { "@id": `${site.url}/#website` },
+    mainEntity: faq.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
+  };
+}
+
 /** Every other page says what it is, which site it belongs to, and on docs pages that it is a technical article. */
-function pageData({ title, description, url, article }: { title: string; description: string; url: string; article: boolean }) {
+function pageData({ title, description, url, article, breadcrumbs: trail = [], faq = [] }: { title: string; description: string; url: string; article: boolean; breadcrumbs?: Breadcrumb[]; faq?: readonly FaqEntry[] }) {
   // The `<title>` ends in the site name; the heading itself does not.
   const name = title.endsWith(` – ${site.name}`) ? title.slice(0, -` – ${site.name}`.length) : title;
   const common = {
@@ -88,15 +144,17 @@ function pageData({ title, description, url, article }: { title: string; descrip
       article
         ? { "@type": "TechArticle", "@id": `${url}#article`, headline: name, mainEntityOfPage: url, ...common }
         : { "@type": "WebPage", "@id": `${url}#webpage`, name, ...common },
+      ...(trail.length > 0 ? [breadcrumbNode(url, trail)] : []),
+      ...(faq.length > 0 ? [faqNode(url, faq)] : []),
     ],
   };
 }
 
 /** `markdown` is the address of the same page as Markdown. */
-export function pageMeta({ title, description, path, markdown, article = false }: { title: string; description?: string; path: string; markdown?: string; article?: boolean }) {
+export function pageMeta({ title, description, path, markdown, article = false, breadcrumbs: trail, faq }: { title: string; description?: string; path: string; markdown?: string; article?: boolean; breadcrumbs?: Breadcrumb[]; faq?: readonly FaqEntry[] }) {
   const summary = description ?? site.description;
   const url = `${site.url}${path === "/" ? "" : path}`;
-  const data = path === "/" ? homeData : pageData({ title, description: summary, url, article });
+  const data = path === "/" ? homeData : pageData({ title, description: summary, url, article, breadcrumbs: trail, faq });
   return {
     meta: [
       { title },

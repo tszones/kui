@@ -4,21 +4,39 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layo
 import { Suspense, use, useMemo } from "react";
 import { mdxComponents } from "@/components/docs/mdx";
 import { PageActions } from "@/components/docs/page-actions";
+import { faqEntries } from "@/lib/faq";
 import { wrapLongNames } from "@/lib/long-names";
-import { pageMeta, site } from "@/lib/site";
+import { breadcrumbs, pageMeta, site } from "@/lib/site";
 import { docsClient, source } from "@/lib/source";
+
+/** The pages above a docs page in the sidebar: `/docs/components` for `/docs/components/button`. */
+function parentPages(url: string): { name: string; path: string }[] {
+  const segments = url.split("/").filter(Boolean);
+  const parents: { name: string; path: string }[] = [];
+  for (let i = 1; i < segments.length; i++) {
+    const path = `/${segments.slice(0, i).join("/")}`;
+    const page = source.getPageByUrl(path);
+    if (page) parents.push({ name: page.data.heading ?? page.data.title, path });
+  }
+  return parents;
+}
 
 const loadPage = createServerFn({ method: "GET" })
   .validator((slugs: string[]) => slugs)
   .handler(async ({ data: slugs }) => {
     const page = source.getPage(slugs);
     if (!page) throw notFound();
+    const url = page.url;
+    const title = page.data.heading ?? page.data.title ?? site.name;
     return {
       path: page.path,
-      url: page.url,
-      title: page.data.heading ?? page.data.title ?? site.name,
+      url,
+      title,
       description: page.data.description,
       full: page.data.full ?? false,
+      breadcrumbs: breadcrumbs({ title, path: url, parents: parentPages(url) }),
+      // The page's own Markdown, the same text as its `.md` address, so the answers stay those the page shows.
+      faq: url === "/docs/faq" ? faqEntries(await page.data.getText("processed")) : undefined,
     };
   });
 
@@ -37,6 +55,8 @@ export const Route = createFileRoute("/docs/$")({
           path: loaderData.url,
           markdown: `${loaderData.url}.md`,
           article: true,
+          breadcrumbs: loaderData.breadcrumbs,
+          faq: loaderData.faq,
         })
       : {},
   component: Page,

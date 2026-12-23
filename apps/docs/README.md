@@ -53,7 +53,7 @@ Every page is also there as Markdown, for coding assistants: `/llms.txt`, `/llms
 
 Search is a static index. `vite build` prerenders `/search.json` (and `/sitemap.xml`, which lists the same pages with the build date as `<lastmod>`), and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
 
-`src/lib/site.ts` builds the head of every page: title, description, canonical, Open Graph, and JSON-LD (`WebSite` and `SoftwareSourceCode` on the home page, `TechArticle` under `/docs`, and `WebPage` elsewhere).
+`src/lib/site.ts` builds the head of every page: title, description, canonical, Open Graph, and JSON-LD (`WebSite` and `SoftwareSourceCode` on the home page, `TechArticle` under `/docs`, and `WebPage` elsewhere). Every page under `/docs` also has a `BreadcrumbList` from Home through Docs and the pages above it in the sidebar to the page itself; `/docs/faq` adds a `FAQPage` whose questions and answers `src/lib/faq.ts` reads from the page's own Markdown, the same text as its `.md` address, one entry per heading and the paragraph below it.
 
 The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image for shared links, has the name drawn in, so remake it after a change. `public/favicon.ico` and `public/apple-touch-icon.png` are `public/favicon.svg` as bitmaps.
 
