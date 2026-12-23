@@ -99,25 +99,15 @@ function countLink(event: MouseEvent) {
   if (action) countVisit(action);
 }
 
-function loadScript() {
-  const script = document.createElement("script");
-  script.async = true;
-  script.src = "https://umami.tszones.com/script.js";
-  script.dataset.websiteId = "4841386a-2006-4a2b-9f4e-f2b51f116675";
-  script.dataset.beforeSend = "cleanVisit";
-  script.dataset.excludeHash = "true";
-  document.head.append(script);
-}
+if (typeof window !== "undefined") window.cleanVisit = cleanVisit;
 
 let started = false;
 
-/** Counts visitors of the real site. The page is complete before the script is asked for, so it cannot hold anything up. */
+/** Sets up visitor actions. The Umami script itself is rendered in the document shell. */
 export function startVisits() {
   if (started || !import.meta.env.PROD || !isVisitor() || !isCounted()) return;
   started = true;
   window.cleanVisit = cleanVisit;
   document.addEventListener("click", countLink, true);
   document.addEventListener("auxclick", countLink, true);
-  if (document.readyState === "complete") loadScript();
-  else window.addEventListener("load", loadScript, { once: true });
 }

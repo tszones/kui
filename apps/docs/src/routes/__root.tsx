@@ -6,11 +6,12 @@ import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { type ComponentProps, lazy, type ReactNode, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { UmamiAnalytics } from "react-umami-analytics";
 import { NotFound } from "@/components/site/not-found";
 import type { Typed } from "@/components/site/search-dialog";
 import { SiteHeader } from "@/components/site/site-header";
 import { selectFoldedImports } from "@/lib/folded-imports";
-import { notFoundTitle, site } from "@/lib/site";
+import { notFoundTitle, site, umami } from "@/lib/site";
 import { source } from "@/lib/source";
 import { themeCss } from "@/lib/theme-css";
 import { readStatsChoice, startVisits } from "@/lib/visits";
@@ -100,6 +101,15 @@ function Document({ children }: { children: ReactNode }) {
       </head>
       <body className="flex min-h-dvh flex-col">
         {children}
+        <UmamiAnalytics
+          enabled={import.meta.env.PROD}
+          scriptUrl={umami.scriptUrl}
+          websiteId={umami.websiteId}
+          excludeHash
+          excludeSearch
+          domains={new URL(site.url).hostname}
+          beforeSend="cleanVisit"
+        />
         <Scripts />
       </body>
     </html>

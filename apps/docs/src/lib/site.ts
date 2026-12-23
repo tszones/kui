@@ -10,6 +10,12 @@ export const site = {
     "Restrained, Material-free Compose Multiplatform components for Android, iOS, and Desktop. One command copies the Kotlin source into your project.",
 };
 
+/** Umami analytics for production pages. The website ID is a public value. */
+export const umami = {
+  scriptUrl: "https://umami.tszones.com/script.js",
+  websiteId: "4841386a-2006-4a2b-9f4e-f2b51f116675",
+};
+
 export const mainNav = [
   { to: "/docs", label: "Docs" },
   { to: "/docs/components", label: "Components" },

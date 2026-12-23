@@ -53,7 +53,7 @@ The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image
 
 `src/lib/visits.ts` counts opened pages and three actions, `copy-install`, `copy-code`, and `open-github`, in our own Umami. [Privacy](src/routes/privacy.tsx) tells visitors what is recorded, so change both together.
 
-- Only a production build on the real host counts, and not in an automated browser. The script is asked for after the page has loaded, so a slow or blocked one changes nothing.
+- A production build renders the Umami script with `react-umami-analytics`; it runs asynchronously and only counts on the real host. `?stats=off` sets `umami.disabled`, which Umami reads itself.
 - Parameters and hashes are cut off every address before it is sent. They can hold a search.
 - A copy button counts after the copy worked. `CopyButton` counts `copy-code` unless it gets another `action`; `<Kui>` gives it `copy-install` for `add`.
 - `?stats=off` on any page leaves the browser out from then on, and `?stats=on` undoes it.
