@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { site } from "@/lib/site";
 import { Logo } from "./logo";
 
+const linkClass = "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
+
 const columns = [
   {
     title: "Docs",
@@ -28,6 +30,10 @@ const columns = [
     links: [
       { to: "/docs/architecture", label: "Architecture" },
       { to: "/privacy", label: "Privacy" },
+      { href: site.repo, label: "GitHub" },
+      { href: "https://www.npmjs.com/package/kui-kt", label: "npm kui-kt" },
+      { href: "/llms.txt", label: "llms.txt" },
+      { href: "https://github.com/tszones/kui/blob/main/LICENSE", label: "MIT License" },
     ],
   },
 ];
@@ -50,16 +56,15 @@ export function SiteFooter() {
             <nav key={title} aria-label={title}>
               <p className="text-sm font-medium">{title}</p>
               <ul className="mt-3 space-y-2">
-                {links.map(({ to, label }) => (
-                  <li key={to}>
-                    <Link to={to as string} className="rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground">{label}</Link>
+                {links.map((link) => (
+                  <li key={link.label}>
+                    {"href" in link ? (
+                      <a href={link.href} className={linkClass}>{link.label}</a>
+                    ) : (
+                      <Link to={link.to as string} className={linkClass}>{link.label}</Link>
+                    )}
                   </li>
                 ))}
-                {title === "Project" ? (
-                  <li>
-                    <a href={site.repo} className="rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground">GitHub</a>
-                  </li>
-                ) : null}
               </ul>
             </nav>
           ))}

@@ -32,6 +32,7 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `public/_headers` | Response headers for `/r/*` and `/assets/*` |
 | `src/lib/visits.ts` | Visit statistics: who is counted, what is removed first, and the three actions |
 | `src/components/docs/mdx.tsx` | Components MDX can use without importing them |
+| `src/components/site/site-footer.tsx` | The footer of the home page, docs, themes, icons, screens, and privacy: links, the subscribe form, and the trademark line. Docs pages get it from `src/routes/docs/route.tsx`. |
 | `src/lib/markdown.tsx` | The docs as Markdown |
 | `src/components/docs/live-preview.tsx` | An example on a page: its picture first, then the running component |
 | `src/lib/live-examples.ts` | Downloads the examples compiled to WebAssembly |

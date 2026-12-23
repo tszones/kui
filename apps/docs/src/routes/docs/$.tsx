@@ -61,18 +61,7 @@ function Content({ path, url, title, description, full }: ContentProps) {
   const contents = useMemo(() => toc.map((item) => ({ ...item, title: wrapLongNames(item.title) })), [toc]);
 
   return (
-    <DocsPage
-      toc={contents}
-      full={full}
-      breadcrumb={{ enabled: false }}
-      footer={{
-        children: (
-          <p className="mt-10 text-sm text-muted-foreground">
-            <a href="/#subscribe" className="rounded-sm underline decoration-muted-foreground/40 underline-offset-4 transition-colors hover:text-foreground hover:decoration-current">Get Kui release notes by email</a>
-          </p>
-        ),
-      }}
-    >
+    <DocsPage toc={contents} full={full} breadcrumb={{ enabled: false }}>
       <DocsTitle>{title}</DocsTitle>
       <DocsDescription>{description}</DocsDescription>
       <PageActions url={url} />
