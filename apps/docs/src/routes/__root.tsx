@@ -1,6 +1,6 @@
 import geist from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import geistMono from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url";
-import { createRootRoute, HeadContent, Link, Outlet, Scripts, useNavigate } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Link, Outlet, Scripts, useNavigate, useRouterState } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
@@ -10,6 +10,7 @@ import { UmamiAnalytics } from "react-umami-analytics";
 import { NotFound } from "@/components/site/not-found";
 import type { Typed } from "@/components/site/search-dialog";
 import { SiteHeader } from "@/components/site/site-header";
+import { SiteShell } from "@/components/site/site-shell";
 import { selectFoldedImports } from "@/lib/folded-imports";
 import { notFoundTitle, site, umami } from "@/lib/site";
 import { source } from "@/lib/source";
@@ -119,6 +120,7 @@ function Document({ children }: { children: ReactNode }) {
 function Root() {
   const { tree } = useFumadocsLoader(Route.useLoaderData());
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   useEffect(() => {
     const choice = readStatsChoice(location.href);
     // The privacy page says which choice is in effect.
@@ -132,8 +134,9 @@ function Root() {
       search={{ SearchDialog }}
       components={{ Link: DocsLink }}
     >
-      <SiteHeader tree={tree} />
-      <Outlet />
+      <SiteShell pathname={pathname} header={<SiteHeader tree={tree} />}>
+        <Outlet />
+      </SiteShell>
     </RootProvider>
   );
 }

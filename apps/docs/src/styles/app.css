@@ -177,6 +177,11 @@
   }
 }
 
+/* The site's skip link stands above the header. This one of Fumadocs' is inside the grid, after the header, where it is a late Tab stop and outside a landmark. */
+#nd-docs-layout > a[href="#nd-page"] {
+  display: none;
+}
+
 #nd-toc {
   padding-top: 3.25rem;
 

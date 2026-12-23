@@ -31,6 +31,11 @@ export function activeNav(pathname: string): string | undefined {
     .sort((a, b) => b.to.length - a.to.length)[0]?.to;
 }
 
+/** Docs pages share the Fumadocs docs layout, and their content is at `#nd-page`. */
+export function isDocsPage(pathname: string): boolean {
+  return pathname === "/docs" || pathname.startsWith("/docs/");
+}
+
 const schemaOrg = "https://schema.org";
 
 /** The site itself, referenced by its own `@id` from every page. */
