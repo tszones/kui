@@ -234,6 +234,7 @@ class KuiTimePickerTest {
         onNodeWithText("PM").performClick()
         assertNull(time)
         onNodeWithText("12").performClick()
+        waitForIdle()
         assertEquals(KuiTime(12, 0), time)
     }
 

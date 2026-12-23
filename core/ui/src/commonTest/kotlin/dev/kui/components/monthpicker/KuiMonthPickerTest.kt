@@ -183,6 +183,7 @@ class KuiMonthPickerTest {
         onNodeWithText("2026").performClick()
         onNodeWithText("2028").performClick()
         onNodeWithContentDescription("May 2028").performClick()
+        waitForIdle()
         assertEquals(KuiMonth(2028, 5), month)
     }
 }
