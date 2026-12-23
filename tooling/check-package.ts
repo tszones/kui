@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readSourceRegistry } from "./cli/src/registry";
+import { openRegistry, resolveInstallOrder } from "./cli/src/registry";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const windows = process.platform === "win32";
@@ -35,14 +35,18 @@ try {
   writeFileSync(join(project, "package.json"), '{ "private": true }\n');
   run(["npm", "install", "--no-audit", "--no-fund", join(temp, tarball!)], project);
 
-  const { items } = readSourceRegistry(join(repoRoot, "registry")) as { items: { name: string; sourceSet?: string; files: { target: string }[] }[] };
-  const names = items.map((item) => item.name);
+  // The built registry is what users get, with the icons that a screen depends on.
+  run(["bun", "run", "registry:build"], repoRoot);
+  const registry = join(repoRoot, "dist/registry");
+  const source = await openRegistry(registry, false);
+  const names = source.index.items.map(({ name }) => name);
+  const items = await resolveInstallOrder(source, names);
   // From the directory of the project.
   const files = items.flatMap(({ sourceSet, files }) =>
     files.map(({ target }) => `composeApp/src/${sourceSet === "desktop" ? "jvmMain" : "commonMain"}/kotlin/${target}`),
   );
   // An absolute path with this system's separators, saved in kui.json by `init`.
-  run(["npx", "--no-install", "kui", "init", "--package", "com.example.app", "--registry", join(repoRoot, "registry")], project);
+  run(["npx", "--no-install", "kui", "init", "--package", "com.example.app", "--registry", registry], project);
   const added = run(["npx", "--no-install", "kui", "add", ...names], project);
   check(added.includes(`${files.length} written`), `expected ${files.length} written files`);
 
