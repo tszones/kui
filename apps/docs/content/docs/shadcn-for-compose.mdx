@@ -1,0 +1,59 @@
+---
+title: shadcn for Compose Multiplatform
+description: The shadcn/ui model for Compose Multiplatform and Jetpack Compose. One command copies Kotlin source you own, with neutral themes, MIT, and no Material.
+---
+
+Kui brings the shadcn/ui way of working to Compose Multiplatform. You run one command, the Kotlin source is copied into your project, and from then on the files are yours to edit. It is not a port of shadcn/ui: the components are written in Kotlin for Compose, not in React or Tailwind, and the app gets Kotlin files rather than a library dependency.
+
+## What works like shadcn/ui
+
+- **The source lives in your repository.** Adding a button writes `KuiButton.kt`, the text helper it uses, and the theme. You can change a radius, rename a variant, or delete a component you do not use.
+- **One command per item.** Components, [screens](/docs/screens), and individual [icons](/icons) are separate items. `add card input` writes both and what they need; `add icon/search` writes one Lucide icon by name. [CLI](/docs/cli) lists the commands and options.
+- **A neutral theme you can replace.** The default palette is black, white, and gray. [Themes](/themes) has ready-made palettes and accepts CSS variables from [tweakcn](https://tweakcn.com) or the `:root` and `.dark` blocks of a shadcn/ui project. See [Colors from tweakcn or shadcn/ui](/docs/theming#colors-from-tweakcn-or-shadcnui).
+- **MIT license and no library to depend on.** The components are [MIT licensed](https://github.com/tszones/kui/blob/main/LICENSE) and copied as source. They use Compose Runtime, Foundation, UI, and Animation from your build; there is no Kui artifact in Gradle.
+- **Updates keep your edits.** `kui diff` shows what is new, and `kui update` merges new versions into files you changed and reports what it cannot decide. See [Updating components](/docs/updating).
+
+## Start a project
+
+In the root of a Compose project:
+
+<Kui>add button</Kui>
+
+The first run finds your module and package and saves them in `kui.json`. The theme comes with the button. A minimal composable:
+
+```kotlin
+KuiTheme {
+    KuiButton(onClick = { save() }) {
+        KuiButtonText("Save changes")
+    }
+}
+```
+
+[Installation](/docs/installation) covers Gradle setup, module layout, and supported Compose versions. Most components work with Compose 1.8.0 or later; components that open over the page can need 1.10.0. See [supported versions](/docs/installation#supported-versions).
+
+## shadcn/ui and Kui side by side
+
+| shadcn/ui | Kui |
+| --- | --- |
+| `npx shadcn@latest add button` | `npx kui-kt@latest add button` |
+| React components | Kotlin composables on Compose Runtime, Foundation, UI, and Animation |
+| Tailwind classes and CSS variables | `KuiTheme` tokens: `KuiColors`, `KuiTypography`, `KuiRadius`, `KuiSpacing`, and `KuiMotion` |
+| `components.json` | `kui.json` |
+| MIT | MIT |
+
+The table maps concepts, not code. There is no JSX, Tailwind, or Radix in a Kui project, and a shadcn/ui component cannot be copied into one.
+
+## Things to know before you choose it
+
+- **This is not a full port of shadcn/ui.** Kui has 56 components, 11 screens, and 2,204 Lucide icons as of December 23, 2026. It has no chart components; [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) includes charts and is a Maven library rather than copied source.
+- **It is a 0.x project.** Kui was first published in December 2026. The API can still change, and it has not been tested on a physical phone. [Status](/docs#status) lists what was tested.
+- **You run updates yourself.** A library changes when you raise its version. Copied source changes when you run `kui update`, which merges your edits with the new version. If a fix touches a line you changed too, you decide which one stays. See [Updating components](/docs/updating).
+
+## When another library fits better
+
+- **You want a shadcn-style library on Maven.** [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a shadcn/ui-inspired Compose Multiplatform library (Apache 2.0, 70+ components, charts). You add it as a dependency instead of copying source.
+- **You already have a design system and only want interaction behavior.** [Compose Unstyled](https://composeunstyled.com) handles accessibility, state, and gestures without imposing styles.
+- **You want Material 3's look and ecosystem.** Use [Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3), or keep it and add Kui one control at a time with [Using Kui with Material](/docs/material).
+- **Your desktop app should look like an IDE or like Windows.** Use [Jewel](https://jewel-ui.dev) or [Compose Fluent](https://github.com/compose-fluent/compose-fluent-ui).
+
+[Choosing a library](/docs/compare) compares the options in more detail, and [Material 3 alternatives](/docs/material-3-alternatives) lists the alternatives with licenses and current versions.

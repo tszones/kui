@@ -1,0 +1,75 @@
+---
+title: Compose without Material
+description: Build a Compose Multiplatform app without Material 3. What Kui uses instead, how to drop the dependency, and when keeping Material is the better call.
+---
+
+Kui is built on Compose Runtime, Foundation, UI, and Animation only. Every item in its registry depends on Compose Runtime, Foundation, and UI; animated ones add Compose Animation. No item lists a Material module, and no component imports Material. "Compose without Material" here means without Material 3's components, theme, ripple, and color roles, not without Compose.
+
+## What you use instead
+
+- **Compose Foundation, not Material components.** The [56 components](/docs/components) are Kotlin source copied into your project. They draw buttons, fields, dialogs, drawers, menus, tables, navigation, and a desktop window from Compose UI and Foundation.
+- **Kui theme tokens, not `MaterialTheme`.** [KuiTheme](/docs/theming) provides semantic colors, typography, radius, spacing, control sizes, motion, and focus rings. There are light, dark, and two high-contrast palettes.
+- **No Material ripple.** Components draw their own interaction states from the theme. There is no ripple to turn off and no Material theme to keep in step with your own.
+- **Source you own.** Edit `KuiThemeDefaults.kt` or any component file. `kui diff` shows what you changed, and `kui update` merges new versions with your edits. See [Updating components](/docs/updating).
+
+## Who it fits
+
+- Apps with a brand or design system of their own that do not want Material 3's visual language.
+- Compose Multiplatform apps that share UI in `commonMain` across Android, iOS, desktop, and web.
+- Teams that want every line of their UI in the repository and readable, instead of behind a library version.
+- Apps that need to keep Material for now and replace controls gradually; see below.
+
+If you need Material 3's look, its larger component catalog, dynamic color, or years of production use, stay with [Material 3](/docs/material-3-alternatives). Kui was first published in December 2026, its API can still change, and it has no chart components.
+
+## Add Kui to a new project
+
+In the root of your Compose project, preview the install first:
+
+<Kui>add button --dry-run</Kui>
+
+Then write the files:
+
+<Kui>add button</Kui>
+
+The command finds your module and package, writes the component, its dependencies, and the theme, and prints any Gradle setup that is missing. Most Compose projects already have Compose Foundation; if yours does not, the command prints the block to add. [Installation](/docs/installation) has the details.
+
+Wrap the app in `KuiTheme` and paint the background once, because the theme supplies colors but draws no background itself:
+
+```kotlin
+KuiTheme {
+    Box(Modifier.fillMaxSize().background(LocalKuiColors.current.background)) {
+        App()
+    }
+}
+```
+
+The theme is added with the first component. To add or change it alone:
+
+<Kui>add theme</Kui>
+
+[Design tokens](/docs/theming) lists the colors, type, radius, spacing, and sizes, and [Themes](/themes) shows ready-made palettes.
+
+## Drop Material from an existing app
+
+You do not have to remove Material in one step. While any file imports `androidx.compose.material3`, keep `MaterialTheme` and the dependency; `KuiTheme` can sit inside it, and the two themes do not interfere. [Using Kui with Material](/docs/material) explains how to share colors and replace one control at a time.
+
+To see what still uses Material:
+
+```bash
+grep -rln "androidx.compose.material3" app/src
+```
+
+When only your theme file and the app frame remain, [Take Material out](/docs/material#take-material-out) walks through the removal: move the colors to `KuiColors`, paint the background or use Kui's [Scaffold](/docs/components/scaffold), remove Material typography, and add Compose Foundation directly if Material used to bring it in.
+
+Two things change when the dependency is gone:
+
+- **Dynamic color** comes from Material 3. If you want to keep it, keep the Material dependency and pass its colors to Kui as shown in [Using Kui with Material](/docs/material).
+- **The background** is yours to paint. Material's `Scaffold` and `Surface` painted it before; Kui's [Scaffold](/docs/components/scaffold) or a `Box` with `background` does that now.
+
+## What you give up
+
+- **Charts.** Kui has none. [Choosing a library](/docs/compare) lists libraries that include them.
+- **Material's full catalog.** Kui has 56 components, 11 screens, and 2,204 icons as of December 23, 2026, and does not cover every Material 3 component.
+- **Time in production.** Kui was first published in December 2026. It has been tested on desktop, iOS simulators, Android emulators, and in the browser, but not on a physical phone. [Status](/docs#status) has the full list.
+
+If those trade-offs do not fit, you can still use Kui alongside Material rather than choosing one for the whole app.
