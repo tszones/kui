@@ -75,6 +75,7 @@ class KuiDatePickerTest {
         }
         for (text in listOf("23.12.2026", "23/12/26", "23122026", "2026-12-23")) assertEquals("2026-12-23", read(text, "d.M.y"), text)
         for (text in listOf("2026/12/23", "20261223", "26-12-23", "261223")) assertEquals("2026-12-23", read(text, "y/MM/dd"), text)
+        assertEquals("2026-03-05", read("2026/5/3", "y/d/M"))
         // With the digits and marks of Arabic.
         assertEquals("2026-12-23", read("\u0662\u0663\u200f/\u0661\u0662\u200f/\u0662\u0660\u0662\u0666", "d\u200f/M\u200f/y"))
         assertEquals("2026-01-02", read("1/2/2026"))

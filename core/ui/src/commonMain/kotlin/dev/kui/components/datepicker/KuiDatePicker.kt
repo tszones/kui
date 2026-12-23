@@ -150,7 +150,8 @@ internal fun readNumbers(text: String, pattern: String, count: Int, latestYear: 
     }
     if (numbers.size != count * order.length) return null
     return numbers.chunked(order.length).map { parts ->
-        val letters = if (parts[0].length == 4) "yMd".filter { it in order } else order
+        // A year first is read as year, month, day unless the pattern itself starts with the year.
+        val letters = if (parts[0].length == 4 && !order.startsWith('y')) "yMd".filter { it in order } else order
         letters.toList().zip(parts).associate { (letter, digits) ->
             val number = digits.toIntOrNull() ?: return null
             letter to when {
