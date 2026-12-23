@@ -32,6 +32,9 @@ const columns = [
   },
 ];
 
+const subscribeAction = "https://lists.tszones.com/subscription/form";
+const subscribeList = "e5eef315-9664-4585-8d6f-2c869671b644";
+
 export function SiteFooter() {
   return (
     <footer className="border-t">
@@ -62,6 +65,26 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
+      <section id="subscribe" aria-labelledby="subscribe-heading" className="mx-auto max-w-332 px-4 pb-12 md:px-6 lg:px-10">
+        <h2 id="subscribe-heading" className="text-sm font-medium">Release notes</h2>
+        <p className="mt-2 max-w-md text-sm text-muted-foreground">New releases and updates, sent occasionally. You will get a confirmation email.</p>
+        <form action={subscribeAction} method="post" acceptCharset="utf-8" className="mt-4 flex max-w-md flex-wrap items-stretch gap-2">
+          <input type="hidden" name="l" value={subscribeList} />
+          <label htmlFor="subscribe-email" className="sr-only">Email address</label>
+          <input
+            id="subscribe-email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            className="h-9 min-w-0 flex-1 basis-48 rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
+          />
+          <button type="submit" className="inline-flex h-9 shrink-0 items-center justify-center rounded-kui-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">Subscribe</button>
+          <input name="nonce" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue="" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+        </form>
+      </section>
       <p className="mx-auto max-w-332 px-4 pb-10 text-xs leading-5 text-pretty text-muted-foreground md:px-6 lg:px-10">
         Kotlin is a trademark of the Kotlin Foundation. {site.name} is not affiliated with or endorsed by the Kotlin Foundation, JetBrains, or Google.
       </p>
