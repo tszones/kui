@@ -10,6 +10,12 @@
     "why": "Two quick taps on a button inside a text field also select a word of the text, which gives the field the focus and opens the keyboard. Until 1.10 Compose counts taps that the button has taken."
   },
   {
+    "test": "KuiNumberInputTest.aHeldButtonRepeatsUntilTheEnd",
+    "from": "1.9.0",
+    "before": "1.10.0",
+    "why": "Only the test: a held press on a button inside a text field also selects the text and gives the field the focus, whose toolbar looks at the clipboard, and Compose 1.9 throws there on a computer without a screen, as in CI. Until 1.10 Compose counts touches that the button has taken."
+  },
+  {
     "test": "KuiTextareaTest.heightGrowsFromMinLinesToMaxLines",
     "from": "1.10.0",
     "before": "1.12.0",
