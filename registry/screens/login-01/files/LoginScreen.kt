@@ -181,7 +181,7 @@ private fun PasswordStep(state: LoginState, onEvent: (LoginEvent) -> Unit) {
                         KuiIcon(if (passwordShown) KuiIcons.EyeOff else KuiIcons.Eye, contentDescription = null)
                     }
                 },
-                textObfuscationMode = if (passwordShown) TextObfuscationMode.Visible else TextObfuscationMode.System,
+                textObfuscationMode = if (passwordShown) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                 keyboardOptions = KuiPasswordKeyboardOptions.copy(imeAction = ImeAction.Go),
                 onKeyboardAction = { signIn() },
             )

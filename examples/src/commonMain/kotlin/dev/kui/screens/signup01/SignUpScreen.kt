@@ -204,7 +204,7 @@ private fun Form(state: SignUpState, onEvent: (SignUpEvent) -> Unit, showsLogo: 
                         KuiIcon(if (passwordShown) KuiIcons.EyeOff else KuiIcons.Eye, contentDescription = null)
                     }
                 },
-                textObfuscationMode = if (passwordShown) TextObfuscationMode.Visible else TextObfuscationMode.System,
+                textObfuscationMode = if (passwordShown) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
                 keyboardOptions = KuiPasswordKeyboardOptions.copy(imeAction = ImeAction.Go),
                 onKeyboardAction = { create() },
             )
