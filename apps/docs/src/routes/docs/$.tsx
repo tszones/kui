@@ -36,6 +36,7 @@ export const Route = createFileRoute("/docs/$")({
           description: loaderData.description,
           path: loaderData.url,
           markdown: `${loaderData.url}.md`,
+          article: true,
         })
       : {},
   component: Page,

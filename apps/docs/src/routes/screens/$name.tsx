@@ -9,6 +9,21 @@ import { notFoundTitle, pageMeta, site } from "@/lib/site";
 
 const find = (name: string) => screens.find((screen) => screen.name === name);
 
+/** The registry description stays short for the cards; the meta description adds what the screen is for. */
+const seoTails: Record<string, string> = {
+  "chat-01": "A whole chat screen in Kotlin for Compose Multiplatform, copied into your project.",
+  "dashboard-01": "A whole dashboard screen for Compose Multiplatform, copied into your project as Kotlin source.",
+  "empty-01": "A whole empty-state screen for Compose Multiplatform, copied into your project as Kotlin source.",
+  "error-01": "A whole error screen for Compose Multiplatform, copied into your project as Kotlin source.",
+  "login-01": "A complete sign-in screen for Compose Multiplatform, copied into your project as Kotlin source.",
+  "onboarding-01": "A whole onboarding screen for Compose Multiplatform, copied into your project.",
+  "orders-01": "A list and detail screen for Compose Multiplatform, copied into your project.",
+  "paywall-01": "A whole paywall screen for Compose Multiplatform, copied into your project.",
+  "profile-01": "A complete profile screen for Compose Multiplatform, copied into your project as Kotlin source.",
+  "settings-01": "A whole settings screen for Compose Multiplatform, copied into your project.",
+  "signup-01": "A sign-up screen for Compose Multiplatform, copied into your project.",
+};
+
 export const Route = createFileRoute("/screens/$name")({
   loader: ({ params }) => {
     if (!find(params.name)) throw notFound();
@@ -16,7 +31,7 @@ export const Route = createFileRoute("/screens/$name")({
   head: ({ params }) => {
     const screen = find(params.name);
     if (!screen) return { meta: [{ title: notFoundTitle }] };
-    return pageMeta({ title: `${screen.title} – ${site.name}`, description: screen.description, path: `/screens/${screen.name}` });
+    return pageMeta({ title: `${screen.title} – ${site.name}`, description: `${screen.description} ${seoTails[screen.name] ?? `A whole ${screen.title} screen for Compose Multiplatform.`}`, path: `/screens/${screen.name}` });
   },
   notFoundComponent: NotFound,
   component: Screen,

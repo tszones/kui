@@ -45,7 +45,9 @@ The home page editor works the same way. `vite-plugins/editable-source.ts` cuts 
 
 Every page is also there as Markdown, for coding assistants: `/llms.txt`, `/llms-full.txt`, and `.md` after the address of a page. `src/lib/markdown.tsx` renders them from the same MDX and the same components, and `vite build` writes the files. In a component used by MDX, call `asMarkdown()` from `fumadocs-core/server`: during that rendering it is true, and the component returns what it says as plain elements. A component that does not call it stops the build, so no text can be on the web page only. `src/server.ts` answers with the same text when a request for a page prefers `text/markdown`.
 
-Search is a static index. `vite build` prerenders `/search.json` (and `/sitemap.xml`, which lists the same pages), and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
+Search is a static index. `vite build` prerenders `/search.json` (and `/sitemap.xml`, which lists the same pages with the build date as `<lastmod>`), and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
+
+`src/lib/site.ts` builds the head of every page: title, description, canonical, Open Graph, and JSON-LD (`WebSite` and `SoftwareSourceCode` on the home page, `TechArticle` under `/docs`, and `WebPage` elsewhere).
 
 The product name is `site.name` in `src/lib/site.ts`. `public/og.png`, the image for shared links, has the name drawn in, so remake it after a change. `public/favicon.ico` and `public/apple-touch-icon.png` are `public/favicon.svg` as bitmaps.
 
