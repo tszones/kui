@@ -97,6 +97,7 @@ fun mount(host: Element, name: String, top: Int, x: Int, y: Int, button: Int, on
             motion = if (opening) KuiMotion(0, 0) else motion,
         )
     }
+    fixPreviewAccessibility(host)
 }
 
 /** The window that [mountScreen] pretends to be. */
@@ -175,6 +176,7 @@ private fun mountScreenContent(host: Element, onReady: () -> Unit, content: @Com
         }
         content(motion)
     }
+    fixPreviewAccessibility(host)
 }
 
 /**
