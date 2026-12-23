@@ -295,7 +295,8 @@ private const val HoverMillis = 600L
 /**
  * Opens what the first control opens and draws [frames], in which everything stops moving. First the mouse rests on the control,
  * for a tooltip, then it clicks the first one that is not a text field. Without a control, it clicks the first thing that can be
- * held with the right mouse button, which opens a context menu. Returns null when nothing opens.
+ * held with the right mouse button, which opens a context menu; a text field keeps that press for its own cut and paste menu.
+ * Returns null when nothing opens.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects, frames: Int = SettlingFrames): Opened? {
@@ -330,7 +331,7 @@ private fun ImageComposeScene.open(example: () -> IntRect, effects: Effects, fra
     val enabled = controls.filter { SemanticsProperties.Disabled !in it.config }
     // A click on a text field only gives it the focus. A date picker has a button in it.
     val control = enabled.firstOrNull { SemanticsActions.OnClick in it.config && SemanticsActions.SetText !in it.config }
-    val area = (control ?: enabled.firstOrNull { SemanticsActions.OnLongClick in it.config } ?: return null).boundsInRoot.roundToIntRect()
+    val area = (control ?: enabled.firstOrNull { SemanticsActions.OnLongClick in it.config && SemanticsActions.SetText !in it.config } ?: return null).boundsInRoot.roundToIntRect()
     // A context menu opens at the mouse, and must not cover what is in the middle.
     val below = IntOffset(area.center.x, (area.center.y + area.bottom) / 2)
     val click = if (control != null) Click(area.center, PointerButton.Primary) else Click(below, PointerButton.Secondary)
