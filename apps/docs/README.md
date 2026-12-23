@@ -10,9 +10,12 @@ bun run test
 bun run build           # needs JDK 17: Gradle builds the examples first
 bun run preview
 bun run deploy:dry-run  # after a build; uploads nothing
+bun run indexnow        # after a deploy: submit every page to IndexNow
 ```
 
-From the repository root the same commands are `bun run docs:install`, `docs:dev`, `docs:build`, `docs:preview`, and `docs:deploy:dry-run`. `bun run deploy` is the real deploy.
+From the repository root the same commands are `bun run docs:install`, `docs:dev`, `docs:build`, `docs:preview`, `docs:deploy:dry-run`, and `docs:indexnow`. `bun run deploy` is the real deploy, and it runs `bun run indexnow` when it succeeds.
+
+The web address of the IndexNow key is the name of its text file in `public/`, and the file holds the same word. `scripts/indexnow.ts` reads `/sitemap.xml` on the live site and sends every address there to `api.indexnow.org`, which passes it on to Bing, Yandex, and the other engines that take part. It submits nothing until the key file answers at its live address, and a failure only prints a warning: the deploy has already finished.
 
 CI attaches the built site to every run that changes it, as `site`, for two days. `commit.json` in it says what it was built from. The deploy takes this build. To look at a pull request without building it, download that to `apps/docs/dist` and run `bunx wrangler dev --config dist/server/wrangler.json`.
 

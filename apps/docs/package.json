@@ -13,7 +13,9 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test test",
     "deploy": "wrangler deploy --config dist/server/wrangler.json --strict",
-    "deploy:dry-run": "wrangler deploy --config dist/server/wrangler.json --dry-run --strict"
+    "deploy:dry-run": "wrangler deploy --config dist/server/wrangler.json --dry-run --strict",
+    "postdeploy": "bun run indexnow",
+    "indexnow": "bun scripts/indexnow.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",

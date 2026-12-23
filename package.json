@@ -10,6 +10,7 @@
     "docs:preview": "bun --cwd apps/docs preview",
     "docs:deploy": "bun --cwd apps/docs run deploy",
     "docs:deploy:dry-run": "bun --cwd apps/docs run deploy:dry-run",
+    "docs:indexnow": "bun --cwd apps/docs run indexnow",
     "cli": "bun tooling/cli/src/index.ts",
     "registry:sync": "bun tooling/sync-registry.ts",
     "registry:check": "bun tooling/sync-registry.ts --check",
