@@ -1,0 +1,53 @@
+---
+title: Coding assistants
+description: Ask a coding assistant to build a settings page with Kui. Copy the prompt, add project instructions, and share the Compose examples as Markdown.
+---
+
+## Ask for a settings page
+
+Open a [Compose project](/docs/installation) in your editor. If your assistant can read URLs and run commands, try this prompt:
+
+```text
+Build a notification settings page in this app with Kui.
+Read https://kui.tszones.com/llms.txt and follow the links to
+Installation, Switch, and Label.
+
+From the Gradle project root, run npx kui-kt@latest add switch label.
+Check kui.json for the package and read the installed Kotlin files.
+
+Make two labeled rows, “Email notifications” and “Weekly summary”.
+Make the whole row toggle its switch. Disable the weekly summary
+when email notifications are off.
+
+Use KuiTheme and paint the page with LocalKuiColors.current.background.
+Follow the installation guide for any existing MaterialTheme.
+Compile the app module and report the Gradle task and its result.
+```
+
+The Switch example uses a separate [Label](/docs/components/label), so the command installs both. The [CLI](/docs/cli) copies their source into your project. If you have changed a component, its local Kotlin file has the parameters your app can use.
+
+For a whole page, look through [Screens](/screens) first. You can give the assistant the name of a [screen](/docs/screens) such as `login-01` (CLI 0.7.0 or later). [Themes](/themes) shows how to choose colors and sizes with `--theme` (0.8.0 or later). Check the version with `npx kui-kt@latest help`.
+
+## Keep using Kui
+
+Add this to the project instructions your assistant reads, such as `AGENTS.md` or `CLAUDE.md`:
+
+```md
+Use Kui for new controls. Check the Kotlin files in this project first.
+For a missing component, find its page at https://kui.tszones.com/llms.txt
+and run the add command under Installation from the Gradle project root.
+Use the package in kui.json. Give each control an accessible name.
+Compile the affected module after editing it.
+```
+
+## Share the docs as Markdown
+
+If your assistant cannot open links, use **Copy page** on a docs page and paste the text into the chat.
+
+| Address | What it contains |
+| --- | --- |
+| [`/llms.txt`](https://kui.tszones.com/llms.txt) | Links to all the docs, with a short description of each page |
+| [`/docs/components/button.md`](https://kui.tszones.com/docs/components/button.md) | One page, including code examples. Append `.md` to any docs page URL. |
+| [`/llms-full.txt`](https://kui.tszones.com/llms-full.txt) | All the docs in one file |
+
+A request to a docs page with `Accept: text/markdown` returns the same text as its `.md` URL.

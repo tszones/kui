@@ -7,7 +7,7 @@ export const site = {
   repo: "https://github.com/tszones/kui",
   title: `${name} – Compose Multiplatform components you own`,
   description:
-    "Restrained, Material-free Compose Multiplatform components for Android, iOS, and Desktop. One command copies the Kotlin source into your project.",
+    "Restrained, Material-free Compose Multiplatform components for Android, iOS, Desktop, and Web. One command copies the Kotlin source into your project.",
 };
 
 /** Umami analytics for production pages. The website ID is a public value. */
@@ -59,7 +59,7 @@ const homeData = {
       codeRepository: site.repo,
       sameAs: [site.repo, "https://www.npmjs.com/package/kui-kt"],
       programmingLanguage: "Kotlin",
-      runtimePlatform: "Android, iOS, Desktop",
+      runtimePlatform: "Android, iOS, Desktop, Web",
       license: "https://opensource.org/license/mit",
       isPartOf: { "@id": `${site.url}/#website` },
     },

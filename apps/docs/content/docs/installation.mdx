@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Run one command in your project, then wrap your app in the theme. Works in a Gradle Compose project on Android, iOS, and desktop, and saves kui.json.
+description: Add Kui to a Compose project for Android, iOS, desktop, or web. Run the CLI, check your Gradle setup, and choose when to replace MaterialTheme.
 ---
 
 You need a Gradle project that uses Compose: multiplatform, Android, or desktop. You do not need the newest versions; see [what is supported](#supported-versions).
@@ -60,9 +60,23 @@ fun App() {
 }
 ```
 
-Does your app already use Material 3, as every new Android Studio project does? Keep `MaterialTheme`, put `KuiTheme` inside it, and give it the same colors. [Using Kui with Material](/docs/material) shows how.
-
 Examples on this site use `com.example.app`. Replace it with the `package` in your `kui.json`. After each install the command prints an example with your own package.
+
+### What about the template's MaterialTheme?
+
+If `MaterialTheme` is all that remains of the starter UI and your app uses only Kui, replace it with `KuiTheme` as in `App.kt` above. Check your theme file, other screens, and previews for Material imports. Once nothing uses Material, you can remove its Gradle dependency. Keep Compose Foundation and declare it directly if Material used to bring it in.
+
+If another screen still uses Material, keep the dependency and both themes. For example, if the home page still uses a Material button and the settings page uses Kui, wrap the navigation once:
+
+```kotlin
+MaterialTheme {
+    KuiTheme {
+        AppNavigation()
+    }
+}
+```
+
+Each control reads its own theme. [Using Kui with Material](/docs/material) shows how to share colors and let a Material `Surface` or `Scaffold` paint the background.
 
 ## Choose the place yourself
 
@@ -98,6 +112,7 @@ The components themselves are developed with these versions:
 
 ## Next
 
+- [Coding assistants](/docs/assistants) has a prompt for a settings page.
 - [Using Kui with Material](/docs/material): share your colors, and replace one control at a time.
 - [CLI](/docs/cli): every option, `kui.json`, and what happens to files you have changed.
 - [Design tokens](/docs/theming): colors, type, and custom themes.

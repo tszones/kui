@@ -37,6 +37,8 @@ You do not need the newest Compose: most components work with 1.8.0 or later, th
 
 `add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. Later, `npx kui-kt@latest update` brings in new versions and [keeps your changes](https://kui.tszones.com/docs/updating). [Installation](https://kui.tszones.com/docs/installation) has the full setup.
 
+Using a [coding assistant](https://kui.tszones.com/docs/assistants)? Give it the [Markdown index](https://kui.tszones.com/llms.txt) to find the installation steps and examples.
+
 ## Components
 
 Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
