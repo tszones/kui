@@ -1,12 +1,10 @@
 # Kui
 
-Components for Kotlin and Compose Multiplatform that you own. One command copies the source into your project, and from then on it is your code.
+Compose Multiplatform components you own. One command copies the Kotlin source into your project, so there is no library to depend on and nothing built on Material. MIT.
 
-- **Yours to change.** There is no library to depend on and no wrapper to work around.
-- **No Material.** Components use Compose Runtime, Foundation, UI, and Animation only.
-- **One theme.** Colors, type, radius, spacing, and motion come from `KuiTheme`, with light and dark built in.
+[Documentation](https://kui.tszones.com) · [Components](https://kui.tszones.com/docs/components) · [GitHub](https://github.com/tszones/kui)
 
-Documentation: https://kui.tszones.com
+![Kui's components and theme in the Showcase desktop app](https://kui.tszones.com/images/showcase-light.webp)
 
 To look at the components first, [download the Showcase app](https://github.com/tszones/kui/releases/latest) for Windows, macOS, Linux, or Android.
 
@@ -33,23 +31,26 @@ fun App() {
 }
 ```
 
-You do not need the newest Compose: most components work with 1.8.0 or later, those that open over the page need 1.10.0, and on Android `compileSdk` 35 is enough.
-
 `add` finds your module and package, brings in everything a component needs, prints this code with your own package, and never overwrites a file you have changed. Later, `npx kui-kt@latest update` brings in new versions and [keeps your changes](https://kui.tszones.com/docs/updating). [Installation](https://kui.tszones.com/docs/installation) has the full setup.
+
+You do not need the newest Compose: most components work with 1.8.0 or later, those that open over the page need 1.10.0, and on Android `compileSdk` 35 is enough.
 
 Using a [coding assistant](https://kui.tszones.com/docs/assistants)? Give it the [Markdown index](https://kui.tszones.com/llms.txt) to find the installation steps and examples.
 
-## Components
+## What you get
 
-Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
+- **56 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
+- **11 screens.** [Screens](https://kui.tszones.com/screens) are whole pages made from those components, such as signing in, settings, and a dashboard, for phones, tablets, and desktops: `npx kui-kt@latest add login-01`.
+- **2,204 icons** from [Lucide](https://lucide.dev/icons), added one at a time so an app contains only those it uses: `npx kui-kt@latest add icon/search icon/chevron-down`. [Icons](https://kui.tszones.com/icons) lists them all.
+- **Android, iOS, and desktop.** The examples on the site also run in the browser, compiled to WebAssembly.
 
-[Screens](https://kui.tszones.com/screens) are whole pages made from them, such as signing in, settings, and a dashboard, for phones, tablets, and desktops: `npx kui-kt@latest add login-01`.
+## Why Kui, and how it differs from Material
 
-Icons are added one by one, so an app contains only those it uses. There are more than 2,000, all from [Lucide](https://lucide.dev/icons):
+- **The source is yours to change.** There is no library to depend on and no wrapper to work around: the components and the theme are `.kt` files in your project, and a file you edited is kept on the next update.
+- **No Material.** Components use Compose Runtime, Foundation, UI, and Animation only, so there is no ripple to turn off and no `MaterialTheme` to keep in step with your own. An app that already uses Material can put `KuiTheme` inside `MaterialTheme` and replace one control at a time: [Using Kui with Material](https://kui.tszones.com/docs/material).
+- **One theme.** Colors, type, radius, spacing, and motion come from `KuiTheme`, with light and dark built in, and every component reads from it.
 
-```bash
-npx kui-kt@latest add icon/search icon/chevron-down
-```
+[Choosing a library](https://kui.tszones.com/docs/compare) compares Kui with Material 3 and the alternatives, with the facts side by side.
 
 ## Status
 

@@ -8,7 +8,7 @@ import { IconGrid } from "@/components/icons/icon-grid";
 import { type IconSet, searchIcons } from "@/components/icons/search";
 import { SiteFooter } from "@/components/site/site-footer";
 import { cn } from "@/lib/cn";
-import { pageMeta, site } from "@/lib/site";
+import { notFoundTitle, pageMeta, site } from "@/lib/site";
 
 const count = first.count.toLocaleString("en-US");
 
@@ -16,12 +16,14 @@ const text = (value: unknown) => (typeof value === "string" && value !== "" ? va
 
 export const Route = createFileRoute("/icons")({
   validateSearch: (search: Record<string, unknown>): { q?: string; icon?: string } => ({ q: text(search.q), icon: text(search.icon) }),
-  head: () =>
-    pageMeta({
-      title: `Icons – ${site.name}`,
-      description: `${count} icons from Lucide for Compose Multiplatform. Each one is a short Kotlin file that you add by name.`,
-      path: "/icons",
-    }),
+  head: ({ matches }) =>
+    matches.some((match) => match.status === "notFound" || match.globalNotFound)
+      ? { meta: [{ title: notFoundTitle }] }
+      : pageMeta({
+          title: `Icons – ${site.name}`,
+          description: `${count} icons from Lucide for Compose Multiplatform. Each one is a short Kotlin file that you add by name.`,
+          path: "/icons",
+        }),
   component: Icons,
 });
 

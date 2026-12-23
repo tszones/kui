@@ -1,15 +1,21 @@
 {
   "name": "kui-kt",
   "version": "0.9.0",
-  "description": "Copies Kui components for Kotlin and Compose Multiplatform into your project as source you own.",
+  "description": "Copy Kui components for Kotlin and Compose Multiplatform into your project as source you own. Android, iOS and desktop, without Material.",
   "keywords": [
     "kotlin",
     "compose",
     "compose-multiplatform",
     "kotlin-multiplatform",
+    "kmp",
     "jetpack-compose",
     "components",
+    "ui-components",
     "ui",
+    "design-system",
+    "android",
+    "ios",
+    "desktop",
     "cli"
   ],
   "homepage": "https://kui.tszones.com",
