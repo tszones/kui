@@ -1,11 +1,14 @@
 import handler from "@tanstack/react-start/server-entry";
 import { isMarkdownPreferred } from "fumadocs-core/negotiation";
 import { serveMarkdown } from "@/lib/markdown";
+import { registryRootRedirect } from "@/lib/registry-root";
 
 export default {
   async fetch(request: Request) {
     // Existing registry files are static assets and never get here.
     const { pathname } = new URL(request.url);
+    const registryRoot = registryRootRedirect(pathname);
+    if (registryRoot) return registryRoot;
     if (pathname.startsWith("/r/")) {
       return Response.json({ error: "Not found" }, { status: 404, headers: { "access-control-allow-origin": "*", "cache-control": "no-store" } });
     }
