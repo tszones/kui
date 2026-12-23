@@ -114,8 +114,15 @@ private fun drawOpen(example: Example, output: File): String? {
         description = first.description
         val sizes = sizes(renderings.map { it.image })
         // On an ordinary screen. On finer ones, a shadow at another place can differ by 1 of 255.
-        val same = previous?.let { narrower -> listOf(0, Scales.count()).all { looksTheSame(Image.makeFromEncoded(narrower[it]), renderings[it]) } }
-        if (same == true) return@mapNotNull null
+        val same = previous?.let { narrower ->
+            listOf(0, Scales.count()).all { index ->
+                Image.makeFromEncoded(narrower[index]).use { looksTheSame(it, renderings[index]) }
+            }
+        }
+        if (same == true) {
+            renderings.forEach { it.image.close() }
+            return@mapNotNull null
+        }
         val middle = first.image.width / 2
         val files = renderings.map { it.image.use(::encode) }
         previous = files
@@ -151,7 +158,7 @@ private fun looksTheSame(narrower: Image, wider: OpenPreviewRendering): Boolean 
         Canvas(bitmap).clear(wider.backdrop).drawImage(narrower, (wider.image.width - narrower.width) / 2f, 0f)
         Image.makeFromBitmap(bitmap.setImmutable())
     }
-    return encode(widened).contentEquals(encode(wider.image))
+    return widened.use { encode(it).contentEquals(encode(wider.image)) }
 }
 
 /** What the tile of a component shows when its first example opens something, such as a dialog. */

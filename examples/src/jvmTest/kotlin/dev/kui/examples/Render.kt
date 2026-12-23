@@ -130,31 +130,36 @@ private fun renderOpened(example: Example, maxWidth: Dp, appearance: KuiAppearan
     val window = with(density) { IntRect(0, 0, (maxWidth + PreviewPadding * 2).roundToPx(), 640.dp.roundToPx()) }
     var bounds = IntRect.Zero
     val effects = Effects()
-    ImageComposeScene(window.width, window.height, density, layoutDirection, effects) {
-        KuiTheme(appearance, typography = typography) {
-            KuiToaster(Modifier.fillMaxSize().background(appearance.background)) {
-                Box(Modifier.padding(top = top)) {
-                    PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+    return try {
+        ImageComposeScene(window.width, window.height, density, layoutDirection, effects) {
+            KuiTheme(appearance, typography = typography) {
+                KuiToaster(Modifier.fillMaxSize().background(appearance.background)) {
+                    Box(Modifier.padding(top = top)) {
+                        PreviewedExample(example, appearance, maxWidth, typography, Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() })
+                    }
                 }
             }
-        }
-    }.use { scene ->
-        val opened = scene.open({ bounds }, effects) ?: return null
-        if (opened.click.button == null && top < RoomForTooltip) {
-            opened.image.close()
-            return renderOpened(example, maxWidth, appearance, density, layoutDirection, RoomForTooltip)
-        }
-        val card = opened.card ?: window
-        return opened.image.use { image ->
-            val dims = image.backdrop(card) != appearance.background.toArgb()
-            val shown = when {
-                dims -> IntRect(0, card.top - padding, window.right, card.bottom + padding)
-                // It is at the lower edge of the window, far away from the example.
-                opened.isToast -> card.inflate(padding)
-                else -> card.inflate(padding).union(bounds)
+        }.use { scene ->
+            val opened = scene.open({ bounds }, effects) ?: return null
+            if (opened.click.button == null && top < RoomForTooltip) {
+                opened.image.close()
+                return renderOpened(example, maxWidth, appearance, density, layoutDirection, RoomForTooltip)
             }
-            OpenedRendering(image.cut(shown.intersect(window)), dims)
+            val card = opened.card ?: window
+            opened.image.use { image ->
+                val dims = image.backdrop(card) != appearance.background.toArgb()
+                val shown = when {
+                    dims -> IntRect(0, card.top - padding, window.right, card.bottom + padding)
+                    // It is at the lower edge of the window, far away from the example.
+                    opened.isToast -> card.inflate(padding)
+                    else -> card.inflate(padding).union(bounds)
+                }
+                OpenedRendering(image.cut(shown.intersect(window)), dims)
+            }
         }
+    } finally {
+        // Closing the scene cancels its recomposition on this dispatcher; run that so the scene can be collected.
+        effects.drain()
     }
 }
 
@@ -222,30 +227,35 @@ fun renderOpenPreview(
     val window = with(density) { IntRect(0, 0, width.roundToPx(), preview.height.roundToPx()) }
     var bounds = IntRect.Zero
     val effects = Effects()
-    ImageComposeScene(window.width, window.height, density, coroutineContext = effects) {
-        val measured = Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }
-        PreviewWindow(example, appearance, typography, exampleModifier = measured, top = preview.top, motion = KuiMotion(0, 0))
-    }.use { scene ->
-        val opened = scene.open({ bounds }, effects, frames) ?: return null
-        val card = opened.card ?: window
-        return opened.image.use { image ->
-            OpenPreviewRendering(
-                image.cut(window),
-                scene.describe(),
-                bounds.deflate(padding),
-                opened.control,
-                opened.click,
-                card,
-                opened.isToast,
-                // A toast is among them itself.
-                !opened.isToast && scene.semanticsOwners.first().rootSemanticsNode.all().any { node ->
-                    val area = node.boundsInRoot.roundToIntRect()
-                    node.config.any { it.key in Shown } && area.overlaps(card) && !opened.control.encloses(area)
-                },
-                scene.semanticsOwners.flatMap { it.rootSemanticsNode.all() }.any { SemanticsActions.SetText in it.config && it.config.getOrNull(SemanticsProperties.Focused) == true },
-                image.backdrop(card),
-            )
+    return try {
+        ImageComposeScene(window.width, window.height, density, coroutineContext = effects) {
+            val measured = Modifier.onGloballyPositioned { bounds = it.boundsInRoot().roundToIntRect() }
+            PreviewWindow(example, appearance, typography, exampleModifier = measured, top = preview.top, motion = KuiMotion(0, 0))
+        }.use { scene ->
+            val opened = scene.open({ bounds }, effects, frames) ?: return null
+            val card = opened.card ?: window
+            opened.image.use { image ->
+                OpenPreviewRendering(
+                    image.cut(window),
+                    scene.describe(),
+                    bounds.deflate(padding),
+                    opened.control,
+                    opened.click,
+                    card,
+                    opened.isToast,
+                    // A toast is among them itself.
+                    !opened.isToast && scene.semanticsOwners.first().rootSemanticsNode.all().any { node ->
+                        val area = node.boundsInRoot.roundToIntRect()
+                        node.config.any { it.key in Shown } && area.overlaps(card) && !opened.control.encloses(area)
+                    },
+                    scene.semanticsOwners.flatMap { it.rootSemanticsNode.all() }.any { SemanticsActions.SetText in it.config && it.config.getOrNull(SemanticsProperties.Focused) == true },
+                    image.backdrop(card),
+                )
+            }
         }
+    } finally {
+        // Closing the scene cancels its recomposition on this dispatcher; run that so the scene can be collected.
+        effects.drain()
     }
 }
 
@@ -278,6 +288,17 @@ private class Effects : CoroutineDispatcher(), Delay {
         timers -= due.toSet()
         due.forEach { (_, timer) -> timer.resume(Unit) }
         while (true) (waiting.poll() ?: return).run()
+    }
+
+    /** Runs what closing a scene dispatched, so that it leaves the recomposers and is collected. */
+    fun drain() {
+        while (true) {
+            val due = timers.filter { (at, _) -> at <= now }
+            timers -= due.toSet()
+            due.forEach { (_, timer) -> timer.resume(Unit) }
+            val task = waiting.poll()
+            if (task != null) task.run() else if (due.isEmpty()) return
+        }
     }
 }
 
