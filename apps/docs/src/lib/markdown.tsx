@@ -38,9 +38,12 @@ const absoluteLinks = (text: string) =>
 
 type Page = ReturnType<typeof source.getPages>[number];
 
+/** Text that only the page shows to screen readers is plain text in Markdown. */
+const SCREEN_READER_ONLY = /<span className="sr-only">([^<]*)<\/span>/g;
+
 async function renderPage(page: Page): Promise<string> {
   const { _exports } = (await page.data.load()) as unknown as { _exports: { _markdown: FC<{ components: MDXComponents }> } };
-  const body = await renderToMarkdown(createElement(_exports._markdown, { components }));
+  const body = (await renderToMarkdown(createElement(_exports._markdown, { components }))).replace(SCREEN_READER_ONLY, "$1");
   // A component that does not call `asMarkdown()` is left as a tag, which would mean text that only the web page has.
   const tag = body.replace(CODE_OR_LINK, "").match(/<[A-Z]\w*/)?.[0];
   if (tag) throw new Error(`${page.url} has no Markdown version: ${tag}> does not call asMarkdown()`);

@@ -88,7 +88,7 @@ Box(Modifier.fillMaxWidth().height(64.dp).kuiWindowDragArea()) { … }
 
 The window asks the system for what Java does not offer. Since version 21, Java can do that without another library:
 
-| | Java 21 or newer | Older |
+| <span className="sr-only">System</span> | Java 21 or newer | Older |
 | --- | --- | --- |
 | Windows | As described here | The window keeps the title bar of the system. Your bar is below it, without window buttons. |
 | macOS | As described here | A drag that begins in the top 28dp moves the window, also on a button or a field. A native title bar does not follow the theme. |
@@ -108,7 +108,7 @@ compose.desktop {
 
 The system does the moving and snapping, so it depends on the system what works. This was tried with a real window and a real pointer:
 
-| | Windows | macOS | GNOME | KDE |
+| <span className="sr-only">Aspect</span> | Windows | macOS | GNOME | KDE |
 | --- | --- | --- | --- | --- |
 | Tried on | Windows 11 and Windows Server 2025 | macOS 26 | mutter 46 on X11 | KWin 5.27 on X11 |
 | Scale of the screen | 100%, 150%, 200% | 100% | 100%, 200% | 100%, 200% |
@@ -130,7 +130,7 @@ In a right-to-left layout your content in the bar is mirrored, and the window bu
 
 These belong to the system and work as in other windows:
 
-| Key | |
+| Key | <span className="sr-only">What it does</span> |
 | --- | --- |
 | Win with an arrow key | Snaps, maximizes, or restores the window on Windows. |
 | Alt+F4 | Closes the window on Windows and Linux. |
