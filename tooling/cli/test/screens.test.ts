@@ -6,6 +6,7 @@ import { buildIcons } from "../../icons/build";
 import { usageExample } from "../src/guide";
 import { isScreen, loadHistory, openRegistry, type RegistryItem, readSourceRegistry, validateItem } from "../src/registry";
 import { restorePackage, rewritePackage, createPackageMapping } from "../src/rewrite";
+import { quote } from "../src/runner";
 import { item, kui, makeProject, repoRoot, snapshot, sourceDir } from "./helpers";
 
 setDefaultTimeout(30_000);
@@ -115,7 +116,7 @@ describe("a screen", () => {
     const everything = await kui(["update", "--yes", "--registry", second], root);
     expect(everything.exitCode).toBe(0);
     expect(everything.stdout).toContain("There is a new version of login-01. A screen is yours to change, so it is only updated when you name it:");
-    expect(everything.stdout).toContain(`update login-01 --registry ${second}`);
+    expect(everything.stdout).toContain(`update login-01 --registry ${quote(second)}`);
     expect(read(root, "ui/components/button/KuiButton.kt")).toContain("button = 2");
     expect(readFileSync(path, "utf8")).toContain("version = 1");
 

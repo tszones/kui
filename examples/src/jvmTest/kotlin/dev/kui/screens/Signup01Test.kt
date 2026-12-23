@@ -53,8 +53,8 @@ class Signup01Test {
         onNodeWithText("Create account").performClick()
         waitForIdle()
         for ((field, text) in listOf("Name" to "Maya Chen", "Email" to "maya@harbor.app", "Password" to "correct horse")) {
-            onNodeWithContentDescription(field).assertIsFocused().performTextInput(text)
-            onNodeWithContentDescription(field).performImeAction()
+            onNodeWithContentDescription(field, substring = true).assertIsFocused().performTextInput(text)
+            onNodeWithContentDescription(field, substring = true).performImeAction()
         }
         waitForIdle()
         assertEquals(SignUpEvent.Create, state.loading)

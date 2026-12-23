@@ -60,7 +60,7 @@ export function ScreenPreview({ name, title }: { name: string; title: string }) 
       app.setDark(document.documentElement.classList.contains("dark"));
       app.setScreenSize(size);
       app.mountScreen(host.current, name, () => {
-        if (host.current && button.current?.matches(":focus-visible")) app.focus(host.current);
+        if (host.current && button.current?.matches(":focus-visible")) app.focus(host.current, "first");
         setState("live");
       });
     } catch (error) {

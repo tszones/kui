@@ -133,7 +133,7 @@ class Dashboard01Test {
 
     @Test
     fun anOrderAndAPageOpen() = runComposeUiTest {
-        show(width = 1000.dp)
+        show(width = 1200.dp)
         // A row would only scroll its table, and that goes sideways.
         onNodeWithContentDescription("Newest orders").performScrollTo()
         onNodeWithText("Priya Nair").performClick()
