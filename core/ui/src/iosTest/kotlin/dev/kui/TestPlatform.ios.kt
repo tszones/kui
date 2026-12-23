@@ -12,6 +12,9 @@ actual fun SemanticsNodeInteraction.captureImage(): ImageBitmap = captureToImage
 
 @OptIn(ExperimentalTestApi::class)
 actual fun SemanticsNodeInteraction.focusFromKeyboard() {
+    // A pointer press leaves Compose on iOS in touch mode, where a selectable or clickable control
+    // does not take focus. Someone who uses the keyboard leaves touch mode first.
+    requestKeyboardInputMode()
     requestFocus()
 }
 

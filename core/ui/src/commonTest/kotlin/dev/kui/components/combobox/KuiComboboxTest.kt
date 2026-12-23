@@ -43,6 +43,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import dev.kui.TestBack
 import dev.kui.boundsOnScreen
@@ -494,13 +495,27 @@ class KuiComboboxTest {
         for (at in listOf(Alignment.TopStart, Alignment.BottomStart)) runComposeUiTest {
             setPage(at = at)
             openByTouch()
-            val before = search().boundsOnScreen()
+            val control = combobox().boundsOnScreen()
             val list = onNodeWithTag("list").boundsOnScreen()
-            assertEquals(at == Alignment.BottomStart, list.bottom <= combobox().boundsOnScreen().top)
+            assertEquals(at == Alignment.BottomStart, list.bottom <= control.top)
+            // On Android the keyboard opens and moves the page up, so compare beside the control the list belongs to.
+            fun besideControl(): DpRect {
+                val box = combobox().boundsOnScreen()
+                val field = search().boundsOnScreen()
+                return DpRect(field.left - box.left, field.top - box.top, field.right - box.left, field.bottom - box.top)
+            }
+            fun assertBesideControl(expected: DpRect) {
+                val actual = besideControl()
+                assertEquals(expected.left.value, actual.left.value, 0.01f, "left")
+                assertEquals(expected.top.value, actual.top.value, 0.01f, "top")
+                assertEquals(expected.right.value, actual.right.value, 0.01f, "right")
+                assertEquals(expected.bottom.value, actual.bottom.value, 0.01f, "bottom")
+            }
+            val before = besideControl()
             type("lima")
-            assertEquals(before, search().boundsOnScreen())
+            assertBesideControl(before)
             type("x")
-            assertEquals(before, search().boundsOnScreen())
+            assertBesideControl(before)
         }
     }
 

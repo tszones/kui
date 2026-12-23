@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.DpRect
 /** `captureToImage`, also on Android versions that do not have it. */
 expect fun SemanticsNodeInteraction.captureImage(): ImageBitmap
 
-/** `requestFocus` for someone who uses a keyboard. In touch mode, Android controls other than text fields refuse focus. */
+/** `requestFocus` for someone who uses a keyboard. In touch mode, Android and iOS controls other than text fields refuse focus. */
 expect fun SemanticsNodeInteraction.focusFromKeyboard()
 
 /**

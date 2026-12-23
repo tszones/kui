@@ -75,7 +75,8 @@ class SystemDateLocaleTest {
         assertEquals(KuiWeekday.Sunday, systemDateLocale(NSLocale("en_US")).firstDayOfWeek)
 
         val chinese = systemDateLocale(NSLocale("zh_CN"))
-        assertEquals("2026\u5e743\u67085\u65e5\u661f\u671f\u56db", chinese.format(date))
+        // Apple's locale data puts a space before the day of the week.
+        assertEquals("2026\u5e743\u67085\u65e5 \u661f\u671f\u56db", chinese.format(date))
         assertEquals("2026\u5e743\u6708", chinese.format(date.yearMonth))
 
         val egypt = systemDateLocale(NSLocale("ar_EG"))
