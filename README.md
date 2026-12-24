@@ -1,16 +1,24 @@
 # Kui
 
-Compose Multiplatform components you own, built for mobile apps: Android first, with Kotlin Multiplatform iOS. One command copies the Kotlin source into your project, so there is no library to depend on and nothing built on Material. Desktop and web are supported too. MIT.
+Build an Android app for your shadcn/ui site. Start with a native sign-in screen, import your website’s colors and edit the Kotlin source in your project. Kui uses Compose Multiplatform and also supports iOS, desktop and web. MIT.
 
 [Documentation](https://kui.tszones.com) · [Components](https://kui.tszones.com/docs/components) · [GitHub](https://github.com/tszones/kui)
-
-Coming from shadcn/ui? Kui is that copy-in model for Kotlin and Compose Multiplatform, not a port of the React components. [shadcn for Kotlin and Compose](https://kui.tszones.com/docs/shadcn-for-compose).
 
 <img src="https://kui.tszones.com/images/android-settings-light.webp" width="320" alt="Kui's components and theme in the Android Showcase app" />
 
 To look at the components first, [download the Showcase app for Android](https://github.com/tszones/kui/releases/latest); the desktop app for Windows, macOS, and Linux is included as an extra.
 
 ## Quick start
+
+In an empty folder on macOS, Linux or Windows (Command Prompt), run
+
+```bash
+curl -fsSL https://kui.tszones.com/android.tgz | tar -xzkf -
+```
+
+Open `my-app` in Android Studio and run `composeApp` on a virtual phone. The [Android guide](https://kui.tszones.com/docs/shadcn-for-compose) walks you through emulator setup and applying your shadcn/ui or tweakcn colors to the sign-in screen. The form validates locally until you connect your own service.
+
+## Add to an existing project
 
 You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of an Android project or a Kotlin Multiplatform mobile project that uses Compose:
 
@@ -39,7 +47,7 @@ You do not need the newest Compose: most components work with 1.8.0 or later, th
 
 Using a [coding assistant](https://kui.tszones.com/docs/assistants)? Install the [Kui agent skill](https://github.com/tszones/kui/tree/main/skills/kui) with `npx skills add tszones/kui`, connect the [MCP server](https://kui.tszones.com/mcp), or give it the [Markdown index](https://kui.tszones.com/llms.txt) to find the installation steps and examples.
 
-Starting from nothing? [templates/kmp-app](templates/kmp-app) is a Compose Multiplatform project for Android and the desktop with Kui already installed, and a GitHub Actions workflow that builds native desktop installers and an Android APK and publishes them. [Start a KMP app](https://kui.tszones.com/docs/kmp-app) walks through it.
+For a starter with release automation, [templates/kmp-app](templates/kmp-app) is a Compose Multiplatform project for Android and the desktop with Kui already installed, and a GitHub Actions workflow that builds native desktop installers and an Android APK and publishes them. [Start a KMP app](https://kui.tszones.com/docs/kmp-app) walks through it.
 
 ## What you get
 

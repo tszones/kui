@@ -7,9 +7,9 @@ export const site = {
   name,
   url: "https://kui.tszones.com",
   repo: "https://github.com/tszones/kui",
-  title: `${name} – shadcn-style Compose components for mobile`,
+  title: `${name} – Build an Android app for your shadcn site`,
   description:
-    "The shadcn/ui copy-in model for Kotlin mobile apps on Compose Multiplatform. Android first, with iOS. One command copies the source you own.",
+    "Start your Android app with a sign-in screen in your shadcn/ui or tweakcn colors. One command creates the project and gives you the Kotlin and Compose source.",
 };
 
 /** Umami analytics for production pages. The website ID is a public value. */

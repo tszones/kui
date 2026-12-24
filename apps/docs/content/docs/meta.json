@@ -2,12 +2,12 @@
   "pages": [
     "---Getting Started---",
     "index",
+    "shadcn-for-compose",
     "installation",
     "kmp-app",
     "assistants",
     "screens",
     "compare",
-    "shadcn-for-compose",
     "compose-without-material",
     "material-3-alternatives",
     "material",

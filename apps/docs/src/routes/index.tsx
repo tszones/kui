@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import versions from "virtual:kui-project";
-import { Kui } from "@/components/docs/cli-setup";
+import { Command } from "@/components/docs/command";
 import { Catalog } from "@/components/home/catalog";
 import { Connect } from "@/components/home/connect";
 import { Hero } from "@/components/home/hero";
@@ -10,7 +9,6 @@ import { Screens } from "@/components/home/screens";
 import { buttonLink } from "@/components/site/button-link";
 import { GitHubMark } from "@/components/site/logo";
 import { SiteFooter } from "@/components/site/site-footer";
-import { registryVersion } from "@/lib/registry";
 import { pageMeta, site } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -39,7 +37,7 @@ function Home() {
         <Hero />
         <Connect />
 
-        <Section title="One command, then it is your code" text="A file you changed is reported, not overwritten.">
+        <Section title="Add components to an existing app" text="A file you changed is reported, not overwritten.">
           <Install />
         </Section>
 
@@ -58,19 +56,19 @@ function Home() {
 
         <section className="mx-auto grid w-full max-w-332 items-end gap-x-16 gap-y-8 px-4 py-20 md:px-6 md:py-32 lg:px-10 lg:grid-cols-2">
           <div>
-            <h2 className={heading}>Start with a button</h2>
+            <h2 className={heading}>Start with a sign-in screen</h2>
             <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              {site.name} {registryVersion}, built with Kotlin {versions.kotlin} and Compose Multiplatform {versions.compose}
+              Run this in an empty folder, then open <code>my-app</code> in Android Studio.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/docs/$" params={{ _splat: "installation" }} className={buttonLink()}>Read the docs</Link>
+              <Link to="/docs/$" params={{ _splat: "shadcn-for-compose" }} className={buttonLink()}>Follow the Android guide</Link>
               <a href={site.repo} className={`${buttonLink("outline")} gap-2`}>
                 <GitHubMark className="size-4" />
                 GitHub
               </a>
             </div>
           </div>
-          <Kui className="my-0 min-w-0">add button</Kui>
+          <Command action="copy-install" className="my-0 min-w-0">curl -fsSL https://kui.tszones.com/android.tgz | tar -xzkf -</Command>
         </section>
       </main>
       <SiteFooter />
