@@ -102,16 +102,30 @@ internal open class KuiWindowFrame(val window: ComposeWindow) {
     }
 
     companion object {
-        fun of(window: ComposeWindow): KuiWindowFrame {
-            val system = System.getProperty("os.name").lowercase()
-            return when {
-                !KuiNativeCalls.isAvailable && !system.startsWith("mac") && !system.startsWith("linux") -> KuiWindowFrame(window)
-                system.startsWith("windows") -> KuiWindowsFrame(window)
-                system.startsWith("mac") -> KuiMacFrame(window)
-                system.startsWith("linux") -> KuiLinuxFrame(window)
-                else -> KuiWindowFrame(window)
+        fun of(window: ComposeWindow): KuiWindowFrame =
+            when (kuiWindowFrameKind(System.getProperty("os.name"), KuiNativeCalls.isAvailable)) {
+                KuiWindowFrameKind.Java -> KuiJavaFrame(window)
+                KuiWindowFrameKind.Windows -> KuiWindowsFrame(window)
+                KuiWindowFrameKind.Mac -> KuiMacFrame(window)
+                KuiWindowFrameKind.Linux -> KuiLinuxFrame(window)
+                KuiWindowFrameKind.System -> KuiWindowFrame(window)
             }
-        }
+    }
+}
+
+/** Which [KuiWindowFrame] a window of [os] gets. */
+internal enum class KuiWindowFrameKind { Java, Windows, Mac, Linux, System }
+
+/** The frame of a window on [os], where [nativeCalls] is whether Java can call the system. */
+internal fun kuiWindowFrameKind(os: String, nativeCalls: Boolean): KuiWindowFrameKind {
+    val system = os.lowercase()
+    return when {
+        // Before Java 21, or when the app may not call native code, Java does it all.
+        !nativeCalls -> KuiWindowFrameKind.Java
+        system.startsWith("windows") -> KuiWindowFrameKind.Windows
+        system.startsWith("mac") -> KuiWindowFrameKind.Mac
+        system.startsWith("linux") -> KuiWindowFrameKind.Linux
+        else -> KuiWindowFrameKind.System
     }
 }
 

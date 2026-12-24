@@ -66,9 +66,10 @@ internal class KuiWindowInfo(val frame: KuiWindowFrame, val state: WindowState)
  * and has the buttons to minimize, maximize, and close it. The system still does what it does for
  * other windows: shadow, snapping at the edges of the screen, animations, and shortcuts.
  *
- * On Windows this needs Java 21 or newer. With an older one the window keeps the title bar of the
- * system, and yours is below it without buttons. On Linux with an older Java, the app moves the
- * window itself, so it does not snap.
+ * With Java 21 or newer the window asks the system to move, snap, and maximize it. Before Java 21
+ * it has no frame of the system: the app draws the bar, its buttons, and the border, and moves and
+ * resizes the window itself, so it does not snap. Dragging a maximized window does not restore it
+ * before Java 21; a double-click or the button does.
  *
  * The parameters are those of `Window`.
  *
@@ -107,7 +108,7 @@ fun KuiWindow(
         visible = visible,
         title = title,
         icon = icon,
-        undecorated = System.getProperty("os.name").startsWith("Linux"),
+        undecorated = !KuiNativeCalls.isAvailable || System.getProperty("os.name").startsWith("Linux"),
         resizable = resizable,
         enabled = enabled,
         focusable = focusable,
@@ -155,7 +156,8 @@ fun KuiWindow(
  * }
  * ```
  *
- * [KuiWindow] does this by itself.
+ * [KuiWindow] does this by itself. It does nothing before Java 21, where the window has no frame of
+ * the system.
  */
 @Composable
 fun FrameWindowScope.KuiWindowAppearance() {

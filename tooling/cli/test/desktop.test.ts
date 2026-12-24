@@ -94,6 +94,44 @@ describe("a component for the desktop", () => {
     });
   }
 
+  test("rewrites dev.kui for other components and dev.kui.ui for the window", async () => {
+    const directory = join(temp, "dev-kui");
+    const text = item("text", {
+      "ui/components/text/KuiText.kt": "package dev.kui.components.text\n\nval KuiText = 1\n",
+    });
+    const window = item(
+      "window",
+      {
+        "ui/components/window/KuiWindow.kt":
+          "package dev.kui.components.window\n\nimport dev.kui.components.text.KuiText\n\nval KuiWindow = KuiText\n",
+      },
+      { sourceSet: "desktop", registryDependencies: ["text"] },
+    );
+    writeArtifacts(directory, [text, window]);
+    mkdirSync(join(directory, "desktop"));
+    writeFileSync(join(directory, "desktop/window.json"), JSON.stringify(window));
+    const root = project({
+      ...shared('jvm("desktop")'),
+      "kui.json": JSON.stringify({
+        style: "neutral",
+        package: "dev.kui",
+        sourceDir: "shared/src/commonMain/kotlin",
+        componentsDir: "ui/components",
+        themeDir: "ui/theme",
+      }),
+    });
+    const { exitCode, stderr } = await kui(["add", "window", "--registry", directory], root);
+    expect(stderr).toBe("");
+    expect(exitCode).toBe(0);
+    const source = (path: string) => readFileSync(join(root, path), "utf8");
+    expect(source("shared/src/desktopMain/kotlin/ui/components/window/KuiWindow.kt")).toBe(
+      "package dev.kui.ui.components.window\n\nimport dev.kui.ui.components.text.KuiText\n\nval KuiWindow = KuiText\n",
+    );
+    expect(source("shared/src/commonMain/kotlin/ui/components/text/KuiText.kt")).toContain(
+      "package dev.kui.ui.components.text\n",
+    );
+  });
+
   for (const compose of ["1.12.0", "1.13.0"]) {
     test(`goes next to everything else in a desktop project with Compose ${compose}, and leaves Material out`, async () => {
       const root = project({

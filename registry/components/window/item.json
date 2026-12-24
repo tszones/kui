@@ -1,7 +1,7 @@
 {
   "name": "window",
   "title": "Window",
-  "description": "Desktop window with a title bar of your own that the system still moves, snaps, and maximizes.",
+  "description": "Desktop window with a title bar of your own, which the system moves, snaps, and maximizes on Java 21 and newer.",
   "type": "registry:ui",
   "minCompose": "1.8.0",
   "category": "desktop",
@@ -42,6 +42,11 @@
     {
       "path": "components/window/files/KuiWindowFrame.kt",
       "target": "ui/components/window/KuiWindowFrame.kt",
+      "type": "registry:file"
+    },
+    {
+      "path": "components/window/files/KuiJavaFrame.kt",
+      "target": "ui/components/window/KuiJavaFrame.kt",
       "type": "registry:file"
     },
     {

@@ -1,6 +1,6 @@
 ---
 title: Window
-description: A desktop window with a title bar of your own, which the system still moves and snaps. Compose Multiplatform desktop window with custom title bar controls.
+description: A desktop window with a title bar of your own and its minimize, maximize, and close buttons. Compose Multiplatform desktop window with custom title bar controls.
 ---
 
 <Screenshot name="window" alt="A mail window. The list of folders reaches the top edge, and next to it a button, a search field, and the buttons to minimize, maximize, and close share one bar." width={709} height={433} />
@@ -11,15 +11,15 @@ This is a real window on Windows. It cannot run on this page.
 
 <Installation name="window" />
 
-On Windows, the app has to run with Java 21 or newer. See [Java](#java).
+The window works with Java 17 and newer. On Java 21 or newer the system also moves and snaps it; see [Java](#java).
 
 ## Usage
 
 <ComponentUsage name="Window" />
 
-`KuiWindow` takes the place of Compose's `Window` and has the same parameters. Its content begins at the top edge, so put a `KuiTitleBar` there. The theme goes around the window, because the window uses its colors.
+`KuiWindow` takes the place of Compose's `Window` and has the same parameters. Its content begins at the top edge, so put a `KuiTitleBar` there. The theme goes around the window, because the window uses its colors. The example above is a whole `Main.kt` for the desktop source set; run it with `./gradlew run`.
 
-Dragging the bar moves the window, a double-click maximizes it, and a right-click opens the window menu of the system. Buttons and fields in the bar keep their own clicks.
+Dragging the bar moves the window, a double-click maximizes it, and a right-click opens the window menu of the system. Buttons and fields in the bar keep their own clicks. On Java 17 to 20 the window does not snap and has no system menu; see [Java](#java).
 
 ### Only the colors
 
@@ -34,7 +34,7 @@ Window(onCloseRequest = ::exitApplication, title = "Mail") {
 }
 ```
 
-It also colors the edge that shows for a moment while a window grows, which Java otherwise leaves light gray.
+On Java 21 and newer it also colors the edge that shows for a moment while a window grows, which Java otherwise leaves light gray.
 
 ## Examples
 
@@ -86,15 +86,17 @@ Box(Modifier.fillMaxWidth().height(64.dp).kuiWindowDragArea()) { … }
 
 ## Java
 
-The window asks the system for what Java does not offer. Since version 21, Java can do that without another library:
+The window asks the system for what Java does not offer. Since version 21, Java can do that without another library. With Java 17 to 20 it works without those calls:
 
-| <span className="sr-only">System</span> | Java 21 or newer | Older |
+| <span className="sr-only">System</span> | Java 21 or newer | Java 17 to 20 |
 | --- | --- | --- |
-| Windows | As described here | The window keeps the title bar of the system. Your bar is below it, without window buttons. |
-| macOS | As described here | A drag that begins in the top 28dp moves the window, also on a button or a field. A native title bar does not follow the theme. |
-| Linux | As described here | The app moves the window itself, so it does not snap. While a dark window grows, its edge is light gray. |
+| Windows | As described here, with the title bar of Kui in the frame of the system | The window has no frame of the system. Kui draws the bar, the three buttons, and the border. Dragging, resizing, maximizing, and closing work, but it does not snap, cast a shadow, or show the system menu. |
+| macOS | As described here, with the buttons of macOS | As on Windows: Kui draws the frame and its three buttons too. Dragging, resizing, maximizing, and closing work, but it does not snap, cast a shadow, or show the system menu. |
+| Linux | As described here | As on Windows: Kui draws the frame and its three buttons. The app moves the window itself, so it does not snap. |
 
-A packaged app contains the Java that Gradle ran with, unless you set `javaHome` in `compose.desktop.application`. Compiling for an older version is fine. The first call to the system prints a warning, which this turns off:
+Before Java 21, dragging a maximized window does not restore it; a double-click or the maximize button does, and on macOS a double-click maximizes instead of following System Settings. The edge that shows for a moment while a window grows can be light gray.
+
+A packaged app contains the Java that Gradle ran with, unless you set `javaHome` in `compose.desktop.application`. Compiling for an older version is fine. On Java 21 and newer, the first call to the system prints a warning, which this turns off:
 
 ```kotlin title="build.gradle.kts"
 compose.desktop {
@@ -106,7 +108,7 @@ compose.desktop {
 
 ## Platforms
 
-The system does the moving and snapping, so it depends on the system what works. This was tried with a real window and a real pointer:
+The system does the moving and snapping, so it depends on the system what works. This was tried with Java 21 or newer, a real window, and a real pointer; with Java 17 to 20, dragging, resizing, double-clicking, and the buttons work on all three systems, but snapping, shadows, and the system menu do not:
 
 | <span className="sr-only">Aspect</span> | Windows | macOS | GNOME | KDE |
 | --- | --- | --- | --- | --- |
