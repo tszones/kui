@@ -1,6 +1,6 @@
 ---
-title: shadcn for Compose Multiplatform
-description: The shadcn/ui model for Android and Kotlin Multiplatform mobile apps with Compose Multiplatform and Jetpack Compose. One command copies Kotlin source you own, with neutral themes, MIT, and no Material.
+title: shadcn for Kotlin and Compose Multiplatform
+description: "The shadcn/ui copy-in model for Kotlin and Compose Multiplatform mobile apps. Not a port of shadcn/ui: you own the Kotlin source. Android first."
 ---
 
 Kui brings the shadcn/ui way of working to Compose Multiplatform mobile apps: Android first, with Kotlin Multiplatform iOS, and desktop and web supported too. You run one command, the Kotlin source is copied into your project, and from then on the files are yours to edit. It is not a port of shadcn/ui: the components are written in Kotlin for Compose, not in React or Tailwind, and the app gets Kotlin files rather than a library dependency.
@@ -57,3 +57,19 @@ The table maps concepts, not code. There is no JSX, Tailwind, or Radix in a Kui 
 - **Your desktop app should look like an IDE or like Windows.** Use [Jewel](https://jewel-ui.dev) or [Compose Fluent](https://github.com/compose-fluent/compose-fluent-ui). Kui supports desktop as an extra alongside mobile.
 
 [Choosing a library](/docs/compare) compares the options in more detail, and [Material 3 alternatives](/docs/material-3-alternatives) lists the alternatives with licenses and current versions.
+
+## Questions
+
+### Is there a shadcn/ui for Kotlin?
+
+There is no official shadcn/ui for Kotlin. Kui is the shadcn/ui copy-in model for Kotlin and Compose Multiplatform: one command copies Kotlin source into your project, and those files are yours to edit. It is not a port of shadcn/ui. shadcn/ui is React and Tailwind, and a shadcn/ui component cannot be copied into a Compose project. [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is a different project, Kotlin/JS for the browser with Kobweb, under the MIT license.
+
+### How is Kui different from shadcn-compose and shadcn-kotlin?
+
+[shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a Compose Multiplatform library you add from Maven Central, under the Apache-2.0 license. [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is for Kotlin/JS web apps, not for Compose. Kui copies Kotlin source for Compose Multiplatform into your repository under the MIT license, so there is no Kui library in Gradle. None of the three is shadcn/ui, and none is affiliated with the shadcn/ui project.
+
+### When is another project the better fit?
+
+Choose shadcn-compose when you want Compose Multiplatform components as a Maven dependency instead of files in your repository. Choose shadcn-kotlin when the app is Kotlin/JS with Kobweb, not Compose. [shadcn-multiplatform](https://github.com/jershell/shadcn-multiplatform) is also a Compose Multiplatform library on Maven Central, under the MIT license and built on Compose Unstyled, when you want that look as a dependency. Choose Kui when you want the copy-in model: the Kotlin files live in your project and you can change them.
+
+How each project is installed, and its license, were checked on December 24, 2026 from that project's README, license file, and Maven Central listing.

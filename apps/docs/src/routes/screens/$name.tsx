@@ -11,17 +11,17 @@ const find = (name: string) => screens.find((screen) => screen.name === name);
 
 /** The registry description stays short for the cards; the meta description adds what the screen is for. */
 const seoTails: Record<string, string> = {
-  "chat-01": "A whole chat screen in Kotlin for Compose Multiplatform mobile apps, copied into your project.",
-  "dashboard-01": "A whole dashboard screen for Compose Multiplatform mobile apps, copied into your project as Kotlin source.",
+  "chat-01": "A chat screen in Kotlin for Compose Multiplatform mobile, copied into your project.",
+  "dashboard-01": "A whole dashboard screen for Compose Multiplatform mobile apps, copied into your project.",
   "empty-01": "A whole empty-state screen for Compose Multiplatform mobile apps, copied into your project as Kotlin source.",
-  "error-01": "A whole error screen for Compose Multiplatform mobile apps, copied into your project as Kotlin source.",
+  "error-01": "A whole error screen for Compose Multiplatform mobile apps, copied into your project.",
   "login-01": "A complete mobile sign-in screen for Compose Multiplatform, copied into your project as Kotlin source.",
   "onboarding-01": "A whole mobile onboarding screen for Compose Multiplatform, copied into your project.",
   "orders-01": "A mobile list and detail screen for Compose Multiplatform, copied into your project.",
   "paywall-01": "A whole mobile paywall screen for Compose Multiplatform, copied into your project.",
   "profile-01": "A complete mobile profile screen for Compose Multiplatform, copied into your project as Kotlin source.",
-  "settings-01": "A whole mobile settings screen for Compose Multiplatform, copied into your project.",
-  "signup-01": "A mobile sign-up screen for Compose Multiplatform, copied into your project.",
+  "settings-01": "A mobile settings screen for Compose Multiplatform, copied into your project.",
+  "signup-01": "A mobile sign-up screen for Compose, copied into your project as Kotlin.",
 };
 
 export const Route = createFileRoute("/screens/$name")({

@@ -4,6 +4,8 @@ Compose Multiplatform components you own, built for mobile apps: Android first, 
 
 [Documentation](https://kui.tszones.com) · [Components](https://kui.tszones.com/docs/components) · [GitHub](https://github.com/tszones/kui)
 
+Coming from shadcn/ui? Kui is that copy-in model for Kotlin and Compose Multiplatform, not a port of the React components. [shadcn for Kotlin and Compose](https://kui.tszones.com/docs/shadcn-for-compose).
+
 <img src="https://kui.tszones.com/images/android-settings-light.webp" width="320" alt="Kui's components and theme in the Android Showcase app" />
 
 To look at the components first, [download the Showcase app for Android](https://github.com/tszones/kui/releases/latest); the desktop app for Windows, macOS, and Linux is included as an extra.

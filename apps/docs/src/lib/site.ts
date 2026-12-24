@@ -7,9 +7,9 @@ export const site = {
   name,
   url: "https://kui.tszones.com",
   repo: "https://github.com/tszones/kui",
-  title: `${name} – Compose Multiplatform components for mobile apps`,
+  title: `${name} – shadcn-style Compose components for mobile`,
   description:
-    "Source-owned Compose Multiplatform components for mobile apps: Android first with Kotlin Multiplatform iOS. One command copies the source into your project; desktop and web extras.",
+    "The shadcn/ui copy-in model for Kotlin mobile apps on Compose Multiplatform. Android first, with iOS. One command copies the source you own.",
 };
 
 /** Umami analytics for production pages. The website ID is a public value. */
@@ -92,6 +92,7 @@ const homeData = {
       programmingLanguage: "Kotlin",
       runtimePlatform: "Android, iOS, Desktop, Web",
       license: "https://opensource.org/license/mit",
+      keywords: "kotlin, compose multiplatform, jetpack compose, shadcn, ui components",
       isPartOf: { "@id": `${site.url}/#website` },
     },
   ],
@@ -127,6 +128,20 @@ function faqNode(url: string, faq: readonly FaqEntry[]) {
   };
 }
 
+/**
+ * JSON-LD that only one article needs. Kept here, not in frontmatter, so the docs page schema stays unchanged.
+ * `about` names the subjects a crawler should connect to the page; `keywords` is the schema.org Text form.
+ */
+const articleSchema: Record<string, { keywords: string; about: { "@type": string; name: string }[] }> = {
+  "/docs/shadcn-for-compose": {
+    keywords: "kotlin, compose multiplatform, jetpack compose, shadcn, shadcn/ui, ui components",
+    about: [
+      { "@type": "Thing", name: "shadcn/ui" },
+      { "@type": "ComputerLanguage", name: "Kotlin" },
+    ],
+  },
+};
+
 /** Every other page says what it is, which site it belongs to, and on docs pages that it is a technical article. */
 function pageData({ title, description, url, article, breadcrumbs: trail = [], faq = [] }: { title: string; description: string; url: string; article: boolean; breadcrumbs?: Breadcrumb[]; faq?: readonly FaqEntry[] }) {
   // The `<title>` ends in the site name; the heading itself does not.
@@ -142,7 +157,7 @@ function pageData({ title, description, url, article, breadcrumbs: trail = [], f
     "@graph": [
       websiteNode(),
       article
-        ? { "@type": "TechArticle", "@id": `${url}#article`, headline: name, mainEntityOfPage: url, ...common }
+        ? { "@type": "TechArticle", "@id": `${url}#article`, headline: name, mainEntityOfPage: url, ...common, ...(articleSchema[new URL(url).pathname] ?? {}) }
         : { "@type": "WebPage", "@id": `${url}#webpage`, name, ...common },
       ...(trail.length > 0 ? [breadcrumbNode(url, trail)] : []),
       ...(faq.length > 0 ? [faqNode(url, faq)] : []),

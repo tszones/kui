@@ -23,6 +23,13 @@ export function Hero() {
             <span className="block whitespace-nowrap">Compose Multiplatform</span> <span className="block whitespace-nowrap">components for mobile.</span>
           </h1>
           <p className="mt-2.5 text-[15px] leading-6 text-pretty text-muted-foreground md:text-base">Android first, with Kotlin Multiplatform iOS. The CLI copies the Kotlin source into your repo.</p>
+          <p className="mt-1.5 text-[15px] leading-6 text-pretty text-muted-foreground md:text-base">
+            Coming from shadcn/ui? See the{" "}
+            <Link to="/docs/$" params={{ _splat: "shadcn-for-compose" }} className="rounded-sm text-foreground underline decoration-foreground/35 underline-offset-4 hover:decoration-current">
+              copy-in model for Kotlin and Compose
+            </Link>
+            .
+          </p>
           <div className="mt-4 flex gap-3 max-md:flex-col">
             <Kui className="my-0 h-10 min-w-0 rounded-kui-md py-0 md:flex-1">add button</Kui>
             <Link to="/docs/$" params={{ _splat: "installation" }} className={buttonLink()}>Get started</Link>

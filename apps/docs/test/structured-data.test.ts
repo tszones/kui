@@ -154,10 +154,38 @@ test("FAQ entries come from the Markdown they are read from", () => {
 test("pages without a trail keep their JSON-LD as it was", () => {
   const home = jsonLd(pageMeta({ title: site.title, path: "/", markdown: "/llms.txt" }));
   expect(home["@graph"].map((node) => node["@type"])).toEqual(["WebSite", "SoftwareSourceCode"]);
+  expect(nodes(home, "SoftwareSourceCode")[0]?.keywords).toBe("kotlin, compose multiplatform, jetpack compose, shadcn, ui components");
+  expect(site.title.length).toBeLessThanOrEqual(60);
+  expect(site.title).toContain("shadcn");
+  expect(site.description).toContain("shadcn/ui");
+  expect(site.description).toContain("Kotlin");
+  expect(site.description.length).toBeGreaterThanOrEqual(100);
+  expect(site.description.length).toBeLessThanOrEqual(160);
 
   const themes = jsonLd(pageMeta({ title: `Themes – ${site.name}`, description: "Themes.", path: "/themes" }));
   expect(themes["@graph"].map((node) => node["@type"])).toEqual(["WebSite", "WebPage"]);
   expect(nodes(themes, "WebPage")[0]?.["@id"]).toBe("https://kui.tszones.com/themes#webpage");
+});
+
+test("the shadcn article names Kotlin and shadcn, and other articles do not", () => {
+  const shadcn = jsonLd(
+    pageMeta({
+      title: `shadcn for Kotlin and Compose Multiplatform – ${site.name}`,
+      description: "The shadcn page.",
+      path: "/docs/shadcn-for-compose",
+      article: true,
+    }),
+  );
+  const article = nodes(shadcn, "TechArticle")[0];
+  expect(article?.keywords).toBe("kotlin, compose multiplatform, jetpack compose, shadcn, shadcn/ui, ui components");
+  expect(article?.about).toEqual([
+    { "@type": "Thing", name: "shadcn/ui" },
+    { "@type": "ComputerLanguage", name: "Kotlin" },
+  ]);
+
+  const button = jsonLd(pageMeta({ title: `Button – ${site.name}`, description: "A button.", path: "/docs/components/button", article: true }));
+  expect(nodes(button, "TechArticle")[0]?.keywords).toBeUndefined();
+  expect(nodes(button, "TechArticle")[0]?.about).toBeUndefined();
 });
 
 test("the docs route builds the trail and the FAQ from the page itself", () => {

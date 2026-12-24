@@ -9,7 +9,7 @@ export const Route = createFileRoute("/screens/")({
   head: () =>
     pageMeta({
       title: `Screens – ${site.name}`,
-      description: "Mobile app page templates for Compose Multiplatform: login, onboarding, paywall, orders, profile, settings. One command copies the Kotlin source into your project.",
+      description: "Mobile screens for Compose Multiplatform: login, onboarding, paywall, orders, profile, and settings. One command copies the Kotlin source into your project.",
       path: "/screens",
     }),
   component: Screens,
