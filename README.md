@@ -87,7 +87,8 @@ Developed with Kotlin 2.5.0 and Compose Multiplatform 1.13.0. [Supported version
 You need JDK 17 and Bun 1.4.3.
 
 ```bash
-bun run check                                    # every check
+bun run harness:changed                         # branch and working tree against origin/main
+bun run check                                   # registry, JVM, screenshots, Showcase and CLI
 ./gradlew :apps:android:installDebug             # the showcase app on an Android device or emulator
 ./gradlew :apps:showcase:run                     # the desktop showcase, an extra
 ```

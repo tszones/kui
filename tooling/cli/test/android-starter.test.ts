@@ -35,6 +35,22 @@ test("the Android download opens login-01 and accepts shadcn colors in place", a
 
     const defaults = "ui/theme/KuiThemeDefaults.kt";
     const guide = readFileSync(join(repoRoot, "apps/docs/content/docs/shadcn-for-compose.mdx"), "utf8");
+    const home = readFileSync(join(repoRoot, "apps/docs/src/routes/index.tsx"), "utf8");
+    const download = "curl -fsSL https://kui.tszones.com/android.tgz | tar -xzkf -";
+    expect(home, "Use the same empty-folder command on the home page and in shadcn-for-compose.mdx").toContain(download);
+    const commands = guide.split("```bash").slice(1).map((block) => block.split("```")[0]!.trim().replaceAll("\r\n", "\n"));
+    const appId = read("composeApp/build.gradle.kts").match(/applicationId\s*=\s*"([\w.]+)"/)![1];
+    const activity = read("composeApp/src/androidMain/AndroidManifest.xml").match(/<activity\b[^>]*android:name="([.\w]+)"/)![1];
+    expect(read(`composeApp/src/androidMain/kotlin/${appId.replaceAll(".", "/")}/MainActivity.kt`)).toContain("App()");
+    expect(commands, "Update the starter commands in shadcn-for-compose.mdx to match the download").toEqual(expect.arrayContaining([
+      download,
+      [
+        "./gradlew :composeApp:assembleDebug",
+        "adb -e install -r composeApp/build/outputs/apk/debug/composeApp-debug.apk",
+        `adb -e shell am start -n ${appId}/${activity}`,
+      ].join("\n"),
+    ]));
+    expect(guide).toContain("npx kui-kt@latest add theme");
     const css = guide.split("```css")[1]!.split("```")[0]!;
     const { values } = readCss(css, readTheme(source(defaults)));
     const name = themeName({ base: "neutral", packed: packValues(values) });
