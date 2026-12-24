@@ -1,9 +1,9 @@
 ---
-title: shadcn for Kotlin and Compose Multiplatform
-description: "The shadcn/ui copy-in model for Kotlin and Compose Multiplatform mobile apps. Not a port of shadcn/ui: you own the Kotlin source. Android first."
+title: shadcn for Kotlin, Jetpack Compose, and Compose Multiplatform
+description: "MIT-licensed shadcn for Kotlin: copy-in components for Jetpack Compose and Compose Multiplatform mobile apps. Android first, not a port of shadcn/ui."
 ---
 
-Kui brings the shadcn/ui way of working to Compose Multiplatform mobile apps: Android first, with Kotlin Multiplatform iOS, and desktop and web supported too. You run one command, the Kotlin source is copied into your project, and from then on the files are yours to edit. It is not a port of shadcn/ui: the components are written in Kotlin for Compose, not in React or Tailwind, and the app gets Kotlin files rather than a library dependency.
+Kui is a shadcn for Kotlin and a shadcn for Jetpack Compose: an independent, MIT-licensed project that brings the shadcn/ui copy-in model to Compose Multiplatform mobile apps. If you searched for a Kotlin shadcn or a shadcn for Compose Multiplatform, this is the same workflow written in Kotlin rather than React: one command copies components, screens, and icons into your project, and from then on the files are yours to edit. Kui is not a port of shadcn/ui and is not affiliated with it, and a shadcn/ui component cannot be copied into a Compose project. Android is the main target, iOS comes through Kotlin Multiplatform, and desktop and web are supported as extras.
 
 ## What works like shadcn/ui
 
@@ -12,6 +12,22 @@ Kui brings the shadcn/ui way of working to Compose Multiplatform mobile apps: An
 - **A neutral theme you can replace.** The default palette is black, white, and gray. [Themes](/themes) has ready-made palettes and accepts CSS variables from [tweakcn](https://tweakcn.com) or the `:root` and `.dark` blocks of a shadcn/ui project. See [Colors from tweakcn or shadcn/ui](/docs/theming#colors-from-tweakcn-or-shadcnui).
 - **MIT license and no library to depend on.** The components are [MIT licensed](https://github.com/tszones/kui/blob/main/LICENSE) and copied as source. They use Compose Runtime, Foundation, UI, and Animation from your build; there is no Kui artifact in Gradle.
 - **Updates keep your edits.** `kui diff` shows what is new, and `kui update` merges new versions into files you changed and reports what it cannot decide. See [Updating components](/docs/updating).
+
+## shadcn/ui and Kui side by side
+
+| Concept | shadcn/ui | Kui |
+| --- | --- | --- |
+| Written for | Web apps in React with Tailwind CSS; React Native needs a separate port | Android first, and iOS through Kotlin Multiplatform; desktop and web are extras |
+| Components | React components built on Radix primitives | Kotlin composables built on Compose Runtime, Foundation, UI, and Animation, with no Material |
+| CLI | `npx shadcn@latest add button` | `npx kui-kt@latest add button` |
+| Registry | Registry JSON that the CLI reads over HTTP | Registry JSON at [kui.tszones.com/r](/r/index.json), built from the [registry items](/docs/architecture#registry-items) in this repository |
+| Copy you own | Components are copied into your project as files you edit | The same, with `kui update` merging new versions into the files you changed |
+| Configuration | `components.json` | `kui.json` |
+| Theme | CSS variables such as `--background`, `--radius`, and `--ring`, wired into Tailwind | `KuiTheme` tokens: `KuiColors`, `KuiTypography`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, and `KuiControlSizes`; [Themes](/themes) also accepts the CSS variables of a shadcn/ui project or tweakcn |
+| Icons | Lucide icons imported in React | 2,204 Lucide icons added one at a time as Kotlin `ImageVector`s, such as `npx kui-kt@latest add icon/search` |
+| Screens | Blocks: whole pages and sections from the registry | 11 mobile [screens](/docs/screens) such as `login-01` and `settings-01`, each a state class, events, and an `after` function |
+
+The table maps concepts, not code. There is no JSX, Tailwind, Radix, or React Native in a Kui project, and a shadcn/ui component cannot be copied into a Compose project. The one thing that does move is the look: a theme from shadcn/ui or tweakcn goes in through [Colors from CSS](/docs/theming#colors-from-tweakcn-or-shadcnui).
 
 ## Start a project
 
@@ -31,45 +47,55 @@ KuiTheme {
 
 [Installation](/docs/installation) covers Gradle setup, module layout, and supported Compose versions. Most components work with Compose 1.8.0 or later; components that open over the page can need 1.10.0. See [supported versions](/docs/installation#supported-versions).
 
-## shadcn/ui and Kui side by side
+## Migrating from shadcn/ui or React Native
 
-| shadcn/ui | Kui |
-| --- | --- |
-| `npx shadcn@latest add button` | `npx kui-kt@latest add button` |
-| React components | Kotlin composables on Compose Runtime, Foundation, UI, and Animation |
-| Tailwind classes and CSS variables | `KuiTheme` tokens: `KuiColors`, `KuiTypography`, `KuiRadius`, `KuiSpacing`, and `KuiMotion` |
-| `components.json` | `kui.json` |
-| MIT | MIT |
+- **The code does not move.** A shadcn/ui component is React, Radix, and Tailwind; a Kui component is a Kotlin composable. Keep the design and the behavior, and write the screen again with Kui components. A React Native app stays React Native: Kui is Kotlin and Compose only.
+- **Bring the colors first.** [Themes](/themes) reads the `:root` and `.dark` blocks of a shadcn/ui project or a tweakcn export, takes over the colors and `--radius`, and makes a `--theme css.…` command. It lists what Kui has nothing for, such as chart colors and shadows.
+- **Map the tokens.** `background`, `foreground`, `card`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, and `ring` keep their names in `KuiColors`. Tailwind spacing becomes `KuiSpacing`, `--radius` becomes `KuiRadius`, and fonts go through `KuiTypography`. See [Design tokens](/docs/theming).
+- **Radix behavior is built in.** Focus traps, Escape and back to close, arrow keys, type to find, and screen reader names are part of the components. [Field](/docs/components/field) ties a label, description, and error to its control.
+- **Icons are added by name.** Instead of importing from `lucide-react`, run `npx kui-kt@latest add icon/chevron-down` and use `KuiIcons.ChevronDown`.
+- **Blocks become screens.** `login-01`, `settings-01`, and the other [screens](/docs/screens) are whole mobile pages with a state class, events, and an `after` function. Connect them to a `ViewModel` as [Using screens](/docs/screens) shows.
+- **Keep Material where it is.** An app that already uses Material 3 can put `KuiTheme` inside `MaterialTheme` and replace one control at a time: [Using Kui with Material](/docs/material).
 
-The table maps concepts, not code. There is no JSX, Tailwind, or Radix in a Kui project, and a shadcn/ui component cannot be copied into one.
+## When Kui fits, and when another library does
 
-## Things to know before you choose it
+Kui fits when the app is a Kotlin mobile app on Jetpack Compose or Compose Multiplatform, you want the shadcn/ui copy-in workflow, and you would rather own the source than depend on a library. It also fits when you want a neutral look without Material, or when a coding assistant will do the work: see [Coding assistants](/docs/assistants) and the [MCP server](/mcp).
 
-- **This is not a full port of shadcn/ui.** Kui has 57 components, 11 screens, and 2,204 Lucide icons as of December 24, 2026. It has no chart components; [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) includes charts and is a Maven library rather than copied source.
-- **It is a 0.x project.** Kui was first published in December 2026. The API can still change, and it has not been tested on a physical phone. [Status](/docs#status) lists what was tested.
-- **You run updates yourself.** A library changes when you raise its version. Copied source changes when you run `kui update`, which merges your edits with the new version. If a fix touches a line you changed too, you decide which one stays. See [Updating components](/docs/updating).
-
-## When another library fits better
+Another library fits better in these cases:
 
 - **You want a shadcn-style library on Maven.** [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a shadcn/ui-inspired Compose Multiplatform library (Apache 2.0, 70+ components, charts). You add it as a dependency instead of copying source.
+- **Your app is Kotlin/JS with Kobweb.** [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is for the browser, not Compose.
+- **You want that look as a dependency on Compose Unstyled.** [shadcn-multiplatform](https://github.com/jershell/shadcn-multiplatform) is a Compose Multiplatform library on Maven Central under the MIT license.
 - **You already have a design system and only want interaction behavior.** [Compose Unstyled](https://composeunstyled.com) handles accessibility, state, and gestures without imposing styles.
 - **You want Material 3's look and ecosystem.** Use [Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3), or keep it and add Kui one control at a time with [Using Kui with Material](/docs/material).
 - **Your desktop app should look like an IDE or like Windows.** Use [Jewel](https://jewel-ui.dev) or [Compose Fluent](https://github.com/compose-fluent/compose-fluent-ui). Kui supports desktop as an extra alongside mobile.
 
-[Choosing a library](/docs/compare) compares the options in more detail, and [Material 3 alternatives](/docs/material-3-alternatives) lists the alternatives with licenses and current versions.
+None of these projects is shadcn/ui, and none is affiliated with it. [Choosing a library](/docs/compare) compares the options in more detail, and [Material 3 alternatives](/docs/material-3-alternatives) lists them with licenses and current versions.
+
+## Things to know before you choose it
+
+- **This is not a full port of shadcn/ui.** Kui has 57 components, 11 screens, and 2,204 Lucide icons as of December 24, 2026. It has no chart components.
+- **It is a 0.x project.** Kui was first published in December 2026. The API can still change, and it has not been tested on a physical phone. [Status](/docs#status) lists what was tested.
+- **You run updates yourself.** A library changes when you raise its version. Copied source changes when you run `kui update`, which merges your edits with the new version. If a fix touches a line you changed too, you decide which one stays. See [Updating components](/docs/updating).
 
 ## Questions
 
 ### Is there a shadcn/ui for Kotlin?
 
-There is no official shadcn/ui for Kotlin. Kui is the shadcn/ui copy-in model for Kotlin and Compose Multiplatform: one command copies Kotlin source into your project, and those files are yours to edit. It is not a port of shadcn/ui. shadcn/ui is React and Tailwind, and a shadcn/ui component cannot be copied into a Compose project. [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is a different project, Kotlin/JS for the browser with Kobweb, under the MIT license.
+There is no official shadcn/ui for Kotlin. Kui is an independent, MIT-licensed shadcn for Kotlin and Compose Multiplatform: one command copies Kotlin source into your project, and those files are yours to edit. It is not a port of shadcn/ui, which is React and Tailwind, and a shadcn/ui component cannot be copied into a Compose project. [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is a different project, Kotlin/JS for the browser with Kobweb, and [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a Compose Multiplatform library on Maven Central.
 
-### How is Kui different from shadcn-compose and shadcn-kotlin?
+### How do I use shadcn-style components in Jetpack Compose?
 
-[shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a Compose Multiplatform library you add from Maven Central, under the Apache-2.0 license. [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is for Kotlin/JS web apps, not for Compose. Kui copies Kotlin source for Compose Multiplatform into your repository under the MIT license, so there is no Kui library in Gradle. None of the three is shadcn/ui, and none is affiliated with the shadcn/ui project.
+Run `npx kui-kt@latest add button` in the root of an Android or Kotlin Multiplatform project, wrap the app in `KuiTheme`, and use the imports the command prints. `kui.json` records the package and folders, and the installed Kotlin files are yours to edit. [Installation](/docs/installation) has the Gradle setup, and [CLI](/docs/cli) lists every command.
 
-### When is another project the better fit?
+### How is Kui different from shadcn/ui?
 
-Choose shadcn-compose when you want Compose Multiplatform components as a Maven dependency instead of files in your repository. Choose shadcn-kotlin when the app is Kotlin/JS with Kobweb, not Compose. [shadcn-multiplatform](https://github.com/jershell/shadcn-multiplatform) is also a Compose Multiplatform library on Maven Central, under the MIT license and built on Compose Unstyled, when you want that look as a dependency. Choose Kui when you want the copy-in model: the Kotlin files live in your project and you can change them.
+shadcn/ui is React components styled with Tailwind for web apps. Kui is Kotlin composables on Compose Foundation for Android and Kotlin Multiplatform mobile apps, with desktop and web as extras. Both copy source into your project, read a JSON config, and use a neutral theme you can replace; the [table above](#shadcnui-and-kui-side-by-side) maps the concepts. Kui is not affiliated with shadcn/ui.
 
-How each project is installed, and its license, were checked on December 24, 2026 from that project's README, license file, and Maven Central listing.
+### Does Kui support Compose Multiplatform and iOS?
+
+Yes. Android is the main target and iOS is supported through Kotlin Multiplatform, with shared components in `commonMain`. Desktop and web are supported as extras; [Window](/docs/components/window) is desktop only. Android was tested on emulators and iOS on a simulator, not on physical phones. [Status](/docs#status) lists what was tested.
+
+### How do I get an AI coding assistant to install Kui components?
+
+Connect the hosted [MCP server](/mcp) at `https://kui.tszones.com/mcp`, or install the Kui agent skill with `npx skills add tszones/kui` (or copy [skills/kui](https://github.com/tszones/kui/tree/main/skills/kui) into `.claude/skills/kui` or `.agents/skills/kui`). Assistants without either can read [`/llms.txt`](https://kui.tszones.com/llms.txt) and the Markdown version of every page. [Coding assistants](/docs/assistants) has prompts and project instructions.

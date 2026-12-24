@@ -47,7 +47,7 @@ Run the command from the directory with `settings.gradle.kts`; the CLI reads Gra
 
 ### Can I use Kui with a coding assistant or MCP?
 
-The docs are published for assistants: `/llms.txt` is an index, `/llms-full.txt` has every page, every docs URL also answers with `.md`, and a page request with `Accept: text/markdown` returns the same text. [Coding assistants](/docs/assistants) has a ready prompt and a project-instructions snippet. Kui does not provide an MCP server; the Markdown files are the interface.
+Kui has a hosted MCP server at `https://kui.tszones.com/mcp` with five read-only tools: `search_items`, `list_components`, `get_item`, `search_icons`, and `read_doc`. It needs no account or API key, and [Connect to AI](/mcp) has the setup for Claude Code, Cursor, VS Code, Codex CLI, and other clients. The [Kui agent skill](/docs/assistants#install-the-kui-skill) installs into a project with `npx skills add tszones/kui`. The docs also work on their own: `/llms.txt` is an index, `/llms-full.txt` has every page, and any docs URL answers with `.md` or with `Accept: text/markdown`. [Coding assistants](/docs/assistants) has a ready prompt and a project-instructions snippet.
 
 ### How do updates work when I can edit the source?
 

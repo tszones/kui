@@ -48,7 +48,7 @@ export const Route = createFileRoute("/mcp")({
     pageMeta({
       title: `Connect to AI – ${site.name}`,
       description:
-        "Connect Claude Code, Cursor, VS Code, Codex CLI, or another MCP client to Kui's hosted MCP server at https://kui.tszones.com/mcp. Search and add Compose Multiplatform components.",
+        "Connect Claude Code, Cursor, VS Code, Codex CLI, or another MCP client to Kui's hosted MCP server at https://kui.tszones.com/mcp. Search and add Kotlin and Jetpack Compose components.",
       path: "/mcp",
     }),
   component: ConnectToAi,
@@ -102,9 +102,13 @@ function ConnectToAi() {
             <Endpoint />
           </div>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Streamable HTTP, stateless, with read-only tools. No account or API key. See also <a href="/llms.txt" className={linkClass}>llms.txt</a> and{" "}
+            Streamable HTTP, stateless, with read-only tools. No account or API key. See also <a href="/llms.txt" className={linkClass}>llms.txt</a>,{" "}
             <Link to="/docs/$" params={{ _splat: "assistants" }} className={linkClass}>
               Coding assistants
+            </Link>
+            , and{" "}
+            <Link to="/docs/$" params={{ _splat: "shadcn-for-compose" }} className={linkClass}>
+              shadcn for Kotlin and Compose Multiplatform
             </Link>
             .
           </p>
@@ -129,6 +133,22 @@ function ConnectToAi() {
               <code>kui.json</code> for the package name and compiles the affected module.
             </p>
             <Snippet title="Example prompt" value={prompt} />
+          </section>
+
+          <section>
+            <h2 className={sectionHeading}>Or install the skill</h2>
+            <p className="mt-3 text-base leading-7 text-pretty text-muted-foreground">
+              An MCP client is not required. Kui also ships an Agent Skill with the same workflow: check the project first, find an item, install it from the Gradle project root, read{" "}
+              <code>kui.json</code>, and compile. Install it in the project:
+            </p>
+            <Command>npx skills add tszones/kui</Command>
+            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+              The skill lands in <code>.claude/skills/kui</code> for Claude Code and <code>.agents/skills/kui</code> for Cursor, Codex CLI, and other agents.{" "}
+              <Link to="/docs/$" params={{ _splat: "assistants" }} className={linkClass}>
+                Coding assistants
+              </Link>{" "}
+              has the manual copy step and a prompt to try.
+            </p>
           </section>
 
           <section>

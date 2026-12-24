@@ -37,7 +37,7 @@ fun App() {
 
 You do not need the newest Compose: most components work with 1.8.0 or later, those that open over the page need 1.10.0, and on Android `compileSdk` 35 is enough.
 
-Using a [coding assistant](https://kui.tszones.com/docs/assistants)? Give it the [Markdown index](https://kui.tszones.com/llms.txt) to find the installation steps and examples.
+Using a [coding assistant](https://kui.tszones.com/docs/assistants)? Install the [Kui agent skill](https://github.com/tszones/kui/tree/main/skills/kui) with `npx skills add tszones/kui`, connect the [MCP server](https://kui.tszones.com/mcp), or give it the [Markdown index](https://kui.tszones.com/llms.txt) to find the installation steps and examples.
 
 Starting from nothing? [templates/kmp-app](templates/kmp-app) is a Compose Multiplatform project for Android and the desktop with Kui already installed, and a GitHub Actions workflow that builds native desktop installers and an Android APK and publishes them. [Start a KMP app](https://kui.tszones.com/docs/kmp-app) walks through it.
 

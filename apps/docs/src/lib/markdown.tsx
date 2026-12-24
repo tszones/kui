@@ -65,6 +65,14 @@ function renderIndex(): string {
     const { title, heading, description } = source.getPageByUrl(node.url)!.data;
     return `- [${heading ?? title}](${site.url}${node.url}.md): ${description}`;
   });
+  const skill = [
+    "",
+    "## Agent skill",
+    "",
+    `Kui ships an Agent Skill at ${site.repo}/tree/main/skills/kui: SKILL.md and reference.md. Install it with npx skills add tszones/kui, or copy the skills/kui folder into .claude/skills/kui or .agents/skills/kui.`,
+    `- [Coding assistants](${site.url}/docs/assistants.md): install the Kui skill, connect the MCP server, and copy a prompt.`,
+    `- [shadcn for Kotlin, Jetpack Compose, and Compose Multiplatform](${site.url}/docs/shadcn-for-compose.md): the shadcn/ui copy-in model in Kotlin, the concept mapping, and what differs from shadcn/ui.`,
+  ].join("\n");
   const mcp = [
     "",
     "## MCP",
@@ -73,7 +81,7 @@ function renderIndex(): string {
     `- [Connect to AI](${site.url}/mcp): Client setup for Claude Code, Cursor, VS Code, Codex CLI, and other MCP clients.`,
     "",
   ].join("\n");
-  return `# ${site.name}\n\n> ${site.description}\n\nAll pages below in one file: ${site.url}/llms-full.txt\n${lines.join("\n")}\n${mcp}`;
+  return `# ${site.name}\n\n> ${site.description}\n\nAll pages below in one file: ${site.url}/llms-full.txt\n${lines.join("\n")}\n${skill}\n${mcp}`;
 }
 
 async function renderAll(): Promise<string> {

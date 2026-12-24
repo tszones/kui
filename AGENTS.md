@@ -13,6 +13,7 @@ Compose Multiplatform components that are copied into the user's project as sour
 | `apps/mobile` | Phone and tablet showcase UI, shared code |
 | `apps/android` | Android app that hosts `apps/mobile` |
 | `apps/docs` | Documentation site |
+| `skills/kui` | Agent skill for coding assistants (`SKILL.md` and `reference.md`); installed with `npx skills add tszones/kui` |
 
 - After changing `core/ui` or a screen, run `bun run registry:sync`. Before committing, run `bun run check`.
 - Use Bun, not npm, pnpm, or yarn. Do not add Material dependencies.
