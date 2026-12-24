@@ -38,6 +38,8 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `src/lib/markdown.tsx` | The docs as Markdown |
 | `src/lib/mcp.ts` | The hosted MCP server: JSON-RPC, tools, search, and the docs whitelist |
 | `src/routes/mcp.tsx` | The Connect to AI page at `/mcp`, including client setup |
+| `src/lib/mcp-clients.ts` | The client commands and configs shared by the homepage and `/mcp` |
+| `src/components/home/connect.tsx` | Homepage client tabs, copyable setup, and an example agent conversation |
 | `vite-plugins/mcp-data.ts` | Builds the compact registry, icon, and docs index into `virtual:kui-mcp-data` |
 | `src/components/docs/live-preview.tsx` | An example on a page: its picture first, then the running component |
 | `src/lib/live-examples.ts` | Downloads the examples compiled to WebAssembly |
@@ -57,6 +59,8 @@ Code is colored by the GitHub themes, named in `vite-plugins/code-theme.ts`; the
 The home page editor works the same way. `vite-plugins/editable-source.ts` cuts its excerpts and starting values out of `registry/` and fails when an anchor no longer matches. `vite-plugins/cli-run.ts` runs the CLI in a temporary project, edits a file, and runs it again; the page prints that output. The components beside the code are the React replicas, painted with the edited values.
 
 Every page is also there as Markdown, for coding assistants: `/llms.txt`, `/llms-full.txt`, and `.md` after the address of a page. `src/lib/markdown.tsx` renders them from the same MDX and the same components, and `vite build` writes the files. In a component used by MDX, call `asMarkdown()` from `fumadocs-core/server`: during that rendering it is true, and the component returns what it says as plain elements. A component that does not call it stops the build, so no text can be on the web page only. `src/server.ts` answers with the same text when a request for a page prefers `text/markdown`.
+
+The homepage links to `#connect` from its top strip and hero. The section offers Claude Code, Cursor, VS Code, Codex CLI, and another MCP client, with copy feedback and keyboard navigation. Its terminal is a labeled example conversation using the server’s real tools; it does not execute an agent session. The client configurations come from `src/lib/mcp-clients.ts`, also used by the full `/mcp` guide.
 
 The hosted MCP server is at `/mcp`, handled by `src/server.ts` before the page route. POST is stateless JSON-RPC (`initialize`, `ping`, `tools/list`, `tools/call`); a browser GET renders the Connect to AI page, while a transport GET returns 405. Its registry index and icon names are baked in at build time by `vite-plugins/mcp-data.ts`, and `read_doc` only reads docs pages in the `content/docs` whitelist.
 

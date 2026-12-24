@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import versions from "virtual:kui-project";
 import { Kui } from "@/components/docs/cli-setup";
 import { Catalog } from "@/components/home/catalog";
+import { Connect } from "@/components/home/connect";
 import { Hero } from "@/components/home/hero";
 import { Install } from "@/components/home/install";
 import { Screens } from "@/components/home/screens";
@@ -36,6 +37,7 @@ function Home() {
     <>
       <main>
         <Hero />
+        <Connect />
 
         <Section title="One command, then it is your code" text="A file you changed is reported, not overwritten.">
           <Install />

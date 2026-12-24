@@ -35,7 +35,8 @@ test("pages without a #nd-page have no skip link to it", () => {
     const html = page(pathname);
     expect(isDocsPage(pathname)).toBe(false);
     expect(html).not.toContain('href="#nd-page"');
-    expect(html.startsWith("<header>")).toBe(true);
+    expect(html.indexOf("<header>")).toBeGreaterThanOrEqual(0);
+    expect(html.indexOf("<header>")).toBeLessThan(html.indexOf("<main>"));
   }
 });
 

@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import { useRef } from "react";
 import { Kui } from "@/components/docs/cli-setup";
 import { buttonLink } from "@/components/site/button-link";
@@ -34,6 +35,9 @@ export function Hero() {
             <Kui className="my-0 h-10 min-w-0 rounded-kui-md py-0 md:flex-1">add button</Kui>
             <Link to="/docs/$" params={{ _splat: "installation" }} className={buttonLink()}>Get started</Link>
           </div>
+          <a href="#connect" className="mt-3 inline-flex items-center gap-2 rounded-sm py-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+            Connect Kui to your AI agent <ArrowRight aria-hidden="true" className="size-3.5" />
+          </a>
         </div>
         <SourceEditor edits={edits} className="flex flex-1 flex-col border-t" />
       </div>

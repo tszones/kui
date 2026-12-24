@@ -3,34 +3,15 @@ import { Check, Copy } from "lucide-react";
 import { Command } from "@/components/docs/command";
 import { CopyButton, useCopy } from "@/components/docs/copy-button";
 import { SiteFooter } from "@/components/site/site-footer";
+import { mcpClients, mcpEndpoint as endpoint } from "@/lib/mcp-clients";
 import { pageMeta, site } from "@/lib/site";
 
-const endpoint = `${site.url}/mcp`;
+const [claude, cursor, vscode, codex] = mcpClients;
 
 const linkClass = "rounded-sm text-foreground underline decoration-foreground/35 underline-offset-4 hover:decoration-current";
 const heading = "text-3xl font-semibold tracking-[-0.035em] md:text-[2.75rem] md:leading-tight";
 const sectionHeading = "text-xl font-semibold tracking-tight";
 const clientHeading = "mt-8 text-base font-semibold";
-
-const cursorConfig = `{
-  "mcpServers": {
-    "kui": {
-      "url": "${endpoint}"
-    }
-  }
-}`;
-
-const vscodeConfig = `{
-  "servers": {
-    "kui": {
-      "type": "http",
-      "url": "${endpoint}"
-    }
-  }
-}`;
-
-const codexConfig = `[mcp_servers.kui]
-url = "${endpoint}"`;
 
 const prompt = `Search Kui for a button, add it to this Gradle project from the project root,
 read kui.json for the package, and compile the app module.`;
@@ -157,25 +138,25 @@ function ConnectToAi() {
 
             <h3 className={clientHeading}>Claude Code</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">Add the server from a terminal:</p>
-            <Command>{`claude mcp add --transport http kui ${endpoint}`}</Command>
+            <Command>{claude.config}</Command>
 
             <h3 className={clientHeading}>Cursor</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Project config in <code>.cursor/mcp.json</code>, or global config in <code>~/.cursor/mcp.json</code>:
             </p>
-            <Snippet title=".cursor/mcp.json" value={cursorConfig} />
+            <Snippet title={cursor.file} value={cursor.config} />
 
             <h3 className={clientHeading}>VS Code</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Project config in <code>.vscode/mcp.json</code>:
             </p>
-            <Snippet title=".vscode/mcp.json" value={vscodeConfig} />
+            <Snippet title={vscode.file} value={vscode.config} />
 
             <h3 className={clientHeading}>Codex CLI</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Add to <code>~/.codex/config.toml</code>:
             </p>
-            <Snippet title="~/.codex/config.toml" value={codexConfig} />
+            <Snippet title={codex.file} value={codex.config} />
 
             <h3 className={clientHeading}>Other clients</h3>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
