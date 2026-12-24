@@ -1,8 +1,8 @@
 # Kui Starter
 
 A Compose Multiplatform app for Android and the desktop (Linux, Windows, and macOS) in one module, with
-Kui components already installed, and a GitHub Actions workflow that builds every platform and
-publishes a release.
+Kui components already installed, and a GitHub Actions workflow that builds native desktop
+installers and an Android APK and publishes a release.
 
 ## What is inside
 
@@ -12,13 +12,16 @@ publishes a release.
 | `composeApp/src/androidMain` | `MainActivity.kt`, the manifest, and the app name |
 | `composeApp/src/desktopMain` | `Main.kt`, the desktop window |
 | `kui.json`, `.kui/` | Where the Kui CLI puts components, and what it installed. Commit both |
-| `.github/workflows/release.yml` | Builds the desktop jars and the Android APK, and uploads them to a GitHub release |
+| `.github/workflows/release.yml` | Builds the desktop installers and the Android APK, and uploads them to a GitHub release |
 
 ## Requirements
 
 - JDK 17 (`java -version`). The Gradle wrapper is in the folder and downloads Gradle 8.13 for you.
 - For the Android build, an Android SDK with platform 35 and build tools 35.0.0, with `ANDROID_HOME`
   (or `local.properties`) pointing at it.
+- For the Linux `.deb` locally, `dpkg-deb` and `fakeroot` (`dpkg-dev` and `fakeroot`).
+- For the Windows `.msi` locally, the WiX Toolset with `candle.exe` and `light.exe` on `PATH`. The
+  release workflow installs it if the runner has none.
 - Node 20 or later, only to run the Kui CLI.
 
 ## Copy the folder
@@ -61,6 +64,15 @@ To build the APK without a device:
 # composeApp/build/outputs/apk/debug/composeApp-debug.apk
 ```
 
+To build the native installer for the machine you are on:
+
+```bash
+./gradlew :composeApp:packageReleaseDistributionForCurrentOS
+# composeApp/build/compose/binaries/main-release/{deb,msi,dmg}/
+```
+
+The installer bundles a Java 17 runtime and does not need Java installed to run.
+
 ## Components
 
 `theme`, `button`, `text`, and `spinner` are installed, and `App.kt` uses them. Run these in the
@@ -93,15 +105,23 @@ The placeholder package is `dev.kui.starter`. To make it `com.example.app`:
    `sourceDir` in `kui.json` to the new place, and a rename done this way still shows as unmodified in
    `npx kui-kt@latest diff`.
 
-The name comes from `rootProject.name` in `settings.gradle.kts`, `packageName` in
-`composeApp/build.gradle.kts`, `app_name` in `composeApp/src/androidMain/res/values/strings.xml`, the
-window title in `Main.kt`, and `APP_NAME` in the release workflow.
+The app name comes from `rootProject.name` in `settings.gradle.kts`, `packageName`, the menu group,
+dock name, and Linux package name in `nativeDistributions` in `composeApp/build.gradle.kts`,
+`app_name` in `composeApp/src/androidMain/res/values/strings.xml`, the window title in `Main.kt`,
+and `APP_NAME` in the release workflow. Also change `macOS.bundleID`, `linux.packageName`, the
+`debMaintainer` email, `vendor`, `copyright`, and `windows.upgradeUuid` in `nativeDistributions`:
+Windows treats a new UUID as a new product.
 
 ## Version
 
 `appVersion` in `composeApp/build.gradle.kts` is the one line that carries the version: it sets the
-APK's `versionName`, the desktop package version, and the names of the files a release uploads. Use the
+APK's `versionName`, the installer version, and the names of the files a release uploads. Use the
 same number for the git tag.
+
+Compose Desktop rejects a macOS bundle version whose major number is 0, so the `macOS` block sets the
+bundle version to `1.0.0` for this 0.1.0 template while the release filenames, the APK, and the Linux
+and Windows packages use `appVersion`. Update `macOS.packageVersion` and `macOS.packageBuildVersion`
+when you change the version.
 
 ## Release
 
@@ -115,19 +135,40 @@ git push origin v0.1.0
 Or start the Release workflow by hand: **Actions**, **Release**, **Run workflow**. Name a tag to build
 and upload to that release, or leave the field empty to build and keep the files as workflow artifacts.
 
-The run makes these files and attaches them to the GitHub release of the tag, with a `SHA256SUMS` file:
+The run makes these files and attaches them to the GitHub release of the tag, with a `SHA256SUMS` file
+that covers all five:
 
 | File | Runs on |
 | --- | --- |
-| `KuiStarter-0.1.0-linux-x64.jar` | Linux, x86-64 |
-| `KuiStarter-0.1.0-windows-x64.jar` | Windows, x86-64 |
-| `KuiStarter-0.1.0-macos-x64.jar` | macOS, Intel |
-| `KuiStarter-0.1.0-macos-arm64.jar` | macOS, Apple silicon |
+| `KuiStarter-0.1.0-linux-x64.deb` | Linux, x86-64 |
+| `KuiStarter-0.1.0-windows-x64.msi` | Windows, x86-64 |
+| `KuiStarter-0.1.0-macos-x64.dmg` | macOS, Intel |
+| `KuiStarter-0.1.0-macos-arm64.dmg` | macOS, Apple silicon |
 | `KuiStarter-0.1.0-android-debug.apk` | Android 7 and later |
 
-Each desktop jar is the app with its part of Compose Desktop and Skiko inside; run it with
-`java -jar KuiStarter-0.1.0-linux-x64.jar` on a machine with Java 17 or later. It builds one jar per
-machine with `:composeApp:packageUberJarForCurrentOS`, so it needs no installer and no extra files.
+Each desktop file is a native installer built by `:composeApp:packageReleaseDistributionForCurrentOS`.
+It bundles a Java 17 runtime and the app, so it runs without a separate Java installation:
+
+- **Linux:** `sudo apt install ./KuiStarter-0.1.0-linux-x64.deb` (or
+  `sudo dpkg -i KuiStarter-0.1.0-linux-x64.deb`; if dependencies are missing, run
+  `sudo apt-get -f install`), then launch KuiStarter from the applications menu.
+- **Windows:** open the `.msi` and follow the installer. It installs for the current user, needs no
+  administrator rights, and adds KuiStarter to the Start menu.
+- **macOS:** open the `.dmg`, drag KuiStarter to Applications, and launch it.
+- **Android:** `adb install -r -t KuiStarter-0.1.0-android-debug.apk`.
+
+### Unsigned installers
+
+The desktop installers are **unsigned and not notarized**. There is no Apple Developer ID signature
+or notarization, no Windows Authenticode certificate, and no signed Linux repository.
+
+- **macOS:** Gatekeeper blocks the first launch. Right-click KuiStarter and choose **Open**, or allow
+  it under System Settings → Privacy & Security → Open Anyway. If needed, run
+  `xattr -dr com.apple.quarantine /Applications/KuiStarter.app`.
+- **Windows:** SmartScreen may show "Windows protected your PC". Choose **More info** →
+  **Run anyway**.
+- **Linux:** the `.deb` is not from a signed repository; `apt install` may ask for confirmation.
+  After a plain `dpkg -i`, run `sudo apt-get -f install` if dependencies are missing.
 
 The machines are GitHub-hosted. They are listed in the `matrix` of the `desktop` job, which you can
 edit:
@@ -137,16 +178,22 @@ edit:
 | `ubuntu-latest` | Linux, x86-64 |
 | `windows-latest` | Windows, x86-64 |
 | `macos-26-intel` | macOS, Intel |
-| `macos-26` | macOS, Apple silicon |
+| `macos-15` | macOS, Apple silicon |
 
-GitHub is sometimes short of Apple silicon and leaves that job in the queue. `macos-15` is also an
-Apple silicon label and a working substitute. Each job checks `uname -m` first, so a label that names
-the other architecture fails at once instead of building a jar that is labelled wrong.
+GitHub is sometimes short of Apple silicon and leaves that job in the queue, so the matrix uses
+`macos-15` for arm64; `macos-26` is also Apple silicon if you prefer it. Each job checks `uname -m`
+first, so a label that names the other architecture fails at once instead of building an installer
+labelled wrong.
 
 The APK is signed with the debug key, so it installs on your own phone but is not a store release. For
 one signed with your own key, add a keystore to the repository secrets and a `signingConfigs` block in
 `composeApp/build.gradle.kts`, then build `assembleRelease`. Only the `release` job asks for
 `contents: write`; the build jobs can only read the repository, and no secret is needed to run it.
+
+The template was built, run, and packaged with these versions on Linux x64: the `.deb` was checked
+with `dpkg-deb` and its extracted launcher started under Xvfb. The Windows `.msi` and macOS `.dmg`
+installers are built by CI on matching GitHub runners and have not been installed or launched on real
+Windows or macOS hardware.
 
 ## Versions
 

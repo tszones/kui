@@ -1,8 +1,8 @@
 name: Release
 
-# Builds the desktop app on Linux, Windows, and macOS (Intel and Apple silicon) and an Android debug
-# APK, then attaches every file to the GitHub release of the tag. Push a tag such as v0.1.0, or start
-# this workflow by hand and name a tag.
+# Builds native desktop installers on Linux, Windows, and macOS (Intel and Apple silicon) and an
+# Android debug APK, then attaches every file to the GitHub release of the tag. Push a tag such as
+# v0.1.0, or start this workflow by hand and name a tag.
 on:
   push:
     tags:
@@ -32,13 +32,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # These GitHub-hosted labels are the ones the Kui repository builds with. If a macOS arm64
-          # job waits long for a machine, macos-15 is also Apple silicon. The architecture check below
-          # stops the job when a label turns out to name a machine of the other architecture.
+          # These GitHub-hosted labels are the ones the Kui repository builds with. macos-15 is
+          # Apple silicon and avoids a long wait when macos-26 has no machine free. The
+          # architecture check below stops the job when a label turns out to be the other one.
           - { name: linux-x64, os: ubuntu-latest }
           - { name: windows-x64, os: windows-latest }
           - { name: macos-x64, os: macos-26-intel }
-          - { name: macos-arm64, os: macos-26 }
+          - { name: macos-arm64, os: macos-15 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -60,22 +60,65 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - name: Build the desktop jar
-        # One jar with this operating system's part of Compose Desktop and Skiko inside it.
-        run: ./gradlew :composeApp:packageUberJarForCurrentOS --no-daemon
-      - name: Collect the jar
+      - name: Install the Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          missing=()
+          command -v dpkg-deb > /dev/null || missing+=(dpkg-dev)
+          command -v fakeroot > /dev/null || missing+=(fakeroot)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
+      - name: Install the WiX Toolset for the Windows MSI
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $candle = Get-Command candle.exe -ErrorAction SilentlyContinue
+          if (-not $candle) {
+            choco install wixtoolset -y --no-progress
+            $candle = Get-Command candle.exe -ErrorAction SilentlyContinue
+          }
+          $wixBin = $null
+          if ($candle) {
+            $wixBin = Split-Path -Parent $candle.Source
+          } else {
+            $wix = Get-ChildItem 'C:\Program Files (x86)\WiX Toolset*' -Directory -ErrorAction SilentlyContinue |
+              Sort-Object Name -Descending | Select-Object -First 1
+            if ($wix) {
+              $candidate = Join-Path $wix.FullName 'bin'
+              if (Test-Path (Join-Path $candidate 'candle.exe')) { $wixBin = $candidate }
+            }
+          }
+          if (-not $wixBin) {
+            throw 'WiX Toolset (candle.exe) is not available for jpackage MSI packaging'
+          }
+          $wixBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          "WIX_PATH=$wixBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Output "Using WiX Toolset at $wixBin"
+      - name: Build the native desktop installer
+        # jpackage bundles a Java 17 runtime and the app's own launcher, so users do not install Java.
+        run: ./gradlew :composeApp:packageReleaseDistributionForCurrentOS --no-daemon
+      - name: Collect the installer
         run: |
           VERSION=$(sed -n 's/^val appVersion *= *"\([^"]*\)".*/\1/p' composeApp/build.gradle.kts | head -n 1)
           test -n "$VERSION"
-          jar=$(find composeApp/build/compose/jars -maxdepth 1 -name '*.jar' | head -n 1)
-          test -n "$jar"
           mkdir -p dist
-          cp "$jar" "dist/$APP_NAME-$VERSION-${{ matrix.name }}.jar"
+          case "${{ matrix.name }}" in
+            linux-x64) ext=deb ;;
+            windows-x64) ext=msi ;;
+            macos-x64|macos-arm64) ext=dmg ;;
+            *) echo "Unknown desktop target: ${{ matrix.name }}" >&2; exit 1 ;;
+          esac
+          installer=$(find composeApp/build/compose/binaries -type f -name "*.${ext}" | LC_ALL=C sort | head -n 1)
+          test -n "$installer"
+          echo "Found $installer"
+          cp "$installer" "dist/$APP_NAME-$VERSION-${{ matrix.name }}.${ext}"
           ls -l dist
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-${{ matrix.name }}
-          path: dist/*.jar
+          path: dist/*
           if-no-files-found: error
 
   android:
