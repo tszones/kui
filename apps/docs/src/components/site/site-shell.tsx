@@ -14,7 +14,7 @@ export function SiteShell({ pathname, header, children }: { pathname: string; he
       {pathname === "/" ? (
         <aside aria-label="Connect Kui to AI" className="border-b bg-subtle">
           <a href="#connect" className="flex min-h-9 items-center justify-center gap-2 px-4 py-2 text-xs font-medium transition-colors hover:bg-accent">
-            Add Kui to your AI agent <span className="text-muted-foreground">· MCP</span>
+            Build your shadcn site’s Android app with an AI agent <span className="text-muted-foreground">· MCP</span>
             <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" />
           </a>
         </aside>

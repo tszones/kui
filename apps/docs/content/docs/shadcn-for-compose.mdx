@@ -1,9 +1,61 @@
 ---
-title: shadcn for Kotlin, Jetpack Compose, and Compose Multiplatform
-description: "MIT-licensed shadcn for Kotlin: copy-in components for Jetpack Compose and Compose Multiplatform mobile apps. Android first, not a port of shadcn/ui."
+title: Build an Android app for your shadcn site
+description: Start with an empty folder and run a native sign-in screen in your website’s colors on an Android emulator.
 ---
 
-Kui is a shadcn for Kotlin and a shadcn for Jetpack Compose: an independent, MIT-licensed project that brings the shadcn/ui copy-in model to Compose Multiplatform mobile apps. If you searched for a Kotlin shadcn or a shadcn for Compose Multiplatform, this is the same workflow written in Kotlin rather than React: one command copies components, screens, and icons into your project, and from then on the files are yours to edit. Kui is not a port of shadcn/ui and is not affiliated with it, and a shadcn/ui component cannot be copied into a Compose project. Android is the main target, iOS comes through Kotlin Multiplatform, and desktop and web are supported as extras.
+If your site uses shadcn/ui, you can build its Android app without an existing Kotlin project. You’ll start with [this sign-in screen](/screens/login-01), then bring over the colors from your site. The starter includes the Kotlin and Compose source for the screen and its components.
+
+## Create the Android project
+
+Run this in an **empty folder** outside your website. Use Terminal on macOS or Linux, or Command Prompt (cmd.exe) on Windows.
+
+```bash
+curl -fsSL https://kui.tszones.com/android.tgz | tar -xzkf -
+```
+
+This creates `my-app`. You can also [download the same project](/android.tgz) and extract it. Open the folder containing `settings.gradle.kts` in the next step.
+
+## Open the sign-in screen
+
+1. Install [Android Studio](https://developer.android.com/studio) and finish its setup wizard. From the welcome screen choose **More Actions → SDK Manager**. Install **Android 15 (API 35)** under **SDK Platforms**. Under **SDK Tools**, check **Android Emulator** and **Android SDK Build-Tools 35.0.0** (select **Show Package Details** to see versions).
+2. Choose **Open** and select `my-app`. Let Android Studio download the build tools and finish Gradle sync. If it asks for Java 17, open **Settings → Build Tools → Gradle** and download JDK 17 under **Gradle JDK**.
+3. In **Tools → Device Manager**, create a virtual phone, choose a Pixel and download the Android 15 (API 35) system image for your computer. Start the phone and wait for its home screen.
+4. Select **composeApp** and the virtual phone in the toolbar, then click **Run**. You should see **Sign in to Harbor**. Tap **Sign in** with empty fields to try validation. The form runs locally. You’ll need to connect your own authentication service before anyone can sign in.
+
+If you already have JDK 17, the Android SDK and one running emulator, you can also run these commands from `my-app` with `adb` on your PATH. On Windows, use `gradlew.bat` in place of `./gradlew`.
+
+```bash
+./gradlew :composeApp:assembleDebug
+adb -e install -r composeApp/build/outputs/apk/debug/composeApp-debug.apk
+adb -e shell am start -n dev.kui.starter/.MainActivity
+```
+
+## Use your website’s colors
+
+1. Copy the `:root` and `.dark` blocks from your site’s `globals.css`, or export your theme as CSS from [tweakcn](https://tweakcn.com).
+2. Open [Themes](/themes), expand **Colors from CSS** and paste the blocks. Check the preview and copy the full `npx kui-kt@latest add theme` command, including the long `css.` value after `--theme`.
+3. Run the copied command in the **my-app** folder, next to `kui.json`, with Node.js 20 or later. Click **Run** in Android Studio again or repeat the three terminal commands above. The **Sign in** button and anchor tile now use your `--primary` color. Switch the emulator to dark mode to see your `.dark` palette.
+
+For a visible test, paste this sample into **Colors from CSS**. In light mode the button turns purple and the page becomes pale lavender. In dark mode the button turns lavender on a near-black page. The sample sets only three colors per mode. Kui fills in the rest.
+
+```css
+:root {
+  --primary: #6d28d9;
+  --primary-foreground: #fff;
+  --background: #f5f3ff;
+}
+.dark {
+  --primary: #c4b5fd;
+  --primary-foreground: #1e1b4b;
+  --background: #09090b;
+}
+```
+
+## Make the screen yours
+
+In Android Studio’s **Project** view, open `composeApp/src/commonMain/kotlin/dev/kui/starter`. Edit `AppName` in `ui/screens/login01/LoginScreen.kt` to replace “Harbor” with your product name. `App.kt` handles the form events. [Using screens](/docs/screens) explains how to connect them to your app.
+
+Already have an Android or Kotlin Multiplatform project? [Install individual components](/docs/installation) or [add a screen](/docs/screens) to it.
 
 ## What works like shadcn/ui
 
@@ -28,24 +80,6 @@ Kui is a shadcn for Kotlin and a shadcn for Jetpack Compose: an independent, MIT
 | Screens | Blocks: whole pages and sections from the registry | 11 mobile [screens](/docs/screens) such as `login-01` and `settings-01`, each a state class, events, and an `after` function |
 
 The table maps concepts, not code. There is no JSX, Tailwind, Radix, or React Native in a Kui project, and a shadcn/ui component cannot be copied into a Compose project. The one thing that does move is the look: a theme from shadcn/ui or tweakcn goes in through [Colors from CSS](/docs/theming#colors-from-tweakcn-or-shadcnui).
-
-## Start a project
-
-In the root of an Android or Kotlin Multiplatform project:
-
-<Kui>add button</Kui>
-
-The first run finds your module and package and saves them in `kui.json`. The theme comes with the button. A minimal composable:
-
-```kotlin
-KuiTheme {
-    KuiButton(onClick = { save() }) {
-        KuiButtonText("Save changes")
-    }
-}
-```
-
-[Installation](/docs/installation) covers Gradle setup, module layout, and supported Compose versions. Most components work with Compose 1.8.0 or later; components that open over the page can need 1.10.0. See [supported versions](/docs/installation#supported-versions).
 
 ## Migrating from shadcn/ui or React Native
 
