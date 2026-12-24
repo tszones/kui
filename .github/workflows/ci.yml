@@ -44,7 +44,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: '"$GITHUB_WORKSPACE/.github/scripts/choose-jobs.sh"'
       # The registry offers every version its files have had, and they come from git.
       - name: Get the older commits
@@ -54,7 +54,10 @@ jobs:
         if: steps.filter.outputs.registry == 'true' || steps.filter.outputs.docs == 'true'
         with:
           bun-version-file: package.json
-      - if: steps.filter.outputs.registry == 'true'
+      - name: Check shared source against the PR base
+        if: github.event_name == 'pull_request'
+        run: bun run harness:changed --pr
+      - if: ${{ !cancelled() && steps.filter.outputs.registry == 'true' }}
         run: bun run check:registry
       - if: ${{ !cancelled() && steps.filter.outputs.registry == 'true' }}
         run: bun run registry:build

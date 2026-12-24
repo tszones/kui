@@ -13,12 +13,19 @@ git config core.hooksPath .githooks
 ## Checks
 
 ```bash
+bun run harness:changed  # the branch and local edits, including untracked files
 bun run check            # everything below
 bun run check:registry   # registry/ matches core/ui
 bun run registry:build   # the registry builds into valid static JSON
 bun run check:kotlin     # JVM and screenshot tests, and the Showcase compiles
 bun run check:cli        # CLI tests; these need node and npm on PATH
 ```
+
+Fetch `origin/main` first or use `bun run harness:changed --base <ref>`. The comparison starts at the merge base and prints its commit and the number of paths. A missing base fails. On pull requests `--pr` compares the test merge with its first parent. The site job runs the same rules, then the full registry and CLI checks in their existing steps. Locally, changes to source, the registry, CLI or starter select the relevant sync and installation tests, including conflicts with local edits. No Gradle build runs in this command. Run `bun test tooling/harness` to test the checker itself.
+
+The [source checks](tooling/harness/rules.ts) compare occurrences per file with the base. They flag known platform references in `commonMain`, Material and private imports in copied source, fixed component colors (hex and named hues), new dependencies outside the four Compose modules and missing registry files or dependencies. A manifest change also checks consumers that did not change. Use `LocalKuiColors.current` or a caller parameter for a component, and put palette values in the theme. Keep platform implementations in their source sets and app integrations in hosts.
+
+Computed colors, symbols inside string templates and dynamic build logic need review. New effects prompt a check of keys, cancellation and cleanup. Only four of the 109 common component files exceeded 500 lines when this check was added, so growth past that size prompts a review of layout and state helpers. These prompts never fail the build. Use the compiler, device and compatibility tests for actual target support and rendering.
 
 The CLI tests also read `templates/kmp-app` as a user's project: its Kui files must be what the registry has now, and the CLI must find its module, package, and Gradle setup without being told. After changing a component that the template installs, run `npx kui-kt@latest update` in `templates/kmp-app`, or `cd templates/kmp-app && bun ../../tooling/cli/src/index.ts update` from the clone.
 
