@@ -1,0 +1,7 @@
+{
+  "style": "neutral",
+  "package": "dev.kui.starter",
+  "sourceDir": "composeApp/src/commonMain/kotlin/dev/kui/starter",
+  "componentsDir": "ui/components",
+  "themeDir": "ui/theme"
+}

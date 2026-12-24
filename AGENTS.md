@@ -8,6 +8,7 @@ Compose Multiplatform components that are copied into the user's project as sour
 | `examples` | One file of examples per component, for the site, the Showcase, and the screenshot test, and the source of the screens |
 | `registry` | Generated copies, and a hand-written `item.json` for the theme, each component, and each screen |
 | `tooling` | Registry sync and build scripts, and the CLI |
+| `templates/kmp-app` | A starting project for a Kui app on Android and the desktop, with a release workflow. Its Kui files are copies of the registry, and `tooling/cli/test/template.test.ts` fails when they fall behind |
 | `apps/showcase` | Compose for Desktop app |
 | `apps/mobile` | Phone showcase UI, shared code |
 | `apps/android` | Android app that hosts `apps/mobile` |

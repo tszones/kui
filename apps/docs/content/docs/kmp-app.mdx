@@ -1,0 +1,78 @@
+---
+title: Start a KMP app
+description: Copy a Compose Multiplatform template with Kui installed, run it on desktop and Android, and publish a build for every platform with GitHub Actions.
+---
+
+[templates/kmp-app](https://github.com/tszones/kui/tree/main/templates/kmp-app) is a Compose Multiplatform app in one module, for Android and the desktop (Linux, Windows, and macOS). The theme and a few components are already installed, and a GitHub Actions workflow builds every platform and attaches the files to a GitHub release.
+
+It uses Kotlin 2.3.10, Compose Multiplatform 1.10.1, and Android Gradle Plugin 8.13.0 with Gradle 8.13 and JDK 17. [Supported versions](/docs/installation#supported-versions) lists what the components need.
+
+## Copy the template
+
+Clone the repository and copy the folder:
+
+```bash
+git clone --depth 1 https://github.com/tszones/kui.git
+cp -r kui/templates/kmp-app my-app
+cd my-app
+```
+
+The folder is a project of its own. It does not point at the Kui repository, and the Kui files it uses are already inside it.
+
+## Run it
+
+Desktop, with JDK 17:
+
+```bash
+./gradlew :composeApp:run
+```
+
+Without a display, as over SSH, give it a virtual one:
+
+```bash
+xvfb-run -a ./gradlew :composeApp:run
+```
+
+Android, on a connected phone or emulator, with an Android SDK that has platform 35:
+
+```bash
+./gradlew :composeApp:installDebug
+./gradlew :composeApp:assembleDebug   # composeApp/build/outputs/apk/debug/composeApp-debug.apk
+```
+
+## Add components
+
+The template comes with `theme`, `button`, `text`, and `spinner`, and `App.kt` uses them. Run the command in the project root, the directory with `settings.gradle.kts`:
+
+<Kui>add card input</Kui>
+
+`kui.json` and `.kui/` hold the package, the folders, and the checksums of what is installed, so commit both. [Installation](/docs/installation) covers the Gradle settings that the command checks, and [Updating](/docs/updating) covers `diff` and `update`.
+
+## Change the name
+
+`dev.kui.starter` is the placeholder package. Change it in `namespace`, `applicationId`, and `mainClass` in `composeApp/build.gradle.kts`, move the `dev/kui/starter` folders under `composeApp/src` to the new path, and replace the package in the sources. Then set `package` and `sourceDir` in `kui.json` to the new place: a rename done that way still shows as unmodified in `kui diff`. The README of the template lists every place the app name appears.
+
+## Release
+
+Pushing a tag starts [release.yml](https://github.com/tszones/kui/blob/main/templates/kmp-app/.github/workflows/release.yml):
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Or run the Release workflow by hand, with a tag to upload to or an empty field to only build. Each run uploads a `SHA256SUMS` file and these:
+
+| File | Platform |
+| --- | --- |
+| `KuiStarter-0.1.0-linux-x64.jar` | Linux, x86-64 |
+| `KuiStarter-0.1.0-windows-x64.jar` | Windows, x86-64 |
+| `KuiStarter-0.1.0-macos-x64.jar` | macOS, Intel |
+| `KuiStarter-0.1.0-macos-arm64.jar` | macOS, Apple silicon |
+| `KuiStarter-0.1.0-android-debug.apk` | Android 7 and later |
+
+A desktop file is an uber jar: the app with its part of Compose Desktop and Skiko inside, built by `:composeApp:packageUberJarForCurrentOS`, and it starts with `java -jar` on Java 17 or later. The version in the names is `appVersion` in `composeApp/build.gradle.kts`, the same line that sets the APK's `versionName`. Use the same number for the tag.
+
+The machines are GitHub-hosted, one job for each row of the `matrix` at the top of the desktop job: `ubuntu-latest`, `windows-latest`, `macos-26-intel`, and `macos-26`. When GitHub has no Apple silicon free, `macos-15` is the other Apple silicon label; every job checks `uname -m`, so a label of the wrong architecture stops it at once.
+
+Only the last job asks for `contents: write`, to create the release and upload the files; no secret is needed. The APK is signed with the debug key. A release build with your own key needs a keystore in the repository secrets and a `signingConfigs` block, which the template's README explains.

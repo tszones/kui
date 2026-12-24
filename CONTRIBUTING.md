@@ -20,6 +20,8 @@ bun run check:kotlin     # JVM and screenshot tests, and the Showcase compiles
 bun run check:cli        # CLI tests; these need node and npm on PATH
 ```
 
+The CLI tests also read `templates/kmp-app` as a user's project: its Kui files must be what the registry has now, and the CLI must find its module, package, and Gradle setup without being told. After changing a component that the template installs, run `npx kui-kt@latest update` in `templates/kmp-app`, or `cd templates/kmp-app && bun ../../tooling/cli/src/index.ts update` from the clone.
+
 Other targets, which `check` does not cover. CI builds the Android ones:
 
 ```bash

@@ -37,6 +37,8 @@ You do not need the newest Compose: most components work with 1.8.0 or later, th
 
 Using a [coding assistant](https://kui.tszones.com/docs/assistants)? Give it the [Markdown index](https://kui.tszones.com/llms.txt) to find the installation steps and examples.
 
+Starting from nothing? [templates/kmp-app](templates/kmp-app) is a Compose Multiplatform project for Android and the desktop with Kui already installed, and a GitHub Actions workflow that builds and publishes every platform. [Start a KMP app](https://kui.tszones.com/docs/kmp-app) walks through it.
+
 ## What you get
 
 - **56 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.

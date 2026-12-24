@@ -1,0 +1,21 @@
+# The versions this template was built and tested with.
+# Kui components need Compose 1.10.0 or later for dialogs, menus, and popovers, and 1.8.0 for the rest.
+# The Android application stays on AGP 8, which ships the Kotlin Multiplatform application target used here.
+[versions]
+kotlin = "2.3.10"
+compose = "1.10.1"
+agp = "8.13.0"
+activity-compose = "1.10.1"
+
+[libraries]
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
+compose-animation = { module = "org.jetbrains.compose.animation:animation", version.ref = "compose" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }
+android-application = { id = "com.android.application", version.ref = "agp" }
