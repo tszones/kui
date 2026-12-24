@@ -1,6 +1,6 @@
 #!/bin/bash
 # Publishes the apps of a version as a GitHub release, or adds them to the release that is there already.
-# Usage: publish-release.sh <directory with the five apps> <version> <commit they were built from>
+# Usage: publish-release.sh <directory with the apps> <version> <commit they were built from>
 #
 # The README links to the latest release. So a release becomes the latest one only when it has every file, and files that
 # belong together appear together: when something fails on the way, none of them stay.
@@ -9,7 +9,7 @@ cd "$1"
 version=$2 commit=$3 tag=v$2
 
 names=()
-for end in android.apk linux-x64.tar.gz macos-arm64.zip macos-x64.zip windows-x64.zip; do
+for end in android.apk android.aab linux-x64.tar.gz macos-arm64.zip macos-x64.zip windows-x64.zip; do
   [ -s "kui-showcase-$version-$end" ] || { echo "::error::kui-showcase-$version-$end is missing, so nothing is published."; exit 1; }
   names+=("kui-showcase-$version-$end")
 done
@@ -28,7 +28,7 @@ Every component in one app, to try without building anything. Nothing needs inst
 - **Windows**: unzip and start \`Kui Showcase.exe\`. It is not signed, so SmartScreen asks first: More info, Run anyway.
 - **macOS**: unzip and open the app. It is not notarized, so allow it in System Settings, Privacy & Security. \`arm64\` is for Apple silicon, \`x64\` for Intel.
 - **Linux**: unpack and start \`Kui Showcase/bin/Kui Showcase\`.
-- **Android 7 or later**: install the APK. Uninstall 0.1.0 first, because it was signed with a temporary key. Later versions install over each other."
+- **Android 7 or later**: install the APK. Uninstall 0.1.0 first, because it was signed with a temporary key. Later versions install over each other. The AAB is the same app for Google Play."
 notes=$(mktemp)
 
 if ! gh release view "$tag" > /dev/null 2>&1; then

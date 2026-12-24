@@ -312,8 +312,11 @@ jobs:
           mkdir dist older
           ./gradlew --no-daemon :apps:android:assembleRelease -PshowcaseVersion=0.0.1
           cp apps/android/build/outputs/apk/release/*.apk older/
-          ./gradlew --no-daemon :apps:android:assembleRelease
+          ./gradlew --no-daemon :apps:android:assembleRelease :apps:android:bundleRelease
           cp apps/android/build/outputs/apk/release/*.apk "dist/kui-showcase-$VERSION-android.apk"
+          # The app bundle is what Google Play takes. It is signed with the same release key as the APK; Play App Signing
+          # re-signs the APKs that reach phones from the upload key.
+          cp apps/android/build/outputs/bundle/release/*.aab "dist/kui-showcase-$VERSION-android.aab"
       - name: Check the signature
         env:
           # With another key, nobody could update an app they already have.
@@ -322,6 +325,12 @@ jobs:
           signer=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs dist/*.apk)
           echo "$signer"
           grep -q "$CERTIFICATE" <<< "$signer" || [ "$GITHUB_REPOSITORY" != tszones/kui ]
+          if [ "$GITHUB_REPOSITORY" = tszones/kui ]; then
+            aab=$(ls dist/*.aab)
+            sha=$(keytool -printcert -jarfile "$aab" | awk '/SHA256:/{gsub(/[: ]/,"",$2); print tolower($2); exit}')
+            echo "$aab certificate: $sha"
+            [ "$sha" = "$CERTIFICATE" ]
+          fi
       - name: Let the emulator use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -387,7 +396,7 @@ jobs:
       - name: Check that no platform is missing
         run: |
           missing=
-          for file in android.apk linux-x64.tar.gz macos-arm64.zip macos-x64.zip windows-x64.zip; do
+          for file in android.apk android.aab linux-x64.tar.gz macos-arm64.zip macos-x64.zip windows-x64.zip; do
             if [ ! -s "dist/kui-showcase-$VERSION-$file" ]; then
               echo "::error::$file is missing, so nothing is published. Run its job again: this one follows by itself."
               missing=true

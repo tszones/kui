@@ -1,10 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { pageMeta, site } from "@/lib/site";
 import { isCounted, subscribeCounted } from "@/lib/visits";
 
-export const Route = createFileRoute("/privacy")({
+export const Route = createFileRoute("/privacy/")({
   head: () =>
     pageMeta({
       title: `Privacy – ${site.name}`,
@@ -46,6 +46,7 @@ function Privacy() {
         <div className="max-w-2xl text-base leading-7 text-pretty text-muted-foreground">
           <h1 className="text-3xl font-semibold tracking-[-0.035em] text-foreground md:text-[2.75rem] md:leading-tight">Privacy</h1>
           <p className="mt-3">This site counts visits, to see which pages and commands are used. It sets no cookies.</p>
+          <p>The {site.name} app for Android has its own policy: <Link to="/privacy/app" className={link}>Kui app privacy policy</Link>. It collects no data at all.</p>
 
           <Section title="What is recorded">
             <p>For each page you open: its address and title, the page you came from, the time, and your country, browser, operating system, device type, screen size, and language.</p>

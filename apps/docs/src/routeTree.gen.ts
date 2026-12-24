@@ -13,12 +13,13 @@ import { Route as IndexRouteImport } from './routes/index';
 import { Route as DocsRouteRouteImport } from './routes/docs/route';
 import { Route as IconsRouteImport } from './routes/icons';
 import { Route as McpRouteImport } from './routes/mcp';
-import { Route as PrivacyRouteImport } from './routes/privacy';
 import { Route as SearchDotjsonRouteImport } from './routes/search[.]json';
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml';
 import { Route as ThemesRouteImport } from './routes/themes';
 import { Route as DocsSplatRouteImport } from './routes/docs/$';
 import { Route as DocsIntroductionRouteImport } from './routes/docs/introduction';
+import { Route as PrivacyIndexRouteImport } from './routes/privacy/index';
+import { Route as PrivacyAppRouteImport } from './routes/privacy/app';
 import { Route as ScreensIndexRouteImport } from './routes/screens/index';
 import { Route as ScreensNameRouteImport } from './routes/screens/$name';
 
@@ -40,11 +41,6 @@ const IconsRoute = IconsRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any);
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any);
 const SearchDotjsonRoute = SearchDotjsonRouteImport.update({
@@ -72,6 +68,16 @@ const DocsIntroductionRoute = DocsIntroductionRouteImport.update({
   path: '/introduction',
   getParentRoute: () => DocsRouteRoute,
 } as any);
+const PrivacyIndexRoute = PrivacyIndexRouteImport.update({
+  id: '/privacy/',
+  path: '/privacy/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const PrivacyAppRoute = PrivacyAppRouteImport.update({
+  id: '/privacy/app',
+  path: '/privacy/app',
+  getParentRoute: () => rootRouteImport,
+} as any);
 const ScreensIndexRoute = ScreensIndexRouteImport.update({
   id: '/screens/',
   path: '/screens/',
@@ -88,13 +94,14 @@ export interface FileRoutesByFullPath {
   '/docs': typeof DocsRouteRouteWithChildren;
   '/icons': typeof IconsRoute;
   '/mcp': typeof McpRoute;
-  '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/themes': typeof ThemesRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
+  '/privacy/app': typeof PrivacyAppRoute;
   '/screens/$name': typeof ScreensNameRoute;
+  '/privacy/': typeof PrivacyIndexRoute;
   '/screens/': typeof ScreensIndexRoute;
 }
 export interface FileRoutesByTo {
@@ -102,13 +109,14 @@ export interface FileRoutesByTo {
   '/docs': typeof DocsRouteRouteWithChildren;
   '/icons': typeof IconsRoute;
   '/mcp': typeof McpRoute;
-  '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/themes': typeof ThemesRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
+  '/privacy/app': typeof PrivacyAppRoute;
   '/screens/$name': typeof ScreensNameRoute;
+  '/privacy': typeof PrivacyIndexRoute;
   '/screens': typeof ScreensIndexRoute;
 }
 export interface FileRoutesById {
@@ -117,13 +125,14 @@ export interface FileRoutesById {
   '/docs': typeof DocsRouteRouteWithChildren;
   '/icons': typeof IconsRoute;
   '/mcp': typeof McpRoute;
-  '/privacy': typeof PrivacyRoute;
   '/search.json': typeof SearchDotjsonRoute;
   '/sitemap.xml': typeof SitemapDotxmlRoute;
   '/themes': typeof ThemesRoute;
   '/docs/$': typeof DocsSplatRoute;
   '/docs/introduction': typeof DocsIntroductionRoute;
+  '/privacy/app': typeof PrivacyAppRoute;
   '/screens/$name': typeof ScreensNameRoute;
+  '/privacy/': typeof PrivacyIndexRoute;
   '/screens/': typeof ScreensIndexRoute;
 }
 export interface FileRouteTypes {
@@ -133,13 +142,14 @@ export interface FileRouteTypes {
     | '/docs'
     | '/icons'
     | '/mcp'
-    | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
     | '/themes'
     | '/docs/$'
     | '/docs/introduction'
+    | '/privacy/app'
     | '/screens/$name'
+    | '/privacy/'
     | '/screens/';
   fileRoutesByTo: FileRoutesByTo;
   to:
@@ -147,13 +157,14 @@ export interface FileRouteTypes {
     | '/docs'
     | '/icons'
     | '/mcp'
-    | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
     | '/themes'
     | '/docs/$'
     | '/docs/introduction'
+    | '/privacy/app'
     | '/screens/$name'
+    | '/privacy'
     | '/screens';
   id:
     | '__root__'
@@ -161,13 +172,14 @@ export interface FileRouteTypes {
     | '/docs'
     | '/icons'
     | '/mcp'
-    | '/privacy'
     | '/search.json'
     | '/sitemap.xml'
     | '/themes'
     | '/docs/$'
     | '/docs/introduction'
+    | '/privacy/app'
     | '/screens/$name'
+    | '/privacy/'
     | '/screens/';
   fileRoutesById: FileRoutesById;
 }
@@ -176,11 +188,12 @@ export interface RootRouteChildren {
   DocsRouteRoute: typeof DocsRouteRouteWithChildren;
   IconsRoute: typeof IconsRoute;
   McpRoute: typeof McpRoute;
-  PrivacyRoute: typeof PrivacyRoute;
   SearchDotjsonRoute: typeof SearchDotjsonRoute;
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute;
   ThemesRoute: typeof ThemesRoute;
+  PrivacyAppRoute: typeof PrivacyAppRoute;
   ScreensNameRoute: typeof ScreensNameRoute;
+  PrivacyIndexRoute: typeof PrivacyIndexRoute;
   ScreensIndexRoute: typeof ScreensIndexRoute;
 }
 
@@ -212,13 +225,6 @@ declare module '@tanstack/react-router' {
       path: '/mcp';
       fullPath: '/mcp';
       preLoaderRoute: typeof McpRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
-    '/privacy': {
-      id: '/privacy';
-      path: '/privacy';
-      fullPath: '/privacy';
-      preLoaderRoute: typeof PrivacyRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/search.json': {
@@ -256,6 +262,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsIntroductionRouteImport;
       parentRoute: typeof DocsRouteRoute;
     };
+    '/privacy/': {
+      id: '/privacy/';
+      path: '/privacy';
+      fullPath: '/privacy/';
+      preLoaderRoute: typeof PrivacyIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/privacy/app': {
+      id: '/privacy/app';
+      path: '/privacy/app';
+      fullPath: '/privacy/app';
+      preLoaderRoute: typeof PrivacyAppRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
     '/screens/': {
       id: '/screens/';
       path: '/screens';
@@ -292,11 +312,12 @@ const rootRouteChildren: RootRouteChildren = {
   DocsRouteRoute: DocsRouteRouteWithChildren,
   IconsRoute: IconsRoute,
   McpRoute: McpRoute,
-  PrivacyRoute: PrivacyRoute,
   SearchDotjsonRoute: SearchDotjsonRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ThemesRoute: ThemesRoute,
+  PrivacyAppRoute: PrivacyAppRoute,
   ScreensNameRoute: ScreensNameRoute,
+  PrivacyIndexRoute: PrivacyIndexRoute,
   ScreensIndexRoute: ScreensIndexRoute,
 };
 export const routeTree = rootRouteImport
