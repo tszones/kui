@@ -1,6 +1,8 @@
 # Android showcase
 
-An Android app that shows every Kui component and three complete screens. The UI is in [`apps/mobile`](../mobile); this module has the Activity, the manifest, and the icon.
+The main Kui Showcase app: Android first, the way the components are meant to be tried.
+
+It shows every Kui component and three complete screens. The UI is in [`apps/mobile`](../mobile); this module has the Activity, the manifest, and the icon.
 
 ```bash
 ./gradlew :apps:android:installDebug      # on a connected device or emulator

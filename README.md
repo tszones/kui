@@ -1,16 +1,16 @@
 # Kui
 
-Compose Multiplatform components you own. One command copies the Kotlin source into your project, so there is no library to depend on and nothing built on Material. MIT.
+Compose Multiplatform components you own, built for mobile apps: Android first, with Kotlin Multiplatform iOS. One command copies the Kotlin source into your project, so there is no library to depend on and nothing built on Material. Desktop and web are supported too. MIT.
 
 [Documentation](https://kui.tszones.com) · [Components](https://kui.tszones.com/docs/components) · [GitHub](https://github.com/tszones/kui)
 
-![Kui's components and theme in the Showcase desktop app](https://kui.tszones.com/images/showcase-light.webp)
+<img src="https://kui.tszones.com/images/android-settings-light.webp" width="320" alt="Kui's components and theme in the Android Showcase app" />
 
-To look at the components first, [download the Showcase app](https://github.com/tszones/kui/releases/latest) for Windows, macOS, Linux, or Android.
+To look at the components first, [download the Showcase app for Android](https://github.com/tszones/kui/releases/latest); the desktop app for Windows, macOS, and Linux is included as an extra.
 
 ## Quick start
 
-You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of a multiplatform, Android, or desktop project that uses Compose:
+You need Node 20 or later, or Bun with `bunx` in place of `npx`. In the root of an Android project or a Kotlin Multiplatform mobile project that uses Compose:
 
 ```bash
 npx kui-kt@latest add button
@@ -41,10 +41,10 @@ Starting from nothing? [templates/kmp-app](templates/kmp-app) is a Compose Multi
 
 ## What you get
 
-- **57 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
-- **11 screens.** [Screens](https://kui.tszones.com/screens) are whole pages made from those components, such as signing in, settings, and a dashboard, for phones, tablets, and desktops: `npx kui-kt@latest add login-01`.
+- **57 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, with touch sizes for phones; for desktop apps there is also a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
+- **11 screens.** [Screens](https://kui.tszones.com/screens) are mobile app pages made from those components, such as login, onboarding, paywall, orders, profile, and settings, for phones and tablets: `npx kui-kt@latest add login-01`.
 - **2,204 icons** from [Lucide](https://lucide.dev/icons), added one at a time so an app contains only those it uses: `npx kui-kt@latest add icon/search icon/chevron-down`. [Icons](https://kui.tszones.com/icons) lists them all.
-- **Android, iOS, and desktop.** The examples on the site also run in the browser, compiled to WebAssembly.
+- **Android first, with iOS, desktop, and web.** Android is the main target and iOS is supported through Kotlin Multiplatform; desktop and web are extras. The examples on the site also run in the browser, compiled to WebAssembly.
 
 ## Why Kui, and how it differs from Material
 
@@ -60,11 +60,11 @@ Kui was first published in December 2026, and the API can still change.
 
 | Area | State |
 | --- | --- |
-| Components | One set of tests, which passes on desktop, iOS, and Android |
-| Desktop | Tested on Linux, Windows, and macOS |
-| iOS | Tested on a simulator with iOS 26, not on a device |
-| Android | Tested on emulators with Android 7 and 16, not on a device |
-| Web | The examples on the site, compiled to WebAssembly, tried by mouse and keyboard in Chromium, Firefox, and WebKit on Linux |
+| Android (main target) | Tested on emulators with Android 7 and 16, not on a device |
+| iOS | Supported through Kotlin Multiplatform. Tested on a simulator with iOS 26, not on a device |
+| Components | One set of tests, which passes on Android, iOS, and desktop |
+| Desktop (extra) | Tested on Linux, Windows, and macOS |
+| Web (extra) | The examples on the site, compiled to WebAssembly, tried by mouse and keyboard in Chromium, Firefox, and WebKit on Linux |
 | Older versions | Tested on desktop with the first release of every Compose version from 1.8 (May 2025), and compiled for Android |
 | CLI | Tested on Linux with Node 20, 22, and 24 and Bun, and on Windows and macOS |
 
@@ -77,9 +77,9 @@ Developed with Kotlin 2.5.0 and Compose Multiplatform 1.13.0. [Supported version
 You need JDK 17 and Bun 1.4.3.
 
 ```bash
-bun run check                   # every check
-./gradlew :apps:showcase:run    # the components in a desktop window
-./gradlew :apps:android:installDebug    # the showcase app on an Android device or emulator
+bun run check                                    # every check
+./gradlew :apps:android:installDebug             # the showcase app on an Android device or emulator
+./gradlew :apps:showcase:run                     # the desktop showcase, an extra
 ```
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to change or add a component, and [docs/architecture.md](docs/architecture.md) how the pieces fit together.

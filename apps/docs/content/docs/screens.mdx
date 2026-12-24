@@ -1,10 +1,10 @@
 ---
 title: Screens
 heading: Using screens
-description: Add a whole page to your app and connect it to your data. Each screen is a state class and a composable built from Kui components, copied into your project.
+description: Mobile app page templates for Compose Multiplatform, including login, onboarding, paywall, orders, profile, settings, and more. Each screen is a state class and a composable built from Kui components, copied into your project.
 ---
 
-A screen is a complete page, such as signing in or settings, made from the components. [Screens](/screens) shows each one running at the width of a phone, a tablet, and a desktop. They need `kui-kt` 0.7.0 or later.
+A screen is a complete mobile app page, such as login, onboarding, a paywall, orders, profile, or settings, made from the components. [Screens](/screens) shows each one running at the width of a phone, a tablet, and a desktop. Desktop and web are supported as extras, with the same responsive layout. They need `kui-kt` 0.7.0 or later.
 
 ## Add a screen
 
@@ -122,7 +122,7 @@ BackHandler(enabled = state.section != null) { onEvent(SettingsEvent.Back) }
 
 ## Sizes
 
-A screen fills the window and follows its width, not the kind of device: a narrow window on a desktop gets the layout of a phone. The one place that decides this is the `BoxWithConstraints` in the file of the screen.
+A screen fills the window and follows its width, not the kind of device: it is laid out for phones and tablets first, and a narrow window on a desktop gets the layout of a phone. The one place that decides this is the `BoxWithConstraints` in the file of the screen.
 
 The room for the status bar, the navigation bar, and the keyboard is part of the screen. On Android, turn on `enableEdgeToEdge()` in your Activity.
 

@@ -54,7 +54,7 @@ function Wipe({ Shot, alt, split, onSplit, label, className }: {
 }
 
 /**
- * Unretouched captures of the Showcase apps on desktop and Android. One value moves both dividers.
+ * Unretouched captures of the Android and desktop Showcase apps. One value moves both dividers.
  * On wide screens the two columns are sized so that both frames are equally tall.
  * Narrow screens get the first desktop form only, so its text stays readable. How to retake them: README.md in `apps/docs`.
  */
@@ -66,7 +66,7 @@ export function Screens() {
         <figcaption className="flex h-10 items-center justify-center border-b bg-subtle text-xs text-muted-foreground">{site.name} Showcase</figcaption>
         <Wipe
           Shot={Desktop}
-          alt="Sign in and preferences forms rendered by Compose for Desktop, light on the left and dark on the right"
+          alt="Sign in and preferences forms rendered by Compose for Desktop as an extra, light on the left and dark on the right"
           label="Light and dark on desktop"
           split={split}
           onSplit={setSplit}

@@ -15,7 +15,7 @@ export function Installation({ name }: { name: string }) {
   );
   const desktop = getItem(name).sourceSet === "desktop" && (
     <p>
-      This component is for desktop apps. In a multiplatform project, its files go into the source set for the desktop, such as <code>jvmMain</code>, and
+      This component is a desktop extra. In a multiplatform project, its files go into the source set for the desktop, such as <code>jvmMain</code>, and
       what it shares with other components into <code>commonMain</code>. It needs <code>kui-kt</code> 0.6.0 or later.
     </p>
   );

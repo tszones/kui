@@ -1,9 +1,9 @@
 ---
 title: shadcn for Compose Multiplatform
-description: The shadcn/ui model for Compose Multiplatform and Jetpack Compose. One command copies Kotlin source you own, with neutral themes, MIT, and no Material.
+description: The shadcn/ui model for Android and Kotlin Multiplatform mobile apps with Compose Multiplatform and Jetpack Compose. One command copies Kotlin source you own, with neutral themes, MIT, and no Material.
 ---
 
-Kui brings the shadcn/ui way of working to Compose Multiplatform. You run one command, the Kotlin source is copied into your project, and from then on the files are yours to edit. It is not a port of shadcn/ui: the components are written in Kotlin for Compose, not in React or Tailwind, and the app gets Kotlin files rather than a library dependency.
+Kui brings the shadcn/ui way of working to Compose Multiplatform mobile apps: Android first, with Kotlin Multiplatform iOS, and desktop and web supported too. You run one command, the Kotlin source is copied into your project, and from then on the files are yours to edit. It is not a port of shadcn/ui: the components are written in Kotlin for Compose, not in React or Tailwind, and the app gets Kotlin files rather than a library dependency.
 
 ## What works like shadcn/ui
 
@@ -15,7 +15,7 @@ Kui brings the shadcn/ui way of working to Compose Multiplatform. You run one co
 
 ## Start a project
 
-In the root of a Compose project:
+In the root of an Android or Kotlin Multiplatform project:
 
 <Kui>add button</Kui>
 
@@ -54,6 +54,6 @@ The table maps concepts, not code. There is no JSX, Tailwind, or Radix in a Kui 
 - **You want a shadcn-style library on Maven.** [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a shadcn/ui-inspired Compose Multiplatform library (Apache 2.0, 70+ components, charts). You add it as a dependency instead of copying source.
 - **You already have a design system and only want interaction behavior.** [Compose Unstyled](https://composeunstyled.com) handles accessibility, state, and gestures without imposing styles.
 - **You want Material 3's look and ecosystem.** Use [Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3), or keep it and add Kui one control at a time with [Using Kui with Material](/docs/material).
-- **Your desktop app should look like an IDE or like Windows.** Use [Jewel](https://jewel-ui.dev) or [Compose Fluent](https://github.com/compose-fluent/compose-fluent-ui).
+- **Your desktop app should look like an IDE or like Windows.** Use [Jewel](https://jewel-ui.dev) or [Compose Fluent](https://github.com/compose-fluent/compose-fluent-ui). Kui supports desktop as an extra alongside mobile.
 
 [Choosing a library](/docs/compare) compares the options in more detail, and [Material 3 alternatives](/docs/material-3-alternatives) lists the alternatives with licenses and current versions.

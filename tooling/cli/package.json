@@ -1,7 +1,7 @@
 {
   "name": "kui-kt",
   "version": "0.9.0",
-  "description": "Copy Kui components for Kotlin and Compose Multiplatform into your project as source you own. Android, iOS and desktop, without Material.",
+  "description": "Copy Kui components for Kotlin and Compose Multiplatform mobile apps into your project as source you own. Android first, with Kotlin Multiplatform iOS, desktop, and web, without Material.",
   "keywords": [
     "kotlin",
     "compose",
@@ -14,6 +14,8 @@
     "ui",
     "design-system",
     "android",
+    "mobile",
+    "android-ui",
     "ios",
     "desktop",
     "cli"

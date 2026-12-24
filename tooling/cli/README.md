@@ -1,6 +1,6 @@
 # Kui
 
-Copies Compose components into your project as Kotlin source you own. Works in multiplatform, Android, and desktop projects.
+Copies Compose components into your project as Kotlin source you own. Made for Android and Kotlin Multiplatform mobile apps; desktop and web projects are supported as extras.
 
 Run this in the root of your project, the directory with `settings.gradle.kts`:
 
@@ -48,7 +48,7 @@ See https://kui.tszones.com/docs/theming.
 
 Almost all components work with Compose 1.8.0 and Kotlin 2.0.21, or later; on Android, `compileSdk` 35 is enough. When a component needs something newer, `add` names it and says what to raise.
 
-Components target Android, iOS, and Desktop and do not depend on Material. They are tested on Linux, Windows, macOS, an iOS simulator, and Android emulators, not yet on a phone.
+Components target Android first, with iOS through Kotlin Multiplatform, and do not depend on Material. Desktop and web are extras. They are tested on Android emulators, an iOS simulator, and Linux, Windows, and macOS, not yet on a phone.
 
 Setup, components, and all options: https://kui.tszones.com
 

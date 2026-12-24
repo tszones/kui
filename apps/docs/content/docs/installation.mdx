@@ -1,9 +1,9 @@
 ---
 title: Installation
-description: Add Kui to a Compose project for Android, iOS, desktop, or web. Run the CLI, check your Gradle setup, and choose when to replace MaterialTheme.
+description: Add Kui to an Android or Kotlin Multiplatform mobile project, with iOS, desktop, and web supported too. Run the CLI, check your Gradle setup, and choose when to replace MaterialTheme.
 ---
 
-You need a Gradle project that uses Compose: multiplatform, Android, or desktop. You do not need the newest versions; see [what is supported](#supported-versions).
+Mobile is the main target: Android apps and Kotlin Multiplatform projects that share UI across Android and iOS. Desktop and web work too. You need a Gradle project that uses Compose; you do not need the newest versions, see [what is supported](#supported-versions).
 
 <CliSetup />
 
@@ -17,11 +17,11 @@ The first run reads your Gradle files to find the module and package, and saves 
 
 | Project | Where components go |
 | --- | --- |
-| Multiplatform | `src/commonMain/kotlin` of the module with your shared Compose code |
-| Android | `src/main/kotlin` or `src/main/java` of the app, wherever your Kotlin files are |
-| Desktop | `src/main/kotlin` |
+| Android (main target) | `src/main/kotlin` or `src/main/java` of the app, wherever your Kotlin files are |
+| Kotlin Multiplatform (Android and iOS) | `src/commonMain/kotlin` of the module with your shared Compose code |
+| Desktop (extra) | `src/main/kotlin` |
 
-Components that only work on the desktop, such as [Window](/docs/components/window), go into the source set for the desktop next to `commonMain`, for example `src/jvmMain/kotlin`. In a project for Android alone, the command says so and writes nothing.
+Components that only work on the desktop, such as [Window](/docs/components/window), are an extra: they go into the source set for the desktop next to `commonMain`, for example `src/jvmMain/kotlin`. In a project for Android alone, the command says so and writes nothing.
 
 If several modules would fit, the command asks which one. Without a terminal to ask in, it stops and prints a command for each.
 
@@ -90,7 +90,7 @@ After that, edit `kui.json` to change them.
 
 <SupportedVersions />
 
-Each component was compiled for desktop and Android with the first release of every Compose version it supports, and tested on desktop. On iOS only the newest version was tested. `minSdk` and `targetSdk` do not have to change.
+Android is the main target, with iOS through Kotlin Multiplatform. Each component was compiled for desktop and Android with the first release of every Compose version it supports, and tested on desktop. On iOS only the newest version was tested. `minSdk` and `targetSdk` do not have to change.
 
 Before Compose 1.10, when a phone keyboard opens over a text field that is too tall to fit above it, the cursor can stay hidden until you type. Two quick taps on a button inside a text field, such as the + of a [Number Input](/docs/components/number-input), also open the keyboard.
 
@@ -113,7 +113,7 @@ The components themselves are developed with these versions:
 ## Next
 
 - [Start a KMP app](/docs/kmp-app): a Compose Multiplatform template with the theme and a few components installed, and a release workflow for native desktop installers and an Android APK.
-- [Coding assistants](/docs/assistants) has a prompt for a settings page.
+- [Coding assistants](/docs/assistants) has a prompt for a mobile settings page.
 - [Using Kui with Material](/docs/material): share your colors, and replace one control at a time.
 - [CLI](/docs/cli): every option, `kui.json`, and what happens to files you have changed.
 - [Design tokens](/docs/theming): colors, type, and custom themes.

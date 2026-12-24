@@ -49,7 +49,7 @@ export function SiteFooter() {
           <p className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
             <Logo /> {site.name}
           </p>
-          <p className="mt-3 text-sm text-muted-foreground">Compose Multiplatform components you own.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Compose Multiplatform components for mobile apps you own.</p>
         </div>
         <div className="grid grid-cols-3 gap-8 sm:gap-16">
           {columns.map(({ title, links }) => (

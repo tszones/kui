@@ -1,6 +1,6 @@
 ---
 title: Design tokens
-description: The colors, type, radius, spacing, and motion every component reads from. Design tokens for Compose Multiplatform with light, dark, and high-contrast palettes.
+description: The colors, type, radius, spacing, and motion every component reads from. Design tokens for Compose Multiplatform mobile apps with light, dark, and high-contrast palettes.
 ---
 
 `KuiTheme` provides the tokens. By default it follows the system appearance:
@@ -217,7 +217,7 @@ The corners are drawn at four times their size.
 
 ## Control sizes
 
-Buttons, icon buttons, text fields, and menus start at sizes that suit a mouse. For an app used mainly on phones, switch to the larger set. For one that shows a lot at once on a desktop, there is a smaller one, too small for fingers.
+`Touch` makes buttons, icon buttons, text fields, and menus the size people expect on a phone; use it for a mobile app. `Default` is the size that suits a mouse, and `Compact` is a smaller one for a desktop app that shows a lot at once, too small for fingers.
 
 ```kotlin
 KuiTheme(controlSizes = KuiControlSizes.Touch) {

@@ -1,9 +1,9 @@
 ---
 title: Introduction
-description: Compose Multiplatform components that live in your repository, not behind a version number. Copy the Kotlin source for Android, iOS, desktop, and web.
+description: Source-owned Compose Multiplatform components for mobile apps, Android first with Kotlin Multiplatform iOS. Copy the Kotlin source into your project; desktop and web are supported too.
 ---
 
-These are restrained, Material-free components for Compose Multiplatform. You do not add them as a library. You run a command, the Kotlin source is copied into your project, and from then on it is your code.
+These are restrained, Material-free components for Compose Multiplatform mobile apps. Android is the main target, with Kotlin Multiplatform mobile including iOS; desktop and web are supported too. You do not add them as a library. You run a command, the Kotlin source is copied into your project, and from then on it is your code.
 
 ```kotlin
 KuiTheme {
@@ -29,7 +29,8 @@ KuiTheme {
 
 ## What is included
 
-- [Components](/docs/components) for actions, forms, feedback, status, layout, and text, written in `commonMain`.
+- **57 components** for actions, forms, feedback, status, layout, and text, written in `commonMain`. They are built for touch first, with a larger control set in [Control sizes](/docs/theming#control-sizes) for phones and tablets.
+- **11 mobile screens** for login, onboarding, paywall, orders, profile, settings, and more, laid out for phones and tablets. See [Screens](/docs/screens).
 - A [theme](/docs/theming) of semantic colors, type, radius, spacing, and motion, with light and dark built in.
 - A [CLI](/docs/cli) that copies a component together with everything it depends on.
 - A [registry](/docs/architecture#registry-items) that describes every item in JSON.
@@ -40,11 +41,11 @@ Kui was first published in December 2026, and the API can still change.
 
 | Area | State |
 | --- | --- |
-| Components | One set of tests, which passes on desktop, iOS, and Android |
-| Desktop | Tested on Linux, Windows, and macOS |
-| iOS | Tested on a simulator with iOS 26, not on a device |
-| Android | Tested on emulators with Android 7 and 16, not on a device |
-| Web | The examples on the site, compiled to WebAssembly, tried by mouse and keyboard in Chromium, Firefox, and WebKit on Linux |
+| Android (main target) | Tested on emulators with Android 7 and 16, not on a device |
+| iOS | Supported through Kotlin Multiplatform. Tested on a simulator with iOS 26, not on a device |
+| Components | One set of tests, which passes on Android, iOS, and desktop |
+| Desktop (extra) | Tested on Linux, Windows, and macOS |
+| Web (extra) | The examples on the site, compiled to WebAssembly, tried by mouse and keyboard in Chromium, Firefox, and WebKit on Linux |
 | Screen readers | Tested with TalkBack on an emulator with Android 15. Not tried with VoiceOver or on the desktop |
 | Older versions | Tested on desktop with the first release of every Compose version from 1.8, and compiled for Android. See [supported versions](/docs/installation#supported-versions). |
 | Phone keyboards and input methods | Not yet tested on a device |
@@ -52,6 +53,6 @@ Kui was first published in December 2026, and the API can still change.
 
 ## Next steps
 
-[Add your first component](/docs/installation), [ask a coding assistant to build a page](/docs/assistants), or [browse all components](/docs/components). Not sure that Kui fits? [Choosing a library](/docs/compare) says when another one is the better choice. For quick answers see the [FAQ](/docs/faq), and for setup or build failures see [Troubleshooting](/docs/troubleshooting).
+Start with [Installation](/docs/installation) for Android or a Kotlin Multiplatform mobile project, [ask a coding assistant to build a page](/docs/assistants), or [browse all components](/docs/components). Not sure that Kui fits? [Choosing a library](/docs/compare) says when another one is the better choice. For quick answers see the [FAQ](/docs/faq), and for setup or build failures see [Troubleshooting](/docs/troubleshooting).
 
 Looking for a specific angle? [shadcn for Compose Multiplatform](/docs/shadcn-for-compose) explains the copied-source workflow, [Compose without Material](/docs/compose-without-material) covers using Kui without Material 3, and [Material 3 alternatives](/docs/material-3-alternatives) compares the main options.

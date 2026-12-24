@@ -22,7 +22,9 @@ You never depend on `core/ui`. The files the CLI writes are the whole product. O
 | `tooling/build-registry.ts` | Builds the registry into static JSON for hosting |
 | `tooling/cli` | The `kui` command line tool |
 | `tooling/sync-registry.ts` | Keeps `registry` identical to `core/ui` |
-| `apps/showcase` | A Compose for Desktop app that shows every component |
+| `apps/android` | The Android Showcase app, the main host for `apps/mobile` |
+| `apps/mobile` | Phone and tablet Showcase UI, shared code |
+| `apps/showcase` | A Compose for Desktop Showcase host, included as an extra |
 | `apps/docs` | This site |
 
 ## Registry items
@@ -61,7 +63,8 @@ This site serves the registry under `/r`: `/r/index.json` lists every item, and 
 You need JDK 17 and Bun. Run the showcase:
 
 ```bash
-./gradlew :apps:showcase:run
+./gradlew :apps:android:installDebug    # on an Android device or emulator
+./gradlew :apps:showcase:run             # desktop host, an extra
 ```
 
 After changing a component, sync the registry and run every check:

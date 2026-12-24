@@ -7,9 +7,9 @@ export const site = {
   name,
   url: "https://kui.tszones.com",
   repo: "https://github.com/tszones/kui",
-  title: `${name} – Compose Multiplatform components you own`,
+  title: `${name} – Compose Multiplatform components for mobile apps`,
   description:
-    "Restrained, Material-free Compose Multiplatform components for Android, iOS, Desktop, and Web. One command copies the Kotlin source into your project.",
+    "Source-owned Compose Multiplatform components for mobile apps: Android first with Kotlin Multiplatform iOS. One command copies the source into your project; desktop and web extras.",
 };
 
 /** Umami analytics for production pages. The website ID is a public value. */

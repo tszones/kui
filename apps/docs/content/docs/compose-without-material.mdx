@@ -1,6 +1,6 @@
 ---
 title: Compose without Material
-description: Build a Compose Multiplatform app without Material 3. What Kui uses instead, how to drop the dependency, and when keeping Material is the better call.
+description: Build a Compose Multiplatform mobile app without Material 3. What Kui uses instead, how to drop the dependency, and when keeping Material is the better call.
 ---
 
 Kui is built on Compose Runtime, Foundation, UI, and Animation only. Every item in its registry depends on Compose Runtime, Foundation, and UI; animated ones add Compose Animation. No item lists a Material module, and no component imports Material. "Compose without Material" here means without Material 3's components, theme, ripple, and color roles, not without Compose.
@@ -15,7 +15,7 @@ Kui is built on Compose Runtime, Foundation, UI, and Animation only. Every item 
 ## Who it fits
 
 - Apps with a brand or design system of their own that do not want Material 3's visual language.
-- Compose Multiplatform apps that share UI in `commonMain` across Android, iOS, desktop, and web.
+- Compose Multiplatform mobile apps that share UI in `commonMain` across Android and iOS; desktop and web are supported as extras.
 - Teams that want every line of their UI in the repository and readable, instead of behind a library version.
 - Apps that need to keep Material for now and replace controls gradually; see below.
 

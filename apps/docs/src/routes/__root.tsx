@@ -73,7 +73,7 @@ export const Route = createRootRoute({
       { property: "og:image", content: `${site.url}/og.png` },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Compose Multiplatform components you own, next to a sign-in card and a release card" },
+      { property: "og:image:alt", content: "Compose Multiplatform mobile components you own, next to a sign-in card and a release card" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

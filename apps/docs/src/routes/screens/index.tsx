@@ -9,7 +9,7 @@ export const Route = createFileRoute("/screens/")({
   head: () =>
     pageMeta({
       title: `Screens – ${site.name}`,
-      description: "Whole screens for Compose Multiplatform: sign-in, settings, dashboard. One command copies the Kotlin source into your project.",
+      description: "Mobile app page templates for Compose Multiplatform: login, onboarding, paywall, orders, profile, settings. One command copies the Kotlin source into your project.",
       path: "/screens",
     }),
   component: Screens,
@@ -22,7 +22,7 @@ function Screens() {
         <div className="pt-10 pb-8 md:pt-14">
           <h1 className="text-3xl font-semibold tracking-[-0.035em] md:text-[2.75rem] md:leading-tight">Screens</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-pretty text-muted-foreground">
-            Whole pages for phones, tablets, and desktops. Each one is a state class and a function that draws it.{" "}
+            Mobile app page templates for phones and tablets. Each one is a state class and a function that draws it; desktop and web are extras.{" "}
             <a href="/docs/screens" className="rounded-sm text-foreground underline decoration-foreground/35 underline-offset-4 hover:decoration-current">
               How to use them
             </a>

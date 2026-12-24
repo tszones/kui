@@ -41,9 +41,9 @@ function Home() {
           <Install />
         </Section>
 
-        <Section title="The same components on desktop and Android" text={
+        <Section title="Phones first, with the same components on desktop" text={
             <>
-              Real screenshots.{" "}
+              Real screenshots from the Android and desktop Showcase apps.{" "}
               <Link to="/docs/$" params={{ _splat: "" }} hash="status" className="rounded-sm text-foreground underline decoration-foreground/35 underline-offset-4 hover:decoration-current">Platform status</Link>
             </>
           }>
