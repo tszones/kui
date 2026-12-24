@@ -18,6 +18,11 @@ declare module "virtual:kui-editable" {
   export default excerpts;
 }
 
+declare module "virtual:kui-mcp-data" {
+  const data: import("./lib/mcp").McpData;
+  export default data;
+}
+
 declare module "virtual:kui-cli-run" {
   const run: import("../vite-plugins/cli-run").CliRun;
   export default run;

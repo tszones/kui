@@ -69,7 +69,7 @@ export function MobileNav({ tree, pathname }: { tree: Root; pathname: string }) 
           </div>
           <nav aria-label="Documentation" className="flex-1 overflow-y-auto overscroll-contain px-2 py-5">
             <NavNodes nodes={tree.children} pathname={pathname} onSelect={() => setOpen(false)} />
-            <NavNodes nodes={[{ type: "separator", name: "More" }, { type: "page", name: "Screens", url: "/screens" }, { type: "page", name: "Icons", url: "/icons" }, { type: "page", name: "Themes", url: "/themes" }]} pathname={pathname} onSelect={() => setOpen(false)} />
+            <NavNodes nodes={[{ type: "separator", name: "More" }, { type: "page", name: "Screens", url: "/screens" }, { type: "page", name: "Icons", url: "/icons" }, { type: "page", name: "Themes", url: "/themes" }, { type: "page", name: "MCP", url: "/mcp" }]} pathname={pathname} onSelect={() => setOpen(false)} />
           </nav>
         </Dialog.Popup>
       </Dialog.Portal>

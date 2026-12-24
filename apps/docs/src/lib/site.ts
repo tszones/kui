@@ -24,6 +24,7 @@ export const mainNav = [
   { to: "/screens", label: "Screens" },
   { to: "/icons", label: "Icons" },
   { to: "/themes", label: "Themes" },
+  { to: "/mcp", label: "MCP" },
 ] as const;
 
 /** Longest matching entry wins, so `/docs/components/card` lights up Components and not Docs. */

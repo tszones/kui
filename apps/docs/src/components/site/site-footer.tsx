@@ -12,6 +12,7 @@ const columns = [
       { to: "/docs/installation", label: "Installation" },
       { to: "/docs/cli", label: "CLI" },
       { to: "/docs/theming", label: "Theming" },
+      { to: "/mcp", label: "Connect to AI" },
     ],
   },
   {

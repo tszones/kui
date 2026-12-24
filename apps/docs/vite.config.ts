@@ -11,6 +11,7 @@ import { codeThemes } from "./vite-plugins/code-theme";
 import { foldedAsHtml, foldImports } from "./vite-plugins/fold-imports";
 import { kuiIcons } from "./vite-plugins/icons";
 import { kuiExamples } from "./vite-plugins/examples";
+import { kuiMcpData } from "./vite-plugins/mcp-data";
 import { kuiRegistry } from "./vite-plugins/registry-plugin";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -28,6 +29,7 @@ export default defineConfig({
   },
   plugins: [
     kuiRegistry(registryDir),
+    kuiMcpData(repoRoot),
     kuiIcons(),
     examples.plugin,
     fumadocsMdx({

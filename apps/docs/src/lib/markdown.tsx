@@ -65,7 +65,15 @@ function renderIndex(): string {
     const { title, heading, description } = source.getPageByUrl(node.url)!.data;
     return `- [${heading ?? title}](${site.url}${node.url}.md): ${description}`;
   });
-  return `# ${site.name}\n\n> ${site.description}\n\nAll pages below in one file: ${site.url}/llms-full.txt\n${lines.join("\n")}\n`;
+  const mcp = [
+    "",
+    "## MCP",
+    "",
+    `Kui hosts an MCP server at ${site.url}/mcp (Streamable HTTP, stateless, no account or API key). Tools: search_items, list_components, get_item, search_icons, and read_doc.`,
+    `- [Connect to AI](${site.url}/mcp): Client setup for Claude Code, Cursor, VS Code, Codex CLI, and other MCP clients.`,
+    "",
+  ].join("\n");
+  return `# ${site.name}\n\n> ${site.description}\n\nAll pages below in one file: ${site.url}/llms-full.txt\n${lines.join("\n")}\n${mcp}`;
 }
 
 async function renderAll(): Promise<string> {

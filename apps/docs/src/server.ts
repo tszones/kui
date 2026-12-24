@@ -1,6 +1,8 @@
 import handler from "@tanstack/react-start/server-entry";
 import { isMarkdownPreferred } from "fumadocs-core/negotiation";
+import mcpData from "virtual:kui-mcp-data";
 import { serveMarkdown } from "@/lib/markdown";
+import { handleMcpRequest } from "@/lib/mcp";
 import { registryRootRedirect } from "@/lib/registry-root";
 
 export default {
@@ -13,6 +15,14 @@ export default {
       return Response.json({ error: "Not found" }, { status: 404, headers: { "access-control-allow-origin": "*", "cache-control": "no-store" } });
     }
     try {
+      // The hosted MCP server at `/mcp`. A browser GET falls through to the Connect to AI page at the same address.
+      if (pathname === "/mcp" || pathname === "/mcp/") {
+        const mcp = await handleMcpRequest(request, {
+          data: mcpData,
+          readDoc: async (path) => (await serveMarkdown(path))?.text(),
+        });
+        if (mcp) return mcp;
+      }
       // `/docs/button.md` and `/llms.txt` are files made by the build, which asks for them here. The same text answers a request
       // for a page by a program that prefers Markdown, as the page readers of coding assistants do.
       if (request.method === "GET" || request.method === "HEAD") {

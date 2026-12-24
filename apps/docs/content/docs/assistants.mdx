@@ -40,6 +40,27 @@ Use the package in kui.json. Give each control an accessible name.
 Compile the affected module after editing it.
 ```
 
+## Connect with MCP
+
+Kui has a hosted [MCP server](/mcp) at `https://kui.tszones.com/mcp`. It uses Streamable HTTP, needs no account or API key, and exposes five read-only tools: `search_items`, `list_components`, `get_item`, `search_icons`, and `read_doc`.
+
+Add it to Claude Code from a terminal:
+
+```bash
+claude mcp add --transport http kui https://kui.tszones.com/mcp
+```
+
+Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Codex CLI (`~/.codex/config.toml`), and other MCP clients take the same URL. [Connect to AI](/mcp) has the config snippet for each one.
+
+Then ask the assistant to search and install:
+
+```text
+Search Kui for a component that shows progress, add it to this Gradle project
+from the project root, read kui.json for the package, and compile the app module.
+```
+
+The tools return registry names, install commands, documentation URLs, dependencies, and example Kotlin, so the assistant can inspect a component before adding it. `read_doc` reads the [installation](/docs/installation), [CLI](/docs/cli), [theming](/docs/theming), and component guides as Markdown.
+
 ## Share the docs as Markdown
 
 If your assistant cannot open links, use **Copy page** on a docs page and paste the text into the chat.

@@ -36,6 +36,9 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `src/components/docs/mdx.tsx` | Components MDX can use without importing them |
 | `src/components/site/site-footer.tsx` | The footer of the home page, docs, themes, icons, screens, and privacy: links, the subscribe form, and the trademark line. Docs pages get it from `src/routes/docs/route.tsx`. |
 | `src/lib/markdown.tsx` | The docs as Markdown |
+| `src/lib/mcp.ts` | The hosted MCP server: JSON-RPC, tools, search, and the docs whitelist |
+| `src/routes/mcp.tsx` | The Connect to AI page at `/mcp`, including client setup |
+| `vite-plugins/mcp-data.ts` | Builds the compact registry, icon, and docs index into `virtual:kui-mcp-data` |
 | `src/components/docs/live-preview.tsx` | An example on a page: its picture first, then the running component |
 | `src/lib/live-examples.ts` | Downloads the examples compiled to WebAssembly |
 | `src/components/screens` | A screen in a window of three widths, and its source |
@@ -54,6 +57,8 @@ Code is colored by the GitHub themes, named in `vite-plugins/code-theme.ts`; the
 The home page editor works the same way. `vite-plugins/editable-source.ts` cuts its excerpts and starting values out of `registry/` and fails when an anchor no longer matches. `vite-plugins/cli-run.ts` runs the CLI in a temporary project, edits a file, and runs it again; the page prints that output. The components beside the code are the React replicas, painted with the edited values.
 
 Every page is also there as Markdown, for coding assistants: `/llms.txt`, `/llms-full.txt`, and `.md` after the address of a page. `src/lib/markdown.tsx` renders them from the same MDX and the same components, and `vite build` writes the files. In a component used by MDX, call `asMarkdown()` from `fumadocs-core/server`: during that rendering it is true, and the component returns what it says as plain elements. A component that does not call it stops the build, so no text can be on the web page only. `src/server.ts` answers with the same text when a request for a page prefers `text/markdown`.
+
+The hosted MCP server is at `/mcp`, handled by `src/server.ts` before the page route. POST is stateless JSON-RPC (`initialize`, `ping`, `tools/list`, `tools/call`); a browser GET renders the Connect to AI page, while a transport GET returns 405. Its registry index and icon names are baked in at build time by `vite-plugins/mcp-data.ts`, and `read_doc` only reads docs pages in the `content/docs` whitelist.
 
 Search is a static index. `vite build` prerenders `/search.json` (and `/sitemap.xml`, which lists the same pages with the build date as `<lastmod>`), and the browser searches it locally. API table rows are left out of the index, and pages whose title matches the query come first.
 

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: () => {
-        const urls = [site.url, `${site.url}/icons`, `${site.url}/themes`, `${site.url}/screens`, ...screens.map(({ name }) => `${site.url}/screens/${name}`), `${site.url}/privacy`, ...source.getPages().map(({ url }) => `${site.url}${url}`)];
+        const urls = [site.url, `${site.url}/icons`, `${site.url}/themes`, `${site.url}/screens`, ...screens.map(({ name }) => `${site.url}/screens/${name}`), `${site.url}/mcp`, `${site.url}/privacy`, ...source.getPages().map(({ url }) => `${site.url}${url}`)];
         // The build that made this file is the last time every URL on it was written.
         const lastmod = new Date().toISOString().slice(0, 10);
         const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${url}</loc><lastmod>${lastmod}</lastmod></url>\n`).join("")}</urlset>\n`;
