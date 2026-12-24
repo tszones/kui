@@ -1,0 +1,49 @@
+{
+  "name": "app-shell",
+  "title": "App Shell",
+  "description": "Ready-made frame of an app: a sidebar with labels on windows 720dp and wider, a tab bar at the bottom of a phone, and a title bar with actions.",
+  "type": "registry:ui",
+  "minCompose": "1.10.0",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme",
+    "scaffold",
+    "top-bar",
+    "badge"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.layout.padding",
+    "import androidx.compose.runtime.*",
+    "import androidx.compose.ui.Modifier",
+    "var appPage by remember { mutableStateOf(\"Home\") }",
+    "KuiAppShell(",
+    "    items = listOf(\"Home\", \"Settings\").map { name ->",
+    "        KuiAppShellItem(name.lowercase(), name, onClick = { appPage = name }) {",
+    "            KuiText(name.take(1))",
+    "        }",
+    "    },",
+    "    selectedKey = appPage.lowercase(),",
+    "    title = appPage,",
+    ") { padding ->",
+    "    KuiText(appPage, Modifier.padding(padding))",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/app-shell/files/KuiAppShell.kt",
+      "target": "ui/components/appshell/KuiAppShell.kt",
+      "type": "registry:file"
+    }
+  ]
+}

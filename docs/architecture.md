@@ -158,6 +158,10 @@ As with the old API, `value` must be updated synchronously in `onValueChange`. I
 - What the bars and the keyboard cover is consumed as window insets. `CoveredInsets` holds these sizes and is read during layout, after the bars have been measured. The `PaddingValues` of the page are what is left of `safeDrawing`.
 - A scaffold inside another one, without `navigation` of its own, follows the layout of the outer one.
 
+### App shell
+
+`KuiAppShell` is the ready-made frame on top of `KuiScaffold`: one list of `KuiAppShellItem`s with a `selectedKey`, an optional title and actions in `KuiTopBar`, and page content. It maps `breakpoint` (720dp by default) to both of the scaffold's breakpoints, so a narrow window gets the tab bar and a wide one gets the labeled sidebar. Counts become `KuiCountBadge`s, and the page is the same slot with the same insets.
+
 ## Examples
 
 An example is a public composable without parameters in `examples/src/commonMain`. Gradle lists them in the generated `ExampleGroups`, which has every example with its name. Four things are made from it:

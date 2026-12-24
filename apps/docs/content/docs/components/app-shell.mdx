@@ -1,0 +1,100 @@
+---
+title: App Shell
+description: Ready-made responsive app frame. Compose Multiplatform shell with a sidebar from 720dp, a tab bar on phones, a title bar with actions, and page content.
+---
+
+<ComponentPreview name="AppShellExample" />
+
+The frame of an app with a handful of pages: from 720dp the pages are a [sidebar](/docs/components/sidebar) with labels next to the content, and in a narrower window they are a [tab bar](/docs/components/tab-bar) at the bottom. A title bar with the page title and its actions sits above the content.
+
+## Installation
+
+<Installation name="app-shell" />
+
+This brings [Scaffold](/docs/components/scaffold), [Top Bar](/docs/components/top-bar), [Sidebar](/docs/components/sidebar), [Tab Bar](/docs/components/tab-bar), [Badge](/docs/components/badge), and [Icon](/docs/components/icon) along.
+
+The preview above also uses [Button](/docs/components/button), [Item](/docs/components/item), and [Text](/docs/components/text). Its icons come from Lucide; run <Kui>add icon/inbox icon/circle-check icon/calendar icon/settings</Kui>.
+
+## Usage
+
+<ComponentUsage name="AppShell" />
+
+Pass the pages as `items` and the key of the open page as `selectedKey`. Each item's `key` identifies it, and `count` draws a `KuiCountBadge` next to it in the sidebar and at the icon in the tab bar. The title bar is drawn when `title` or `actions` is not null.
+
+### Content and insets
+
+`content` receives the `PaddingValues` that no bar covers, such as the gesture bar on a phone without a tab bar. Pass it as `contentPadding` to a list, or to `Modifier.padding`, as above.
+
+The page stays in place while the window crosses the breakpoint, so it keeps its state and scroll position. `content` is laid out above the software keyboard. On Android, call `enableEdgeToEdge()` in the activity.
+
+### Breakpoint
+
+| Width | Navigation |
+| --- | --- |
+| Below 720dp | Tab bar at the bottom |
+| 720dp and wider | Sidebar with labels |
+
+The width is that of the shell, not of the screen. Pass `breakpoint` to use another width. The example at the top lowers it to show the sidebar in the widest preview.
+
+### Navigation Compose
+
+`KuiAppShell` does not navigate itself. With `org.jetbrains.androidx.navigation:navigation-compose`, read the current route and give it to `selectedKey`:
+
+```kotlin
+val controller = rememberNavController()
+val entry by controller.currentBackStackEntryAsState()
+
+KuiAppShell(
+    items = Page.entries.map { page ->
+        KuiAppShellItem(
+            key = page.route,
+            label = page.title,
+            onClick = {
+                controller.navigate(page.route) { launchSingleTop = true }
+            },
+        ) { KuiIcon(page.icon, contentDescription = null) }
+    },
+    selectedKey = entry?.destination?.route,
+    title = Page.entries
+        .find { it.route == entry?.destination?.route }?.title,
+) { padding ->
+    NavHost(controller, startDestination = Page.Inbox.route) {
+        composable(Page.Inbox.route) { Inbox() }
+        composable(Page.Settings.route) { Settings() }
+    }
+}
+```
+
+### More control
+
+`KuiAppShell` is [Scaffold](/docs/components/scaffold) with one list of pages, a title, and actions. Use `KuiScaffold` directly for a sidebar that slides in, a footer with the signed-in user, a sidebar that collapses to icons, or a page without navigation.
+
+## API Reference
+
+### KuiAppShell
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `List<KuiAppShellItem>` | Required | The pages, in the order they appear. |
+| `selectedKey` | `String?` | Required | Key of the open page, or null when none is open. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the shell, which fills the available size. |
+| `title` | `String?` | `null` | Title of the page in the top bar. |
+| `scrolled` | `Boolean` | `false` | Draws the line under the top bar while the page is scrolled. |
+| `actions` | `(@Composable RowScope.() -> Unit)?` | `null` | Buttons at the end of the top bar. |
+| `breakpoint` | `Dp` | `720.dp` | Width from which the sidebar is shown. |
+| `content` | `@Composable (PaddingValues) -> Unit` | Required | The page. |
+
+### KuiAppShellItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `key` | `String` | Required | Identifies the page in `selectedKey`. |
+| `label` | `String` | Required | Name of the page, one or two short words. |
+| `onClick` | `() -> Unit` | Required | Called on click, also when the page is already open. |
+| `count` | `String?` | `null` | Badge text such as `"3"` or `"99+"`. |
+| `enabled` | `Boolean` | `true` | Dims the entry and ignores input when false. |
+| `icon` | `@Composable () -> Unit` | Required | 20dp icon. |
+
+## Source
+
+<ComponentSource name="app-shell" />

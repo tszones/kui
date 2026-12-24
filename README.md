@@ -41,7 +41,7 @@ Starting from nothing? [templates/kmp-app](templates/kmp-app) is a Compose Multi
 
 ## What you get
 
-- **56 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
+- **57 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, and for desktop apps a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
 - **11 screens.** [Screens](https://kui.tszones.com/screens) are whole pages made from those components, such as signing in, settings, and a dashboard, for phones, tablets, and desktops: `npx kui-kt@latest add login-01`.
 - **2,204 icons** from [Lucide](https://lucide.dev/icons), added one at a time so an app contains only those it uses: `npx kui-kt@latest add icon/search icon/chevron-down`. [Icons](https://kui.tszones.com/icons) lists them all.
 - **Android, iOS, and desktop.** The examples on the site also run in the browser, compiled to WebAssembly.
