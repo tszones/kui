@@ -56,6 +56,9 @@ async function check(page) {
       if (gap) await page.waitForTimeout(gap);
       await expectError(field);
     }
+    // The next keystroke must reach the field even if no animation frame has run yet.
+    await tabTo(button);
+    await keyboard.press("Enter");
     await keyboard.type(value);
     assert.equal(await page.getByLabel(field, { exact: true }).inputValue(), value);
   }
