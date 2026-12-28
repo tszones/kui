@@ -91,7 +91,13 @@ export function InventoryPreview() {
       setQuery("");
       setShowErrors(true);
       // A search can hide the field that needs attention. Wait for the full list to render.
-      requestAnimationFrame(() => panel.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus());
+      requestAnimationFrame(() => {
+        const invalid = panel.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+        if (!invalid) return;
+        // Tab may still be scrolling to the button. Replace that scroll with one for the entire error row.
+        invalid.focus({ preventScroll: true });
+        invalid.closest("li")?.scrollIntoView({ block: "center", behavior: "instant" });
+      });
       return;
     }
     dispatch({ type: counting ? "review" : "submit" });
