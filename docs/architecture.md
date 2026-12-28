@@ -73,6 +73,10 @@ core/ui  →  registry  →  kui add  →  the user's project
 - `KuiPasswordInput` uses `BasicSecureTextField`. Copy and cut are off.
 - In `KuiTextarea`, Tab and Shift+Tab move focus instead of inserting a tab.
 - Checkbox, Switch, and RadioButton: with a null `onCheckedChange` or `onClick` they only draw their state. To make a whole row clickable, put `toggleable` or `selectable` on the row and pass the same `interactionSource` to the control, so that its focus ring still shows. The KDoc of each component has an example.
+- `KuiAvatar` takes a ready painter from the app. The circle and its accessible name stay in place while the picture changes or falls back to initials or an icon.
+- `KuiEmpty` centers its message and wraps the action slots. The host owns the list, scrolling, and data state, so the component can also sit inside a card.
+- `KuiKbd` draws a group of key labels with one spoken name. The app handles the shortcut.
+- `KuiButtonGroup` lays out independent actions. They share an outline and stack when a row no longer fits. Each enabled item keeps its own Tab stop and draws focus inside the outline.
 - `KuiItem` measures its slots without intrinsic sizes, so lazy lists work in them. The trailing slot moves below the text when it is wider than half of the row, or a quarter with large type, and the two do not fit side by side.
 - A row in a `KuiItemGroup` has the only click and focus, and its control gets `null` as callback. The focus ring is drawn inside the row, because the group clips what is outside.
 - `KuiScrollbar` works out its position from the items before and after the ones on the screen, not from an estimated height of all of them. With rows of different heights an estimate changes on the way, and the thumb would jump.

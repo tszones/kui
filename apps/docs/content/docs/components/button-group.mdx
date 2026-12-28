@@ -1,0 +1,57 @@
+---
+title: Button Group
+description: Related actions in a row or column with a shared outline and a separate Tab stop for each button.
+---
+
+<ComponentPreview name="ButtonGroupExample" />
+
+## Installation
+
+<Installation name="button-group" />
+
+## Usage
+
+<ComponentUsage name="ButtonGroup" />
+
+Each button runs an action. Tab and Shift+Tab move between enabled buttons, and Space or Enter activates the focused one. For a choice that stays selected or a row of on/off settings, use [Toggle Group](/docs/components/toggle-group).
+
+Buttons share a border and a divider. The first button is on the right in a right-to-left layout. When the labels need more room, the row becomes a column. The group installs only the theme.
+
+## Examples
+
+### Vertical icon buttons
+
+Use the plus and minus buttons to zoom. Each icon has a spoken label on the button. This example uses [Text](/docs/components/text) and [Icon](/docs/components/icon) with `icon/plus` and `icon/minus`.
+
+<ComponentPreview name="ButtonGroupVertical" />
+
+### Split button
+
+Send runs the main action. The arrow opens a [Dropdown Menu](/docs/components/dropdown-menu) with other actions. The menu wraps just its trigger. If you disable it, set `enabled = false` on both the trigger and the menu. This example also uses Text and `icon/chevron-down`.
+
+<ComponentPreview name="ButtonGroupSplit" openHeight={240} />
+
+## API Reference
+
+### KuiButtonGroup
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modifier` | `Modifier` | `Modifier` | Applied to the group. Use `fillMaxWidth()` to share the extra space. |
+| `orientation` | `Orientation` | `Horizontal` | Compose Foundation orientation. `Vertical` always stacks the buttons. |
+| `content` | `@Composable () -> Unit` | Required | The group items in focus order. |
+
+### KuiButtonGroupItem
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `String` | Required | Button name, also used for an icon alone. |
+| `onClick` | `() -> Unit` | Required | Runs the action. |
+| `modifier` | `Modifier` | `Modifier` | Applied to this button. |
+| `enabled` | `Boolean` | `true` | A disabled action is dimmed and skipped by Tab. |
+| `showLabel` | `Boolean` | `true` | Set to false to show only the icon. |
+| `icon` | `(@Composable () -> Unit)?` | `null` | An icon with a null description before the label. |
+
+## Source
+
+<ComponentSource name="button-group" />

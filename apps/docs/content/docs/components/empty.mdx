@@ -1,0 +1,48 @@
+---
+title: Empty
+description: An empty state for missing data, no search results or a failed request, with optional actions.
+---
+
+<ComponentPreview name="EmptyExample" />
+
+## Installation
+
+<Installation name="empty" />
+
+## Usage
+
+<ComponentUsage name="Empty" />
+
+Use Empty in a list, a card or a pane. The parent provides padding and scrolling. Pass `Modifier.fillMaxWidth()` to center it across a list. For a complete page with loading and error states, see the [empty screen](/screens/empty-01).
+
+The component installs [Text](/docs/components/text) and the theme. The project example also uses [Button](/docs/components/button) and [Icon](/docs/components/icon) with `icon/folder`. Try either action, then Undo to return to the empty list.
+
+## Examples
+
+### No search results
+
+Keep the query in view and suggest a way to change it. The magnifier uses `icon/search`.
+
+<ComponentPreview name="EmptySearch" />
+
+### Retry a failed request
+
+Retry simulates a successful request that returns an empty list. In an app, start the request in the click handler and show the state it returns.
+
+<ComponentPreview name="EmptyRetry" />
+
+## API Reference
+
+### KuiEmpty
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `String` | Required | A centered heading for the empty state. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the container. The content is at most 400dp wide. |
+| `description` | `String?` | `null` | Supporting text below the title. |
+| `media` | `(@Composable () -> Unit)?` | `null` | Icon or illustration above the title. Give decorative images a null description. |
+| `actions` | `(@Composable () -> Unit)?` | `null` | Primary action followed by an optional secondary action. They wrap onto separate lines as needed. |
+
+## Source
+
+<ComponentSource name="empty" />
