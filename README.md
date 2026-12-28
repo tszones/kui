@@ -16,7 +16,7 @@ In an empty folder on macOS, Linux or Windows (Command Prompt), run
 curl -fsSL https://kui.tszones.com/android.tgz | tar -xzkf -
 ```
 
-Open `my-app` in Android Studio and run `composeApp` on a virtual phone. The [Android guide](https://kui.tszones.com/docs/shadcn-for-compose) walks you through emulator setup and applying your shadcn/ui or tweakcn colors to the sign-in screen. The form validates locally until you connect your own service.
+Open `my-app` in Android Studio and run `composeApp` on a virtual phone. The [shadcn/ui guide for Kotlin and Jetpack Compose](https://kui.tszones.com/docs/shadcn-for-compose) walks you through emulator setup and importing your site’s colors. The form validates locally until you connect your own service.
 
 ## Add to an existing project
 

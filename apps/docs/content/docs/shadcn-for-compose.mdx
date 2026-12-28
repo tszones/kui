@@ -1,9 +1,12 @@
 ---
-title: Build an Android app for your shadcn site
-description: Start with an empty folder and run a native sign-in screen in your website’s colors on an Android emulator.
+title: shadcn/ui for Kotlin and Jetpack Compose
+description: Bring your shadcn/ui colors to a native Android sign-in screen. Kui gives you editable Kotlin source for Jetpack Compose and Compose Multiplatform.
 ---
 
-If your site uses shadcn/ui, you can build its Android app without an existing Kotlin project. You’ll start with [this sign-in screen](/screens/login-01), then bring over the colors from your site. The starter includes the Kotlin and Compose source for the screen and its components.
+Can you use shadcn/ui in Kotlin? Its React components can’t run directly in Compose. With Kui, you can reuse your theme colors and copy Kotlin components into your project to edit. Kui is an independent, MIT-licensed project. It isn’t an official shadcn/ui port.
+
+- **New Android app?** [Create a project](#create-the-android-project) with [a sign-in screen](/screens/login-01), then [import your site’s colors](#use-your-websites-colors).
+- **Already using Compose?** [Add a button and an input](#add-to-an-existing-compose-app) or copy the entire sign-in screen.
 
 ## Create the Android project
 
@@ -33,8 +36,8 @@ adb -e shell am start -n dev.kui.starter/.MainActivity
 ## Use your website’s colors
 
 1. Copy the `:root` and `.dark` blocks from your site’s `globals.css`, or export your theme as CSS from [tweakcn](https://tweakcn.com).
-2. Open [Themes](/themes), expand **Colors from CSS** and paste the blocks. Check the preview and copy the full `npx kui-kt@latest add theme` command, including the long `css.` value after `--theme`.
-3. Run the copied command in the **my-app** folder, next to `kui.json`, with Node.js 20 or later. Click **Run** in Android Studio again or repeat the three terminal commands above. The **Sign in** button and anchor tile now use your `--primary` color. Switch the emulator to dark mode to see your `.dark` palette.
+2. Open [Themes](/themes), expand **Colors from CSS** and paste the blocks. Check the preview and copy the full `npx kui-kt@latest add theme` command, including the long `css.` value after `--theme`. The importer reads supported colors and `--radius`. It lists unsupported values such as shadows. Your Tailwind classes and layouts stay on the web.
+3. With Node.js 20 or later, run the command next to `kui.json` in `my-app` or your existing project. Run the app again. In the starter, the **Sign in** button and anchor tile now use your `--primary` color. Switch the emulator to dark mode to see your `.dark` palette.
 
 For a visible test, paste this sample into **Colors from CSS**. In light mode the button turns purple and the page becomes pale lavender. In dark mode the button turns lavender on a near-black page. The sample sets only three colors per mode. Kui fills in the rest.
 
@@ -55,60 +58,92 @@ For a visible test, paste this sample into **Colors from CSS**. In light mode th
 
 In Android Studio’s **Project** view, open `composeApp/src/commonMain/kotlin/dev/kui/starter`. Edit `AppName` in `ui/screens/login01/LoginScreen.kt` to replace “Harbor” with your product name. `App.kt` handles the form events. [Using screens](/docs/screens) explains how to connect them to your app.
 
-Already have an Android or Kotlin Multiplatform project? [Install individual components](/docs/installation) or [add a screen](/docs/screens) to it.
+## Add to an existing Compose app
+
+From the folder with `settings.gradle.kts`, use Node.js 20 or later to add [Button](/docs/components/button) and [Input](/docs/components/input) together. This works in a Jetpack Compose Android app or a shared Compose Multiplatform module.
+
+<Kui>add button input</Kui>
+
+Kui also copies the theme and records the package and source directory in `kui.json`. Follow any [Gradle setup instructions](/docs/installation#check-the-gradle-setup) the command prints. In a new Kotlin file, keep your package declaration and replace `com.example.app` in these imports with the package in `kui.json`.
+
+```kotlin title="ClearField.kt"
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.example.app.ui.components.button.KuiButton
+import com.example.app.ui.components.button.KuiButtonText
+import com.example.app.ui.components.input.KuiInput
+import com.example.app.ui.theme.KuiTheme
+import com.example.app.ui.theme.LocalKuiColors
+
+@Composable
+fun ClearField() {
+    var text by remember { mutableStateOf("") }
+    KuiTheme {
+        val background = LocalKuiColors.current.background
+        Column(Modifier.background(background).padding(16.dp)) {
+            KuiInput(text, { text = it }, placeholder = "Search")
+            KuiButton(onClick = { text = "" }, enabled = text.isNotEmpty()) {
+                KuiButtonText("Clear")
+            }
+        }
+    }
+}
+```
+
+Call `ClearField()` from your screen. Type a word to enable **Clear**, then tap it to empty the field. To match your site, [import your colors](#use-your-websites-colors).
+
+For the complete sign-in form, run this from the same project root. You can also start with this command alone. It includes the components and icons the screen uses.
+
+<Kui>add login-01</Kui>
+
+[Call `LoginScreen` with its state and events](/docs/screens#add-a-screen). The form checks the fields locally. Connect the submit event to your own authentication service.
 
 ## What works like shadcn/ui
 
 - **The source lives in your repository.** Adding a button writes `KuiButton.kt`, the text helper it uses, and the theme. You can change a radius, rename a variant, or delete a component you do not use.
-- **One command per item.** Components, [screens](/docs/screens), and individual [icons](/icons) are separate items. `add card input` writes both and what they need; `add icon/search` writes one Lucide icon by name. [CLI](/docs/cli) lists the commands and options.
+- **Install only what you need.** One command can add several components, [screens](/docs/screens) or individual [icons](/icons). `add icon/search` writes one Lucide icon by name. [CLI](/docs/cli) lists the commands and options.
 - **A neutral theme you can replace.** The default palette is black, white, and gray. [Themes](/themes) has ready-made palettes and accepts CSS variables from [tweakcn](https://tweakcn.com) or the `:root` and `.dark` blocks of a shadcn/ui project. See [Colors from tweakcn or shadcn/ui](/docs/theming#colors-from-tweakcn-or-shadcnui).
-- **MIT license and no library to depend on.** The components are [MIT licensed](https://github.com/tszones/kui/blob/main/LICENSE) and copied as source. They use Compose Runtime, Foundation, UI, and Animation from your build; there is no Kui artifact in Gradle.
+- **No Kui dependency in Gradle.** The [MIT-licensed components](https://github.com/tszones/kui/blob/main/LICENSE) use Compose Runtime, Foundation, UI, and Animation from your build.
 - **Updates keep your edits.** `kui diff` shows what is new, and `kui update` merges new versions into files you changed and reports what it cannot decide. See [Updating components](/docs/updating).
 
 ## shadcn/ui and Kui side by side
 
 | Concept | shadcn/ui | Kui |
 | --- | --- | --- |
-| Written for | Web apps in React with Tailwind CSS; React Native needs a separate port | Android first, and iOS through Kotlin Multiplatform; desktop and web are extras |
-| Components | React components built on Radix primitives | Kotlin composables built on Compose Runtime, Foundation, UI, and Animation, with no Material |
+| Written for | [Web apps](https://ui.shadcn.com/docs/installation) | Android with Jetpack Compose, or shared UI with Compose Multiplatform |
+| Components | [React components](https://ui.shadcn.com/docs/components/button) styled with Tailwind CSS | Kotlin composables using Compose Runtime, Foundation, UI, and Animation |
 | CLI | `npx shadcn@latest add button` | `npx kui-kt@latest add button` |
 | Registry | Registry JSON that the CLI reads over HTTP | Registry JSON at [kui.tszones.com/r](/r/index.json), built from the [registry items](/docs/architecture#registry-items) in this repository |
 | Copy you own | Components are copied into your project as files you edit | The same, with `kui update` merging new versions into the files you changed |
 | Configuration | `components.json` | `kui.json` |
 | Theme | CSS variables such as `--background`, `--radius`, and `--ring`, wired into Tailwind | `KuiTheme` tokens: `KuiColors`, `KuiTypography`, `KuiRadius`, `KuiSpacing`, `KuiMotion`, and `KuiControlSizes`; [Themes](/themes) also accepts the CSS variables of a shadcn/ui project or tweakcn |
-| Icons | Lucide icons imported in React | 2,204 Lucide icons added one at a time as Kotlin `ImageVector`s, such as `npx kui-kt@latest add icon/search` |
-| Screens | Blocks: whole pages and sections from the registry | 11 mobile [screens](/docs/screens) such as `login-01` and `settings-01`, each a state class, events, and an `after` function |
-
-The table maps concepts, not code. There is no JSX, Tailwind, Radix, or React Native in a Kui project, and a shadcn/ui component cannot be copied into a Compose project. The one thing that does move is the look: a theme from shadcn/ui or tweakcn goes in through [Colors from CSS](/docs/theming#colors-from-tweakcn-or-shadcnui).
+| Icons | Icons imported in React, for example from Lucide | Add a Kotlin `ImageVector` by name with `npx kui-kt@latest add icon/search` |
+| Screens | [Blocks](https://ui.shadcn.com/blocks) such as login forms | Mobile [screens](/docs/screens) such as `login-01` and `settings-01`, each with state and events |
 
 ## Migrating from shadcn/ui or React Native
 
-- **The code does not move.** A shadcn/ui component is React, Radix, and Tailwind; a Kui component is a Kotlin composable. Keep the design and the behavior, and write the screen again with Kui components. A React Native app stays React Native: Kui is Kotlin and Compose only.
-- **Bring the colors first.** [Themes](/themes) reads the `:root` and `.dark` blocks of a shadcn/ui project or a tweakcn export, takes over the colors and `--radius`, and makes a `--theme css.…` command. It lists what Kui has nothing for, such as chart colors and shadows.
-- **Map the tokens.** `background`, `foreground`, `card`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, and `ring` keep their names in `KuiColors`. Tailwind spacing becomes `KuiSpacing`, `--radius` becomes `KuiRadius`, and fonts go through `KuiTypography`. See [Design tokens](/docs/theming).
-- **Radix behavior is built in.** Focus traps, Escape and back to close, arrow keys, type to find, and screen reader names are part of the components. [Field](/docs/components/field) ties a label, description, and error to its control.
-- **Icons are added by name.** Instead of importing from `lucide-react`, run `npx kui-kt@latest add icon/chevron-down` and use `KuiIcons.ChevronDown`.
-- **Blocks become screens.** `login-01`, `settings-01`, and the other [screens](/docs/screens) are whole mobile pages with a state class, events, and an `after` function. Connect them to a `ViewModel` as [Using screens](/docs/screens) shows.
-- **Keep Material where it is.** An app that already uses Material 3 can put `KuiTheme` inside `MaterialTheme` and replace one control at a time: [Using Kui with Material](/docs/material).
+- **Rebuild the layout.** Translate JSX into Compose layouts and Kotlin calls. For example, the starter’s `LoginScreen.kt` uses `KuiInput` for the email address and `KuiButton` for **Sign in**. A React Native screen also needs to be rewritten for Compose.
+- **Map the tokens.** [Import your CSS variables](/docs/theming#colors-from-tweakcn-or-shadcnui) for colors and radius. Map spacing to `KuiSpacing` and fonts to `KuiTypography` in Kotlin. See [Design tokens](/docs/theming).
+- **Wire up behavior.** Use [Field](/docs/components/field) to associate labels and errors with inputs. Handle events in your app as shown in [Using screens](/docs/screens).
+- **Keep existing Material screens.** You can [nest `KuiTheme` inside `MaterialTheme`](/docs/material) and replace one control at a time.
 
 ## When Kui fits, and when another library does
 
-Kui fits when the app is a Kotlin mobile app on Jetpack Compose or Compose Multiplatform, you want the shadcn/ui copy-in workflow, and you would rather own the source than depend on a library. It also fits when you want a neutral look without Material, or when a coding assistant will do the work: see [Coding assistants](/docs/assistants) and the [MCP server](/mcp).
+Choose Kui if you want to edit the Kotlin source of each control in your app. Other approaches suit different projects.
 
-Another library fits better in these cases:
+- **Kotlin/JS for a website.** [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) targets browsers with Kobweb. For an Android UI written in Kotlin, use [Jetpack Compose](https://developer.android.com/compose).
+- **A Compose library dependency.** [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) provides shadcn/ui-inspired components for Compose Multiplatform as a library.
+- **Material Design.** [Material 3 for Compose](https://developer.android.com/develop/ui/compose/designsystems/material3) provides Google’s Material components and theming. Kui’s components use Compose Foundation and require no Material dependency.
 
-- **You want a shadcn-style library on Maven.** [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a shadcn/ui-inspired Compose Multiplatform library (Apache 2.0, 70+ components, charts). You add it as a dependency instead of copying source.
-- **Your app is Kotlin/JS with Kobweb.** [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is for the browser, not Compose.
-- **You want that look as a dependency on Compose Unstyled.** [shadcn-multiplatform](https://github.com/jershell/shadcn-multiplatform) is a Compose Multiplatform library on Maven Central under the MIT license.
-- **You already have a design system and only want interaction behavior.** [Compose Unstyled](https://composeunstyled.com) handles accessibility, state, and gestures without imposing styles.
-- **You want Material 3's look and ecosystem.** Use [Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3), or keep it and add Kui one control at a time with [Using Kui with Material](/docs/material).
-- **Your desktop app should look like an IDE or like Windows.** Use [Jewel](https://jewel-ui.dev) or [Compose Fluent](https://github.com/compose-fluent/compose-fluent-ui). Kui supports desktop as an extra alongside mobile.
-
-None of these projects is shadcn/ui, and none is affiliated with it. [Choosing a library](/docs/compare) compares the options in more detail, and [Material 3 alternatives](/docs/material-3-alternatives) lists them with licenses and current versions.
+[Choosing a library](/docs/compare) compares more options, including unstyled controls and desktop libraries.
 
 ## Things to know before you choose it
 
-- **This is not a full port of shadcn/ui.** Kui has 57 components, 11 screens, and 2,204 Lucide icons as of December 24, 2026. It has no chart components.
+- **Coverage differs.** Check the [component directory](/docs/components) for the controls you need. There is no automatic conversion from a shadcn/ui component to a Kui component.
 - **It is a 0.x project.** Kui was first published in December 2026. The API can still change, and it has not been tested on a physical phone. [Status](/docs#status) lists what was tested.
 - **You run updates yourself.** A library changes when you raise its version. Copied source changes when you run `kui update`, which merges your edits with the new version. If a fix touches a line you changed too, you decide which one stays. See [Updating components](/docs/updating).
 
@@ -116,15 +151,15 @@ None of these projects is shadcn/ui, and none is affiliated with it. [Choosing a
 
 ### Is there a shadcn/ui for Kotlin?
 
-There is no official shadcn/ui for Kotlin. Kui is an independent, MIT-licensed shadcn for Kotlin and Compose Multiplatform: one command copies Kotlin source into your project, and those files are yours to edit. It is not a port of shadcn/ui, which is React and Tailwind, and a shadcn/ui component cannot be copied into a Compose project. [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is a different project, Kotlin/JS for the browser with Kobweb, and [shadcn-compose](https://github.com/ronjunevaldoz/shadcn-compose) is a Compose Multiplatform library on Maven Central.
+Kui follows the shadcn/ui workflow for native Compose apps. For a Kotlin/JS website, [shadcn-kotlin](https://github.com/dead8309/shadcn-kotlin) is a separate project built with Kobweb.
 
 ### How do I use shadcn-style components in Jetpack Compose?
 
-Run `npx kui-kt@latest add button` in the root of an Android or Kotlin Multiplatform project, wrap the app in `KuiTheme`, and use the imports the command prints. `kui.json` records the package and folders, and the installed Kotlin files are yours to edit. [Installation](/docs/installation) has the Gradle setup, and [CLI](/docs/cli) lists every command.
+[Add a button and an input](#add-to-an-existing-compose-app), wrap them in `KuiTheme`, and use the package from `kui.json` in your imports. [Installation](/docs/installation) covers supported Compose versions and Gradle setup.
 
 ### How is Kui different from shadcn/ui?
 
-shadcn/ui is React components styled with Tailwind for web apps. Kui is Kotlin composables on Compose Foundation for Android and Kotlin Multiplatform mobile apps, with desktop and web as extras. Both copy source into your project, read a JSON config, and use a neutral theme you can replace; the [table above](#shadcnui-and-kui-side-by-side) maps the concepts. Kui is not affiliated with shadcn/ui.
+The [side-by-side comparison](#shadcnui-and-kui-side-by-side) shows which parts transfer. For example, the web button’s `--primary` color can become a Kotlin theme color, but its JSX and click handler need to be written in Kotlin.
 
 ### Does Kui support Compose Multiplatform and iOS?
 
