@@ -94,7 +94,7 @@ export function InventoryPreview() {
       requestAnimationFrame(() => {
         const invalid = panel.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
         if (!invalid) return;
-        // Tab may still be scrolling to the button. Replace that scroll with one for the entire error row.
+        // Keep the field, its label and its error together without starting a second focus scroll.
         invalid.focus({ preventScroll: true });
         invalid.closest("li")?.scrollIntoView({ block: "center", behavior: "instant" });
       });
@@ -196,7 +196,7 @@ export function InventoryPreview() {
               <ArrowLeft aria-hidden="true" className="size-4" /> Edit counts
             </button>
           )}
-          <button ref={actionButton} type="button" className={primary} onClick={advance}>
+          <button ref={actionButton} data-inventory-action="" type="button" className={primary} onClick={advance}>
             {counting ? "Review count" : "Simulate submission"} <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>

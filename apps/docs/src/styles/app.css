@@ -118,6 +118,11 @@
     html {
       scroll-behavior: smooth;
     }
+
+    /* A pending Tab scroll can outlive validation when the invalid row is already centered. */
+    html:has([data-inventory-action]:focus-visible) {
+      scroll-behavior: auto;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
