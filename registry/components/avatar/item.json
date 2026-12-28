@@ -1,0 +1,31 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "A circular image with initials or an icon while the picture is missing.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "display",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiAvatar(initials = \"MC\", contentDescription = \"Maya Chen\")"
+  ],
+  "files": [
+    {
+      "path": "components/avatar/files/KuiAvatar.kt",
+      "target": "ui/components/avatar/KuiAvatar.kt",
+      "type": "registry:file"
+    }
+  ]
+}

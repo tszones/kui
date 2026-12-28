@@ -1,0 +1,36 @@
+{
+  "name": "button-group",
+  "title": "Button Group",
+  "description": "Related actions in a row or column with a shared outline and a separate Tab stop for each button.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "action",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.runtime.*",
+    "var currentPage by remember { mutableStateOf(1) }",
+    "KuiButtonGroup {",
+    "    KuiButtonGroupItem(\"Previous\", { currentPage-- }, enabled = currentPage > 1)",
+    "    KuiButtonGroupItem(\"Next\", { currentPage++ }, enabled = currentPage < 10)",
+    "}"
+  ],
+  "files": [
+    {
+      "path": "components/button-group/files/KuiButtonGroup.kt",
+      "target": "ui/components/buttongroup/KuiButtonGroup.kt",
+      "type": "registry:file"
+    }
+  ]
+}

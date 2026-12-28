@@ -1,0 +1,31 @@
+{
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "A keyboard shortcut shown as one or more keys with a single spoken name.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "typography",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiKbd(\"Ctrl\", \"K\", contentDescription = \"Control plus K\")"
+  ],
+  "files": [
+    {
+      "path": "components/kbd/files/KuiKbd.kt",
+      "target": "ui/components/kbd/KuiKbd.kt",
+      "type": "registry:file"
+    }
+  ]
+}
