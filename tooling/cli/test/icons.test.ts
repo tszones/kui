@@ -98,9 +98,11 @@ val KuiIcons.Search by lazy {
   });
 });
 
-test("kui list stays short", async () => {
+test("kui list adds one line for all icons", async () => {
+  const { items } = JSON.parse(readFileSync(join(registry, "index.json"), "utf8"));
   const { stdout } = await kui(["list", "--registry", registry], temp);
-  expect(stdout.split("\n").length).toBeLessThan(80);
+  // The registry address and version, one line per item, and the icon summary.
+  expect(stdout.trimEnd().split("\n")).toHaveLength(items.length + 3);
   expect(stdout).toMatch(/^icon\/<name>\t.*\d{4} Lucide icons/m);
 });
 
