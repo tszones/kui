@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Check, ChevronDown, RotateCcw, Search, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { buttonLink } from "@/components/site/button-link";
 import { cn } from "@/lib/cn";
 import { type Action, difference, type Item, needsReason, quantity, samples, type Task, update } from "./inventory";
@@ -88,10 +89,14 @@ export function InventoryPreview() {
 
   function advance() {
     if (counted !== items.length || (stage === "review" && items.some(needsReason))) {
-      setQuery("");
-      setShowErrors(true);
-      // A search can hide the field that needs attention. Wait for the full list to render.
-      requestAnimationFrame(() => panel.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus());
+      // A search can hide the invalid field. Render it and move focus before the next keystroke.
+      flushSync(() => {
+        setQuery("");
+        setShowErrors(true);
+      });
+      const invalid = panel.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]');
+      invalid?.focus({ preventScroll: true });
+      invalid?.closest("li")?.scrollIntoView({ block: "center", behavior: "instant" });
       return;
     }
     dispatch({ type: counting ? "review" : "submit" });
@@ -190,7 +195,7 @@ export function InventoryPreview() {
               <ArrowLeft aria-hidden="true" className="size-4" /> Edit counts
             </button>
           )}
-          <button ref={actionButton} type="button" className={primary} onClick={advance}>
+          <button ref={actionButton} data-inventory-action="" type="button" className={primary} onClick={advance}>
             {counting ? "Review count" : "Simulate submission"} <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         </div>
