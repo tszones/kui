@@ -41,7 +41,7 @@ export function SiteHeader({ tree }: { tree: Root }) {
           <button
             type="button"
             onClick={() => setOpenSearch(true)}
-            className="mr-1 flex h-9 w-60 items-center gap-2 rounded-lg border bg-subtle px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground max-md:hidden"
+            className="mr-1 flex h-9 w-60 items-center gap-2 rounded-lg border bg-subtle px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground max-lg:hidden"
           >
             <Search aria-hidden="true" className="size-4" />
             Search
@@ -51,7 +51,7 @@ export function SiteHeader({ tree }: { tree: Root }) {
               ))}
             </kbd>
           </button>
-          <button type="button" aria-label="Search" onClick={() => setOpenSearch(true)} className={cn(iconButton, "md:hidden")}>
+          <button type="button" aria-label="Search" onClick={() => setOpenSearch(true)} className={cn(iconButton, "lg:hidden")}>
             <Search aria-hidden="true" />
           </button>
           <a href={site.repo} aria-label="GitHub" className={iconButton}>

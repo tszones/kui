@@ -46,6 +46,7 @@ CI attaches the built site to every run that changes it, as `site`, for two days
 | `src/lib/live-examples.ts` | Downloads the examples compiled to WebAssembly |
 | `src/components/screens` | A screen in a window of three widths, and its source |
 | `src/components/kui` | React replicas of the few components in the home page demo |
+| `src/components/pro` | The `/pro` inventory preview. The React demo keeps fictional tasks in page state. Changing a quantity clears its reason, and resetting the demo restores both tasks. |
 | `src/components/home` | The home page, one file per section. `use-edits.ts` holds the editable values, their ranges, and the demo. |
 | `vite-plugins` | Build-time reading of `registry/`, `examples/`, and the Gradle files |
 
