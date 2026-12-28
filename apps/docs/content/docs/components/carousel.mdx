@@ -1,0 +1,51 @@
+---
+title: Carousel
+description: Swipe through content one slide at a time in Compose Multiplatform. A shared PagerState controls the slides, buttons, and page number.
+---
+
+<ComponentPreview name="CarouselExample" />
+
+## Installation
+
+<Installation name="carousel" />
+
+## Usage
+
+<ComponentUsage name="Carousel" />
+
+`rememberPagerState` takes the page count as a lambda. Read the size of the same list you index in the slide. When the list shrinks, Foundation moves a page past the end to the last available slide. One slide has no controls. An empty list takes no space.
+
+Give the carousel a bounded width. It can sit in a vertically scrolling `Column` or `LazyColumn`. A horizontal swipe moves between slides and a vertical swipe scrolls the surrounding page. Slides stay put until someone moves them. There is no timer or wraparound.
+
+## Examples
+
+### Control the page from outside
+
+Start at the second slide and use a separate button to jump back to the first. `scrollToPage` takes a zero-based index. Read `settledPage` for the slide after a swipe finishes. Each frame uses [Aspect Ratio](/docs/components/aspect-ratio) to keep its height steady.
+
+<ComponentPreview name="CarouselControlled" />
+
+The buttons and the end of a swipe use `KuiMotion.baseMillis`. Set it to `0` to skip the transition. For a row of named destinations above a pager, see [Tabs](/docs/components/tabs). For pages of search results, see [Pagination](/docs/components/pagination).
+
+## Keyboard and screen readers
+
+Tab to a button. Enter or Space activates it. Left and Right move in the direction of the arrow, so Left advances in a right-to-left layout. Home and End go to the first and last slide. These keys only apply to the controls, leaving fields inside a slide free to use them.
+
+The buttons report when they are disabled. The page number is a polite live region and changes when the slide settles. Pass translated button names and a `summary` for other languages. Give images their own descriptions.
+
+## API Reference
+
+### KuiCarousel
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `state` | `PagerState` | Required | Foundation pager state with the page count and current position. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the column containing slides and controls. |
+| `previousLabel` | `String` | `"Previous slide"` | Accessible name of the back button. |
+| `nextLabel` | `String` | `"Next slide"` | Accessible name of the forward button. |
+| `summary` | `(Int, Int) -> String` | `"Slide 1 of 3"` | Receives the one-based number and the total. |
+| `content` | `@Composable (Int) -> Unit` | Required | Draws a slide for the zero-based index. |
+
+## Source
+
+<ComponentSource name="carousel" />
