@@ -28,9 +28,14 @@ export function Hero() {
             <Link to="/docs/$" params={{ _splat: "shadcn-for-compose" }} className={buttonLink()}>Start your Android app</Link>
             <Link to="/screens/$name" params={{ name: "login-01" }} className={buttonLink("outline")}>Preview sign-in</Link>
           </div>
-          <a href="#connect" className="mt-3 inline-flex items-center gap-2 rounded-sm py-1 text-sm font-medium text-muted-foreground hover:text-foreground">
-            Connect Kui to your AI agent <ArrowRight aria-hidden="true" className="size-3.5" />
-          </a>
+          <div className="mt-3 flex flex-wrap gap-x-5 text-sm font-medium text-muted-foreground">
+            <a href="#connect" className="inline-flex items-center gap-2 rounded-sm py-1 hover:text-foreground">
+              Connect Kui to your AI agent <ArrowRight aria-hidden="true" className="size-3.5" />
+            </a>
+            <Link to="/pro" className="inline-flex items-center gap-2 rounded-sm py-1 hover:text-foreground">
+              Try a Pro inventory count <ArrowRight aria-hidden="true" className="size-3.5" />
+            </Link>
+          </div>
         </div>
         <SourceEditor edits={edits} className="flex flex-1 flex-col border-t" />
       </div>

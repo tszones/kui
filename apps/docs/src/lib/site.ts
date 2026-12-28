@@ -22,6 +22,7 @@ export const mainNav = [
   { to: "/docs", label: "Docs" },
   { to: "/docs/components", label: "Components" },
   { to: "/screens", label: "Screens" },
+  { to: "/pro", label: "Pro" },
   { to: "/icons", label: "Icons" },
   { to: "/themes", label: "Themes" },
   { to: "/mcp", label: "MCP" },

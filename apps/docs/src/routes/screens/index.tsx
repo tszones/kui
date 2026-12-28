@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
 import windows from "virtual:kui-screens";
 import { WindowPicture } from "@/components/screens/window-picture";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -27,6 +28,9 @@ function Screens() {
               How to use them
             </a>
           </p>
+          <Link to="/pro" className="mt-2 inline-flex min-h-10 items-center gap-2 rounded-sm text-sm font-medium underline-offset-4 hover:underline">
+            Try the Kui Pro inventory count in your browser <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+          </Link>
         </div>
         <ul className="grid gap-6 md:grid-cols-2">
           {screens.map(({ name, title, description }) => (
