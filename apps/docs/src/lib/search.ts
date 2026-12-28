@@ -1,18 +1,19 @@
 import type { SearchResult, SearchResultItem } from "fumadocs-core/search/client";
 import type { AdvancedIndex } from "fumadocs-core/search/server";
 
-const squash = (text: string) => text.toLowerCase().replace(/[\s-]/g, "");
-const inOneWord = (title: string) => title.replaceAll(" ", "");
+const inOneWord = (title: string) => title.replace(/[\s/-]/g, "");
+const squash = (text: string) => inOneWord(text).toLowerCase();
 
 /**
  * What the search knows about a page. Rows of API tables read as noise in results, so everything under "API Reference" is found
- * by its headings only. The index knows whole words and how they start, so a title like "Icon Button" is in it as one word too.
+ * by its headings only. The index knows whole words and how they start, so names like "Icon Button" and "shadcn/ui" are indexed as one word too.
  */
 export function pageIndex({ url, title, description, structuredData: { headings, contents } }: Pick<AdvancedIndex, "url" | "title" | "description" | "structuredData">): AdvancedIndex {
   const start = headings.findIndex(({ id }) => id === "api-reference");
   const api = new Set(start < 0 ? [] : headings.slice(start).map(({ id }) => id));
   const text = contents.filter(({ heading, table }) => !(table && heading && api.has(heading)));
-  const name = title.includes(" ") ? [{ heading: undefined, content: inOneWord(title) }] : [];
+  const compact = inOneWord(title);
+  const name = compact !== title ? [{ heading: undefined, content: compact }] : [];
   return { id: url, url, title, description, structuredData: { headings, contents: [...name, ...text] } };
 }
 
