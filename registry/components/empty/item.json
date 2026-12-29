@@ -1,0 +1,35 @@
+{
+  "name": "empty",
+  "title": "Empty",
+  "description": "An empty state for missing data, no search results or a failed request, with optional actions.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "feedback",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui"
+  ],
+  "registryDependencies": [
+    "theme",
+    "text"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "KuiEmpty(",
+    "    title = \"No results\",",
+    "    description = \"Try a different search.\",",
+    ")"
+  ],
+  "files": [
+    {
+      "path": "components/empty/files/KuiEmpty.kt",
+      "target": "ui/components/empty/KuiEmpty.kt",
+      "type": "registry:file"
+    }
+  ]
+}

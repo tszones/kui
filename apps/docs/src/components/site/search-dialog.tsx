@@ -11,6 +11,7 @@ import {
 } from "fumadocs-ui/components/dialog/search";
 import type { SharedProps } from "fumadocs-ui/contexts/search";
 import { useLayoutEffect, useMemo, useRef } from "react";
+import { components } from "@/lib/registry";
 import { titlesFirst } from "@/lib/search";
 
 /** Keys pressed before the field has focus. `show` is there while the dialog is open and loaded. */
@@ -33,7 +34,7 @@ export function SearchDialog({ typed, ...props }: SharedProps & { typed: Typed }
     };
   }, [open, typed]);
 
-  const data = useMemo(() => search.data && titlesFirst(search.data), [search.data]);
+  const data = useMemo(() => search.data && titlesFirst(search.data, components), [search.data]);
   return (
     <Dialog {...search} data={data} {...props}>
       <SearchDialogOverlay />

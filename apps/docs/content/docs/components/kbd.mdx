@@ -1,0 +1,38 @@
+---
+title: Kbd
+description: A keyboard shortcut shown as one or more keys with a single spoken name.
+---
+
+<ComponentPreview name="KbdExample" />
+
+## Installation
+
+<Installation name="kbd" />
+
+## Usage
+
+<ComponentUsage name="Kbd" />
+
+Pass each key separately. Kbd displays a hint and leaves focus and keyboard input to the surrounding app. Use the shortcut your app handles on the current platform. For a key with a symbol, supply its spoken name in the language of the interface.
+
+## Examples
+
+### Beside small text
+
+The button shows and hides a hint beside a caption. This example also uses [Text](/docs/components/text) and [Button](/docs/components/button). Pressing Escape has no effect on this example.
+
+<ComponentPreview name="KbdHint" />
+
+## API Reference
+
+### KuiKbd
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `keys` | `vararg String` | Required | One label per key. A chord can wrap between keys. |
+| `modifier` | `Modifier` | `Modifier` | Applied around the entire combination. |
+| `contentDescription` | `String?` | Labels joined with ` + ` | One announcement for the combination. Use `null` when the surrounding control already describes it. |
+
+## Source
+
+<ComponentSource name="kbd" />

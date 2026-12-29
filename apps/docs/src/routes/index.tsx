@@ -61,7 +61,7 @@ function Home() {
               Run this in an empty folder, then open <code>my-app</code> in Android Studio.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to="/docs/$" params={{ _splat: "shadcn-for-compose" }} className={buttonLink()}>Follow the Android guide</Link>
+              <Link to="/docs/$" params={{ _splat: "shadcn-for-compose" }} className={buttonLink()}>Read the Kotlin guide</Link>
               <a href={site.repo} className={`${buttonLink("outline")} gap-2`}>
                 <GitHubMark className="size-4" />
                 GitHub

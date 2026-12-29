@@ -16,7 +16,7 @@ In an empty folder on macOS, Linux or Windows (Command Prompt), run
 curl -fsSL https://kui.tszones.com/android.tgz | tar -xzkf -
 ```
 
-Open `my-app` in Android Studio and run `composeApp` on a virtual phone. The [Android guide](https://kui.tszones.com/docs/shadcn-for-compose) walks you through emulator setup and applying your shadcn/ui or tweakcn colors to the sign-in screen. The form validates locally until you connect your own service.
+Open `my-app` in Android Studio and run `composeApp` on a virtual phone. The [shadcn/ui guide for Kotlin and Jetpack Compose](https://kui.tszones.com/docs/shadcn-for-compose) walks you through emulator setup and importing your site’s colors. The form validates locally until you connect your own service.
 
 ## Add to an existing project
 
@@ -51,7 +51,7 @@ For a starter with release automation, [templates/kmp-app](templates/kmp-app) is
 
 ## What you get
 
-- **57 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, with touch sizes for phones; for desktop apps there is also a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
+- **62 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, with touch sizes for phones; for desktop apps there is also a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
 - **11 screens.** [Screens](https://kui.tszones.com/screens) are mobile app pages made from those components, such as login, onboarding, paywall, orders, profile, and settings, for phones and tablets: `npx kui-kt@latest add login-01`.
 - **2,204 icons** from [Lucide](https://lucide.dev/icons), added one at a time so an app contains only those it uses: `npx kui-kt@latest add icon/search icon/chevron-down`. [Icons](https://kui.tszones.com/icons) lists them all.
 - **Android first, with iOS, desktop, and web.** Android is the main target and iOS is supported through Kotlin Multiplatform; desktop and web are extras. The examples on the site also run in the browser, compiled to WebAssembly.

@@ -1,0 +1,47 @@
+---
+title: Avatar
+description: A circular image with initials or an icon while the picture is missing.
+---
+
+<ComponentPreview name="AvatarExample" />
+
+## Installation
+
+<Installation name="avatar" />
+
+## Usage
+
+<ComponentUsage name="Avatar" />
+
+The app owns the image request. Pass a ready Compose `Painter` to `painter`, and pass `null` while loading, after a failure or when there is no picture. A wide or tall picture is cropped around its center. Avatar installs only the theme.
+
+Use the full name for `contentDescription`. In the leading slot of an [Item](/docs/components/item) that already says the name, pass `null` to avoid reading it twice.
+
+## Examples
+
+### Switch between initials and a picture
+
+Choose Show picture to supply a local image. Remove picture returns to the initials. This example also uses [Button](/docs/components/button).
+
+<ComponentPreview name="AvatarFallback" />
+
+### Custom fallback
+
+For a guest or an organization, pass a drawing in the trailing slot in place of initials. The first example uses [Icon](/docs/components/icon) with `icon/user`.
+
+## API Reference
+
+### KuiAvatar
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `initials` | `String` | Required for text | One or two letters chosen by the app. They scale with the circle. |
+| `contentDescription` | `String?` | Required | One accessible name for both states, or `null` for decoration. |
+| `modifier` | `Modifier` | `Modifier` | Applied to the circle. |
+| `painter` | `Painter?` | `null` | A ready image supplied by the host. |
+| `size` | `Dp` | `36.dp` | Diameter of the picture and fallback. |
+| `fallback` | `@Composable () -> Unit` | Required for custom content | Replaces the `initials` parameter. Drawn only when the painter is null. |
+
+## Source
+
+<ComponentSource name="avatar" />

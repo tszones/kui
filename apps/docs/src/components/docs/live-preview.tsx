@@ -101,6 +101,7 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
   const [state, setState] = useState<"still" | "loading" | "live" | "failed">("still");
   const [grown, setGrown] = useState(false);
   const host = useRef<HTMLDivElement>(null);
+  const focusCanvas = useRef<(element: Element) => void>(null);
   const button = useRef<HTMLButtonElement>(null);
   const removed = useRef(false);
   const gone = useRef(false);
@@ -154,6 +155,7 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
         if (!host.current) return;
         // From now on a tooltip follows the mouse. Without one in here, nothing else would ever hide it.
         if (mouseButton === -1 && !mouseInside.current) app.leave(host.current);
+        focusCanvas.current = (element) => app.focus(element, "none");
         // Keyboard users pressed Tab once to get here; the example takes over from the button. After a click or a tap it does not,
         // because its first control would get a focus ring that nobody asked for.
         if (button.current?.matches(":focus-visible")) app.focus(host.current, open && mouseButton !== -1 ? "none" : enterAt.current);
@@ -163,7 +165,8 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
         if (!at) return;
         // The canvas gets its new size with the next frame.
         if (growFor(at.x, at.y)) await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        if (!host.current) return;
+        // Replaying the click focuses the canvas. Someone may have moved on while it loaded.
+        if (!host.current || (document.activeElement !== document.body && !host.current.contains(document.activeElement))) return;
         // Next to what is open, it was only meant to start the example. So was a left click on something with a context menu.
         // A tooltip is in nobody's way.
         const areas = open && mouseButton !== -1 && (at.button === open.click[2] ? [open.control, open.card] : [open.card]);
@@ -187,6 +190,11 @@ export function LivePreview({ example, height, openHeight }: { example: Example;
   function onPress(event: ReactPointerEvent<HTMLDivElement>) {
     // A finger that goes down may only scroll the page.
     if (state !== "live" || event.type !== (event.pointerType === "mouse" ? "pointerdown" : "pointerup")) return;
+    // Compose handles a tap without the mouse event that normally focuses the canvas.
+    // Keep its current control, including a menu item, and leave text fields alone.
+    if (event.pointerType === "touch" && event.isPrimary && event.nativeEvent.composedPath()[0] instanceof HTMLCanvasElement) {
+      if (host.current && !host.current.contains(document.activeElement)) focusCanvas.current?.(host.current);
+    }
     const { left, top, width } = event.currentTarget.getBoundingClientRect();
     growFor(event.clientX - left - width / 2, event.clientY - top);
   }
