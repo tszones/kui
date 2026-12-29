@@ -4,6 +4,10 @@ The versions here are those of [`kui-kt`](https://www.npmjs.com/package/kui-kt),
 
 Each version is also a [release on GitHub](https://github.com/tszones/kui/releases).
 
+## 0.9.1
+
+- `kui add` now skips installation records for unrelated items and reads each unchanged record only once, even when several components share a dependency.
+
 ## 0.9.0
 
 - `--theme` takes the names that [Themes](https://kui.tszones.com/themes) makes from the CSS variables of tweakcn or shadcn/ui. They start with `css.` and carry every color and the corners.
