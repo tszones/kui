@@ -356,6 +356,49 @@ describe("dependency resolution", () => {
     await expectRefused(project, ["ghost", "--registry", registry], /No registry item named "ghost"/);
   });
 
+  test("adding several items reads only their installation records, once per unchanged record", async () => {
+    const registry = writeArtifacts(join(temp, "r"), [
+      item("left", undefined, { registryDependencies: ["base"] }),
+      item("right", undefined, { registryDependencies: ["base"] }),
+      item("base"),
+      item("other"),
+    ]);
+    const project = makeProject(join(temp, "p"), { registry });
+    expect((await kui(["add", "other"], project)).exitCode).toBe(0);
+    const args = ["add", "left", "right", "left"];
+    const first = await kui(args, project);
+    expect(first.exitCode).toBe(0);
+    expect(first.stdout).not.toContain("Commit it");
+    writeFileSync(join(project, sourceDir, "ui/components/base/base.kt"), "// mine\n");
+    const before = snapshot(project);
+
+    // Count actual reads in the CLI process without patching the test runner's file system.
+    const probe = join(temp, "reads.ts");
+    writeFileSync(probe, `
+      import { mock } from "bun:test";
+      import * as fs from "node:fs";
+      import { basename, dirname } from "node:path";
+      const read = fs.readFileSync;
+      mock.module("node:fs", () => ({ ...fs, readFileSync(path, ...args) {
+        if (basename(dirname(path)) === ".kui") console.log("read " + basename(path));
+        return read(path, ...args);
+      }}));
+      await import(${JSON.stringify(pathToFileURL(cliPath).href)});
+    `);
+    const again = await kui(args, project, { script: probe });
+    expect(again.exitCode).toBe(0);
+    expect(again.stdout).toContain("(base -> left -> right)");
+    expect(again.stdout).toContain("1 kept");
+    expect(again.stdout.match(/^read .+$/gm)?.sort()).toEqual(["read base.json", "read left.json", "read right.json"]);
+    expect(snapshot(project)).toEqual(before);
+
+    // Equal versions alone do not mean the bytes on disk match what add would write.
+    const record = join(project, ".kui/base.json");
+    writeFileSync(record, readFileSync(record, "utf8").trimEnd());
+    expect((await kui(args, project)).exitCode).toBe(0);
+    expect(snapshot(project)).toEqual(before);
+  });
+
   test("diamonds install once in a stable order", async () => {
     const registry = writeArtifacts(join(temp, "r"), [
       item("top", undefined, { registryDependencies: ["right", "left"] }),

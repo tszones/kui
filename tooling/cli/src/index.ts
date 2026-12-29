@@ -340,14 +340,17 @@ async function runAdd(options: Options): Promise<void> {
     (project && moduleForSourceDir(project, projectRoot, parseConfigDir(config.sourceDir, "sourceDir")));
   const desktopItems = items.filter((item) => item.sourceSet === "desktop");
   const desktopDir = desktopItems.length > 0 ? desktopSourceDir(config, module, desktopItems) : undefined;
-  const records = readRecords(projectRoot);
+  const records = readRecords(projectRoot, items);
   const entries = planInstall(projectRoot, config, mapping, items, desktopDir, (item, target) => records.items.get(item)?.files.get(target), names);
   if (options.theme !== undefined) replaceTheme(options, entries, records, mapping);
   // An SVG file of the user has no newer version to look for.
   const recorded = entries.filter(({ item }) => !ownIcons.some(({ name }) => name === item));
   const after = recordsAfterAdd(records, recorded, source.index.version);
   const theme = items.find(({ name }) => name === "theme");
-  const newRecords = [...recordChanges(projectRoot, after), ...themeOriginalChange(projectRoot, after.get("theme"), theme, source.theme !== undefined)];
+  const newRecords = [
+    ...recordChanges(projectRoot, after, records.originals),
+    ...themeOriginalChange(projectRoot, after.get("theme"), theme, source.theme !== undefined),
+  ];
   const newConfig = saved && options.theme !== undefined ? themeChange(projectRoot, config.theme!) : null;
 
   if (!dryRun) {
