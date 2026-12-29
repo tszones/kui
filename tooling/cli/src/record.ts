@@ -30,6 +30,8 @@ export type ItemRecord = {
 
 export type Records = {
   items: Map<string, ItemRecord>;
+  /** Exact bytes of the records selected for add, before replaying any unfinished update. */
+  originals?: Map<string, Buffer>;
   /** Records that exist and cannot be used, by item name. */
   damaged: Map<string, string>;
   /** The content of `themeOriginalPath`. */
@@ -83,28 +85,33 @@ function decodeRecord(text: string): ItemRecord {
 }
 
 /** Never fails because of what is in `.kui`: a record that cannot be read is the same as none. */
-export function readRecords(projectRoot: string): Records {
+export function readRecords(projectRoot: string, adding?: RegistryItem[]): Records {
   const records: Records = { items: new Map(), damaged: new Map(), themeOriginal: null, exists: false, unfinished: null };
   const root = join(projectRoot, recordDirectory);
   if (!existsSync(root)) return records;
-  const read = (path: string) => inspectDestination(projectRoot, path.split("/")).existing?.toString("utf8");
+  const only = adding && new Set(adding.map(({ name }) => name));
+  if (only) records.originals = new Map();
+  const read = (path: string) => inspectDestination(projectRoot, path.split("/")).existing;
   for (const directory of ["", "icon/"]) {
     if (!existsSync(join(root, directory))) continue;
     for (const name of readdirSync(join(root, directory)).sort()) {
       const item = `${directory}${name}`.match(itemFile)?.[1];
       if (!item) continue;
       records.exists = true;
+      if (only && !only.has(item)) continue;
       try {
-        records.items.set(item, decodeRecord(read(recordPath(item)) ?? ""));
+        const bytes = read(recordPath(item));
+        records.items.set(item, decodeRecord(bytes?.toString("utf8") ?? ""));
+        if (bytes) records.originals?.set(item, bytes);
       } catch (error) {
         records.damaged.set(item, (error as Error).message);
       }
     }
   }
-  const original = read(themeOriginalPath)?.replaceAll("\r\n", "\n");
+  const original = read(themeOriginalPath)?.toString("utf8").replaceAll("\r\n", "\n");
   if (original !== undefined) records.themeOriginal = { sha256: sha256(original), text: original };
   try {
-    const text = read(journalPath);
+    const text = read(journalPath)?.toString("utf8");
     if (text !== undefined) records.unfinished = decodeJournal(text);
   } catch {
     // Killed while writing it, so no file of the project was touched yet.
@@ -141,8 +148,14 @@ function recordChange(projectRoot: string, path: string, content: Buffer): FileC
 }
 
 /** What has to be written so that `.kui` says this about these items. */
-export function recordChanges(projectRoot: string, items: Map<string, ItemRecord>): FileChange[] {
-  return [...items].flatMap(([item, record]) => (record.files.size > 0 ? (recordChange(projectRoot, recordPath(item), encodeRecord(record)) ?? []) : []));
+export function recordChanges(projectRoot: string, items: Map<string, ItemRecord>, originals?: ReadonlyMap<string, Buffer>): FileChange[] {
+  return [...items].flatMap(([item, record]) => {
+    if (record.files.size === 0) return [];
+    const content = encodeRecord(record);
+    // Only skip a read for a byte-for-byte match. Recheck the destination for every potential write.
+    if (originals?.get(item)?.equals(content)) return [];
+    return recordChange(projectRoot, recordPath(item), content) ?? [];
+  });
 }
 
 /** Keeps the file with the theme as it is installed now, if `theme` is what the records are about to say. */
