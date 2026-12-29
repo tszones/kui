@@ -1,5 +1,7 @@
 # Kui
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/kui-tszones-com-mcp-391f4a09/badge.svg)](https://www.tensorblock.co/mcp/servers/kui-tszones-com-mcp-391f4a09)
+
 Build an Android app for your shadcn/ui site. Start with a native sign-in screen, import your website’s colors and edit the Kotlin source in your project. Kui uses Compose Multiplatform and also supports iOS, desktop and web. MIT.
 
 [Documentation](https://kui.tszones.com) · [Components](https://kui.tszones.com/docs/components) · [GitHub](https://github.com/tszones/kui)
