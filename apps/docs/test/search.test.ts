@@ -10,6 +10,7 @@ const components = [
   { name: "button", title: "Button" },
   { name: "button-group", title: "Button Group" },
   { name: "avatar", title: "Avatar" },
+  { name: "carousel", title: "Carousel" },
 ];
 const api = createSearchAPI("advanced", {
   indexes: [
@@ -19,6 +20,7 @@ const api = createSearchAPI("advanced", {
     page("Icon", "Draws an icon, for example in a button."),
     page("Icon Button", "A square button for one icon."),
     page("Tab Bar", "The main pages of an app."),
+    page("Aspect Ratio", "Reserve space with Modifier.aspectRatio.", "/docs/components/aspect-ratio"),
     page("Theming", "Colors from shadcn/ui."),
     ...components.map(({ name, title }) => page(title, `How to use ${title}.`, `/docs/components/${name}`)),
     pageIndex({ url: guide, title: "shadcn/ui for Kotlin and Jetpack Compose", structuredData: { headings: [], contents: [] } }),
@@ -31,6 +33,8 @@ test("a name is found with and without the space", async () => {
     ["Icon Button", "icon button", "iconbutton", "IconButton", "icon-button", "iconb"],
     ["Alert Dialog", "alert dialog", "alertdialog", "alertd"],
     ["Tab Bar", "tab bar", "tabbar"],
+    ["Aspect Ratio", "aspect ratio", "aspect-ratio", "AspectRatio"],
+    ["Carousel", "carousel"],
   ]) {
     for (const query of queries) expect([query, (await find(query))[0]?.content]).toEqual([query, title]);
   }

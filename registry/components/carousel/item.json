@@ -1,0 +1,36 @@
+{
+  "name": "carousel",
+  "title": "Carousel",
+  "description": "Shows one slide at a time. Swipe horizontally or use the previous and next buttons.",
+  "type": "registry:ui",
+  "minCompose": "1.8.0",
+  "category": "navigation",
+  "dependencies": [
+    "org.jetbrains.compose.runtime:runtime",
+    "org.jetbrains.compose.foundation:foundation",
+    "org.jetbrains.compose.ui:ui",
+    "org.jetbrains.compose.animation:animation"
+  ],
+  "registryDependencies": [
+    "theme"
+  ],
+  "platforms": [
+    "android",
+    "ios",
+    "desktop"
+  ],
+  "example": [
+    "import androidx.compose.foundation.pager.rememberPagerState",
+    "import androidx.compose.foundation.text.BasicText",
+    "val pages = listOf(\"Morning\", \"Afternoon\", \"Evening\")",
+    "val pager = rememberPagerState { pages.size }",
+    "KuiCarousel(pager) { BasicText(pages[it]) }"
+  ],
+  "files": [
+    {
+      "path": "components/carousel/files/KuiCarousel.kt",
+      "target": "ui/components/carousel/KuiCarousel.kt",
+      "type": "registry:file"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -81,6 +82,8 @@ fun PreviewWindow(
     BoxWithConstraints(modifier.fillMaxSize().background(appearance.background)) {
         // The page counts in whole CSS pixels, which are not whole pixels on every screen.
         val space = maxWidth.value.roundToInt().dp - PreviewPadding * 2
+        // A window narrower than the narrowest picture still shows that picture, centered and cut off at the sides.
+        val width = PreviewWidths.lastOrNull { it <= space } ?: PreviewWidths.first()
         val density = LocalDensity.current
         KuiTheme(appearance, typography = typography, motion = motion) {
             // Toasts are at the edge of the preview, as they would be in a window.
@@ -94,7 +97,8 @@ fun PreviewWindow(
                         IntOffset(center(size.width, available.width), top?.let { with(density) { it.roundToPx() } } ?: center(size.height, available.height))
                     },
                 ) {
-                    PreviewedExample(example, appearance, PreviewWidths.lastOrNull { it <= space } ?: space, typography, exampleModifier, motion)
+                    // Keep that width too, instead of squeezing the example into the window and moving its controls.
+                    PreviewedExample(example, appearance, width, typography, exampleModifier.wrapContentWidth(unbounded = true), motion)
                 }
             }
         }

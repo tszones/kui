@@ -1,6 +1,6 @@
 # Kui reference
 
-Checked against `kui-kt` 0.9.0 and the Kui registry in December 2026: 57 components, 11 screens, and 2,204 Lucide icons. Names can change in a 0.x project. Confirm any name with MCP `search_items` or `list_components`, `npx kui-kt@latest list`, or `https://kui.tszones.com/llms.txt`.
+The Kui registry for `kui-kt` 0.9.0 includes 62 components, 11 screens, and 2,204 Lucide icons. Names can change in a 0.x project. Confirm any name with MCP `search_items` or `list_components`, `npx kui-kt@latest list`, or `https://kui.tszones.com/llms.txt`.
 
 ## Commands
 
@@ -66,16 +66,18 @@ Every component takes `Modifier` where it makes sense, and they all read the the
 
 | Category | Components |
 | --- | --- |
-| action | `button`, `command`, `context-menu`, `dropdown-menu`, `icon-button` |
-| display | `badge`, `data-table`, `icon`, `table` |
-| feedback | `alert`, `alert-dialog`, `dialog`, `drawer`, `popover`, `progress`, `sheet`, `skeleton`, `spinner`, `toast`, `tooltip` |
+| action | `button`, `button-group`, `command`, `context-menu`, `dropdown-menu`, `icon-button` |
+| display | `avatar`, `badge`, `data-table`, `icon`, `table` |
+| feedback | `alert`, `alert-dialog`, `dialog`, `drawer`, `empty`, `popover`, `progress`, `sheet`, `skeleton`, `spinner`, `toast`, `tooltip` |
 | form | `calendar`, `checkbox`, `combobox`, `date-picker`, `date-range-picker`, `field`, `input`, `input-group`, `input-otp`, `label`, `month-picker`, `number-input`, `radio-group`, `select`, `slider`, `switch`, `textarea`, `time-picker`, `toggle`, `toggle-group` |
 | layout | `accordion`, `card`, `collapsible`, `item`, `scroll-area`, `separator`, `surface` |
-| navigation | `app-shell`, `breadcrumb`, `pagination`, `scaffold`, `sidebar`, `tab-bar`, `tabs`, `top-bar` |
-| typography | `text` |
+| navigation | `app-shell`, `breadcrumb`, `carousel`, `pagination`, `scaffold`, `sidebar`, `tab-bar`, `tabs`, `top-bar` |
+| typography | `kbd`, `text` |
 | desktop only | `window` (JVM desktop target only; installs into `jvmMain` or `desktopMain`) |
 
-`get_item` returns the example Kotlin for each one. The example is the shortest correct usage, with the project's package already applied when it comes from the install command.
+For [Aspect Ratio](https://kui.tszones.com/docs/components/aspect-ratio), use `androidx.compose.foundation.layout.aspectRatio` directly. It has no registry item or install command.
+
+`get_item` returns the example Kotlin for each component in the table. The example is the shortest correct usage, with the project's package already applied when it comes from the install command.
 
 ## Screens
 

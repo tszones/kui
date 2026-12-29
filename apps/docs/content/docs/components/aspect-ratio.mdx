@@ -1,0 +1,66 @@
+---
+title: Aspect Ratio
+description: Reserve space for an image, video, or any child with Modifier.aspectRatio in Kotlin and Compose Multiplatform. Try landscape, square, and portrait frames.
+---
+
+<ComponentPreview name="AspectRatioExample" />
+
+## Installation
+
+`Modifier.aspectRatio` comes with Compose Foundation. Import `androidx.compose.foundation.layout.aspectRatio` in `commonMain`. There is no extra Kui component to install.
+
+## Usage
+
+<ComponentUsage name="AspectRatio" />
+
+The ratio is width divided by height. With 320dp available, the frame reserves 180dp of height even while the video loads. Use `1f` for a square or `3f / 4f` for a portrait. Keep the `f` on the numbers so Kotlin uses floating-point division.
+
+## Examples
+
+### An image that loads later
+
+Keep the frame in the layout while the painter is absent. Inside it, `matchParentSize` gives the image the frame's bounds. `ContentScale.Crop` fills the frame and cuts off the edges. Use `ContentScale.Fit` to keep the whole picture visible.
+
+```kotlin
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.ContentScale
+
+@Composable
+fun Portrait(painter: Painter?, description: String) {
+    Box(Modifier.fillMaxWidth().aspectRatio(3f / 4f)) {
+        if (painter != null) {
+            Image(
+                painter = painter,
+                contentDescription = description,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
+    }
+}
+```
+
+### When both dimensions are limited
+
+The example above centers a frame in a box up to 288dp wide and 162dp tall. Change the ratio to see the frame get narrower. The outer box stays in place. The [Carousel](/docs/components/carousel#control-the-page-from-outside) uses the same modifier on slides.
+
+## API Reference
+
+### Modifier.aspectRatio
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ratio` | `Float` | Required | Positive width divided by height. |
+| `matchHeightConstraintsFirst` | `Boolean` | `false` | Try the height constraints first. |
+
+By default Foundation tries maximum width, maximum height, minimum width, then minimum height. Use `fillMaxWidth()` before `aspectRatio` when width is fixed and height can grow. If both dimensions are capped, leave out `fillMaxWidth()` so the frame can shrink to fit. Forcing both dimensions to incompatible sizes can make the child extend outside the space its parent reports. Give it at least one bounded dimension to reserve space for empty content.
+
+## Source
+
+See the [Compose Foundation layout reference](https://developer.android.com/reference/kotlin/androidx/compose/foundation/layout/package-summary#aspectRatio(androidx.compose.ui.Modifier,kotlin.Float,kotlin.Boolean)).

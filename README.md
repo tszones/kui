@@ -51,7 +51,7 @@ For a starter with release automation, [templates/kmp-app](templates/kmp-app) is
 
 ## What you get
 
-- **61 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, with touch sizes for phones; for desktop apps there is also a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
+- **62 components.** Buttons, text fields and other form controls, cards, lists, tables, dialogs, menus, messages, progress, and navigation from a top bar to a whole app frame, with touch sizes for phones; for desktop apps there is also a window with its own title bar. [Components](https://kui.tszones.com/docs/components) shows every one of them running, with its code.
 - **11 screens.** [Screens](https://kui.tszones.com/screens) are mobile app pages made from those components, such as login, onboarding, paywall, orders, profile, and settings, for phones and tablets: `npx kui-kt@latest add login-01`.
 - **2,204 icons** from [Lucide](https://lucide.dev/icons), added one at a time so an app contains only those it uses: `npx kui-kt@latest add icon/search icon/chevron-down`. [Icons](https://kui.tszones.com/icons) lists them all.
 - **Android first, with iOS, desktop, and web.** Android is the main target and iOS is supported through Kotlin Multiplatform; desktop and web are extras. The examples on the site also run in the browser, compiled to WebAssembly.
