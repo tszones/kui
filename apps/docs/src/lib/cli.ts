@@ -1,4 +1,4 @@
-import { name as packageName, version } from "../../../../tooling/cli/package.json";
+import { name as packageName } from "../../../../tooling/cli/package.json";
 
 /**
  * The one switch for how the site tells people to get `kui`.
@@ -8,8 +8,8 @@ export const CLI_PUBLISHED: boolean = true;
 
 export const CLI_PACKAGE = packageName;
 
-/** For package managers that hold back new versions, where `@latest` can be an older one. */
-export const CLI_PINNED = `${packageName}@${version}`;
+/** The site can go live before npm. Update the pnpm example only after a fresh install from npm succeeds. */
+export const CLI_PINNED = `${packageName}@0.9.0`;
 
 /** Whether `kui <args>` puts files into a project. */
 export function installs(args: string): boolean {
